@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      6.9.0
+// @version      6.9.1
 // @description  Adds a MODS tab to the Shell Shockers settings: FPS and ping display, HUD and effect toggles, match stats history, a custom crosshair editor, FPS helpers and a server picker, all styled like the game.
 // @namespace    https://github.com/ViroGear/Shell-Shockers-Better-Hud-Mod
 // @author       Virojet
@@ -99,12 +99,28 @@ var parent = document.head || document.documentElement;
 if (!parent) return false;
 var style = document.createElement("style");
 style.id = "ssb-respawn-challenges-size";
+var darkTheme = "html:has(" +
+"#blossom-v4-style:not([media='not all'])," +
+"#fuji-dark-style:not([media='not all'])," +
+"#fuji-dusk-style:not([media='not all'])," +
+"#gojo-theme-style:not([media='not all']))";
 style.textContent = "#respawn-menu > .display-grid > .player-challenges-aside{align-self:start}" +
-"#ssb-pinned-stats{background:var(--ss-blue3,#0e91b4)!important;background-clip:padding-box!important;outline:none!important;box-shadow:none!important}" +
-"#ssb-pinned-stats > .title{font-family:'Sigmar One',cursive!important;font-size:24px!important;font-weight:400!important;line-height:1.2!important;letter-spacing:0!important}" +
-"#ssb-pinned-stats-content{background:linear-gradient(rgb(75,166,197),rgb(110,190,215),rgb(171,227,246),rgb(171,227,246))}" +
+"#respawn-menu .pause-ad-wrap{width:20em}" +
+"#pausePopupWrap > .pause-container{margin-left:calc(var(--ss-aside-panel-width,20em) / -2)}" +
+"#pausePopupWrap #respawn-group{grid-template-columns:auto auto}" +
+"#pausePopupWrap #respawn-group:not(:has(> .display-ad-header .display-ad-container:not([style*=\"display: none\"]))) > .display-ad-header{display:none}" +
+"#pausePopupWrap #respawn-group:not(:has(#respawn-ad-two .display-ad-container:not([style*=\"display: none\"]))){grid-template-columns:auto;min-width:0}" +
+"#pausePopupWrap #respawn-group:not(:has(#respawn-ad-two .display-ad-container:not([style*=\"display: none\"]))) > #respawn-ad-two{display:none}" +
+"#pausePopupWrap #respawn-group:not(:has(#respawn-ad-one .display-ad-container:not([style*=\"display: none\"]))) > #respawn-ad-one{display:none}" +
+"#pausePopupWrap > .pause-container:not(:has(.display-ad-container:not([style*=\"display: none\"]))){top:50%;transform:translate(-50%,-50%)}" +
+"#ssb-pinned-stats{min-width:0!important;padding:0!important;background:var(--bv-art-dim,var(--fk-art-dim,var(--gj-art-dim,var(--fd-panel,var(--ss-lightoverlay,linear-gradient(rgb(75,166,197),rgb(110,190,215),rgb(171,227,246),rgb(171,227,246))))))) center/cover no-repeat;background-clip:padding-box!important;outline:none!important;box-shadow:none!important}" +
+"#ssb-pinned-stats > .title{font-family:'Sigmar One',cursive!important;font-size:24px!important;font-weight:400!important;line-height:1.2!important;letter-spacing:0!important;color:var(--ss-white,#fff)}" +
+"#ssb-pinned-stats-content{background:transparent}" +
 "#ssb-pinned-stats-content > div > span:first-child{font-family:'Nunito',sans-serif!important;font-size:16px!important;font-weight:900!important;line-height:1.2!important}" +
-"#ssb-pinned-stats-content > div > span:last-child{font-family:'Nunito',sans-serif!important;font-size:28px!important;font-weight:600!important;line-height:1.2!important;text-shadow:none!important}";
+"#ssb-pinned-stats-content > div > span:last-child{font-family:'Nunito',sans-serif!important;font-size:28px!important;font-weight:600!important;line-height:1.2!important;text-shadow:none!important}" +
+darkTheme + " #ssb-pinned-stats > .title{background:transparent!important;background-color:transparent!important;border-bottom:1px solid var(--bv-edge,rgba(255,255,255,0.18))}" +
+darkTheme + " #ssb-pinned-stats-content{background:var(--bv-glass,rgba(18,6,12,0.52))}" +
+darkTheme + " #ssb-pinned-stats-content > div > span:last-child{text-shadow:var(--ss-text-shadow-1,0 2px 4px rgba(0,0,0,0.65))!important}";
 parent.appendChild(style);
 return true;
 }
@@ -113,7 +129,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.0";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.1";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -126,11 +142,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "6.9.0");
+.version) || "6.9.1");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.0",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.1",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -224,7 +240,21 @@ s.textContent = ":root{" +
 "--ssb-red:#d82727;--ssb-red-hi:#ec4343;--ssb-red-shadow:#901414;--ssb-red-shadow-hi:#ab1b1b;" +
 "--ssb-muted:#216a80;--ssb-deep:#0d3d4f;--ssb-line:#b0d8e8;" +
 "--ssb-card:#b5e8f7;--ssb-card-hi:#cbf2fc;--ssb-card-shadow:#80b8c8;--ssb-card-shadow-hi:#99cddc;" +
-"--ssb-accent:#0E7697;--ssb-focus:#a34d00;--ssb-radius:8px;--ssb-gap:12px;}";
+"--ssb-accent:#0E7697;--ssb-focus:#a34d00;--ssb-radius:8px;--ssb-gap:12px;" +
+"--ssb-surface:oklab(from var(--ssb-panel) calc(l + 0.06 + clamp(0, (l - 0.5) * 100, 1) * (1 - l)) calc(a * clamp(0, (0.5 - l) * 100, 1)) calc(b * clamp(0, (0.5 - l) * 100, 1)));" +
+"--ssb-surface-hi:oklab(from var(--ssb-panel) calc(l + 0.11 + clamp(0, (l - 0.5) * 100, 1) * (0.985 - l)) calc(a * (0.14 + 0.86 * clamp(0, (0.5 - l) * 100, 1))) calc(b * (0.14 + 0.86 * clamp(0, (0.5 - l) * 100, 1))));" +
+"--ssb-surface-soft:oklab(from var(--ssb-panel) calc(l + 0.05 + clamp(0, (l - 0.5) * 100, 1) * (1 - l)) calc(a * clamp(0, (0.5 - l) * 100, 1)) calc(b * clamp(0, (0.5 - l) * 100, 1)) / 0.9);" +
+"--ssb-surface-tint:oklab(from var(--ssb-panel) calc(l + 0.05 + clamp(0, (l - 0.5) * 100, 1) * (1 - l)) calc(a * clamp(0, (0.5 - l) * 100, 1)) calc(b * clamp(0, (0.5 - l) * 100, 1)) / calc(0.54 + 0.36 * clamp(0, (0.5 - l) * 100, 1)));" +
+"--ssb-glass:oklab(from var(--ssb-panel) calc(l + 0.05 + clamp(0, (l - 0.5) * 100, 1) * (1 - l)) calc(a * clamp(0, (0.5 - l) * 100, 1)) calc(b * clamp(0, (0.5 - l) * 100, 1)) / calc(0.24 + 0.54 * clamp(0, (0.5 - l) * 100, 1)));" +
+"--ssb-glass-hi:oklab(from var(--ssb-panel) calc(l + 0.10 + clamp(0, (l - 0.5) * 100, 1) * (1 - l)) calc(a * clamp(0, (0.5 - l) * 100, 1)) calc(b * clamp(0, (0.5 - l) * 100, 1)) / calc(0.42 + 0.44 * clamp(0, (0.5 - l) * 100, 1)));" +
+"--ssb-glass-edge:oklab(from var(--ssb-panel) calc(0.62 + clamp(0, (l - 0.5) * 100, 1) * 0.38) calc(a * clamp(0, (0.5 - l) * 100, 1)) calc(b * clamp(0, (0.5 - l) * 100, 1)) / calc(0.22 + 0.28 * clamp(0, (0.5 - l) * 100, 1)));" +
+"--ssb-code-bg:oklab(from var(--ssb-panel) calc(max(0.12, l - 0.06) + clamp(0, (l - 0.5) * 100, 1) * (1 - max(0.12, l - 0.06))) calc(a * clamp(0, (0.5 - l) * 100, 1)) calc(b * clamp(0, (0.5 - l) * 100, 1)) / 0.75);" +
+"--ssb-foot-bg:oklab(from var(--ssb-panel) clamp(0, (l - 0.5) * 100, 1) 0 0 / 0.18);" +
+"--ssb-head-bg:oklab(from var(--ssb-panel) max(0.16, calc(l - 0.06 - clamp(0, (l - 0.5) * 100, 1) * 0.16)) calc(a * (1 + clamp(0, (l - 0.5) * 100, 1) * 0.28)) calc(b * (1 + clamp(0, (l - 0.5) * 100, 1) * 0.5)));" +
+"--ssb-head-kicker:oklab(from var(--ssb-panel) 0.93 calc(a * 0.7) calc(b * 0.7));" +
+"--ssb-btn-primary:oklab(from var(--ssb-panel) max(0.24, calc(l - 0.02 - clamp(0, (l - 0.5) * 100, 1) * 0.29)) calc(a * (1 + clamp(0, (l - 0.5) * 100, 1) * 0.08)) calc(b * (1 + clamp(0, (l - 0.5) * 100, 1) * 0.35)));" +
+"--ssb-dialog-bg:linear-gradient(var(--ssb-head-bg),color-mix(in srgb,var(--ssb-head-bg) 35%,var(--ssb-panel)) 45%,var(--ssb-panel));" +
+"--ssb-dlg-shadow:color-mix(in srgb,var(--ssb-head-bg) 90%,transparent);}";
 (document.head || document.documentElement).appendChild(s);
 }();
 ! function() {
@@ -417,11 +447,11 @@ return register;
 })(window.__ssbMenuPoll);
 window.__ssbUI = (function(cur) {
 var CSS = `#ssb-dialog-overlay { position:fixed; inset:0; z-index:2147483647; display:flex; align-items:center; justify-content:center; padding:18px; box-sizing:border-box; background:rgba(7,39,52,0.55); backdrop-filter:blur(2px); font-family:"Nunito",system-ui,sans-serif; }
-#ssb-dialog-panel { width:min(470px,100%); box-sizing:border-box; padding:16px 22px 20px; border:4px solid var(--ssb-ink); border-radius:10.5px; background:linear-gradient(#1192bc,#3ea2c7 30%,#5bb2d2 55%,#75c3de 78%,#8dd3ea); box-shadow:0 18px 42px rgba(0,0,0,0.36); text-align:center; animation:ssb-pop-in 0.14s ease; }
+#ssb-dialog-panel { width:min(470px,100%); box-sizing:border-box; padding:16px 22px 20px; border:4px solid var(--ssb-ink); border-radius:10.5px; background:var(--ssb-dialog-bg,linear-gradient(#1192bc,#3ea2c7 30%,#5bb2d2 55%,#75c3de 78%,#8dd3ea)); box-shadow:0 18px 42px rgba(0,0,0,0.36); text-align:center; animation:ssb-pop-in 0.14s ease; }
 #ssb-dialog-panel * { box-sizing:border-box; font-size:inherit; letter-spacing:normal; }
-#ssb-dialog-panel .ssb-dlg-title { margin:0 0 12px; font-family:"Sigmar One",sans-serif; font-weight:normal; font-size:26px; line-height:1.15; color:#fff; text-transform:uppercase; text-shadow:rgba(11,147,189,0.9) 3px 3px 0; }
+#ssb-dialog-panel .ssb-dlg-title { margin:0 0 12px; font-family:"Sigmar One",sans-serif; font-weight:normal; font-size:26px; line-height:1.15; color:#fff; text-transform:uppercase; text-shadow:var(--ssb-dlg-shadow,rgba(11,147,189,0.9)) 3px 3px 0; }
 #ssb-dialog-panel .ssb-dlg-text { margin:0 0 14px; font-size:16px; font-weight:800; line-height:1.35; color:#fff; text-shadow:rgba(0,0,0,0.3) 1px 1px 0; white-space:pre-line; overflow-wrap:anywhere; }
-#ssb-dialog-panel .ssb-dlg-input { display:block; width:100%; height:42px; margin:0; padding:0 12px; border:3px solid var(--ssb-ink); border-radius:8px; background:#fff; color:var(--ssb-ink); font-family:"Nunito",system-ui,sans-serif; font-size:17px; font-weight:800; text-align:left; outline:none; }
+#ssb-dialog-panel .ssb-dlg-input { display:block; width:100%; height:42px; margin:0; padding:0 12px; border:3px solid var(--ssb-ink); border-radius:8px; background:var(--ssb-surface,#fff); color:var(--ssb-ink); font-family:"Nunito",system-ui,sans-serif; font-size:17px; font-weight:800; text-align:left; outline:none; }
 #ssb-dialog-panel .ssb-dlg-input:focus { border-color:var(--ssb-orange); }
 #ssb-dialog-panel .ssb-dlg-input[readonly] { font-family:Consolas,"Courier New",monospace; font-size:15px; font-weight:700; }
 #ssb-dialog-panel .ssb-dlg-err:not(:empty) { display:inline-block; margin-top:8px; padding:4px 10px; border-radius:6px; background:#e81616; color:#fff; font-size:14px; font-weight:800; box-shadow:inset 0 -2px 0 rgba(0,0,0,0.18); }
@@ -434,13 +464,13 @@ var CSS = `#ssb-dialog-overlay { position:fixed; inset:0; z-index:2147483647; di
 #ssb-dialog-panel .ssb-dlg-green { --c:#13ba65; --b:#046306; --i1:#0e8c4c; --i2:#87ddbb; }
 #ssb-dialog-panel .ssb-dlg-red { --c:#e81616; --b:#881a1a; --i1:#d11414; --i2:#e29092; }
 #ssb-dialog-panel .ssb-dlg-yolk { --c:#f79520; --b:#924e0c; --i1:#d97611; --i2:#f1c59a; }
-#ssb-dialog-panel .ssb-dlg-blue { --c:#0b93bd; --b:var(--ssb-ink); --i1:#086e8d; --i2:#00ade6; }
+#ssb-dialog-panel .ssb-dlg-blue { --c:var(--ssb-dlg-blue,var(--ssb-btn-primary,#0b93bd)); --b:var(--ssb-ink); --i1:color-mix(in srgb,var(--c) 74%,#000); --i2:color-mix(in srgb,var(--c) 72%,#fff); }
 #ssb-dialog-panel.ssb-dlg-wide { width:min(560px,100%); }
 #ssb-dialog-panel .ssb-dlg-report { max-height:min(58vh,560px); overflow-y:auto; margin:0 -4px; padding:0 4px; text-align:left; }
 #ssb-dialog-panel .ssb-dlg-sub { margin:14px 0 6px; font-size:13px; font-weight:900; letter-spacing:0.6px; text-transform:uppercase; color:#fff; text-shadow:rgba(0,0,0,0.3) 1px 1px 0; }
 #ssb-dialog-panel .ssb-dlg-sub:first-child { margin-top:0; }
 #ssb-dialog-panel .ssb-dlg-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
-#ssb-dialog-panel .ssb-dlg-list li { margin:0; padding:9px 12px; border-radius:8px; background:rgba(255,255,255,0.9); color:var(--ssb-ink); }
+#ssb-dialog-panel .ssb-dlg-list li { margin:0; padding:9px 12px; border-radius:8px; background:var(--ssb-surface-soft,rgba(255,255,255,0.9)); color:var(--ssb-ink); }
 #ssb-dialog-panel .ssb-dlg-list b { display:block; font-size:15px; font-weight:900; line-height:1.25; }
 #ssb-dialog-panel .ssb-dlg-list span { display:block; margin-top:3px; font-size:14px; font-weight:700; line-height:1.35; color:var(--ssb-muted); }
 #ssb-dialog-panel .ssb-dlg-list .ssb-dlg-act { min-width:0; height:34px; margin:8px 0 2px; padding:0 14px; border-width:3px; font-size:15px; }
@@ -453,7 +483,7 @@ var CSS = `#ssb-dialog-overlay { position:fixed; inset:0; z-index:2147483647; di
 #ssb-toast-stack .ssb-toast { pointer-events:auto; cursor:pointer; max-width:min(540px,92vw); box-sizing:border-box; padding:10px 16px; border:3px solid var(--ssb-blue); border-radius:10px; background:var(--ssb-panel); color:var(--ssb-ink); font-size:15px; font-weight:800; line-height:1.3; text-align:center; white-space:pre-line; box-shadow:0 8px 22px rgba(0,0,0,0.3); animation:ssb-toast-in 0.16s ease; transition:opacity 0.2s; }
 #ssb-toast-stack .ssb-toast-success .ssb-toast-text::before { content:"\\2713"; display:inline-block; width:20px; height:20px; margin-right:8px; border-radius:50%; background:#13ba65; color:#fff; font-size:13px; line-height:20px; text-align:center; vertical-align:1px; }
 #ssb-toast-stack .ssb-toast-error { background:#ffe1e1; border-color:var(--ssb-red); color:#8a1414; }
-#ssb-toast-stack .ssb-toast-code { margin-top:6px; padding:5px 8px; border-radius:6px; background:rgba(255,255,255,0.75); font-family:Consolas,"Courier New",monospace; font-size:13px; font-weight:700; white-space:normal; overflow-wrap:anywhere; user-select:text; cursor:text; }
+#ssb-toast-stack .ssb-toast-code { margin-top:6px; padding:5px 8px; border-radius:6px; background:var(--ssb-code-bg,rgba(255,255,255,0.75)); font-family:Consolas,"Courier New",monospace; font-size:13px; font-weight:700; white-space:normal; overflow-wrap:anywhere; user-select:text; cursor:text; }
 #ssb-toast-stack .ssb-toast-out { opacity:0; }
 @keyframes ssb-pop-in { from { opacity:0; transform:scale(0.96); } to { opacity:1; transform:none; } }
 @keyframes ssb-toast-in { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:none; } }
@@ -1216,10 +1246,40 @@ if (window.BAWK && window.BAWK.play) window.BAWK.play("ui_onchange");
 window.__ssbErr("registry#1", e)
 }
 }
+function isVal(s) {
+return s && s.type === "n";
+}
+function norm(s, v) {
+if (!isVal(s)) return !!v;
+if (s.clean) return s.clean(v);
+var n = Number(v);
+return Number.isFinite(n) ? n : s.def;
+}
+function isDefault(s, v) {
+return isVal(s) ? norm(s, v) === norm(s, s.def) : !!v === !!s.def;
+}
+function packItem(s, v) {
+if (!s || !s.code || isDefault(s, v)) return "";
+return s.code + (isVal(s) ? api.encodeValue(String(norm(s, v))) : (v ? "1" : "0"));
+}
+function parseItem(s, vals) {
+if (!Object.prototype.hasOwnProperty.call(vals, s.code)) return norm(s, s.def);
+return isVal(s) ? norm(s, vals[s.code]) : vals[s.code] === "1";
+}
 function mount(root, def) {
 if (root.querySelector('[data-setting="' + def.key + '"]')) return;
 var grid = root.querySelector('.mod-grid[data-section="' + def.section + '"]');
 if (!grid) return;
+if (def.custom) {
+if (def.onMount) {
+try {
+def.onMount(null, grid);
+} catch (e) {
+window.__ssbErr("registry#3", e);
+}
+}
+return;
+}
 var row = api.row({
 key: def.key,
 label: def.label,
@@ -1296,11 +1356,16 @@ codeParts: function() {
 var out = "";
 items.forEach(function(s) {
 if (!s.code) return;
-var v = !!s.get();
-if (v !== !!s.def) out += s.code + (v ? "1" : "0");
+out += packItem(s, s.get());
 });
 return out;
 },
+norm: norm,
+isDiff: function(s) {
+return !isDefault(s, s.get());
+},
+packItem: packItem,
+parseItem: parseItem,
 encodeValue: function(s) {
 return String(s).split("").map(function(ch) {
 if (/[0-9a-z]/.test(ch)) return ch;
@@ -1369,9 +1434,8 @@ window.__ssbErr("registry.applyCode", e);
 }
 items.forEach(function(s) {
 if (!s.code) return;
-var v = Object.prototype.hasOwnProperty.call(vals, s.code) ? vals[s.code] ===
-"1" : !!s.def;
-if (!!s.get() !== v) {
+var v = parseItem(s, vals);
+if (norm(s, s.get()) !== v) {
 s.set(v);
 changed.push(s.key);
 }
@@ -1381,8 +1445,8 @@ return changed;
 reset: function() {
 var changed = [];
 items.forEach(function(s) {
-if (s.code && !!s.get() !== !!s.def) {
-s.set(!!s.def);
+if (s.code && !isDefault(s, s.get())) {
+s.set(norm(s, s.def));
 changed.push(s.key);
 }
 });
@@ -1425,7 +1489,7 @@ try {
 var hideHouseAdCSS = document.createElement("style");
 hideHouseAdCSS.id = "ssb-hide-house-ad";
 hideHouseAdCSS.textContent =
-".house-ad-wrapper,#chickenBadge{display:none!important}#respawn-group>.display-ad-header{display:none}#app:not(.is-vip):not(.playing-crazy-games) .pause-container{top:max(1em,calc(5.5em - 60px))}";
+".house-ad-wrapper,#chickenBadge{display:none!important}#respawn-group>.display-ad-header,#respawn-ad-one,#respawn-ad-two{display:none}#pausePopupWrap #respawn-group{grid-template-columns:auto;min-width:0}#app:not(.is-vip):not(.playing-crazy-games) #pausePopupWrap>.pause-container{top:50%;transform:translate(-50%,-50%)}";
 (document.head || document.documentElement).appendChild(hideHouseAdCSS);
 } catch (e) {
 window.__ssbErr("patches#3", e)
@@ -1636,7 +1700,7 @@ function visibility() {
 reset();
 }
 const api = window.__ssbEffects60 = {
-version: "6.9.0",
+version: "6.9.1",
 clean,
 settings: () => ({
 enabled: rate > 0,
@@ -1673,7 +1737,6 @@ label.setAttribute("data-tooltip",
 );
 const wrap = document.createElement("div");
 wrap.className = "mod-slider-inner-wrap";
-wrap.style.cssText = "display:flex;align-items:center;flex:1;gap:8px";
 const input = document.createElement("input");
 Object.assign(input, {
 type: "range",
@@ -1698,9 +1761,6 @@ for (const text of ["Off", "240"]) {
 const limit = document.createElement("span");
 limit.className = "mod-slider-limit";
 limit.textContent = text;
-limit.style.cssText =
-"font-size:11px;font-weight:700;color:var(--ssb-muted,#216a80);opacity:.75;min-width:20px;text-align:" +
-(text === "Off" ? "right" : "left");
 if (text === "Off") wrap.appendChild(limit);
 else {
 wrap.appendChild(input);
@@ -4603,22 +4663,22 @@ let Z, X, J = `
 		<style>
 			.vol-wrap { padding: 4px 8px 8px !important; }
 			.vol-row  { display:flex !important; align-items:center !important; gap:12px !important; margin-bottom:10px !important; }
-			#mod-volDisplay { font-family:"Nunito", system-ui, sans-serif !important; font-size: 16px !important; font-weight:bold !important; color:#0C576F !important; min-width:55px !important; }
+			#mod-volDisplay { font-family:"Nunito", system-ui, sans-serif !important; font-size: 16px !important; font-weight:bold !important; color:var(--ss-blue5, #0C576F) !important; min-width:55px !important; }
 			.mod-vol-slider { -webkit-appearance:none !important; appearance:none !important; flex:1 !important; height:6px !important; border-radius:5px !important;
 			              background:#ffffff !important; border:1px solid rgba(12,87,111,0.15) !important; outline:0 !important; cursor:pointer !important; }
 			.mod-vol-slider::-webkit-slider-thumb { -webkit-appearance:none !important; appearance:none !important; width:21px !important; height:21px !important; margin-top:-8px !important;
-				border-radius:50% !important; background:#ff9800 !important; border:4.5px solid #fff !important; box-sizing:border-box !important;
+				border-radius:50% !important; background:var(--ssb-yolk, var(--ss-yolk, #ff9800)) !important; border:4.5px solid #fff !important; box-sizing:border-box !important;
 				box-shadow:0 1px 4px rgba(0,0,0,.35) !important; cursor:pointer !important; }
 			.mod-vol-slider::-moz-range-thumb { width:21px !important; height:21px !important; border-radius:50% !important;
-				background:#ff9800 !important; border:4.5px solid #fff !important; box-sizing:border-box !important;
+				background:var(--ssb-yolk, var(--ss-yolk, #ff9800)) !important; border:4.5px solid #fff !important; box-sizing:border-box !important;
 				box-shadow:0 1px 4px rgba(0,0,0,.35) !important; cursor:pointer !important; }
 			#resetVolBtn { position:static!important; display:flex; align-items:center; justify-content:center; gap:6px; width:fit-content; margin:8px auto 0;
-				height:30px; padding:0 13px 0 11px; box-sizing:border-box; border:1px solid rgba(255,255,255,0.7); border-radius:10px;
-				background:rgba(255,255,255,0.42); box-shadow:inset 0 1px 0 rgba(255,255,255,0.7), 0 2px 6px rgba(8,62,84,0.12);
+				height:30px; padding:0 13px 0 11px; box-sizing:border-box; border:1px solid var(--bv-edge, rgba(255,255,255,0.7)); border-radius:10px;
+				background:var(--bv-glass, rgba(255,255,255,0.42)); box-shadow:inset 0 1px 0 rgba(255,255,255,0.28), 0 2px 6px rgba(8,62,84,0.12);
 				color:var(--ssb-ink); font-family:"Nunito", system-ui, sans-serif; font-size:13px; font-weight:800; letter-spacing:0.1px; line-height:1;
 				cursor:pointer; transition:background .15s, box-shadow .15s, transform .15s; }
 			#resetVolBtn::before { content:""; flex:none; width:14px; height:14px; background:var(--ssb-blue); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E") center / contain no-repeat; }
-			#resetVolBtn:hover  { background:rgba(255,255,255,0.72); box-shadow:inset 0 1px 0 rgba(255,255,255,0.8), 0 6px 14px rgba(8,62,84,0.16); transform:translateY(-1px); }
+			#resetVolBtn:hover  { background:var(--bv-glass-hi, rgba(255,255,255,0.72)); box-shadow:inset 0 1px 0 rgba(255,255,255,0.35), 0 6px 14px rgba(8,62,84,0.16); transform:translateY(-1px); }
 			#resetVolBtn:active { transform:none; box-shadow:inset 0 1px 0 rgba(255,255,255,0.8), 0 1px 3px rgba(8,62,84,0.12); }
 		</style>
 		<div class="vol-wrap">
@@ -5130,12 +5190,114 @@ return i && i.some(e => e && (e.team === 1 || e.team === 2)) || eb && eb.everSee
 }
 let _histMem = null,
 _histT = 0,
-_histLockDue = 0,
-_histBigSaid = 0;
+_histLockDue = 0;
+const _HIST_WARN_BYTES = 2 * 1024 * 1024,
+_HIST_WARN_STEP = 1024 * 1024;
+function _ssbHistWarnedAt() {
+try {
+const n = parseInt(localStorage.getItem("tp-statsHistWarnedAt") || "0", 10);
+return Number.isFinite(n) && n > 0 ? n : 0;
+} catch (e) {
+return 0;
+}
+}
+function _ssbSetHistWarnedAt(bytes) {
+try {
+if (bytes > 0) localStorage.setItem("tp-statsHistWarnedAt", String(Math.floor(bytes)));
+else localStorage.removeItem("tp-statsHistWarnedAt");
+} catch (e) {}
+}
+function _ssbHistPackPlayers(players) {
+if (!Array.isArray(players)) return players;
+if (!players.length) return {
+v: 2,
+cols: [],
+rows: []
+};
+const cols = [],
+colIdx = Object.create(null);
+for (let i = 0; i < players.length; i++) {
+const p = players[i];
+if (!p || typeof p !== "object") continue;
+for (const k of Object.keys(p)) {
+if (p[k] === undefined) continue;
+if (colIdx[k] === undefined) {
+colIdx[k] = cols.length;
+cols.push(k);
+}
+}
+}
+const rows = [];
+for (let i = 0; i < players.length; i++) {
+const p = players[i];
+if (!p || typeof p !== "object") continue;
+const row = new Array(cols.length);
+let last = -1;
+for (let c = 0; c < cols.length; c++) {
+const v = p[cols[c]];
+if (v !== undefined) {
+row[c] = v;
+last = c;
+} else row[c] = null;
+}
+if (last + 1 < row.length) row.length = last + 1;
+rows.push(row);
+}
+return {
+v: 2,
+cols,
+rows
+};
+}
+function _ssbHistUnpackPlayers(players) {
+if (Array.isArray(players)) return players;
+if (!players || typeof players !== "object" || players.v !== 2 || !Array.isArray(players.cols) || !Array.isArray(players.rows)) return [];
+const cols = players.cols,
+rows = players.rows,
+out = [];
+for (let i = 0; i < rows.length; i++) {
+const row = rows[i];
+if (!Array.isArray(row)) continue;
+const p = {};
+const n = Math.min(cols.length, row.length);
+for (let c = 0; c < n; c++) {
+const k = cols[c],
+v = row[c];
+if (v === null || v === undefined || typeof k !== "string" || k === "__proto__" || k === "constructor" || k === "prototype") continue;
+p[k] = v;
+}
+out.push(p);
+}
+return out;
+}
+function _ssbHistPack(hist) {
+if (!Array.isArray(hist)) return [];
+return hist.map(h => {
+if (!h || typeof h !== "object") return h;
+return Array.isArray(h.players) ? Object.assign({}, h, {
+players: _ssbHistPackPlayers(h.players)
+}) : h;
+});
+}
+function _ssbHistUnpack(raw) {
+if (!Array.isArray(raw)) return [];
+return raw.map(h => {
+if (!h || typeof h !== "object") return h;
+if (h.players && !Array.isArray(h.players) && h.players.v === 2) {
+return Object.assign({}, h, {
+players: _ssbHistUnpackPlayers(h.players)
+});
+}
+return h;
+});
+}
+function _ssbHistSerialize(hist) {
+return JSON.stringify(_ssbHistPack(hist || []));
+}
 function _ssbHist() {
 if (!_histMem) {
 try {
-_histMem = JSON.parse(localStorage.getItem("tp-statsHistory") || "[]")
+_histMem = _ssbHistUnpack(JSON.parse(localStorage.getItem("tp-statsHistory") || "[]"));
 } catch (he) {
 _histMem = []
 }
@@ -5157,10 +5319,17 @@ return
 _histLockDue = 0;
 for (let tries = 0;; tries++) {
 try {
-let encoded = JSON.stringify(_histMem || []);
-if (encoded.length > 1048576 && !_histBigSaid && !document.pointerLockElement && window.__ssbUI) {
-_histBigSaid = 1;
-window.__ssbUI.toast("Match History is now over 2 MB. To keep room for your crosshairs and settings, export it and pick a Saved Match Limit in MODS ▸ Stats. Nothing was removed.", {
+let encoded = _ssbHistSerialize(_histMem || []),
+bytes = encoded.length * 2,
+warnedAt = _ssbHistWarnedAt();
+if (bytes <= _HIST_WARN_BYTES && warnedAt > 0) _ssbSetHistWarnedAt(0);
+else if (bytes > _HIST_WARN_BYTES && (warnedAt === 0 || bytes >= warnedAt + _HIST_WARN_STEP) && !document.pointerLockElement && window.__ssbUI) {
+_ssbSetHistWarnedAt(bytes);
+let mb = (bytes / 1048576).toFixed(1).replace(/\.0$/, ""),
+unlimited = typeof _ssbHistoryLimit === "function" && _ssbHistoryLimit() === 0;
+window.__ssbUI.toast(unlimited
+? "Match History is now " + mb + " MB (Saved Match Limit is Unlimited). Export a backup or pick a limit in MODS ▸ Stats if you want more room for crosshairs and settings. Nothing was removed."
+: "Match History is now " + mb + " MB. To keep room for your crosshairs and settings, export it or pick a lower Saved Match Limit in MODS ▸ Stats. Nothing was removed.", {
 keep: true
 });
 }
@@ -5174,6 +5343,9 @@ keep: true
 });
 continue
 }
+if (!tries && !document.pointerLockElement && window.__ssbUI) window.__ssbUI.toast("Your browser's storage is full: Match History couldn't be saved. Export it or lower Saved Match Limit in MODS ▸ Stats.", {
+keep: true
+});
 window.__ssbErr("stats.histWrite", e);
 return
 }
@@ -6473,12 +6645,13 @@ let e = i(".pause-game-weapon-select");
 if (!ek) {
 ek = document.createElement("div");
 ek.id = "ssb-pinned-stats";
+ek.className = "pause-bg";
 ek.style.cssText =
-"background:var(--ss-blue1, linear-gradient(180deg, #99def2 0%, #b5e8f7 100%));border:5px solid var(--ss-blue4, #1b6e82);border-radius:12px;margin-bottom:15px;width:100%;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;color:#fff;";
+"border:5px solid var(--ss-blue5, var(--ss-blue4, #1b6e82));border-radius:12px;margin-bottom:15px;width:100%;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;color:var(--ss-white, #fff);";
 let t = document.createElement("div");
-t.className = "title";
+t.className = "title bg_blue3";
 t.style.cssText =
-"font-family:'Lilita One', var(--ss-font-secondary), cursive, sans-serif;background:var(--ss-blue3, #04a2d1);padding:10px;text-align:center;font-size:18px;letter-spacing:1px;text-shadow:0 2px 3px rgba(0,0,0,0.3);text-transform:uppercase;margin:0;";
+"font-family:'Lilita One', var(--ss-font-secondary), cursive, sans-serif;padding:10px;text-align:center;font-size:18px;letter-spacing:1px;text-shadow:0 2px 3px rgba(0,0,0,0.3);text-transform:uppercase;margin:0;";
 t.textContent = "MATCH STATS";
 ek.appendChild(t);
 let cont = document.createElement("div");
@@ -6490,7 +6663,7 @@ const w = document.createElement("div");
 w.style.cssText = "display:flex;min-width:0;max-width:100%;flex-direction:column;align-items:center;";
 const ll = document.createElement("span");
 ll.style.cssText =
-"font-size:12px;color:var(--ss-blue4, #1b6e82);font-family:'Lilita One', var(--ss-font-secondary), cursive, sans-serif;font-weight:900;text-transform:uppercase;";
+"font-size:12px;color:var(--fd-muted, var(--ss-blue4, #1b6e82));font-family:'Lilita One', var(--ss-font-secondary), cursive, sans-serif;font-weight:900;text-transform:uppercase;";
 ll.textContent = lab;
 const vv = document.createElement("span");
 vv.className = "title";
@@ -7315,9 +7488,11 @@ is a little wider for them, and when the line is still full the count gives way 
 /* Progress: the chart card and the by-map / by-mode tables scroll under the filters. */
 #ssb-stats-panel .ssb-prog { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:14px; margin:0 -10px; padding:2px 10px 6px; overflow-y:auto; }
 #ssb-stats-panel .ssb-prog > * { flex:none; }
-#ssb-stats-panel .ssb-prog-card .ssb-team-hdr { align-items:center; }
-#ssb-stats-panel .ssb-prog-metric { display:flex; gap:3px; margin-left:auto; padding:3px; border-radius:10px; background:rgba(14,118,151,0.1); }
+#ssb-stats-panel .ssb-prog-card .ssb-team-hdr { align-items:center; flex-wrap:wrap; }
+#ssb-stats-panel .ssb-prog-ctrls { display:flex; align-items:center; gap:6px; margin-left:auto; }
+#ssb-stats-panel .ssb-prog-metric { display:flex; gap:3px; padding:3px; border-radius:10px; background:rgba(14,118,151,0.1); }
 #ssb-stats-panel .ssb-prog-metric button { margin:0; padding:5px 12px; border:0; border-radius:8px; background:transparent; color:var(--st-ink); font:800 13px "Nunito",sans-serif; line-height:1.2; cursor:pointer; }
+#ssb-stats-panel .ssb-prog-range button { padding:5px 9px; }
 #ssb-stats-panel .ssb-prog-metric button[aria-pressed="true"] { background:#fff; box-shadow:0 1px 4px rgba(8,62,84,0.15); }
 #ssb-stats-panel .ssb-prog-svg { display:block; width:100%; height:auto; padding:8px 6px 0; overflow:visible; }
 #ssb-stats-panel .ssb-prog-svg text { font:700 11px "Nunito",sans-serif; fill:var(--st-sub); }
@@ -7327,6 +7502,7 @@ is a little wider for them, and when the line is still full the count gives way 
 #ssb-stats-panel .ssb-prog-avg { fill:none; stroke:var(--st-ink); stroke-width:3; stroke-linejoin:round; stroke-linecap:round; }
 #ssb-stats-panel .ssb-prog-dot { fill:#fff; stroke:#0E7697; stroke-width:1.75; transform-box:fill-box; transform-origin:center; transition:transform .12s ease, fill .12s ease; }
 #ssb-stats-panel .ssb-prog-pt { cursor:pointer; outline:none !important; }
+#ssb-stats-panel .ssb-prog-pt-avg { cursor:default; }
 #ssb-stats-panel .ssb-prog-hit { fill:transparent; stroke:none; }
 #ssb-stats-panel .ssb-prog-ring { fill:none; stroke:#0E7697; stroke-width:2; opacity:0; pointer-events:none; }
 #ssb-stats-panel .ssb-prog-pt:is(:hover, :focus-visible) .ssb-prog-dot { fill:#0E7697; stroke:#fff; transform:scale(1.5); }
@@ -7809,7 +7985,8 @@ menu.onkeyup = ev => ev.stopPropagation();
 function _stProgress(hist, any) {
 const meOf = h => (h.players || []).find(p => p && p.isMe),
 list = hist.filter(meOf).sort((a, b) => (a.startMs || 0) - (b.startMs || 0)),
-kdr = eb._histMetric !== "kills";
+kdr = eb._histMetric !== "kills",
+range = _stHistPref("Range");
 if (!list.length) return `<div class="ssb-empty">${any ? "No saved matches with your stats fit these filters." : "No games recorded yet. Finish a match and your progress shows up here."}</div>`;
 const K = h => +meOf(h).kills || 0,
 D = h => +meOf(h).deaths || 0,
@@ -7817,12 +7994,39 @@ sum = (a, f) => a.reduce((s, h) => s + f(h), 0),
 val = a => kdr ? sum(a, K) / Math.max(1, sum(a, D)) : sum(a, K) / Math.max(1, a.length),
 fmt = v => kdr ? v.toFixed(2) : String(Math.round(v * 10) / 10),
 day = ms => ms ? _stWhen(ms).split(" · ")[0] : "",
-WIN = 5,
+MAX_PTS = 200,
 chart = kdr ? list.filter(h => K(h) > 1 || D(h) > 2) : list,
-shown = chart.slice(-50),
-n = shown.length,
-pts = shown.map(h => val([h])),
-avg = shown.map((h, i) => val(shown.slice(Math.max(0, i - WIN + 1), i + 1))),
+limit = range === "all" ? 0 : +range,
+shown = limit ? chart.slice(-limit) : chart,
+shownN = shown.length,
+WIN = shownN <= 50 ? 5 : Math.max(10, Math.round(shownN / 50) * 5),
+bucketed = shownN > MAX_PTS,
+step = bucketed ? Math.ceil(shownN / MAX_PTS) : 1,
+pK = new Array(shownN + 1),
+pD = new Array(shownN + 1);
+pK[0] = 0;
+pD[0] = 0;
+for (let i = 0; i < shownN; i++) {
+pK[i + 1] = pK[i] + K(shown[i]);
+pD[i + 1] = pD[i] + D(shown[i]);
+}
+const rangeVal = (lo, hi) => {
+const kk = pK[hi] - pK[lo], dd = pD[hi] - pD[lo];
+return kdr ? kk / Math.max(1, dd) : kk / Math.max(1, hi - lo);
+},
+buckets = [];
+if (bucketed) {
+for (let i = 0, rem = shownN % step; i < shownN; ) {
+const sz = !i && rem ? rem : step;
+buckets.push([i, i + sz]);
+i += sz;
+}
+} else {
+for (let i = 0; i < shownN; i++) buckets.push([i, i + 1]);
+}
+const n = buckets.length,
+pts = buckets.map(([lo, hi]) => rangeVal(lo, hi)),
+avg = buckets.map(([, hi]) => rangeVal(Math.max(0, hi - WIN), hi)),
 nice = v => {
 if (!(v > 0)) return 1;
 const p = Math.pow(10, Math.floor(Math.log10(v)));
@@ -7836,15 +8040,33 @@ xy = a => a.map((v, i) => x(i).toFixed(1) + "," + y(v).toFixed(1)).join(" "),
 what = kdr ? "KDR" : "Kills",
 grid = [0, top / 2, top].map(v => `<line class="ssb-prog-grid" x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${+v.toFixed(2)}</text>`).join(""),
 even = kdr && top > 1 ? `<line class="ssb-prog-even" x1="${L}" x2="${W - R}" y1="${y(1).toFixed(1)}" y2="${y(1).toFixed(1)}"><title>KDR 1.00</title></line>` : "",
-hitR = Math.max(6, Math.min(10, n > 1 ? (W - L - R) / (n - 1) / 2 : 10)).toFixed(1),
-dots = shown.map((h, i) => {
-const cx = x(i).toFixed(1), cy = y(pts[i]).toFixed(1),
+dotR = n > 120 ? 2.5 : n > 60 ? 3 : 4,
+ringR = dotR + 4,
+hitR = Math.max(3, Math.min(10, n > 1 ? (W - L - R) / (n - 1) / 2 : 10)).toFixed(1),
+dots = buckets.map(([lo, hi], i) => {
+const cx = x(i).toFixed(1), cy = y(pts[i]).toFixed(1);
+if (!bucketed) {
+const h = shown[lo],
 tip = [h.label, h.map, _stMode(h.mode), h.startMs && _stWhen(h.startMs)].filter(Boolean).join(" · ") + ": " + K(h) + (K(h) === 1 ? " kill, " : " kills, ") +
 D(h) + (D(h) === 1 ? " death" : " deaths") + ", KDR " + _stKdr(K(h), D(h)) + (h.kept ? ". Kept" : "");
-return `<g class="ssb-prog-pt" role="button" tabindex="${i === n - 1 ? 0 : -1}" data-code="${eC(h.code || "")}" data-start="${eC(String(h.startMs || ""))}" data-tooltip="${eC(tip)}" aria-label="${eC("Open match: " + tip)}"><circle class="ssb-prog-hit" cx="${cx}" cy="${cy}" r="${hitR}"/><circle class="ssb-prog-ring" cx="${cx}" cy="${cy}" r="8"/><circle class="ssb-prog-dot" cx="${cx}" cy="${cy}" r="4"/></g>`;
+return `<g class="ssb-prog-pt" role="button" tabindex="${i === n - 1 ? 0 : -1}" data-code="${eC(h.code || "")}" data-start="${eC(String(h.startMs || ""))}" data-tooltip="${eC(tip)}" aria-label="${eC("Open match: " + tip)}"><circle class="ssb-prog-hit" cx="${cx}" cy="${cy}" r="${hitR}"/><circle class="ssb-prog-ring" cx="${cx}" cy="${cy}" r="${ringR}"/><circle class="ssb-prog-dot" cx="${cx}" cy="${cy}" r="${dotR}"/></g>`;
+}
+const cnt = hi - lo, bk = pK[hi] - pK[lo], bd = pD[hi] - pD[lo],
+d0 = day(shown[lo].startMs), d1 = day(shown[hi - 1].startMs),
+span = d0 && d1 && d0 !== d1 ? d0 + " – " + d1 : d0 || d1,
+tip = (cnt === 1 ? "1 match" : cnt + " matches") + (span ? " · " + span : "") + ": " +
+(kdr ? bk + (bk === 1 ? " kill, " : " kills, ") + bd + (bd === 1 ? " death" : " deaths") + ", KDR " + _stKdr(bk, bd)
+: fmt(pts[i]) + " avg kills (" + bk + " kills, " + bd + " deaths, KDR " + _stKdr(bk, bd) + ")");
+return `<g class="ssb-prog-pt ssb-prog-pt-avg" tabindex="${i === n - 1 ? 0 : -1}" data-tooltip="${eC(tip)}" aria-label="${eC(tip)}"><circle class="ssb-prog-hit" cx="${cx}" cy="${cy}" r="${hitR}"/><circle class="ssb-prog-ring" cx="${cx}" cy="${cy}" r="${ringR}"/><circle class="ssb-prog-dot" cx="${cx}" cy="${cy}" r="${dotR}"/></g>`;
 }).join(""),
-svg = !n ? `<div class="ssb-empty">None of these matches has 2 or more kills or 3 or more deaths.</div>` : `<svg class="ssb-prog-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="${eC(what + " in your last " + n + (n === 1 ? " match" : " matches") + ", " + WIN + "-match average now " + fmt(avg[n - 1]))}">${grid}${even}${n > 1 ? `<polyline class="ssb-prog-each" points="${xy(pts)}"/><polyline class="ssb-prog-avg" points="${xy(avg)}"/>` : ""}${dots}<text x="${L}" y="${H - 6}">${eC(day(shown[0].startMs))}</text>${n > 1 ? `<text x="${W - R}" y="${H - 6}" text-anchor="end">${eC(day(shown[n - 1].startMs))}</text>` : ""}</svg>`,
-recent = chart.length >= 12 ? `<span class="ssb-prog-trend">Last 10: ${what === "KDR" ? "KDR " + fmt(val(chart.slice(-10))) : fmt(val(chart.slice(-10))) + " kills a match"} · before them: ${fmt(val(chart.slice(0, -10)))}</span>` : "",
+svg = !n ? `<div class="ssb-empty">None of these matches has 2 or more kills or 3 or more deaths.</div>` : `<svg class="ssb-prog-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="${eC(what + " in " + (shownN < chart.length ? "your last " + shownN : "all " + shownN) + (shownN === 1 ? " match" : " matches") + (bucketed ? ", grouped into " + n + " points" : "") + ", " + WIN + "-match average now " + fmt(avg[n - 1]))}">${grid}${even}${n > 1 ? `<polyline class="ssb-prog-each" points="${xy(pts)}"/><polyline class="ssb-prog-avg" points="${xy(avg)}"/>` : ""}${dots}<text x="${L}" y="${H - 6}">${eC(day(shown[0].startMs))}</text>${n > 1 ? `<text x="${W - R}" y="${H - 6}" text-anchor="end">${eC(day(shown[shownN - 1].startMs))}</text>` : ""}</svg>`,
+prior = chart.length >= 20 ? chart.slice(-20, -10) : chart.slice(0, -10),
+recent = chart.length >= 12 ? `<span class="ssb-prog-trend">Last 10: ${what === "KDR" ? "KDR " + fmt(val(chart.slice(-10))) : fmt(val(chart.slice(-10))) + " kills a match"} · ${chart.length >= 20 ? "prior 10" : "before them"}: ${fmt(val(prior))}</span>` : "",
+rangeBtns = [["50", "50"], ["100", "100"], ["250", "250"], ["all", "All"]].map(([v, lbl]) =>
+`<button type="button" data-prog-range="${v}" aria-pressed="${range === v}">${lbl}</button>`).join(""),
+footNote = bucketed
+? `Dots: ${step}-match averages (${n} pts${kdr ? ", 2+ kills or 3+ deaths" : ""}) · line: average of the last ${WIN}`
+: `Dots: each match${kdr ? " with 2+ kills or 3+ deaths" : ""} (click one to open it)${shownN > 1 ? " · line: average of the last " + WIN : ""}`,
 group = keyOf => {
 const m = new Map();
 for (const h of list) {
@@ -7854,12 +8076,34 @@ m.set(k, g);
 }
 return [...m.values()].sort((a, b) => b.n - a.n || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
 },
-table = (title, col, rows) => `<section class="ssb-team ssb-prog-table"><div class="ssb-team-hdr"><span class="ssb-team-name">${title}</span><span class="ssb-team-info">${rows.length} ${rows.length === 1 ? col.toLowerCase() : col.toLowerCase() + "s"}</span></div><table><colgroup><col><col class="ssb-pc-n"><col class="ssb-pc-k"><col class="ssb-pc-r"></colgroup><thead><tr><th>${col}</th><th scope="col" title="Matches">Games</th><th scope="col" title="Average kills a match">Avg K</th><th scope="col">KDR</th></tr></thead><tbody>${rows.map(g => `<tr><td class="ssb-name" title="${eC(g.k)}">${eC(g.k)}</td><td>${g.n}</td><td>${(g.kills / g.n).toFixed(1)}</td><td>${_stKdr(g.kills, g.deaths)}</td></tr>`).join("")}</tbody></table></section>`;
-return `<div class="ssb-prog"><section class="ssb-team ssb-prog-card"><div class="ssb-team-hdr"><span class="ssb-team-name">${what} by match</span><span class="ssb-team-info">${n < chart.length ? "last " + n + " of " + chart.length + " matches" : n + (n === 1 ? " match" : " matches")}</span><div class="ssb-prog-metric" role="group" aria-label="Show"><button type="button" data-prog-metric="kdr" aria-pressed="${kdr}">KDR</button><button type="button" data-prog-metric="kills" aria-pressed="${!kdr}">Kills</button></div></div>${svg}${n ? `<div class="ssb-prog-foot"><span>Dots: each match${kdr ? " with 2+ kills or 3+ deaths" : ""} (click one to open it)${n > 1 ? " · line: average of the last " + WIN : ""}</span>${recent}</div>` : ""}</section><div class="ssb-cols">${table("By map", "Map", group(h => h.map || "Unknown map"))}${table("By mode", "Mode", group(h => _stMode(h.mode) || "Unknown mode"))}</div></div>`;
+sessions = (() => {
+const GAP = 30 * 60e3, out = [];
+let cur = null, prevEnd = 0;
+for (const h of list) {
+const start = +h.startMs || 0,
+end = Math.max(start, +h.endMs || start);
+if (!cur || (start && prevEnd && start - prevEnd > GAP)) {
+cur = { k: start ? _stWhen(start) : "Unknown date", n: 0, kills: 0, deaths: 0 };
+out.push(cur);
+prevEnd = end;
+} else {
+prevEnd = Math.max(prevEnd, end);
+}
+cur.n++;
+cur.kills += K(h);
+cur.deaths += D(h);
+}
+return out.reverse();
+})(),
+sessRows = sessions.slice(0, 10),
+sessInfo = sessions.length > 10 ? "latest 10 of " + sessions.length + " sessions" : "",
+table = (title, col, rows, info) => `<section class="ssb-team ssb-prog-table"><div class="ssb-team-hdr"><span class="ssb-team-name">${title}</span><span class="ssb-team-info">${info || (rows.length + " " + (rows.length === 1 ? col.toLowerCase() : col.toLowerCase() + "s"))}</span></div><table><colgroup><col><col class="ssb-pc-n"><col class="ssb-pc-k"><col class="ssb-pc-r"></colgroup><thead><tr><th>${col}</th><th scope="col" title="Matches">Games</th><th scope="col" title="Average kills a match">Avg K</th><th scope="col">KDR</th></tr></thead><tbody>${rows.map(g => `<tr><td class="ssb-name" title="${eC(g.k)}">${eC(g.k)}</td><td>${g.n}</td><td>${(g.kills / g.n).toFixed(1)}</td><td>${_stKdr(g.kills, g.deaths)}</td></tr>`).join("")}</tbody></table></section>`;
+return `<div class="ssb-prog"><section class="ssb-team ssb-prog-card"><div class="ssb-team-hdr"><span class="ssb-team-name">${what} by match</span><span class="ssb-team-info">${shownN < chart.length ? "last " + shownN + " of " + chart.length + " matches" : shownN + (shownN === 1 ? " match" : " matches")}</span><div class="ssb-prog-ctrls"><div class="ssb-prog-metric ssb-prog-range" role="group" aria-label="Range">${rangeBtns}</div><div class="ssb-prog-metric" role="group" aria-label="Show"><button type="button" data-prog-metric="kdr" aria-pressed="${kdr}">KDR</button><button type="button" data-prog-metric="kills" aria-pressed="${!kdr}">Kills</button></div></div></div>${svg}${n ? `<div class="ssb-prog-foot"><span>${footNote}</span>${recent}</div>` : ""}</section><div class="ssb-cols">${table("By map", "Map", group(h => h.map || "Unknown map"))}${table("By mode", "Mode", group(h => _stMode(h.mode) || "Unknown mode"))}</div>${table("By session", "Session", sessRows, sessInfo)}</div>`;
 }
 const _stHistKeep = {
 View: ["tp-statsHistView", "", "progress"],
-Metric: ["tp-statsHistMetric", "kdr", "kills"]
+Metric: ["tp-statsHistMetric", "kdr", "kills"],
+Range: ["tp-statsHistRange", "50", "100", "250", "all"]
 };
 function _stHistPref(k, v) {
 const key = _stHistKeep[k][0],
@@ -7885,6 +8129,7 @@ function eHIST(focus, top) {
 let ov = _stOverlay();
 const prog = _stHistPref("View") === "progress";
 _stHistPref("Metric");
+_stHistPref("Range");
 let all = _ssbHist().filter(h => h && typeof h == "object"),
 flt = eb._histFilter || (eb._histFilter = {
 mode: "",
@@ -7974,8 +8219,15 @@ _stHistPref("Metric", b.dataset.progMetric);
 ef("ui_onchange");
 eHIST('[data-prog-metric="' + b.dataset.progMetric + '"]');
 });
+ov.querySelectorAll("[data-prog-range]").forEach(b => b.onclick = () => {
+if (b.getAttribute("aria-pressed") === "true") return;
+_stHistPref("Range", b.dataset.progRange);
+ef("ui_onchange");
+eHIST('[data-prog-range="' + b.dataset.progRange + '"]');
+});
 const pts = [...ov.querySelectorAll(".ssb-prog-pt")],
 openPt = g => {
+if (g.classList.contains("ssb-prog-pt-avg")) return;
 const code = g.getAttribute("data-code") || "", st = g.getAttribute("data-start") || "",
 h = _ssbHist().find(x => x && typeof x == "object" && (x.code || "") === code && String(x.startMs || "") === st);
 if (!h) {
@@ -7988,13 +8240,14 @@ ef("ui_toggletab");
 eHISTDetail(h, "progress");
 };
 pts.forEach((g, i) => {
-g.onclick = () => openPt(g);
+const avgPt = g.classList.contains("ssb-prog-pt-avg");
+if (!avgPt) g.onclick = () => openPt(g);
 g.onfocus = () => pts.forEach(p => p.setAttribute("tabindex", p === g ? "0" : "-1"));
 g.onkeydown = ev => {
 if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
 const j = ev.key === "ArrowRight" ? i + 1 : ev.key === "ArrowLeft" ? i - 1 :
 ev.key === "Home" ? 0 : ev.key === "End" ? pts.length - 1 : null;
-if (ev.key === "Enter" || ev.key === " ") {
+if (!avgPt && (ev.key === "Enter" || ev.key === " ")) {
 ev.preventDefault();
 ev.stopPropagation();
 if (!ev.repeat) openPt(g);
@@ -8237,8 +8490,9 @@ else try { data = JSON.parse(text); }
 catch (err) { throw Error("The JSON file is incomplete or invalid. Choose a Better HUD match-history export."); }
 if (!Array.isArray(data)) throw Error("Choose a Better HUD match-history export (a JSON list or CSV file).");
 if (data.length > 10000) throw Error("Import up to 10,000 matches at a time.");
-const entries = data.map(_stImportClean).filter(Boolean);
-return {entries, invalid: data.length - entries.length};
+const unpacked = _ssbHistUnpack(data);
+const entries = unpacked.map(_stImportClean).filter(Boolean);
+return {entries, invalid: unpacked.length - entries.length};
 }
 function _stImportMerge(entries, history) {
 const out = history.slice(), byCode = new Map();
@@ -10140,7 +10394,7 @@ _ssbHistTrim(fresh, value);
 const previous = localStorage.getItem("tp-statsHistoryLimit");
 try {
 localStorage.setItem("tp-statsHistoryLimit", JSON.stringify(value));
-localStorage.setItem("tp-statsHistory", JSON.stringify(fresh));
+localStorage.setItem("tp-statsHistory", _ssbHistSerialize(fresh));
 } catch (err) {
 try { if (previous === null) localStorage.removeItem("tp-statsHistoryLimit");
 else localStorage.setItem("tp-statsHistoryLimit", previous); } catch (_) {}
@@ -10275,7 +10529,27 @@ if (core) {
 const v = core[5] === "key" ? value : parse(value, null);
 if (core[5] === "key" ? typeof v !== "string" || v.length > 40 : core[5] === "b" ? typeof v !== "boolean" : !Number.isFinite(v)) continue;
 if (key === "tp-statsHistoryLimit") value = JSON.stringify(_ssbCleanHistoryLimit(v));
-} else if (reg && typeof parse(value, null) !== "boolean") continue;
+} else if (key === "tp-chatHistoryCap") {
+const v = parse(value, null);
+if (typeof v !== "number" || ![500, 1000, 2000].includes(v)) continue;
+value = JSON.stringify(v);
+} else if (key === "tp-chatMentionVol") {
+const v = parse(value, null);
+if (typeof v !== "number" || !Number.isFinite(v) || v < 0 || v > 100) continue;
+value = JSON.stringify(Math.round(v));
+} else if (key === "tp-statsHistView" || key === "tp-statsHistMetric" || key === "tp-statsHistRange") {
+const v = parse(value, null),
+ok = key === "tp-statsHistView" ? ["", "progress"] :
+key === "tp-statsHistMetric" ? ["kdr", "kills"] : ["50", "100", "250", "all"];
+if (typeof v !== "string" || !ok.includes(v)) continue;
+value = JSON.stringify(v);
+} else if (reg) {
+const v = parse(value, null);
+if (reg.type === "n") {
+if (typeof v !== "number" || !Number.isFinite(v)) continue;
+value = JSON.stringify(reg.clean ? reg.clean(v) : v);
+} else if (typeof v !== "boolean") continue;
+}
 else if (key.startsWith("ch2-")) {
 const field = key.slice(4);
 if (has(B, field)) {
@@ -10314,13 +10588,13 @@ if (JSON.stringify(merged) !== JSON.stringify(current)) { plan.set("tp-favItems"
 }
 let newHistory = null;
 if (selected("history")) {
-const raw = parse(src["tp-statsHistory"], []), incoming = Array.isArray(raw) ? raw.slice(0, 10000).map(_stImportClean).filter(Boolean) : [],
+const raw = _ssbHistUnpack(parse(src["tp-statsHistory"], [])), incoming = Array.isArray(raw) ? raw.slice(0, 10000).map(_stImportClean).filter(Boolean) : [],
 merged = _stImportMerge(incoming, _ssbHist());
 if (merged.added) {
 newHistory = merged.history;
 const effective = plan.has("tp-statsHistoryLimit") ? _ssbCleanHistoryLimit(parse(plan.get("tp-statsHistoryLimit"), 40)) : _ssbHistoryLimit();
 _ssbHistTrim(newHistory, effective);
-plan.set("tp-statsHistory", JSON.stringify(newHistory));
+plan.set("tp-statsHistory", _ssbHistSerialize(newHistory));
 summary.push(merged.added + " new matches merged; history limit applies");
 }
 for (const key of ["tp-statsRecords", "tp-statsGameNo"]) if (has(src, key) && localStorage.getItem(key) !== src[key]) {
@@ -10340,11 +10614,11 @@ if (!await U.dialog({title: "Load Selected Data", text: summary.join("\n") +
 buttons: [{label: "Cancel", value: false}, ...(removes ? [{label: "Export JSON", run: () => _ssbHistExport(_ssbHist(), "json")}] : []),
 {label: "Load", kind: "red", value: true, primary: true}]})) return false;
 if (newHistory) {
-const raw = parse(src["tp-statsHistory"], []), incoming = Array.isArray(raw) ? raw.slice(0, 10000).map(_stImportClean).filter(Boolean) : [];
+const raw = _ssbHistUnpack(parse(src["tp-statsHistory"], [])), incoming = Array.isArray(raw) ? raw.slice(0, 10000).map(_stImportClean).filter(Boolean) : [];
 newHistory = _stImportMerge(incoming, _ssbHist()).history;
 const effective = plan.has("tp-statsHistoryLimit") ? _ssbCleanHistoryLimit(parse(plan.get("tp-statsHistoryLimit"), 40)) : _ssbHistoryLimit();
 _ssbHistTrim(newHistory, effective);
-plan.set("tp-statsHistory", JSON.stringify(newHistory));
+plan.set("tp-statsHistory", _ssbHistSerialize(newHistory));
 }
 const before = new Map([...plan.keys()].map(k => [k, localStorage.getItem(k)])), written = [];
 try {
@@ -10755,7 +11029,7 @@ let o = {
 "GUI Scale": "Makes the game's HUD, menus, chat and scoreboard smaller or larger. 1 is the normal size and most of the range makes things smaller. The crosshair keeps its size. Applies when you let go of the slider.",
 "Coop Icon Size": "Makes the King of the Coop marker over the coop (its ring, crown and distance) smaller, so it covers less of the players on the coop. 1 is the game's size and 0.25 a quarter of it. Hide Game Stats still hides it completely.",
 "FOV (Black Bars)": "Widens your view by adding black bars at the top and bottom. The HUD and menus keep their normal size unless Resize Everything is on. Only in matches; 1 turns it off.",
-"Reset All Mod Settings": "Restore every MODS setting to its default, including Infinite Chat History, the Match History button and the favorites options. Your crosshairs aren't affected."
+"Reset All Mod Settings": "Restore every MODS setting to its default, including Long Chat History, the Match History button and the favorites options. Your crosshairs aren't affected."
 };
 if (!document.querySelector('style#mod-settings-style[data-ssb-owner="better-hud"]')) {
 let n = document.createElement("style");
@@ -10773,10 +11047,14 @@ n.textContent =
 #mod-settings-section .mod-label { font-family:"Nunito", system-ui, sans-serif !important; font-size: 22px; font-weight:700; color:var(--ssb-blue); line-height:1.2; }
 #mod-settings-section .mod-slider-container { grid-column:1 / -1; display:flex; flex-direction:row; align-items:center; gap:24px; margin:15px 0 30px 0; }
 #mod-settings-section .mod-slider-label { font-family:"Nunito", system-ui, sans-serif !important; font-size: 22px; font-weight:700; color:var(--ssb-blue); min-width:200px; text-align:left; }
+#mod-settings-section .mod-slider-inner-wrap { display:flex; align-items:center; flex:1; gap:8px; }
+#mod-settings-section .mod-slider-limit { font-size:11px; color:var(--ssb-muted, #216a80); font-weight:700; opacity:0.75; min-width:20px; }
+#mod-settings-section .mod-slider-limit:first-child { text-align:right; }
+#mod-settings-section .mod-slider-limit:last-child { text-align:left; }
 #mod-settings-section .mod-slider { -webkit-appearance:none; flex:1; height:10px; border-radius:5px; background:#ffffff !important; border: 1px solid rgba(12,87,111,0.15); outline:none; cursor:pointer; }
 #mod-settings-section .mod-slider::-webkit-slider-thumb { -webkit-appearance:none; width:28px; height:28px; border-radius:50%; background:var(--ssb-yolk) !important; border:4px solid #ffffff !important; box-shadow:0 1px 4px rgba(0,0,0,0.35); cursor:pointer; }
 #mod-settings-section .mod-slider::-moz-range-thumb { width:28px; height:28px; border-radius:50%; background:var(--ssb-yolk) !important; border:4px solid #ffffff !important; box-shadow:0 1px 4px rgba(0,0,0,0.35); cursor:pointer; }
-#mod-settings-section .mod-num-input { width:100px; padding:8px 12px; border:none !important; border-radius:10px; background:#ffffff !important; color:var(--ssb-ink) !important; font-family:"Nunito", system-ui, sans-serif !important; font-size: 18px; font-weight: 700; text-align:center; outline:none; transition:border-color 0.15s,background 0.15s; -moz-appearance:textfield; }
+#mod-settings-section .mod-num-input { width:100px; padding:8px 12px; border:none !important; border-radius:10px; background:var(--ssb-surface,#ffffff) !important; color:var(--ssb-ink) !important; font-family:"Nunito", system-ui, sans-serif !important; font-size: 18px; font-weight: 700; text-align:center; outline:none; transition:border-color 0.15s,background 0.15s; -moz-appearance:textfield; }
 #mod-settings-section .mod-num-input::-webkit-outer-spin-button, #mod-settings-section .mod-num-input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
 #mod-settings-section .mod-num-input:focus { border:none !important; }
 .mod-tab-active .settings-content { display:none !important; }
@@ -10794,14 +11072,14 @@ n.textContent =
 #mod-crosshair-section .ch2-color { width: 54px; height: 44px; border:none !important; border-radius: 10px; padding: 0; cursor: pointer; flex-shrink: 0; background: none; }
 #mod-crosshair-section .ch2-color::-webkit-color-swatch-wrapper { padding: 0; }
 #mod-crosshair-section .ch2-color::-webkit-color-swatch { border: none; border-radius: 10px; }
-#mod-crosshair-section .ch2-hex { width: 80px; padding: 4px 8px; border:none !important; border-radius: 10px; background: #ffffff !important; color: var(--ssb-ink) !important; font-family: "Nunito", system-ui, sans-serif !important; font-size: 14px; font-weight: 700; text-align: center; outline: none; }
+#mod-crosshair-section .ch2-hex { width: 80px; padding: 4px 8px; border:none !important; border-radius: 10px; background: var(--ssb-surface, #ffffff) !important; color: var(--ssb-ink) !important; font-family: "Nunito", system-ui, sans-serif !important; font-size: 14px; font-weight: 700; text-align: center; outline: none; }
 #mod-crosshair-section .ch2-hex:focus { border:none !important; }
 #mod-crosshair-section .ch2-slider-wrap { margin-bottom: 20px; }
 #mod-crosshair-section .ch2-slider-lrow { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 #mod-crosshair-section .ch2-slider { -webkit-appearance: none; width: 100%; height: 6px; border-radius: 5px; background: #ffffff !important; border: 1px solid rgba(12,87,111,0.15); outline: none; cursor: pointer; }
 #mod-crosshair-section .ch2-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 21px !important; height: 21px !important; border-radius: 50%; background: var(--ssb-yolk) !important; border: 4.5px solid #ffffff !important; box-shadow: 0 1px 4px rgba(0,0,0,0.3); cursor: pointer; }
 #mod-crosshair-section .ch2-slider::-moz-range-thumb { width: 21px !important; height: 21px !important; border-radius: 50%; background: var(--ssb-yolk) !important; border: 4.5px solid #ffffff !important; box-shadow: 0 1px 4px rgba(0,0,0,0.3); cursor: pointer; }
-#mod-crosshair-section .ch2-num { width: 60px; padding: 4px 8px; border:none !important; border-radius: 10px; background: #ffffff !important; color: var(--ssb-ink) !important; font-family: "Nunito", system-ui, sans-serif !important; font-size: 14px; font-weight: 700; text-align: center; outline: none; -moz-appearance: textfield; }
+#mod-crosshair-section .ch2-num { width: 60px; padding: 4px 8px; border:none !important; border-radius: 10px; background: var(--ssb-surface, #ffffff) !important; color: var(--ssb-ink) !important; font-family: "Nunito", system-ui, sans-serif !important; font-size: 14px; font-weight: 700; text-align: center; outline: none; -moz-appearance: textfield; }
 #mod-crosshair-section .ch2-num::-webkit-outer-spin-button, #mod-crosshair-section .ch2-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 #mod-crosshair-section .ch2-num:focus { border:none !important; }
 #mod-crosshair-section .ch2-check-label { display: flex; align-items: center; gap: 20px; cursor: pointer; user-select: none; margin-bottom: 10px; }
@@ -10887,8 +11165,8 @@ wider-than-tall screens; all five tabs share the strip equally and may shrink be
 #mod-top-bar { display:flex; flex:none; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0; padding:10px 10px 8px; box-sizing:border-box; }
 #mod-top-bar:has(+ #mod-settings-section[style*="display: none"]), #mod-top-bar:not(:has(+ #mod-settings-section)) { display:none !important; }
 #mod-top-bar .mod-search-wrap { position:relative; flex:1 1 200px; min-width:170px; }
-#mod-top-bar .mod-search { display:block; width:100%; height:38px; box-sizing:border-box; margin:0; padding:0 34px 0 36px; border:3px solid var(--ssb-blue) !important; border-radius:8px; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E7697' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") no-repeat 11px 50% / 16px 16px !important; color:var(--ssb-ink) !important; font-family:"Nunito",system-ui,sans-serif !important; font-size:16px; font-weight:700; text-align:left; outline:none; }
-#mod-top-bar .mod-search::placeholder { color:#5d98a8; }
+#mod-top-bar .mod-search { display:block; width:100%; height:38px; box-sizing:border-box; margin:0; padding:0 34px 0 36px; border:3px solid var(--ssb-blue) !important; border-radius:8px; background:var(--ssb-surface,#fff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E7697' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") no-repeat 11px 50% / 16px 16px !important; color:var(--ssb-ink) !important; font-family:"Nunito",system-ui,sans-serif !important; font-size:16px; font-weight:700; text-align:left; outline:none; }
+#mod-top-bar .mod-search::placeholder { color:var(--ssb-muted,#5d98a8); }
 #mod-top-bar .mod-search:focus, #mod-top-bar .mod-search:focus-visible { outline:none !important; } /* the shared keyboard focus ring (--ssb-focus) is left off the search box, which is focused on opening */
 #mod-top-bar .mod-search-clear { position:absolute; right:7px; top:50%; transform:translateY(-50%); width:22px; height:22px; margin:0; padding:0; border:none; border-radius:50%; background:var(--ssb-blue); color:#fff; font-family:"Nunito",system-ui,sans-serif; font-size:16px; font-weight:900; line-height:22px; text-align:center; cursor:pointer; visibility:hidden; }
 #mod-top-bar .mod-search-clear:hover { background:var(--ssb-blue-hi); }
@@ -11336,7 +11614,7 @@ border:0 !important; border-radius:50%; background:#fff; box-shadow:0 2px 5px rg
 #popupInnards > #mod-crosshair-section .ch2-slider-wrap { display:grid; grid-template-columns:110px 28px minmax(0, 1fr) 28px auto; column-gap:8px; align-items:center; }
 #popupInnards > #mod-crosshair-section .ch2-slider-lrow { display:contents !important; }
 #popupInnards > #mod-crosshair-section .ch2-slider-wrap .ch2-label { grid-area:1 / 1; min-width:0; }
-#popupInnards > #mod-crosshair-section .ch2-slider-wrap::before, #popupInnards > #mod-crosshair-section .ch2-slider-wrap::after { font-size:11px; font-weight:700; line-height:1; color:#216a80; opacity:0.75; white-space:nowrap; }
+#popupInnards > #mod-crosshair-section .ch2-slider-wrap::before, #popupInnards > #mod-crosshair-section .ch2-slider-wrap::after { font-size:11px; font-weight:700; line-height:1; color:var(--ssb-muted, #216a80); opacity:0.75; white-space:nowrap; }
 #popupInnards > #mod-crosshair-section .ch2-slider-wrap::before { content:attr(data-min); grid-area:1 / 2; text-align:right; }
 #popupInnards > #mod-crosshair-section .ch2-slider-wrap::after { content:attr(data-max); grid-area:1 / 4; text-align:left; }
 #popupInnards > #mod-crosshair-section .ch2-slider { appearance:none; grid-area:1 / 3; width:100% !important; height:21px !important; margin:0; padding:0 !important; border:0 !important; border-radius:0 !important; background:transparent !important; }
@@ -11488,7 +11766,7 @@ background:var(--pm-glass) !important; box-shadow:inset 0 1px 0 rgba(255,255,255
 #mod-settings-section .mod-seg-btn[aria-pressed="true"] { border-color:var(--pm-orange-edge, #cf700c); background:var(--pm-orange, #ff961d); color:#fff; text-shadow:0 1px 0 rgba(0,0,0,0.22); box-shadow:inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -2px 0 rgba(0,0,0,0.12), 0 4px 10px rgba(247,147,30,0.3); }
 /* One native selector surface, like Crosshair Profiles; the value itself opens the menu. */
 #mod-settings-section .mod-style-row > .mod-slider-label { flex:1 1 auto; min-width:0; }
-#mod-settings-section .mod-style-select { appearance:auto; flex:0 1 220px; width:220px; max-width:60%; min-width:0; height:42px; box-sizing:border-box; margin:0; padding:0 12px; border:0; border-radius:12px; background:linear-gradient(180deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.52) 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(14,118,151,0.14), 0 1px 2px rgba(8,62,84,0.12), 0 8px 18px rgba(8,62,84,0.16); color:var(--ssb-ink); font-family:"Nunito",system-ui,sans-serif; font-size:14px; font-weight:800; text-transform:none; text-shadow:none; cursor:pointer; outline:none; text-overflow:ellipsis; white-space:nowrap; overflow:hidden; }
+#mod-settings-section .mod-style-select { appearance:auto; flex:0 1 220px; width:220px; max-width:60%; min-width:0; height:42px; box-sizing:border-box; margin:0; padding:0 12px; border:0; border-radius:12px; background:var(--ssb-select-bg,linear-gradient(180deg,var(--ssb-surface-soft,rgba(255,255,255,0.78)) 0%,var(--ssb-surface-tint,rgba(255,255,255,0.52)) 100%)); box-shadow:inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(14,118,151,0.14), 0 1px 2px rgba(8,62,84,0.12), 0 8px 18px rgba(8,62,84,0.16); color:var(--ssb-ink); font-family:"Nunito",system-ui,sans-serif; font-size:14px; font-weight:800; text-transform:none; text-shadow:none; cursor:pointer; outline:none; text-overflow:ellipsis; white-space:nowrap; overflow:hidden; }
 #mod-settings-section .mod-style-select:focus-visible { outline:none !important; filter:brightness(1.05); }
 /* Changed page: a "Reset" text link on each card there, styled like Clear. The word is CSS, so search doesn't read it. */
 #mod-settings-section .mod-reset-one { display:none; flex:none; margin:0; padding:2px 4px; border:none; background:none; color:var(--ssb-muted); font-family:"Nunito", system-ui, sans-serif; font-size:14px; font-weight:800; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
@@ -11510,7 +11788,7 @@ cursor: default;
 
 #ssb-dialog-panel .ssb-restore-picker { max-height:52vh; overflow:auto; text-align:left; font-size:15px; }
 #ssb-dialog-panel .ssb-restore-note { margin:0 0 10px; font-size:13px; line-height:1.4; color:#fff; }
-#ssb-dialog-panel .ssb-restore-group { padding:10px 12px; margin:7px 0; border-radius:9px; background:rgba(255,255,255,.9); color:var(--ssb-ink); }
+#ssb-dialog-panel .ssb-restore-group { padding:10px 12px; margin:7px 0; border-radius:9px; background:var(--ssb-surface-soft,rgba(255,255,255,.9)); color:var(--ssb-ink); }
 #ssb-dialog-panel .ssb-restore-choice { display:flex; align-items:center; gap:10px; min-height:28px; font-weight:800; cursor:pointer; overflow-wrap:anywhere; }
 /* The game's tick box, as in Match History: white, rounded, a thick blue tick. These sit on white cards,
 so a soft blue edge keeps an empty box visible. Profiles are greyed out while Crosshair Profiles is unticked. */
@@ -11522,7 +11800,7 @@ so a soft blue edge keeps an empty box visible. Profiles are greyed out while Cr
 #ssb-dialog-panel .ssb-restore-profiles { margin:6px 0 0 12px; }
 #ssb-dialog-panel .ssb-restore-profile { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:5px 0; }
 #ssb-dialog-panel .ssb-restore-profile label { flex:1; min-width:120px; font-size:14px; }
-#ssb-dialog-panel .ssb-restore-profile select { max-width:130px; margin:0; padding:4px 7px; border:1px solid var(--ssb-blue); border-radius:6px; background:#fff; color:var(--ssb-ink); font-family:inherit; font-size:14px; }
+#ssb-dialog-panel .ssb-restore-profile select { max-width:130px; margin:0; padding:4px 7px; border:1px solid var(--ssb-blue); border-radius:6px; background:var(--ssb-surface,#fff); color:var(--ssb-ink); font-family:inherit; font-size:14px; }
 #ssb-dialog-panel .ssb-restore-profile select[hidden] { display:none; }
 #mod-settings-section .ssb-storage-card { grid-column:1 / -1; padding:14px 16px; border:1px solid var(--ssb-card-edge); border-radius:12px; background:var(--ssb-card); color:var(--ssb-ink); font-family:Nunito,sans-serif; }
 #mod-settings-section .ssb-storage-card b { font-size:16px; }
@@ -12166,89 +12444,94 @@ s(C, "Hide Scope Lines", d.gameplay,
 "hideScopeLines", "tp-hideScopeLines", () => {
 if (window.__ssbApplyScopeLines) window.__ssbApplyScopeLines();
 });
-let _guC = document.createElement("div");
-_guC.className = "mod-slider-container";
-_guC.setAttribute("data-setting", "tp-guiScale");
-_guC
-.setAttribute("data-keywords", kw["GUI Scale"]);
-let _guL = document.createElement("div");
-_guL.className = "mod-slider-label";
-_guL.textContent = "GUI Scale";
-let _guTt = o["GUI Scale"];
-if (_guTt) {
-_guL.setAttribute("data-tooltip", _guTt);
-_guL.style.cursor = "default";
+function _modSlider(cfg) {
+const row = document.createElement("div"),
+label = document.createElement("div"),
+wrap = document.createElement("div"),
+mn = document.createElement("span"),
+range = document.createElement("input"),
+mx = document.createElement("span"),
+box = document.createElement("input");
+row.className = "mod-slider-container";
+row.setAttribute("data-setting", cfg.key);
+if (cfg.keywords) row.setAttribute("data-keywords", cfg.keywords);
+label.className = "mod-slider-label";
+label.textContent = cfg.name;
+const tt = cfg.tooltip != null ? cfg.tooltip : o[cfg.name];
+if (tt) {
+label.setAttribute("data-tooltip", tt);
+label.style.cursor = "default";
 }
-let _guIW = document.createElement("div");
-_guIW.className = "mod-slider-inner-wrap";
-_guIW.style.cssText =
-"display: flex; align-items: center; flex: 1; gap: 8px;";
-let _guMn = document.createElement("span");
-_guMn.className = "mod-slider-limit";
-_guMn.style.cssText =
-"font-size: 11px; color: #216a80; font-weight: 700; opacity: 0.75; min-width: 20px; text-align: right;";
-_guMn.textContent = "0.4";
-let _guR = document.createElement("input");
-Object.assign(_guR, {
+wrap.className = "mod-slider-inner-wrap";
+mn.className = "mod-slider-limit";
+mn.textContent = cfg.minLabel != null ? String(cfg.minLabel) : String(cfg.min);
+mx.className = "mod-slider-limit";
+mx.textContent = cfg.maxLabel != null ? String(cfg.maxLabel) : String(cfg.max);
+Object.assign(range, {
 type: "range",
 className: "mod-slider",
-min: "0.4",
-max: "1.2",
-step: "0.05",
-value: window.__ssbGuiScale()
+min: String(cfg.min),
+max: String(cfg.max),
+step: String(cfg.step)
 });
-let _guMx = document.createElement("span");
-_guMx.className = "mod-slider-limit";
-_guMx.style.cssText =
-"font-size: 11px; color: #216a80; font-weight: 700; opacity: 0.75; min-width: 20px; text-align: left;";
-_guMx.textContent = "1.2";
-_guIW.appendChild(_guMn);
-_guIW.appendChild(_guR);
-_guIW
-.appendChild(_guMx);
-let _guN = document.createElement(
-"input"
-);
-function _guApply(v) {
-v = Math.max(.4, Math.min(1.2, Math.round(20 * v) / 20));
-_guR.value = v;
-_guN.value = v;
-d
-.ui.guiScale = v;
-localStorage.setItem("tp-guiScale", JSON.stringify(v));
-document
-.dispatchEvent(new Event("ssb:settings-change"));
-ef("ui_onchange");
-}
-Object.assign(_guN, {
+if (cfg.value != null) range.value = String(cfg.value);
+range.setAttribute("aria-label", cfg.name);
+Object.assign(box, {
 type: "number",
 className: "mod-num-input",
+min: String(cfg.numMin != null ? cfg.numMin : cfg.min),
+max: String(cfg.numMax != null ? cfg.numMax : cfg.max),
+step: String(cfg.numStep != null ? cfg.numStep : cfg.step)
+});
+if (cfg.placeholder != null) box.placeholder = cfg.placeholder;
+if (cfg.value != null) box.value = String(cfg.value);
+box.setAttribute("aria-label", cfg.boxAriaLabel || (cfg.name + " value"));
+wrap.append(mn, range, mx);
+row.append(label, wrap, box);
+for (const ev of ["keydown", "keyup"]) range.addEventListener(ev, e => {
+if (/^(Arrow|Home$|End$|PageUp$|PageDown$)/.test(e.key)) e.stopPropagation();
+});
+if (cfg.apply) {
+const run = v => cfg.apply(v, range, box);
+range.addEventListener("input", () => {
+box.value = range.value;
+});
+range.addEventListener("change", () => run(parseFloat(range.value)));
+const typed = () => {
+const v = parseFloat(box.value);
+if (isNaN(v)) {
+if (cfg.fallback) box.value = String(cfg.fallback());
+} else run(v);
+};
+box.addEventListener("change", typed);
+box.addEventListener("keydown", e => {
+if (e.key === "Enter") {
+typed();
+box.blur();
+}
+});
+row.__ssbSet = run;
+}
+return { row, label, wrap, range, box };
+}
+C.appendChild(_modSlider({
+name: "GUI Scale",
+key: "tp-guiScale",
+keywords: kw["GUI Scale"],
 min: "0.4",
 max: "1.2",
 step: "0.05",
-value: window.__ssbGuiScale()
-});
-_guR.addEventListener("input", () => {
-_guN.value = _guR.value
-});
-_guR.addEventListener("change", () => _guApply(parseFloat(_guR.value)));
-let _guNc = () => {
-let e = parseFloat(_guN.value);
-if (!isNaN(e)) _guApply(e);
-};
-_guN.addEventListener("change", _guNc);
-_guN.addEventListener("keydown", e => {
-if (e.key === "Enter") {
-_guNc();
-_guN.blur();
+value: window.__ssbGuiScale(),
+apply(v, range, box) {
+v = Math.max(.4, Math.min(1.2, Math.round(20 * v) / 20));
+range.value = v;
+box.value = v;
+d.ui.guiScale = v;
+localStorage.setItem("tp-guiScale", JSON.stringify(v));
+document.dispatchEvent(new Event("ssb:settings-change"));
+ef("ui_onchange");
 }
-});
-_guC.__ssbSet = _guApply;
-_guC.appendChild(_guL);
-_guC.appendChild(_guIW);
-_guC.appendChild(
-_guN);
-C.appendChild(_guC);
+}).row);
 C.appendChild(_coopSizeRow());
 C.appendChild(hk("Hide HUD Key", d.ui.hideHudKey, function(e) {
 d.ui.hideHudKey = e || "";
@@ -12257,34 +12540,16 @@ document.dispatchEvent(new Event("ssb:settings-change"));
 }, "tp-hideHudKey", () => d.ui.hideHudKey, v => _keyClash(v, "", d.stats.hotkey, "Stats Hotkey") ||
 _keyClash(v, "", d.gameplay.tabOutKey, "Tab Out Key")));
 function _coopSizeRow() {
-const row = document.createElement("div"), label = document.createElement("div"),
-wrap = document.createElement("div"), range = document.createElement("input"),
-box = document.createElement("input"), name = "Coop Icon Size",
-lim = (t, side) => {
-const x = document.createElement("span");
-x.className = "mod-slider-limit";
-x.style.cssText = "font-size: 11px; color: #216a80; font-weight: 700; opacity: 0.75; min-width: 20px; text-align: " + side + ";";
-x.textContent = t;
-return x;
-};
-row.className = "mod-slider-container";
-row.setAttribute("data-setting", "tp-coopIconSize");
-row.setAttribute("data-keywords", kw[name]);
-label.className = "mod-slider-label";
-label.textContent = name;
-if (o[name]) {
-label.setAttribute("data-tooltip", o[name]);
-label.style.cursor = "default";
-}
-wrap.className = "mod-slider-inner-wrap";
-wrap.style.cssText = "display: flex; align-items: center; flex: 1; gap: 8px;";
-const cur = window.__ssbCoopIconSize();
-Object.assign(range, { type: "range", className: "mod-slider", min: "0.25", max: "1", step: "0.05", value: cur });
-range.setAttribute("aria-label", name);
-Object.assign(box, { type: "number", className: "mod-num-input", min: "0.25", max: "1", step: "0.05", value: cur });
-box.setAttribute("aria-label", name + " value");
-wrap.append(lim("0.25", "right"), range, lim("1", "left"));
-const apply = v => {
+return _modSlider({
+name: "Coop Icon Size",
+key: "tp-coopIconSize",
+keywords: kw["Coop Icon Size"],
+min: "0.25",
+max: "1",
+step: "0.05",
+value: window.__ssbCoopIconSize(),
+fallback: () => window.__ssbCoopIconSize(),
+apply(v, range, box) {
 d.ui.coopIconSize = v;
 v = window.__ssbCoopIconSize();
 d.ui.coopIconSize = v;
@@ -12294,29 +12559,8 @@ localStorage.setItem("tp-coopIconSize", JSON.stringify(v));
 ei();
 document.dispatchEvent(new Event("ssb:settings-change"));
 ef("ui_onchange");
-};
-range.addEventListener("input", () => {
-box.value = range.value;
-});
-range.addEventListener("change", () => apply(parseFloat(range.value)));
-const typed = () => {
-const v = parseFloat(box.value);
-if (isNaN(v)) box.value = window.__ssbCoopIconSize();
-else apply(v);
-};
-box.addEventListener("change", typed);
-box.addEventListener("keydown", e => {
-if (e.key === "Enter") {
-typed();
-box.blur();
 }
-});
-for (const ev of ["keydown", "keyup"]) range.addEventListener(ev, e => {
-if (/^(Arrow|Home$|End$|PageUp$|PageDown$)/.test(e.key)) e.stopPropagation();
-});
-row.__ssbSet = v => apply(v);
-row.append(label, wrap, box);
-return row;
+}).row;
 }
 let Ch = a("Chat", "chat");
 s(Ch, "Hide Chat", d.ui, "hideChat", "tp-hideChat", ei);
@@ -12380,47 +12624,20 @@ _ucReset();
 if (d.hideFPS.uncap) _installUncap();
 });
 let _ucSub = [s(T, "Controlled Uncap", d.hideFPS, "uncapCtl", "tp-uncapControlled", _ucReset)];
-let _tgC = document.createElement("div");
-_tgC.className = "mod-slider-container";
-_tgC.setAttribute("data-setting", "tp-uncapTarget");
-_tgC.setAttribute("data-keywords", kw["Target FPS"]);
-let _tgL = document.createElement("div");
-_tgL.className = "mod-slider-label";
-_tgL.textContent = "Target FPS";
-_tgL.setAttribute("data-tooltip", o["Target FPS"]);
-_tgL.style.cursor = "default";
-let _tgIW = document.createElement("div");
-_tgIW.className = "mod-slider-inner-wrap";
-_tgIW.style.cssText = "display: flex; align-items: center; flex: 1; gap: 8px;";
-let _tgR = document.createElement("input");
-Object.assign(_tgR, {
-type: "range",
-className: "mod-slider",
+let { row: _tgC, range: _tgR, box: _tgN } = _modSlider({
+name: "Target FPS",
+key: "tp-uncapTarget",
+keywords: kw["Target FPS"],
 min: "29",
 max: "1000",
-step: "1"
-});
-_tgR.setAttribute("aria-label", "Target FPS");
-["Off", "1000"].forEach(x => {
-let l = document.createElement("span");
-l.className = "mod-slider-limit";
-l.style.cssText =
-"font-size: 11px; color: #216a80; font-weight: 700; opacity: 0.75; min-width: 20px; text-align: " +
-(x === "Off" ? "right" : "left") + ";";
-l.textContent = x;
-if (x === "Off") _tgIW.append(l, _tgR);
-else _tgIW.appendChild(l);
-});
-let _tgN = document.createElement("input");
-Object.assign(_tgN, {
-type: "number",
-className: "mod-num-input",
-min: "30",
-max: "1000",
+minLabel: "Off",
+maxLabel: "1000",
 step: "1",
-placeholder: "Off"
+numMin: "30",
+numMax: "1000",
+placeholder: "Off",
+boxAriaLabel: "Target FPS, 30 to 1000, empty for Off"
 });
-_tgN.setAttribute("aria-label", "Target FPS, 30 to 1000, empty for Off");
 let _tgPaint = () => {
 let v = d.hideFPS.uncapTarget;
 _tgR.value = String(v || 29);
@@ -12448,14 +12665,10 @@ if (!(_tgN.validity && _tgN.validity.badInput) && Number.isFinite(n) && _ucClean
 _tgSet(n);
 ef("ui_onchange");
 } else _tgPaint();
-},
-_tgKeys = e => {
-if (/^(Arrow|Home$|End$|PageUp$|PageDown$)/.test(e.key)) e.stopPropagation();
 };
 _tgPaint();
 _tgR.addEventListener("input", () => _tgSet(+_tgR.value === 29 ? 0 : +_tgR.value));
 _tgR.addEventListener("change", () => ef("ui_onchange"));
-["keydown", "keyup"].forEach(t => _tgR.addEventListener(t, _tgKeys));
 _tgN.addEventListener("change", _tgCommit);
 _tgN.addEventListener("keydown", e => {
 if (e.key !== "Escape") e.stopPropagation();
@@ -12473,7 +12686,6 @@ _tgC.__ssbSet = v => {
 _tgSet(v);
 ef("ui_onchange");
 };
-_tgC.append(_tgL, _tgIW, _tgN);
 T.appendChild(_tgC);
 _ucSub.push(_tgC);
 let _ucGear = document.createElement("button");
@@ -12515,86 +12727,24 @@ return d.hideFPS.sessionFrom;
 }, "tp-sessionTimeFrom"));
 s(T,
 "Hide Box Background", d.hideFPS, "hideBox", "tp-hideBox", eo);
-let _rsC = document.createElement("div");
-_rsC.className = "mod-slider-container";
-_rsC.setAttribute("data-setting", "tp-renderScale");
-_rsC.setAttribute("data-keywords", kw["Render Scale"]);
-let _rsL = document.createElement("div");
-_rsL.className = "mod-slider-label";
-_rsL.textContent = "Render Scale";
-let _rsTt = o["Render Scale"];
-if (_rsTt) {
-_rsL.setAttribute("data-tooltip", _rsTt);
-_rsL.style.cursor = "default";
-}
-let _rsIW = document.createElement("div");
-_rsIW.className = "mod-slider-inner-wrap";
-_rsIW.style.cssText =
-"display: flex; align-items: center; flex: 1; gap: 8px;";
-let _rsMn = document.createElement("span");
-_rsMn.className = "mod-slider-limit";
-_rsMn.style.cssText =
-"font-size: 11px; color: #216a80; font-weight: 700; opacity: 0.75; min-width: 20px; text-align: right;";
-_rsMn.textContent = "0.25";
-let _rsR = document.createElement("input");
-Object.assign(_rsR, {
-type: "range",
-className: "mod-slider",
+T.appendChild(_modSlider({
+name: "Render Scale",
+key: "tp-renderScale",
+keywords: kw["Render Scale"],
 min: "0.25",
 max: "4",
 step: "0.05",
-value: window.__ssbRenderScale()
-});
-let _rsMx = document.createElement("span");
-_rsMx.className = "mod-slider-limit";
-_rsMx.style.cssText =
-"font-size: 11px; color: #216a80; font-weight: 700; opacity: 0.75; min-width: 20px; text-align: left;";
-_rsMx.textContent = "4";
-_rsIW.appendChild(_rsMn);
-_rsIW.appendChild(_rsR);
-_rsIW
-.appendChild(_rsMx);
-let _rsN = document.createElement("input");
-function _rsApply(v) {
+value: window.__ssbRenderScale(),
+apply(v, range, box) {
 v = Math.max(.25, Math.min(4, Math.round(100 * v) / 100));
-_rsR.value = v;
-_rsN.value = v;
-d.perf
-.renderScale = v;
+range.value = v;
+box.value = v;
+d.perf.renderScale = v;
 localStorage.setItem("tp-renderScale", JSON.stringify(v));
-document
-.dispatchEvent(new Event("ssb:settings-change"));
+document.dispatchEvent(new Event("ssb:settings-change"));
 ef("ui_onchange");
 }
-Object.assign(_rsN, {
-type: "number",
-className: "mod-num-input",
-min: "0.25",
-max: "4",
-step: "0.05",
-value: window.__ssbRenderScale()
-});
-_rsR.addEventListener("input", () => {
-_rsN.value = _rsR.value
-});
-_rsR.addEventListener("change", () => _rsApply(parseFloat(_rsR.value)));
-let _rsNc = () => {
-let e = parseFloat(_rsN.value);
-if (!isNaN(e)) _rsApply(e);
-};
-_rsN.addEventListener("change", _rsNc);
-_rsN.addEventListener("keydown", e => {
-if (e.key === "Enter") {
-_rsNc();
-_rsN.blur();
-}
-});
-_rsC.__ssbSet = _rsApply;
-_rsC.appendChild(_rsL);
-_rsC.appendChild(_rsIW);
-_rsC.appendChild(
-_rsN);
-T.appendChild(_rsC);
+}).row);
 if (window.__ssbFpsCheck) T.appendChild(window.__ssbFpsCheck.row());
 let P = a("Menus", "menus");
 s(P, "Server Picker", d.ui, "showServerList", "tp-showServerList", () => {
@@ -12684,86 +12834,25 @@ localStorage.setItem("tp-tabOutKey", d.gameplay
 document.dispatchEvent(new Event("ssb:settings-change"));
 }, "tp-tabOutKey", () => d.gameplay.tabOutKey, v => _keyClash(v, "Tab", d.stats.hotkey,
 "Stats Hotkey") || _keyClash(v, "Tab", d.ui.hideHudKey, "Hide HUD Key")));
-let _fovC = document.createElement("div");
-_fovC.className = "mod-slider-container";
-_fovC.setAttribute("data-setting", "tp-fovStretch");
-_fovC.setAttribute("data-keywords", kw["FOV (Black Bars)"]);
-let _fovL = document.createElement("div");
-_fovL.className = "mod-slider-label";
-_fovL.textContent = "FOV (Black Bars)";
-let _fovTt = o["FOV (Black Bars)"];
-if (_fovTt) {
-_fovL.setAttribute("data-tooltip", _fovTt);
-_fovL.style.cursor = "default";
-}
-let _fovIW = document.createElement("div");
-_fovIW.className = "mod-slider-inner-wrap";
-_fovIW.style.cssText =
-"display: flex; align-items: center; flex: 1; gap: 8px;";
-let _fovMn = document.createElement("span");
-_fovMn.className = "mod-slider-limit";
-_fovMn.style.cssText =
-"font-size: 11px; color: #216a80; font-weight: 700; opacity: 0.75; min-width: 20px; text-align: right;";
-_fovMn.textContent = "1";
-let _fovR = document.createElement("input");
-Object.assign(_fovR, {
-type: "range",
-className: "mod-slider",
+L.appendChild(_modSlider({
+name: "FOV (Black Bars)",
+key: "tp-fovStretch",
+keywords: kw["FOV (Black Bars)"],
 min: "1",
 max: "1.8",
 step: "0.05",
-value: d.gameplay.fovStretch
-});
-let _fovMx = document.createElement("span");
-_fovMx.className = "mod-slider-limit";
-_fovMx.style.cssText =
-"font-size: 11px; color: #216a80; font-weight: 700; opacity: 0.75; min-width: 20px; text-align: left;";
-_fovMx.textContent = "1.8";
-_fovIW.appendChild(_fovMn);
-_fovIW.appendChild(_fovR);
-_fovIW
-.appendChild(_fovMx);
-let _fovN = document.createElement("input");
-function _fovApply(v) {
+value: d.gameplay.fovStretch,
+apply(v, range, box) {
 v = Math.max(1, Math.min(1.8, Math.round(20 * v) / 20));
-_fovR.value = v;
-_fovN.value = v;
-d
-.gameplay.fovStretch = v;
+range.value = v;
+box.value = v;
+d.gameplay.fovStretch = v;
 localStorage.setItem("tp-fovStretch", JSON.stringify(v));
 document.dispatchEvent(new Event("ssb:settings-change"));
 ef("ui_onchange");
 applyFovStretch();
 }
-Object.assign(_fovN, {
-type: "number",
-className: "mod-num-input",
-min: "1",
-max: "1.8",
-step: "0.05",
-value: d.gameplay.fovStretch
-});
-_fovR.addEventListener("input", () => {
-_fovN.value = _fovR.value
-});
-_fovR.addEventListener("change", () => _fovApply(parseFloat(_fovR.value)));
-let _fovNc = () => {
-let e = parseFloat(_fovN.value);
-if (!isNaN(e)) _fovApply(e);
-};
-_fovN.addEventListener("change", _fovNc);
-_fovN.addEventListener("keydown", e => {
-if (e.key === "Enter") {
-_fovNc();
-_fovN.blur();
-}
-});
-_fovC.__ssbSet = _fovApply;
-_fovC.appendChild(_fovL);
-_fovC.appendChild(_fovIW);
-_fovC
-.appendChild(_fovN);
-L.appendChild(_fovC);
+}).row);
 let et = a("Manage", "manage");
 let _om = a("Other Mods",
 "others"
@@ -12944,7 +13033,7 @@ _chgIs = id => {
 let it = _chgItem(id);
 if (it) {
 try {
-return !!it.get() !== !!it.def
+return window.__ssbSettings.isDiff(it)
 } catch (x) {
 return false
 }
@@ -12959,6 +13048,9 @@ rows = _chgRows(id);
 if (it && cb) {
 cb.checked = !!it.get();
 if (cb.checked !== !!it.def) cb.click();
+} else if (it) {
+ef("ui_onchange");
+it.set(window.__ssbSettings.norm(it, it.def));
 } else if (cb && rows.length) {
 let df = !!rows[0][4];
 cb.checked = df ? rows.every(r => !!d[r[0]][r[1]]) : rows.some(r => !!d[r[0]][r[1]]);
@@ -13180,9 +13272,9 @@ window.__ssbErr("codes.preview", e)
 }
 window.__ssbSettings.items.forEach(s => {
 if (!s.code) return;
-const v = Object.prototype.hasOwnProperty.call(vals, s.code) ? vals[s.code] ===
-"1" : !!s.def;
-if (!!s.get() !== v) names.add(s.label);
+const S = window.__ssbSettings;
+const v = S.parseItem(s, vals);
+if (S.norm(s, s.get()) !== v) names.add(s.label);
 });
 return {
 names: [...names],
@@ -13494,9 +13586,9 @@ if (cur[sec]) cur[sec][prop] = p.core[k];
 });
 S.items.forEach(s => {
 if (!s.code) return;
-let v = p.all ? !!s.def : Object.prototype.hasOwnProperty.call(p.reg, s.key) ? !!p.reg[s.key] :
-!!s.get();
-if (v !== !!s.def) reg += s.code + (v ? "1" : "0");
+let v = p.all ? S.norm(s, s.def) : Object.prototype.hasOwnProperty.call(p.reg, s.key) ?
+S.norm(s, p.reg[s.key]) : S.norm(s, s.get());
+reg += S.packItem(s, v);
 });
 return packModSettings(cur, reg);
 }
@@ -13754,13 +13846,13 @@ type: "success"
 });
 _rebuild();
 });
-let _ssbOwnTp = new Set(("advancedSettings audioOptimized autoFullscreen autoPickBest autoPickHeld autoShow boxOpacity chatCountdown chatCrosshair chatJoin chatLinks chatMentionAtOnly chatMentionHighlightMe chatMentionHighlightOthers chatMentionPing chatMentionTitle chatMentionVol chatMentions chatNoDup chatTimes cleanLeave coopIconSize earlyRespawnGuard earlySpectate effects60FPS enabled explosionColor favFirst favItems favOnly fixChickenWinner fovResizeAll fovStretch gameFixes guiScale hide hideAmmo hideBestStreak hideBox hideChallenges hideChat hideChickenWinner hideEggCount hideFPS hideGameStats hideGrenade hideHP hideHudKey hideKillFeed hideNametags hidePing hidePlayerList hideScopeLines hotkey infiniteChat instantChickenWinner inventoryCount legacySkins legacySounds max min miniEggSize miniEggs mode noAA noBulletProjectiles noBulletSplats noChatCooldown noExplosionFire noParticles noPostProcess noShadows noShellBurst noSplats noToasts noYolk perfPriority personalRecords pinned preconnect presets quickQuit random renderScale schema sessionTimeFrom showChangedTab showFavIcon showMatchHistory showMs showServerList showSessionTime showVolumeSlider smartDetail smokeLogo smokeLogoImg spectateFix statsAutoShow statsDebug statsEnabled statsHighlightMe statsGameNo statsHistMetric statsHistView statsHistory statsHistoryLimit statsHotkey statsKillBars statsKotc statsKotcEnd statsLifetime statsPinned statsRecords statsSession statsStyle statsTimeMode statsShowFps statsShowGuns statsUnlimited tabOutKey ultraPerf uncap uncapControlled uncapFPS uncapTarget"
+let _ssbOwnTp = new Set(("advancedSettings audioOptimized autoFullscreen autoPickBest autoPickHeld autoShow boxOpacity chatCountdown chatCrosshair chatHistoryCap chatJoin chatLinks chatMentionAtOnly chatMentionHighlightMe chatMentionHighlightOthers chatMentionPing chatMentionTitle chatMentionVol chatMentions chatNoDup chatTimes chatWhileDead cleanLeave coopIconSize earlyRespawnGuard earlySpectate effects60FPS enabled explosionColor favFirst favItems favOnly fixChickenWinner fovResizeAll fovStretch gameFixes guiScale hide hideAmmo hideBestStreak hideBox hideChallenges hideChat hideChickenWinner hideEggCount hideFPS hideGameStats hideGrenade hideHP hideHudKey hideKillFeed hideNametags hidePing hidePlayerList hideScopeLines hotkey infiniteChat instantChickenWinner inventoryCount legacySkins legacySounds max min miniEggSize miniEggs mode noAA noBulletProjectiles noBulletSplats noChatCooldown noExplosionFire noParticles noPostProcess noShadows noShellBurst noSplats noToasts noYolk perfPriority personalRecords pinned preconnect presets quickQuit random renderScale schema sessionTimeFrom showChangedTab showFavIcon showMatchHistory showMs showServerList showSessionTime showVolumeSlider smartDetail smokeLogo smokeLogoImg spectateFix statsAutoShow statsDebug statsEnabled statsHighlightMe statsGameNo statsHistMetric statsHistRange statsHistView statsHistWarnedAt statsHistory statsHistoryLimit statsHotkey statsKillBars statsKotc statsKotcEnd statsLifetime statsPinned statsRecords statsSession statsStyle statsTimeMode statsShowFps statsShowGuns statsUnlimited tabOutKey ultraPerf uncap uncapControlled uncapFPS uncapTarget"
 + " statsAdmin adBypass chatBypass chwAuto chwAutoDay chwAutoMax chwAutoWins hideScopeFrame hideScopeFrameMigrated lastSkinCache maxFPS maxPing minFPS minPing noExplosionSmoke randomFPS randomPing skinUnlocker"
 ).split(" ")),
 _ssbIsOwnTp = k => k.slice(0, 3) === "tp-" && _ssbOwnTp.has(k.slice(3)),
 _ssbOwnKey = k => _ssbIsOwnTp(k) || /^(ch2|ssb)-/.test(k) || k === "mod-server-hosts";
 let _bkOk = k => (_ssbIsOwnTp(k) || /^ch2-/.test(k)) && !
-/^tp-(statsAdmin|chatBypass|adBypass|skinUnlocker|hideScopeFrame|hideScopeFrameMigrated|randomFPS|minFPS|maxFPS|randomPing|minPing|maxPing|noExplosionSmoke|statsDebug|statsLifetime|statsSession|lastSkinCache|schema|chwAuto|chwAutoMax|chwAutoDay|chwAutoWins)$/
+/^tp-(statsAdmin|chatBypass|adBypass|skinUnlocker|hideScopeFrame|hideScopeFrameMigrated|randomFPS|minFPS|maxFPS|randomPing|minPing|maxPing|noExplosionSmoke|statsDebug|statsHistWarnedAt|statsLifetime|statsSession|lastSkinCache|schema|chwAuto|chwAutoMax|chwAutoDay|chwAutoWins)$/
 .test(k),
 _bkPj = (v, fb) => {
 try {
@@ -13917,13 +14009,9 @@ if (r[6] && _chgDiff(r) && ch.indexOf(r[6]) < 0) ch.push(r[6]);
 });
 window.__ssbSettings.items.forEach(it => {
 if (!it.code || it.code === "Ab") return;
-let v;
 try {
-v = !!it.get()
-} catch (x) {
-return
-}
-if (v !== !!it.def) ch.push(it.label);
+if (window.__ssbSettings.isDiff(it)) ch.push(it.label);
+} catch (x) {}
 });
 lines.push("Changed settings: " + (ch.length ? ch.join(", ") : "none"));
 ef("ui_click");
@@ -14054,7 +14142,7 @@ et.appendChild(es_wipe);
 let el = document.createElement("div");
 el.id = "mod-settings-footer";
 el.style.cssText =
-"margin-top: 30px; padding-top: 15px; border-top: 2px solid rgba(33,106,128,0.15); display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: #216a80; font-family: 'Nunito', system-ui, sans-serif;";
+"margin-top: 30px; padding-top: 15px; border-top: 2px solid rgba(33,106,128,0.15); display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: var(--ssb-muted, #216a80); font-family: 'Nunito', system-ui, sans-serif;";
 let ed = document.createElement("span");
 ed.className = "mod-footer-version";
 ed.textContent = "Better HUD v" + window.SSB_VERSION;
@@ -16287,7 +16375,7 @@ const PICKS = [
 ["tp-showServerList", "Server Picker",
 "Adds a server region picker with live ping to the home screen, beside Game Mode."
 ],
-["tp-infiniteChat", "Infinite Chat History",
+["tp-infiniteChat", "Long Chat History",
 "Keeps the whole match's chat, so you can scroll up and read it back."
 ],
 ["tp-autoFullscreen", "Auto Fullscreen", "Goes fullscreen like F11 when you click into a match."]
@@ -16433,8 +16521,8 @@ s.textContent = `#ssb-intro-overlay { position:fixed; inset:0; z-index:214748364
 #ssb-intro-panel { width:min(660px,100%); max-height:min(760px,calc((100vh - 36px) / var(--ssb-ui-scale, 1))); display:flex; flex-direction:column; overflow:hidden; box-sizing:border-box; background:var(--ssb-panel); border:4px solid var(--ssb-blue); border-radius:8px; box-shadow:0 18px 42px rgba(0,0,0,0.36); color:var(--ssb-ink); font-family:"Nunito",system-ui,sans-serif; text-align:left; animation:ssb-intro-in 0.16s ease-out; }
 #ssb-intro-panel * { box-sizing:border-box; font-size:inherit; letter-spacing:normal; }
 #ssb-intro-panel [hidden] { display:none !important; }
-#ssb-intro-panel .ssb-intro-head { flex:none; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 22px 16px; background:#1196B8; border-bottom:4px solid var(--ssb-blue); }
-#ssb-intro-panel .ssb-intro-kicker { margin:0 0 3px; font-size:12px; line-height:1.2; font-weight:900; text-transform:uppercase; color:#BDF6FF; }
+#ssb-intro-panel .ssb-intro-head { flex:none; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 22px 16px; background:var(--ssb-head-bg,#1196B8); border-bottom:4px solid var(--ssb-blue); }
+#ssb-intro-panel .ssb-intro-kicker { margin:0 0 3px; font-size:12px; line-height:1.2; font-weight:900; text-transform:uppercase; color:var(--ssb-head-kicker,#BDF6FF); }
 #ssb-intro-panel h2 { margin:0; font-family:"Sigmar One",system-ui,sans-serif; font-size:30px; line-height:1.1; color:#fff; text-shadow:0 3px 0 rgba(12,87,111,0.45); }
 #ssb-intro-panel .ssb-intro-version { flex:0 0 auto; min-width:76px; padding:8px 12px; border:3px solid #fff; border-radius:8px; background:var(--ssb-orange); color:#fff; text-align:center; font-size:18px; font-weight:900; box-shadow:inset 0 -4px 0 rgba(0,0,0,0.14); }
 #ssb-intro-panel .ssb-intro-body { flex:1 1 auto; min-height:0; overflow:auto; padding:16px 18px 16px; }
@@ -16443,14 +16531,14 @@ s.textContent = `#ssb-intro-overlay { position:fixed; inset:0; z-index:214748364
 #ssb-intro-panel .ssb-intro-step:not(.on) { visibility:hidden; }
 #ssb-intro-panel .ssb-intro-step.on { animation:ssb-intro-step 0.2s ease-out; }
 #ssb-intro-panel .ssb-intro-title { margin:0; font-family:"Sigmar One",sans-serif; font-weight:normal; font-size:22px; line-height:1.15; text-transform:uppercase; color:var(--ssb-ink); }
-#ssb-intro-panel .ssb-intro-sub { margin:5px 0 14px; font-size:13.5px; font-weight:700; line-height:1.3; color:rgba(12,87,111,0.72); }
+#ssb-intro-panel .ssb-intro-sub { margin:5px 0 14px; font-size:13.5px; font-weight:700; line-height:1.3; color:var(--ssb-muted,rgba(12,87,111,0.72)); }
 #ssb-intro-panel .ssb-intro-list { display:grid; gap:10px; }
-#ssb-intro-panel .ssb-intro-card { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"name ctl" "desc ctl"; align-items:center; column-gap:14px; row-gap:3px; min-height:66px; margin:0; padding:12px 14px; border:1px solid rgba(255,255,255,0.5); border-radius:14px; background:rgba(255,255,255,0.24); box-shadow:inset 0 1px 0 rgba(255,255,255,0.5), 0 2px 6px rgba(8,62,84,0.06); transition:background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
+#ssb-intro-panel .ssb-intro-card { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"name ctl" "desc ctl"; align-items:center; column-gap:14px; row-gap:3px; min-height:66px; margin:0; padding:12px 14px; border:1px solid var(--ssb-glass-edge,rgba(255,255,255,0.5)); border-radius:14px; background:var(--ssb-glass,rgba(255,255,255,0.24)); box-shadow:inset 0 1px 0 rgba(255,255,255,0.5), 0 2px 6px rgba(8,62,84,0.06); transition:background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
 #ssb-intro-panel label.ssb-intro-card { cursor:pointer; }
-#ssb-intro-panel label.ssb-intro-card:hover { background:rgba(255,255,255,0.42); box-shadow:inset 0 1px 0 rgba(255,255,255,0.6), 0 8px 18px rgba(8,62,84,0.12); transform:translateY(-1px); }
-#ssb-intro-panel .ssb-intro-card:has(input:checked) { background:rgba(255,255,255,0.4); border-color:rgba(255,152,31,0.6); }
+#ssb-intro-panel label.ssb-intro-card:hover { background:var(--ssb-glass-hi,rgba(255,255,255,0.42)); box-shadow:inset 0 1px 0 rgba(255,255,255,0.6), 0 8px 18px rgba(8,62,84,0.12); transform:translateY(-1px); }
+#ssb-intro-panel .ssb-intro-card:has(input:checked) { background:var(--ssb-glass-hi,rgba(255,255,255,0.4)); border-color:var(--ssb-orange,rgba(255,152,31,0.6)); }
 #ssb-intro-panel .ssb-intro-name { grid-area:name; font-size:16.5px; font-weight:800; line-height:1.25; color:var(--ssb-ink); }
-#ssb-intro-panel .ssb-intro-desc { grid-area:desc; min-width:0; font-size:12.5px; font-weight:600; line-height:1.35; color:rgba(12,87,111,0.72); }
+#ssb-intro-panel .ssb-intro-desc { grid-area:desc; min-width:0; font-size:12.5px; font-weight:600; line-height:1.35; color:var(--ssb-muted,rgba(12,87,111,0.72)); }
 #ssb-intro-panel .ssb-intro-ctl { grid-area:ctl; display:flex; align-items:center; gap:8px; }
 #ssb-intro-panel .ssb-intro-card input { position:absolute; top:0; left:0; width:1px; height:1px; margin:0; opacity:0; pointer-events:none; }
 #ssb-intro-panel .ssb-intro-switch { grid-area:ctl; position:relative; width:46px; height:26px; border-radius:999px; background:rgba(12,87,111,0.22); box-shadow:inset 0 2px 4px rgba(8,62,84,0.28); transition:background 0.18s, box-shadow 0.18s; }
@@ -16458,28 +16546,28 @@ s.textContent = `#ssb-intro-overlay { position:fixed; inset:0; z-index:214748364
 #ssb-intro-panel input:checked + .ssb-intro-switch { background:linear-gradient(180deg,#ffb23f 0%,#ff961d 100%); box-shadow:inset 0 1px 2px rgba(0,0,0,0.15), 0 0 0 1px #cf700c; }
 #ssb-intro-panel input:checked + .ssb-intro-switch::after { transform:translateX(20px); }
 #ssb-intro-panel input:focus-visible + .ssb-intro-switch { outline:3px solid var(--ssb-focus); outline-offset:2px; }
-#ssb-intro-panel .ssb-intro-btn { display:inline-flex; align-items:center; justify-content:center; height:36px; min-width:76px; margin:0; padding:0 14px; border:0; border-radius:10px; background:#fff; color:var(--ssb-ink); font-family:"Nunito",system-ui,sans-serif; font-size:15px; font-weight:800; line-height:1; text-decoration:none; text-transform:none; white-space:nowrap; cursor:pointer; box-shadow:inset 0 1px 3px rgba(8,62,84,0.16); transition:background 0.12s, box-shadow 0.12s; }
-#ssb-intro-panel .ssb-intro-btn:hover { background:#F5FDFF; box-shadow:inset 0 1px 3px rgba(8,62,84,0.16), 0 0 0 2px rgba(14,118,151,0.35); }
+#ssb-intro-panel .ssb-intro-btn { display:inline-flex; align-items:center; justify-content:center; height:36px; min-width:76px; margin:0; padding:0 14px; border:0; border-radius:10px; background:var(--ssb-surface,#fff); color:var(--ssb-ink); font-family:"Nunito",system-ui,sans-serif; font-size:15px; font-weight:800; line-height:1; text-decoration:none; text-transform:none; white-space:nowrap; cursor:pointer; box-shadow:inset 0 1px 3px rgba(8,62,84,0.16); transition:background 0.12s, box-shadow 0.12s; }
+#ssb-intro-panel .ssb-intro-btn:hover { background:var(--ssb-surface-hi,#F5FDFF); box-shadow:inset 0 1px 3px rgba(8,62,84,0.16), 0 0 0 2px rgba(14,118,151,0.35); }
 #ssb-intro-panel .ssb-intro-key { width:120px; font-weight:700; text-transform:capitalize; }
 #ssb-intro-panel .ssb-intro-key.listening { background:var(--ssb-card); box-shadow:inset 0 0 0 2px var(--ssb-muted); text-transform:none; }
 #ssb-intro-panel .ssb-intro-xhs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
-#ssb-intro-panel .ssb-intro-xh { display:flex; flex-direction:column; gap:9px; min-width:0; margin:0; padding:10px; border:1px solid rgba(255,255,255,0.5); border-radius:14px; background:rgba(255,255,255,0.24); box-shadow:inset 0 1px 0 rgba(255,255,255,0.5), 0 2px 6px rgba(8,62,84,0.08); color:var(--ssb-ink); font-family:"Nunito",system-ui,sans-serif; text-transform:none; cursor:pointer; transition:background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
-#ssb-intro-panel .ssb-intro-xh:hover { background:rgba(255,255,255,0.42); box-shadow:inset 0 1px 0 rgba(255,255,255,0.6), 0 8px 18px rgba(8,62,84,0.14); transform:translateY(-2px); }
+#ssb-intro-panel .ssb-intro-xh { display:flex; flex-direction:column; gap:9px; min-width:0; margin:0; padding:10px; border:1px solid var(--ssb-glass-edge,rgba(255,255,255,0.5)); border-radius:14px; background:var(--ssb-glass,rgba(255,255,255,0.24)); box-shadow:inset 0 1px 0 rgba(255,255,255,0.5), 0 2px 6px rgba(8,62,84,0.08); color:var(--ssb-ink); font-family:"Nunito",system-ui,sans-serif; text-transform:none; cursor:pointer; transition:background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
+#ssb-intro-panel .ssb-intro-xh:hover { background:var(--ssb-glass-hi,rgba(255,255,255,0.42)); box-shadow:inset 0 1px 0 rgba(255,255,255,0.6), 0 8px 18px rgba(8,62,84,0.14); transform:translateY(-2px); }
 #ssb-intro-panel .ssb-intro-xh:active { transform:none; }
-#ssb-intro-panel .ssb-intro-xh[aria-pressed="true"] { border-color:rgba(255,152,31,0.9); background:rgba(255,255,255,0.45); box-shadow:0 0 0 2px #ff981f, 0 8px 18px rgba(247,147,30,0.22); }
+#ssb-intro-panel .ssb-intro-xh[aria-pressed="true"] { border-color:rgba(255,152,31,0.9); background:var(--ssb-glass-hi,rgba(255,255,255,0.45)); box-shadow:0 0 0 2px #ff981f, 0 8px 18px rgba(247,147,30,0.22); }
 #ssb-intro-panel .ssb-intro-xh-view { position:relative; display:block; width:100%; height:104px; border-radius:10px; overflow:hidden; background:#87ceeb; box-shadow:inset 0 0 0 1px rgba(12,87,111,0.12); }
 #ssb-intro-panel .ssb-intro-xh-view div:not([style*="font-size"]) { font-size:inherit !important; }
 #ssb-intro-panel .ssb-intro-xh-name { display:block; font-size:13px; font-weight:800; line-height:1.2; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-#ssb-intro-panel .ssb-intro-xh[aria-pressed="true"] .ssb-intro-xh-name { color:#c46a00; }
-#ssb-intro-panel .ssb-intro-foot { flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 18px 18px; background:rgba(255,255,255,0.18); border-top:2px solid rgba(14,118,151,0.22); }
+#ssb-intro-panel .ssb-intro-xh[aria-pressed="true"] .ssb-intro-xh-name { color:var(--ssb-ink); }
+#ssb-intro-panel .ssb-intro-foot { flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 18px 18px; background:var(--ssb-foot-bg,rgba(255,255,255,0.18)); border-top:2px solid var(--ssb-line,rgba(14,118,151,0.22)); }
 #ssb-intro-panel .ssb-intro-skip { margin:0; padding:6px 2px; border:0; background:none; color:var(--ssb-muted); font-family:"Nunito",system-ui,sans-serif; font-size:14px; font-weight:800; text-decoration:underline; text-underline-offset:3px; text-transform:none; cursor:pointer; }
 #ssb-intro-panel .ssb-intro-skip:hover { color:var(--ssb-ink); }
 #ssb-intro-panel:focus { outline:none; }
 #ssb-intro-panel .ssb-intro-nav { display:flex; gap:10px; margin-left:auto; }
-#ssb-intro-panel .ssb-intro-nav button { height:46px; min-width:120px; margin:0; padding:0 22px; border:3px solid var(--ssb-blue); border-radius:8px; background:#fff; color:var(--ssb-ink); font-family:"Nunito",system-ui,sans-serif; font-size:18px; font-weight:900; text-transform:none; cursor:pointer; box-shadow:inset 0 -4px 0 rgba(14,118,151,0.16); }
-#ssb-intro-panel .ssb-intro-nav button:hover { background:#F5FDFF; }
-#ssb-intro-panel .ssb-intro-nav .ssb-intro-next { min-width:150px; background:var(--ssb-blue); color:#fff; text-shadow:0 1px 0 rgba(0,0,0,0.2); box-shadow:inset 0 -4px 0 rgba(0,0,0,0.16); }
-#ssb-intro-panel .ssb-intro-nav .ssb-intro-next:hover { background:#1186AB; }
+#ssb-intro-panel .ssb-intro-nav button { height:46px; min-width:120px; margin:0; padding:0 22px; border:3px solid var(--ssb-blue); border-radius:8px; background:var(--ssb-surface,#fff); color:var(--ssb-ink); font-family:"Nunito",system-ui,sans-serif; font-size:18px; font-weight:900; text-transform:none; cursor:pointer; box-shadow:inset 0 -4px 0 rgba(14,118,151,0.16); }
+#ssb-intro-panel .ssb-intro-nav button:hover { background:var(--ssb-surface-hi,#F5FDFF); }
+#ssb-intro-panel .ssb-intro-nav .ssb-intro-next { min-width:150px; background:var(--ssb-btn-primary,var(--ssb-blue)); color:#fff; text-shadow:0 1px 0 rgba(0,0,0,0.2); box-shadow:inset 0 -4px 0 rgba(0,0,0,0.16); }
+#ssb-intro-panel .ssb-intro-nav .ssb-intro-next:hover { background:var(--ssb-btn-primary,var(--ssb-blue)); filter:brightness(1.08); }
 #ssb-intro-panel :is(.ssb-intro-nav button, .ssb-intro-skip, .ssb-intro-btn, .ssb-intro-xh):focus-visible { outline:3px solid var(--ssb-focus); outline-offset:2px; }
 @keyframes ssb-intro-in { from { opacity:0; transform:scale(0.97); } to { opacity:1; transform:none; } }
 @keyframes ssb-intro-step { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
@@ -16831,30 +16919,30 @@ const style = document.createElement('style');
 style.id = 'harmonized-ui-overrides';
 style.setAttribute('data-ssb-owner', 'better-hud');
 style.textContent = `/* Remove canvas focus outline (white ring on play) */
-#canvas, #canvas:focus, #canvas:focus-visible { outline: none !important; -webkit-tap-highlight-color: transparent !important; }
-/* Fix Manage-section button heights */
-/* Force the blue (ch2-profile-btn) and red (ch2-reset-btn) buttons to match */
+#canvas, #canvas:focus, #canvas:focus-visible { outline: none !important; -webkit-tap-highlight-color: transparent; }
+
+/* Match Manage-section blue (ch2-profile-btn) and red (ch2-reset-btn) button heights inside scaled MODS panel */
 #mod-settings-section .ch2-profile-btn,
-#mod-settings-section .ch2-reset-btn,
-.ch2-profile-btn, .ch2-reset-btn {
+#mod-settings-section .ch2-reset-btn {
 height: 40px !important;
 font-size: 14px !important;
-box-sizing: border-box !important;
-display: inline-flex !important;
-align-items: center !important;
-justify-content: center !important;
+box-sizing: border-box;
+display: inline-flex;
+align-items: center;
+justify-content: center;
 }
 
+/* Crosshair preview column & compact layout (inherits --ssb-ui-scale zoom on #mod-crosshair-section) */
 #mod-crosshair-section .ch2-preview-col {
-gap: 0px !important;
-overflow-y: auto !important;
-scrollbar-width: none !important; /* Hide scrollbar for a clean look */
+gap: 0;
+overflow-y: auto;
+scrollbar-width: none;
 flex: 0 0 calc(40% - 15px) !important;
 }
 #mod-crosshair-section .ch2-right-col {
-overflow-y: auto !important;
-padding-bottom: 40px !important;
-flex: 0 0 calc(60% - 15px) !important;
+overflow-y: auto;
+padding-bottom: 40px;
+flex: 0 0 calc(60% - 15px);
 }
 #mod-crosshair-section .ch2-preview-col .ch2-group-card {
 padding: 6px 10px !important;
@@ -16865,11 +16953,11 @@ font-size: 13px !important;
 margin-bottom: 4px !important;
 }
 #mod-crosshair-section .ch2-preview-wrap {
-height: 160px !important;
+height: 160px;
 margin-bottom: 4px !important;
 }
 #mod-crosshair-section .ch2-preview-col .ch2-control-row {
-margin-bottom: 0px !important;
+margin-bottom: 0 !important;
 gap: 8px !important;
 }
 #mod-crosshair-section .ch2-preview-col .ch2-color {
@@ -16879,21 +16967,21 @@ border-radius: 5px !important;
 }
 #mod-crosshair-section .ch2-preview-col .ch2-hex {
 width: 68px !important;
-height: 24px !important;
+height: 24px;
 font-size: 12px !important;
 padding: 0 4px !important;
-border-width: 1.5px !important;
+border-width: 1.5px;
 border-radius: 5px !important;
 }
 #mod-crosshair-section .ch2-preview-col .ch2-icon-bar {
-margin-top: 6px !important;
-margin-bottom: 0px !important;
+margin-top: 6px;
+margin-bottom: 0 !important;
 }
 
-/* GALLERY button in the crosshair Profiles card */
-#ch2-open-gallery-btn { height:51px !important; width:100% !important; margin:0 !important; padding:0 10px !important; border:none !important; border-radius:6px !important; outline:none !important; background:var(--ssb-yolk) !important; box-shadow:0 3px 0 var(--ssb-yolk-shadow) !important; color:#fff !important; font-family:"Nunito",system-ui,sans-serif !important; font-size:14px !important; font-weight:800 !important; letter-spacing:0.3px !important; text-transform:uppercase !important; white-space:nowrap !important; text-shadow:0 1px 2px rgba(0,0,0,0.3) !important; cursor:pointer !important; transition:all 0.1s !important; display:flex !important; align-items:center !important; justify-content:center !important; flex-direction:column !important; gap:2px !important; box-sizing:border-box !important; }
-#ch2-open-gallery-btn:hover { background:var(--ssb-yolk-hi) !important; box-shadow:0 3px 0 #b33e00 !important; }
-#ch2-open-gallery-btn:active { transform:translateY(2px) !important; box-shadow:0 1px 0 #b33e00 !important; }
+/* GALLERY button in the crosshair Profiles card (12-settings-css overrides visual skin inside #popupInnards) */
+#ch2-open-gallery-btn { height:51px; width:100%; margin:0; padding:0 10px; border:none; border-radius:6px; outline:none; background:var(--ssb-yolk); box-shadow:0 3px 0 var(--ssb-yolk-shadow); color:#fff; font-family:"Nunito",system-ui,sans-serif; font-size:14px; font-weight:800; letter-spacing:0.3px; text-transform:uppercase; white-space:nowrap; text-shadow:0 1px 2px rgba(0,0,0,0.3); cursor:pointer; transition:all 0.1s; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:2px; box-sizing:border-box; }
+#ch2-open-gallery-btn:hover { background:var(--ssb-yolk-hi); box-shadow:0 3px 0 #b33e00; }
+#ch2-open-gallery-btn:active { transform:translateY(2px); box-shadow:0 1px 0 #b33e00; }
 
 /* Preview background swatches (Preview card title row) */
 #mod-crosshair-section .ch2-bg-swatches { display:flex; align-items:center; gap:5px; }
@@ -16904,6 +16992,7 @@ margin-bottom: 0px !important;
 "* { font-size: 1.95vh }" would otherwise give every arm its own screen-height-based size, so arms looked twice as
 big at 1440p/100% as at 720p or 200% scaling. Only elements without their own font-size inherit. */
 :is(#ch2-preview-wrap, .ch2-gallery-mini-preview, .ch2-mini-tile) div:not([style*="font-size"]) { font-size: inherit !important; }
+
 /* Mini profile selector (Profiles card) */
 #mod-crosshair-section .ch2-mini-row { display:flex; gap:6px; margin:8px 0 0; min-width:0; }
 #mod-crosshair-section .ch2-mini-row[hidden] { display:none; }
@@ -16914,217 +17003,215 @@ big at 1440p/100% as at 720p or 200% scaling. Only elements without their own fo
 #mod-crosshair-section .ch2-mini-more { background:var(--ssb-yolk); box-shadow:0 2px 0 var(--ssb-yolk-shadow); color:#fff; font-family:"Nunito",system-ui,sans-serif; font-size:14px; font-weight:900; text-shadow:0 1px 2px rgba(0,0,0,0.3); }
 #mod-crosshair-section .ch2-mini-more:hover { background:var(--ssb-yolk-hi); }
 #mod-crosshair-section .ch2-mini-tile:focus-visible, #mod-crosshair-section .ch2-mini-more:focus-visible { outline:3px solid var(--ssb-focus); outline-offset:2px; }
+
+/* Gallery Styles (no redundant !important; higher-specificity skin rules live in 12-settings-css) */
 .ch2-gallery-hint { margin-left:10px; font-family:"Nunito",system-ui,sans-serif; font-size:12px; font-weight:700; text-transform:none; color:var(--ssb-muted); }
 .ch2-gallery-card.ch2-dragging { opacity:0.45 !important; }
 .ch2-gallery-card.ch2-drop-before { box-shadow:-5px 0 0 var(--ssb-yolk), 0 4px 0 var(--ssb-card-shadow) !important; }
 .ch2-gallery-card.ch2-drop-after { box-shadow:5px 0 0 var(--ssb-yolk), 0 4px 0 var(--ssb-card-shadow) !important; }
-
-/* Gallery Styles */
 .ch2-gallery-grid {
-display: grid !important;
-grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)) !important;
-gap: 16px !important;
-padding: 12px 0 !important;
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+gap: 16px;
+padding: 12px 0;
 }
 .ch2-gallery-card {
-background: var(--ssb-card) !important;
-border: 2px solid transparent !important;
-border-radius: 10px !important;
-box-shadow: 0 4px 0 var(--ssb-card-shadow) !important;
-padding: 12px !important;
-cursor: pointer !important;
-transition: all 0.15s ease-in-out !important;
-display: flex !important;
-flex-direction: column !important;
-align-items: center !important;
-gap: 10px !important;
+position: relative;
+overflow: visible;
+background: var(--ssb-card);
+border: 2px solid transparent;
+border-radius: 10px;
+box-shadow: 0 4px 0 var(--ssb-card-shadow);
+padding: 12px;
+cursor: pointer;
+transition: all 0.15s ease-in-out;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 10px;
 }
 .ch2-gallery-card:hover {
-background: var(--ssb-card-hi) !important;
-box-shadow: 0 4px 0 var(--ssb-card-shadow-hi) !important;
-transform: translateY(-2px) !important;
+background: var(--ssb-card-hi);
+box-shadow: 0 4px 0 var(--ssb-card-shadow-hi);
+transform: translateY(-2px);
 }
 .ch2-gallery-card:active {
-transform: translateY(2px) !important;
-box-shadow: 0 1px 0 var(--ssb-card-shadow) !important;
-}
-.ch2-gallery-card {
-position: relative !important;
-overflow: visible !important;
+transform: translateY(2px);
+box-shadow: 0 1px 0 var(--ssb-card-shadow);
 }
 .ch2-gallery-card.selected {
-background: var(--ssb-card) !important;
-border: 2.5px solid #ffc900 !important;
-box-shadow: 0 4px 0 var(--ssb-card-shadow) !important;
+background: var(--ssb-card);
+border: 2.5px solid #ffc900;
+box-shadow: 0 4px 0 var(--ssb-card-shadow);
 }
 .ch2-gallery-card.selected:hover {
-background: var(--ssb-card-hi) !important;
-box-shadow: 0 4px 0 var(--ssb-card-shadow-hi) !important;
-transform: translateY(-2px) !important;
+background: var(--ssb-card-hi);
+box-shadow: 0 4px 0 var(--ssb-card-shadow-hi);
+transform: translateY(-2px);
 }
 .ch2-gallery-card.selected:active {
-transform: translateY(2px) !important;
-box-shadow: 0 1px 0 var(--ssb-card-shadow) !important;
+transform: translateY(2px);
+box-shadow: 0 1px 0 var(--ssb-card-shadow);
 }
 .ch2-gallery-card.selected .ch2-gallery-title {
-color: #cf9700 !important;
+color: #cf9700;
 }
 .ch2-gallery-badge {
-position: absolute !important;
-top: -9px !important;
-right: -9px !important;
-width: 24px !important;
-height: 24px !important;
-border-radius: 50% !important;
-background: #ffc900 !important;
-box-shadow: 0 2px 0 #d3a000 !important;
-display: flex !important;
-align-items: center !important;
-justify-content: center !important;
-z-index: 6 !important;
-pointer-events: none !important;
+position: absolute;
+top: -9px;
+right: -9px;
+width: 24px;
+height: 24px;
+border-radius: 50%;
+background: #ffc900;
+box-shadow: 0 2px 0 #d3a000;
+display: flex;
+align-items: center;
+justify-content: center;
+z-index: 6;
+pointer-events: none;
 }
 .ch2-gallery-actions {
-position: absolute !important;
-top: 16px !important;
-right: 16px !important;
-display: flex !important;
-gap: 4px !important;
-opacity: 0 !important;
-transition: opacity 0.12s ease !important;
-z-index: 5 !important;
+position: absolute;
+top: 16px;
+right: 16px;
+display: flex;
+gap: 4px;
+opacity: 0;
+transition: opacity 0.12s ease;
+z-index: 5;
 }
 .ch2-gallery-card:hover .ch2-gallery-actions,
 .ch2-gallery-card:focus-within .ch2-gallery-actions {
-opacity: 1 !important;
+opacity: 1;
 }
 @media (hover: none) {
-.ch2-gallery-actions { opacity: 1 !important; }
+.ch2-gallery-actions { opacity: 1; }
 }
 .ch2-gallery-card:focus-visible, .ch2-gallery-new-card:focus-visible {
-outline: 3px solid var(--ssb-focus) !important;
-outline-offset: 2px !important;
+outline: 3px solid var(--ssb-focus);
+outline-offset: 2px;
 }
 .ch2-gallery-abtn {
-width: 24px !important;
-height: 24px !important;
-border: none !important;
-border-radius: 6px !important;
-background: var(--ssb-blue) !important;
-box-shadow: 0 2px 0 var(--ssb-ink) !important;
-color: #ffffff !important;
-cursor: pointer !important;
-display: inline-flex !important;
-align-items: center !important;
-justify-content: center !important;
-padding: 0 !important;
-transition: all 0.1s ease !important;
+width: 24px;
+height: 24px;
+border: none;
+border-radius: 6px;
+background: var(--ssb-blue);
+box-shadow: 0 2px 0 var(--ssb-ink);
+color: #ffffff;
+cursor: pointer;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+padding: 0;
+transition: all 0.1s ease;
 }
 .ch2-gallery-abtn:hover {
-background: var(--ssb-blue-hi) !important;
-transform: translateY(-1px) !important;
+background: var(--ssb-blue-hi);
+transform: translateY(-1px);
 }
 .ch2-gallery-abtn.danger {
-background: var(--ssb-red) !important;
-box-shadow: 0 2px 0 var(--ssb-red-shadow) !important;
+background: var(--ssb-red);
+box-shadow: 0 2px 0 var(--ssb-red-shadow);
 }
 .ch2-gallery-abtn.danger:hover {
-background: var(--ssb-red-hi) !important;
+background: var(--ssb-red-hi);
 }
-.ch2-gallery-abtn svg { pointer-events: none !important; }
+.ch2-gallery-abtn svg { pointer-events: none; }
 .ch2-gallery-new-card {
-background: rgba(255,255,255,0.18) !important;
-border: 2.5px dashed var(--ssb-blue) !important;
-border-radius: 10px !important;
-cursor: pointer !important;
-display: flex !important;
-flex-direction: column !important;
-align-items: center !important;
-justify-content: center !important;
-gap: 10px !important;
-min-height: 150px !important;
-transition: all 0.15s ease !important;
-box-sizing: border-box !important;
+background: rgba(255,255,255,0.18);
+border: 2.5px dashed var(--ssb-blue);
+border-radius: 10px;
+cursor: pointer;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 10px;
+min-height: 150px;
+transition: all 0.15s ease;
+box-sizing: border-box;
 }
 .ch2-gallery-new-card:hover {
-background: rgba(255,255,255,0.32) !important;
-transform: translateY(-2px) !important;
+background: rgba(255,255,255,0.32);
+transform: translateY(-2px);
 }
 .ch2-gallery-new-plus {
-width: 42px !important;
-height: 42px !important;
-border-radius: 50% !important;
-background: var(--ssb-yolk) !important;
-box-shadow: 0 3px 0 var(--ssb-yolk-shadow) !important;
-display: flex !important;
-align-items: center !important;
-justify-content: center !important;
+width: 42px;
+height: 42px;
+border-radius: 50%;
+background: var(--ssb-yolk);
+box-shadow: 0 3px 0 var(--ssb-yolk-shadow);
+display: flex;
+align-items: center;
+justify-content: center;
 }
 .ch2-gallery-new-label {
-color: var(--ssb-ink) !important;
-font-size: 11px !important;
-font-weight: 900 !important;
-text-transform: uppercase !important;
-text-align: center !important;
-letter-spacing: 0.5px !important;
+color: var(--ssb-ink);
+font-size: 11px;
+font-weight: 900;
+text-transform: uppercase;
+text-align: center;
+letter-spacing: 0.5px;
 }
 .ch2-gallery-mini-preview {
-width: 100% !important;
-height: 110px !important;
-background: #87ceeb !important;
-border-radius: 6px !important;
-border: none !important;
-position: relative !important;
-overflow: hidden !important;
-box-sizing: border-box !important;
+width: 100%;
+height: 110px;
+background: #87ceeb;
+border-radius: 6px;
+border: none;
+position: relative;
+overflow: hidden;
+box-sizing: border-box;
 }
 .ch2-gallery-title {
-color: var(--ssb-ink) !important;
-font-size: 13.5px !important;
-font-weight: 900 !important;
-text-transform: uppercase !important;
-text-align: center !important;
-letter-spacing: 0.5px !important;
-text-shadow: 0 1px 1px rgba(255, 255, 255, 0.5) !important;
-width: 100% !important;
-white-space: nowrap !important;
-overflow: hidden !important;
-text-overflow: ellipsis !important;
+color: var(--ssb-ink);
+font-size: 13.5px;
+font-weight: 900;
+text-transform: uppercase;
+text-align: center;
+letter-spacing: 0.5px;
+text-shadow: 0 1px 1px rgba(255, 255, 255, 0.5);
+width: 100%;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
 }
 .ch2-gallery-header {
-display: flex !important;
-align-items: center !important;
-justify-content: space-between !important;
-margin-bottom: 15px !important;
-padding-bottom: 10px !important;
-border-bottom: 2px solid rgba(33,106,128,0.15) !important;
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 15px;
+padding-bottom: 10px;
+border-bottom: 2px solid rgba(33,106,128,0.15);
 }
 .ch2-gallery-back-btn {
-background: var(--ssb-blue) !important;
-border: none !important;
-outline: none !important;
-box-shadow: 0 3.5px 0 var(--ssb-ink) !important;
-color: #ffffff !important;
-border-radius: 8px !important;
-padding: 6px 14px !important;
-font-size: 13px !important;
-font-weight: 800 !important;
-cursor: pointer !important;
-transition: all 0.1s !important;
+background: var(--ssb-blue);
+border: none;
+outline: none;
+box-shadow: 0 3.5px 0 var(--ssb-ink);
+color: #ffffff;
+border-radius: 8px;
+padding: 6px 14px;
+font-size: 13px;
+font-weight: 800;
+cursor: pointer;
+transition: all 0.1s;
 }
 .ch2-gallery-back-btn:hover {
-background: var(--ssb-blue-hi) !important;
-box-shadow: 0 3.5px 0 var(--ssb-blue-shadow) !important;
+background: var(--ssb-blue-hi);
+box-shadow: 0 3.5px 0 var(--ssb-blue-shadow);
 }
 .ch2-gallery-back-btn:active {
-transform: translateY(2px) !important;
-box-shadow: 0 1px 0 var(--ssb-ink) !important;
+transform: translateY(2px);
+box-shadow: 0 1px 0 var(--ssb-ink);
 }
 
-/* Force volume slider display and sizes */
+/* Volume & range slider styling */
 #mod-volDisplay {
-font-size: 16px !important;
-font-weight: bold !important;
+font-size: 16px;
+font-weight: bold;
 }
 .mod-vol-slider {
 height: 6px !important;
@@ -17136,49 +17223,48 @@ height: 21px !important;
 margin-top: -8px !important;
 background: var(--ssb-yolk) !important;
 border: 4.5px solid #fff !important;
-box-sizing: border-box !important;
+box-sizing: border-box;
 }
 .mod-vol-slider::-moz-range-thumb {
 width: 21px !important;
 height: 21px !important;
 background: var(--ssb-yolk) !important;
 border: 4.5px solid #fff !important;
-box-sizing: border-box !important;
+box-sizing: border-box;
 }
-
-/* Make the slider dot bigger */
 .mod-slider::-webkit-slider-thumb, .ch2-slider::-webkit-slider-thumb {
 width: 21px !important;
 height: 21px !important;
 border: 4.5px solid #ffffff !important;
-margin-top: -7px !important; /* Center the larger dot */
+margin-top: -7px !important;
 }
 .mod-slider::-moz-range-thumb, .ch2-slider::-moz-range-thumb {
 width: 21px !important;
 height: 21px !important;
 border: 4.5px solid #ffffff !important;
 }
-
-/* Keep track height thin */
-.ch2-slider {
+#mod-crosshair-section .ch2-slider {
 height: 6px !important;
 }
 
-.ch2-label { font-size: 14px !important; }
-.ch2-num, .ch2-hex {
-height: 30px !important;
+/* Scoped crosshair input sizing (inherits --ssb-ui-scale zoom on #mod-crosshair-section) */
+#mod-crosshair-section .ch2-label { font-size: 14px !important; }
+#mod-crosshair-section .ch2-num, #mod-crosshair-section .ch2-hex {
+height: 30px;
 font-size: 14px !important;
 padding: 0 8px !important;
 border: 2px solid var(--ssb-blue) !important;
 border-radius: 6px !important;
 }
-.ch2-num { width: 60px !important; }
-.ch2-hex { width: 80px !important; }
+#mod-crosshair-section .ch2-num { width: 60px !important; }
+#mod-crosshair-section .ch2-hex { width: 80px !important; }
 `;
 (document.head || document.documentElement).appendChild(style);
 }
+})();
+(function() {
 (function installVersionChangelog() {
-const displayVersion = "6.9.0";
+const displayVersion = "6.9.1";
 const changelogVersion = "6.9";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
@@ -17189,6 +17275,18 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v69Items = [{
+label: "Dark-Theme Contrast & Panels",
+text: "Dialogs, Changelog, Welcome Guide, Backup picker, Settings inputs, Jump to Latest, and the @-mention list now adapt automatically to dark theme palettes instead of pairing light text with white surfaces or cyan headers.",
+group: "v6.9.1"
+}, {
+label: "Long Chat History & Settings Wiring",
+text: "Renamed Infinite Chat History to Long Chat History with a 500 / 1,000 / 2,000-line limit selector. Chat History Limit and Mention Ping Volume now round-trip in Settings Codes, Presets, Changed tab, Reset All, and Backup validation.",
+group: "v6.9.1"
+}, {
+label: "Compact History & Audio/Theme Fixes",
+text: "Match History saves players in a compact v2 format to cut storage use, Chat Mentions recovers from suspended/interrupted Web Audio contexts, and Pinned Stats respects disabled Mod Menu themes and Gojo Theme cleanly.",
+group: "v6.9.1"
+}, {
 label: "Clickable Links in Chat",
 text: "A new switch in MODS ▸ Chat, on by default. Web links said in chat (https://, http://, www., or discord.gg/...) are underlined: click a link, confirm the exact address in the pop-up, and it opens in a new tab.",
 group: "v6.9"
@@ -17289,7 +17387,7 @@ align-items: center;
 justify-content: space-between;
 gap: 16px;
 padding: 18px 22px 16px;
-background: #1196B8;
+background: var(--ssb-head-bg, #1196B8);
 border-bottom: 4px solid var(--ssb-blue);
 }
 #ssb-changelog-panel .ssb-changelog-kicker {
@@ -17298,7 +17396,7 @@ font-size: 12px;
 line-height: 1.2;
 font-weight: 900;
 text-transform: uppercase;
-color: #BDF6FF;
+color: var(--ssb-head-kicker, #BDF6FF);
 }
 #ssb-changelog-panel h2 {
 margin: 0;
@@ -17346,7 +17444,7 @@ min-width: 112px;
 height: 34px;
 border: 3px solid var(--ssb-blue);
 border-radius: 8px;
-background: #ffffff;
+background: var(--ssb-surface, #ffffff);
 color: var(--ssb-ink);
 font-size: 14px;
 font-weight: 900;
@@ -17364,9 +17462,9 @@ grid-template-columns: 116px 1fr;
 gap: 12px;
 align-items: start;
 padding: 10px 12px;
-border: 2px solid rgba(14, 118, 151, 0.42);
+border: 2px solid var(--ssb-line, rgba(14, 118, 151, 0.42));
 border-radius: 8px;
-background: rgba(255, 255, 255, 0.54);
+background: var(--ssb-surface-tint, rgba(255, 255, 255, 0.54));
 box-sizing: border-box;
 }
 #ssb-changelog-panel .ssb-changelog-tag {
@@ -17376,9 +17474,9 @@ justify-content: center;
 min-height: 28px;
 padding: 3px 9px;
 border-radius: 7px;
-background: #ffffff;
+background: var(--ssb-surface, #ffffff);
 color: var(--ssb-blue);
-border: 2px solid rgba(14, 118, 151, 0.32);
+border: 2px solid var(--ssb-line, rgba(14, 118, 151, 0.32));
 font-size: 12px;
 font-weight: 900;
 text-transform: uppercase;
@@ -17418,15 +17516,15 @@ gap: 4px 18px;
 }
 #ssb-changelog-panel .ssb-changelog-foot {
 padding: 12px 18px 18px;
-background: rgba(255, 255, 255, 0.18);
-border-top: 2px solid rgba(14, 118, 151, 0.22);
+background: var(--ssb-foot-bg, rgba(255, 255, 255, 0.18));
+border-top: 2px solid var(--ssb-line, rgba(14, 118, 151, 0.22));
 }
 #ssb-changelog-panel button {
 width: 100%;
 height: 46px;
 border: 3px solid var(--ssb-blue);
 border-radius: 8px;
-background: #ffffff;
+background: var(--ssb-surface, #ffffff);
 color: var(--ssb-ink);
 font-size: 18px;
 font-weight: 900;
@@ -17434,7 +17532,7 @@ cursor: pointer;
 box-shadow: inset 0 -4px 0 rgba(14, 118, 151, 0.16);
 }
 #ssb-changelog-panel button:hover {
-background: #F5FDFF;
+background: var(--ssb-surface-hi, #F5FDFF);
 }
 @media (max-width: 560px) {
 #ssb-changelog-panel .ssb-changelog-head {
@@ -17634,8 +17732,8 @@ const TOAST_CSS = `#ssb-update-toast { position:fixed; top:14px; right:14px; z-i
 #ssb-update-toast .ssb-upd-btn { display:inline-flex; align-items:center; justify-content:center; height:34px; margin:0; padding:0 14px; border:3px solid; border-radius:8px; font-family:"Nunito",system-ui,sans-serif; font-size:14px; font-weight:900; text-decoration:none; cursor:pointer; }
 #ssb-update-toast .ssb-upd-primary { border-color:#924e0c; background:#f79520; color:#fff; text-shadow:rgba(0,0,0,0.25) 1px 1px 0; box-shadow:inset 0 -3px 0 rgba(0,0,0,0.16); }
 #ssb-update-toast .ssb-upd-primary:hover { filter:brightness(1.07); }
-#ssb-update-toast .ssb-upd-secondary { border-color:var(--ssb-blue,#0E7697); background:#fff; color:var(--ssb-ink,#0C576F); box-shadow:inset 0 -3px 0 rgba(14,118,151,0.16); }
-#ssb-update-toast .ssb-upd-secondary:hover { background:#f5fdff; }
+#ssb-update-toast .ssb-upd-secondary { border-color:var(--ssb-blue,#0E7697); background:var(--ssb-surface,#fff); color:var(--ssb-ink,#0C576F); box-shadow:inset 0 -3px 0 rgba(14,118,151,0.16); }
+#ssb-update-toast .ssb-upd-secondary:hover { background:var(--ssb-surface-hi,#f5fdff); }
 #ssb-update-toast .ssb-upd-link { margin-left:auto; color:var(--ssb-ink,#0C576F); font-size:13px; font-weight:800; text-decoration:underline; text-underline-offset:3px; }
 #ssb-update-toast .ssb-upd-note { margin:10px 0 0; padding-top:8px; border-top:1px solid rgba(12,87,111,0.18); font-size:12px; font-weight:700; line-height:1.3; opacity:0.85; }
 `;
@@ -19055,9 +19153,44 @@ active: () => ordered.map(h => h.name)
 (function() {
 "use strict";
 const KEY = "tp-infiniteChat";
+const CAP_KEY = "tp-chatHistoryCap";
 const STYLE_ID = "ssb-infinite-chat-style";
-const MAX_KEEP = 500;
+const CAPS = [500, 1000, 2000];
+const DEFAULT_CAP = 500;
 const GAME_KEEP = 5;
+const cleanCap = (v) => {
+const n = Number(v);
+return CAPS.includes(n) ? n : DEFAULT_CAP;
+};
+const getCap = () => {
+try {
+const v = localStorage.getItem(CAP_KEY);
+return v === null ? DEFAULT_CAP : cleanCap(JSON.parse(v));
+} catch (e) {
+return DEFAULT_CAP;
+}
+};
+const setCap = (v) => {
+const cap = cleanCap(v);
+try {
+localStorage.setItem(CAP_KEY, JSON.stringify(cap));
+} catch (e) {
+window.__ssbErr("chat#cap", e);
+}
+if (isOn()) {
+const out = document.getElementById("chatOut");
+if (out) {
+const items = out.querySelectorAll(".chat-item");
+let extra = items.length - cap;
+for (let k = 0; k < items.length && extra > 0; k++) {
+if (items[k].classList.contains("chat-pinned-item")) continue;
+items[k].remove();
+extra--;
+}
+}
+}
+return cap;
+};
 const isOn = () => {
 try {
 return JSON.parse(localStorage.getItem(KEY) || "false") === true;
@@ -19090,7 +19223,7 @@ styleEl().textContent =
 ".game-screen #chatOut:not(.is-paused *){overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:none!important;-ms-overflow-style:none!important;}" +
 ".game-screen #chatOut:not(.is-paused *)::-webkit-scrollbar{width:0!important;height:0!important;display:none!important;}" +
 ".game-screen #chatIn:not(.is-paused *){flex-shrink:0!important;}" +
-".ssb-chat-latest{position:absolute;top:6px;right:16px;z-index:3;padding:6px 10px;border:2px solid var(--ssb-blue,#0E7697);border-radius:var(--ssb-radius,8px);background:#fff;color:var(--ssb-ink,#0C576F);font:700 13px system-ui;cursor:pointer;}" +
+".ssb-chat-latest{position:absolute;top:6px;right:16px;z-index:3;padding:6px 10px;border:2px solid var(--ssb-blue,#0E7697);border-radius:var(--ssb-radius,8px);background:var(--ssb-surface,#fff);color:var(--ssb-ink,#0C576F);font:700 13px system-ui;cursor:pointer;}" +
 ".ssb-chat-latest[hidden]{display:none!important;}" +
 ".chat-container{scrollbar-width:none!important;-ms-overflow-style:none!important;}" +
 ".chat-container::-webkit-scrollbar{width:0!important;height:0!important;display:none!important;}";
@@ -19237,7 +19370,7 @@ const l = document.createElement("div");
 l.className = "mod-slider-label";
 l.textContent = "Copy Chat";
 l.setAttribute("data-tooltip",
-"Copies every chat message the game still has, oldest first, as plain text. With Infinite Chat History on that is the whole match. Chat Timestamps adds the times.");
+"Copies every chat message the game still has, oldest first, as plain text. With Long Chat History on that is up to your chosen line limit. Chat Timestamps adds the times.");
 l.style.cursor = "default";
 const b = document.createElement("button");
 b.type = "button";
@@ -19325,7 +19458,7 @@ ro.observe(wrap || out);
 scheduleChat(true);
 }
 function onBatch(out, records) {
-const added = restore(out, records, MAX_KEEP);
+const added = restore(out, records, getCap());
 rowHeight = 0;
 scheduleChat(added);
 }
@@ -19390,21 +19523,115 @@ function sync() {
 if (isOn()) enable();
 else disable();
 }
+let capRowEl = null,
+capSelEl = null;
+function syncCapUi() {
+const active = isOn();
+if (capSelEl) {
+capSelEl.value = String(getCap());
+capSelEl.disabled = !active;
+}
+if (capRowEl) capRowEl.style.opacity = active ? "" : "0.55";
+}
+function mountCapRow(row, g) {
+if (g.querySelector('[data-setting="' + CAP_KEY + '"]')) {
+capRowEl = g.querySelector('[data-setting="' + CAP_KEY + '"]');
+capSelEl = capRowEl.querySelector("select");
+syncCapUi();
+return;
+}
+const c = document.createElement("div");
+c.className = "mod-slider-container mod-style-row";
+c.setAttribute("data-setting", CAP_KEY);
+c.setAttribute("data-keywords", "chat history limit cap lines 500 1000 2000 long infinite");
+const l = document.createElement("div");
+l.className = "mod-slider-label";
+l.textContent = "Chat History Limit";
+l.setAttribute("data-tooltip",
+"Maximum number of chat lines kept by Long Chat History (500, 1,000, or 2,000 lines). Older lines beyond this limit are dropped first.");
+l.style.cursor = "default";
+const sel = document.createElement("select");
+sel.className = "mod-style-select";
+sel.setAttribute("aria-label", "Chat History Limit");
+for (const n of CAPS) {
+const opt = document.createElement("option");
+opt.value = String(n);
+opt.textContent = n.toLocaleString() + " lines";
+sel.appendChild(opt);
+}
+sel.value = String(getCap());
+sel.addEventListener("pointerdown", (ev) => {
+if (ev.button === 0 && !sel.disabled) {
+try {
+if (window.BAWK && window.BAWK.play) window.BAWK.play("ui_toggletab");
+} catch (e) {}
+}
+});
+sel.addEventListener("change", () => {
+setCap(sel.value);
+try {
+if (window.BAWK && window.BAWK.play) window.BAWK.play("ui_onchange");
+} catch (e) {}
+if (window.__ssbSettingsFeedback) window.__ssbSettingsFeedback();
+document.dispatchEvent(new Event("ssb:settings-change"));
+});
+for (const evType of ["keydown", "keyup"]) {
+sel.addEventListener(evType, (e) => {
+if (e.key !== "Escape") e.stopPropagation();
+});
+}
+c.append(l, sel);
+g.insertBefore(c, row.nextSibling);
+capRowEl = c;
+capSelEl = sel;
+syncCapUi();
+}
 function boot() {
 sync();
+window.__ssbChatHistory = {
+cap: getCap,
+setCap: (v) => {
+const cap = setCap(v);
+syncCapUi();
+return cap;
+}
+};
 window.__ssbSettings.add({
 key: KEY,
 section: "chat",
 after: "tp-hideChat",
-label: "Infinite Chat History",
+label: "Long Chat History",
 code: "Ai",
 def: false,
-tip: "Stops the game deleting old chat messages, so the whole match's chat is kept. Pause or open chat and scroll up to read it back. Copy Chat, below, copies every retained line as text. Off, the chat keeps the game's newest 5 messages.",
-keywords: "chat log scroll back messages",
+tip: "Keeps older chat messages instead of letting the game delete them after 5 lines, up to your chosen Chat History Limit (500, 1,000, or 2,000 lines). Pause or open chat and scroll up to read them back. Copy Chat, below, copies every retained line as text. Off, the chat keeps the game's newest 5 messages.",
+keywords: "chat log scroll back messages long infinite history limit cap",
 get: isOn,
 set: (v) => {
 setOn(v);
 sync();
+syncCapUi();
+}
+});
+window.__ssbSettings.add({
+key: CAP_KEY,
+section: "chat",
+after: KEY,
+label: "Chat History Limit",
+code: "Ch",
+type: "n",
+def: DEFAULT_CAP,
+clean: cleanCap,
+custom: true,
+tip: "Maximum number of chat lines kept by Long Chat History (500, 1,000, or 2,000 lines). Older lines beyond this limit are dropped first.",
+keywords: "chat history limit cap lines 500 1000 2000 long infinite",
+get: getCap,
+set: (v) => {
+setCap(v);
+syncCapUi();
+},
+onMount: (_, g) => {
+const row = g.querySelector('[data-setting="' + KEY + '"]');
+if (row) mountCapRow(row, g);
 }
 });
 }
@@ -19752,8 +19979,8 @@ section: "gameplay",
 label: "Game Fixes",
 code: "Gx",
 def: true,
-tip: "Workarounds for bugs in the game itself: Chick'n Winner Fix, Early Respawn Guard, Blank Egg Fix and Spectate Camera Fix. Turns them all on or off together. Click the gear to switch each one on its own. Turn one off if the game fixes it.",
-keywords: "game fixes fix bugs workarounds repair chicken winner respawn guard spectate camera blank egg leave glitch gear",
+tip: "Workarounds for bugs in the game itself: Chick'n Winner Fix, Early Respawn Guard, Blank Egg Fix, Spectate Camera Fix and Chat While Dead. Turns them all on or off together. Click the gear to switch each one on its own. Turn one off if the game fixes it.",
+keywords: "game fixes fix bugs workarounds repair chicken winner respawn guard spectate camera blank egg leave chat dead enter glitch gear",
 get: isOn,
 set: (v) => {
 setOn(v);
@@ -20039,6 +20266,102 @@ keywords: "spectate spectator spectating camera first person view stuck frozen f
 get: isOn,
 set: setOn
 });
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+else boot();
+})();
+(function() {
+"use strict";
+const KEY = "tp-chatWhileDead";
+const readOn = () => {
+try {
+const v = localStorage.getItem(KEY);
+return v === null ? true : JSON.parse(v) === true;
+} catch (e) {
+return true;
+}
+};
+let _on = readOn();
+const isOn = () => _on;
+const setOn = (v) => {
+_on = !!v;
+try {
+localStorage.setItem(KEY, JSON.stringify(_on));
+} catch (e) {
+if (window.__ssbErr) window.__ssbErr("chatdead#1", e);
+}
+};
+window.addEventListener("storage", e => {
+if (e.key === KEY || e.key === null) _on = readOn();
+});
+const active = () => isOn() && (!window.__ssbGameFixesOn || window.__ssbGameFixesOn());
+function isDead() {
+try {
+const list = window.players,
+idx = window.myPlayerIdx,
+me = list && idx != null ? list[idx] : null;
+if (me) return typeof me.isDead === "function" ? !!me.isDead() : !(me.hp > 0);
+} catch (e) {}
+try {
+const g = (window.vueData && window.vueData.game) ||
+(window.vueApp && window.vueApp.$data && window.vueApp.$data.game);
+return !!(g && g.respawnTime > 0);
+} catch (e) {}
+return false;
+}
+function isInteractive(el) {
+if (!el || el.nodeType !== 1) return false;
+if (el.isContentEditable) return true;
+if (/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/i.test(el.tagName)) return true;
+const role = el.getAttribute && el.getAttribute("role");
+return role === "button" || role === "textbox" || role === "combobox" || role === "menuitem";
+}
+function popupOpen() {
+if (document.querySelector("#ssb-dialog-overlay,#ssb-intro-overlay,#ssb-changelog-overlay,#ssb-stats-overlay.open")) return true;
+const pops = document.querySelectorAll(".popup_window");
+for (let i = 0; i < pops.length; i++) {
+const el = pops[i];
+if (el.getClientRects().length && getComputedStyle(el).visibility !== "hidden") return true;
+}
+return false;
+}
+function onKey(e) {
+try {
+if (!active() || e.defaultPrevented || e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+if (e.key !== "Enter") return;
+if (window.__ssbMentionsOpen && window.__ssbMentionsOpen()) return;
+const ex = window.extern;
+if (!ex || ex.inGame !== true || typeof ex.startChat !== "function") return;
+const vd = window.vueData || (window.vueApp && window.vueApp.$data);
+if (vd && vd.ui && vd.ui.game && vd.ui.game.spectate) return;
+if (!isDead()) return;
+const pb = document.getElementById("chatIn");
+if (!pb || !pb.isConnected || document.activeElement === pb || e.target === pb) return;
+if (isInteractive(e.target) || isInteractive(document.activeElement)) return;
+if (popupOpen()) return;
+if (!pb.getClientRects().length || getComputedStyle(pb).visibility === "hidden") return;
+if (vd && vd.chatEnabled === false) return;
+ex.startChat();
+if (document.activeElement === pb) e.preventDefault();
+} catch (err) {
+if (window.__ssbErr) window.__ssbErr("chatdead#2", err);
+}
+}
+function boot() {
+window.__ssbSettings.add({
+key: KEY,
+section: "gameplay",
+after: "tp-spectateFix",
+cls: "ssb-uc-sub ssb-gf-sub",
+label: "Chat While Dead",
+code: "Ce",
+def: true,
+tip: "Pressing Enter right after you die opens chat without having to press Esc first. The game can leave your last shot or scope held during the death camera and ignore Enter until you pause.",
+keywords: "chat dead death die died enter type esc pause respawn camera stuck fix",
+get: isOn,
+set: setOn
+});
+window.addEventListener("keydown", onKey, false);
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
 else boot();
@@ -21688,7 +22011,7 @@ BOX_ID = "ssb-chat-wait",
 OPEN = 2,
 SEND_AT = 1.875,
 SECS = 4,
-MAX_WAITING = 10;
+MAX_WAITING = 3;
 let on = false,
 noDup = true;
 try {
@@ -21993,8 +22316,16 @@ e.preventDefault();
 closeField();
 } else if (e.key === "Backspace" && !field.value && waiting.length) {
 e.preventDefault();
+if (e.shiftKey) {
+const n = waiting.length;
+waiting = [];
+closeField();
+update();
+if (window.__ssbUI) window.__ssbUI.toast("Dropped " + n + " waiting chat " + (n === 1 ? "line" : "lines") + ".");
+} else {
 field.value = waiting.pop();
 update();
+}
 }
 }
 function onKey(e) {
@@ -22299,7 +22630,7 @@ after: "tp-chatJoin",
 label: "Chat Countdown",
 code: "Cq",
 def: false,
-tip: "When the game makes you wait before your next chat message, the chat box shows how many seconds are left. Press ENTER to type anyway: your message waits and sends itself as soon as the game allows it, up to " + MAX_WAITING + " at a time. Backspace in an empty box takes back the last waiting message.",
+tip: "When the game makes you wait before your next chat message, the chat box shows how many seconds are left. Press ENTER to type anyway: your message waits and sends itself as soon as the game allows it, up to " + MAX_WAITING + " at a time. Backspace in an empty box takes back the last waiting message; Shift+Backspace drops all waiting lines.",
 keywords: "chat cooldown wait timer countdown seconds limit queue type ahead send later message",
 get: () => on,
 set: (v) => {
@@ -22465,10 +22796,10 @@ if (document.getElementById(STYLE_ID)) return;
 const s = document.createElement("style");
 s.id = STYLE_ID;
 s.textContent =
-"#" + LIST_ID + "{position:fixed;z-index:2147482000;box-sizing:border-box;margin:0;padding:.25em 0;background:rgb(91,157,179);border:var(--ss-common-border-width,.15em) solid var(--ss-blue5,#0C576F);color:var(--ss-white,#fff);text-shadow:rgba(0,0,0,.35) .05em .05em 0;overflow:hidden;pointer-events:auto;cursor:default;user-select:none;}" +
+"#" + LIST_ID + "{position:fixed;z-index:2147482000;box-sizing:border-box;margin:0;padding:.25em 0;background:var(--ssb-mention-bg,var(--ssb-btn-primary,rgb(91,157,179)));border:var(--ss-common-border-width,.15em) solid var(--ss-blue5,#0C576F);color:var(--ss-white,#fff);text-shadow:rgba(0,0,0,.35) .05em .05em 0;overflow:hidden;pointer-events:auto;cursor:default;user-select:none;}" +
 "#" + LIST_ID + "[hidden]{display:none!important;}" +
 "#" + LIST_ID + " > div{font:inherit;letter-spacing:inherit;text-shadow:inherit;padding:.14em .6em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}" +
-"#" + LIST_ID + " > div[aria-selected=\"true\"]{background:rgba(12,87,111,.45);color:rgb(255,241,0);}";
+"#" + LIST_ID + " > div[aria-selected=\"true\"]{background:var(--ssb-mention-sel,rgba(0,0,0,.32));color:rgb(255,241,0);}";
 (document.head || document.documentElement).appendChild(s);
 }
 function build() {
@@ -22633,6 +22964,7 @@ let seen = new WeakSet(),
 lastPing = 0,
 pings = 0,
 played = 0,
+pingSeq = 0,
 chime = null,
 unread = 0,
 baseTitle = null;
@@ -22689,7 +23021,9 @@ const B = window.BAWK,
 ctx = B && B.audioCtx,
 node = B && B.gainNode;
 if (!ctx || !node || ctx.state === "closed" || !(node.gain.value > 0)) return;
-if (ctx.state === "suspended") ctx.resume().catch(() => {});
+const seq = ++pingSeq;
+const playNow = () => {
+if (ctx.state === "closed" || !(node.gain.value > 0)) return;
 const src = ctx.createBufferSource(),
 g = ctx.createGain();
 src.buffer = chimeFor(ctx);
@@ -22703,6 +23037,26 @@ g.disconnect();
 };
 src.start();
 played++;
+};
+if (ctx.state === "suspended" || ctx.state === "interrupted") {
+const at = performance.now();
+if (typeof B.resume === "function") {
+try {
+B.resume();
+} catch (e) {}
+}
+Promise.resolve(typeof ctx.resume === "function" ? ctx.resume() : null).then(() => {
+if (seq === pingSeq && ctx.state === "running" && performance.now() - at <= 600) {
+try {
+playNow();
+} catch (e) {
+if (window.__ssbErr) window.__ssbErr("mention#2", e);
+}
+}
+}).catch(() => {});
+return;
+}
+playNow();
 } catch (e) {
 if (window.__ssbErr) window.__ssbErr("mention#2", e);
 }
@@ -22797,8 +23151,23 @@ row.appendChild(b);
 grid = g;
 dim();
 }
+let volRangeEl = null,
+volNumEl = null;
+function syncVolUi() {
+if (volRangeEl) {
+volRangeEl.value = String(pingVol);
+volRangeEl.setAttribute("aria-valuetext", pingVol + "%");
+}
+if (volNumEl) volNumEl.value = String(pingVol);
+}
 function mountVolume(pingRow, g) {
-if (g.querySelector('[data-setting="' + VOL_KEY + '"]')) return;
+const existing = g.querySelector('[data-setting="' + VOL_KEY + '"]');
+if (existing) {
+volRangeEl = existing.querySelector('input[type="range"]');
+volNumEl = existing.querySelector('input[type="number"]');
+syncVolUi();
+return;
+}
 const c = document.createElement("div");
 c.className = "mod-slider-container ssb-uc-sub ssb-gf-sub ssb-mention-sub";
 c.setAttribute("data-setting", VOL_KEY);
@@ -22825,9 +23194,6 @@ r.setAttribute("aria-label", "Ping Volume");
 ["0%", "100%"].forEach((txt) => {
 const sp = document.createElement("span");
 sp.className = "mod-slider-limit";
-sp.style.cssText =
-"font-size: 11px; color: #216a80; font-weight: 700; opacity: 0.75; min-width: 24px; text-align: " +
-(txt === "0%" ? "right" : "left") + ";";
 sp.textContent = txt;
 if (txt === "0%") iw.append(sp, r);
 else iw.append(sp);
@@ -22842,12 +23208,14 @@ step: "1",
 value: String(pingVol)
 });
 num.setAttribute("aria-label", "Ping Volume percent, 0 to 100");
+volRangeEl = r;
+volNumEl = num;
 const setVol = (v, preview) => {
 pingVol = cleanVol(v);
-r.value = String(pingVol);
-num.value = String(pingVol);
-r.setAttribute("aria-valuetext", pingVol + "%");
+syncVolUi();
 save(VOL_KEY, pingVol);
+if (window.__ssbSettingsFeedback) window.__ssbSettingsFeedback();
+document.dispatchEvent(new Event("ssb:settings-change"));
 if (preview) ping(true);
 };
 r.setAttribute("aria-valuetext", pingVol + "%");
@@ -22906,8 +23274,30 @@ get: () => pingOn,
 set: (v) => {
 pingOn = !!v;
 save(PING_KEY, pingOn);
+}
+});
+window.__ssbSettings.add({
+key: VOL_KEY,
+section: "chat",
+after: PING_KEY,
+label: "Ping Volume",
+code: "Cv",
+type: "n",
+def: 80,
+clean: cleanVol,
+custom: true,
+tip: "Volume of the mention ping chime (0% to 100%, default 80%). Plays through the game's Sound Effects volume. Let go of the slider to hear a preview.",
+keywords: "chat mention ping volume loud quiet gain sound level slider chime",
+get: () => pingVol,
+set: (v) => {
+pingVol = cleanVol(v);
+save(VOL_KEY, pingVol);
+syncVolUi();
 },
-onMount: mountVolume
+onMount: (_, g) => {
+const pingRow = g.querySelector('[data-setting="' + PING_KEY + '"]');
+if (pingRow) mountVolume(pingRow, g);
+}
 });
 window.__ssbSettings.add({
 key: AT_KEY,

@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-6.9.0-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-6.9.1-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -283,7 +283,13 @@ Your settings, saved presets, crosshairs, personal records and match history sta
 
 ## Changelog
 
-#### v6.9.0 — current
+#### v6.9.1 — current
+
+- **Dark-Theme Contrast & Panels:** Dialogs, Changelog, Welcome Guide, Backup picker, Settings inputs, Jump to Latest, and the `@`-mention list now derive theme-aware surfaces and headers from `--ssb-panel` instead of pairing light text with white backgrounds or cyan panels, while preserving the default sky-blue look and Blossom V4 overrides.
+- **Long Chat History & Settings Wiring:** renamed Infinite Chat History to **Long Chat History** with a **Chat History Limit** (`500` / `1,000` / `2,000` lines) selector. Both Chat History Limit and Mention Ping Volume now round-trip in Settings Codes, Presets, the Changed tab, Reset All, and Backup validation.
+- **Compact Match History & Audio/Theme Fixes:** Match History stores players in a compact v2 format to cut `localStorage` usage, Chat Mentions recovers from suspended/interrupted Web Audio contexts, Pinned Stats respects disabled Mod Menu themes and Gojo Theme, and the harmonized UI stylesheet is consolidated cleanly.
+
+#### v6.9.0
 
 - **Clickable Links in Chat:** a new switch in **MODS ▸ Chat**, on by default. Web links said in chat (`https://`, `http://`, `www.`, or `discord.gg/...`) are underlined: click a link, confirm the exact address in the pop-up, and it opens in a new tab.
 - **Chat Mentions: Tab Badge & Ping Volume:** two new options inside the Chat Mentions gear: **Show Mentions in Tab Title** shows an unread `(N) ` count while the tab is in the background (clears when you switch back), and **Ping Volume** sets the mention chime from `0%` to `100%` (default `80%`) with a preview on release.
