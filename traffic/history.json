@@ -243,14 +243,18 @@
     "2026-11-28": {
       "count": 32,
       "uniques": 15
+    },
+    "2026-11-29": {
+      "count": 16,
+      "uniques": 8
     }
   },
   "popular_paths": [
     {
-      "count": 81,
+      "count": 76,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod",
       "title": "Overview",
-      "uniques": 53
+      "uniques": 48
     },
     {
       "count": 7,
@@ -271,15 +275,21 @@
       "uniques": 2
     },
     {
-      "count": 2,
+      "count": 4,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/Shell-Shockers-Better-Hud.user.js",
       "title": "/blob/main/Shell-Shockers-Better-Hud.user.js",
-      "uniques": 2
+      "uniques": 4
     },
     {
       "count": 2,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/branches",
       "title": "/branches",
+      "uniques": 2
+    },
+    {
+      "count": 2,
+      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/issues",
+      "title": "/issues",
       "uniques": 2
     },
     {
@@ -299,19 +309,13 @@
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blame/main/README.md",
       "title": "/blame/main/README.md",
       "uniques": 1
-    },
-    {
-      "count": 1,
-      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/.github/scripts/installs.py",
-      "title": "/blob/main/.github/scripts/installs.py",
-      "uniques": 1
     }
   ],
   "referrers": [
     {
-      "count": 17,
+      "count": 19,
       "referrer": "Google",
-      "uniques": 14
+      "uniques": 15
     },
     {
       "count": 6,
@@ -319,7 +323,7 @@
       "uniques": 5
     },
     {
-      "count": 6,
+      "count": 5,
       "referrer": "shellshock.io",
       "uniques": 3
     },
@@ -341,12 +345,12 @@
   ],
   "totals": {
     "clones": {
-      "count": 1418,
-      "uniques": 723
+      "count": 1434,
+      "uniques": 731
     },
     "views": {
-      "count": 526,
-      "uniques": 295
+      "count": 531,
+      "uniques": 298
     }
   },
   "views": {
@@ -593,6 +597,10 @@
     "2026-11-28": {
       "count": 23,
       "uniques": 9
+    },
+    "2026-11-29": {
+      "count": 5,
+      "uniques": 3
     }
   }
 }
