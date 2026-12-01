@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-6.9.1-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-6.9.2-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -283,7 +283,13 @@ Your settings, saved presets, crosshairs, personal records and match history sta
 
 ## Changelog
 
-#### v6.9.1 — current
+#### v6.9.2 — current
+
+- **Crosshair Editor Fixes:** fixed the Crosshair toolbar Delete Profile button, pruned deleted profiles from `ch2-profileOrder` and Per-Weapon assignments in both toolbar and gallery delete, refreshed Per-Weapon dropdowns whenever profiles are saved/imported/deleted, and made Reset Crosshair reset Hide Arms to default with feedback.
+- **Backup Restore & Match History Fixes:** Backup Restore now accepts negative `armGap` values (`-100` to `1000`) from Valorant crosshair imports, restores/merges `ch2-profileOrder` (remapping renamed conflicts) and `ch2-currentProfile`, and merges Personal Records per mode/map keeping the highest kills and KDR. Match History import now saves in compact v2 format in a single write, CSV export guards null player entries, and CSV import maps display server names (`US East`, `-`, etc.) back to region IDs and accepts empty spawned durations.
+- **Dark-Theme Polish:** routed remaining hardcoded light surfaces across Crosshair inputs/toolbars, MODS active cards/footer, the Global Tooltip, Inventory Count track, and Dark Purple Pinned Stats to adaptive `--ssb-*` tokens while keeping the default sky-blue look and theme overrides intact.
+
+#### v6.9.1
 
 - **Dark-Theme Contrast & Panels:** Dialogs, Changelog, Welcome Guide, Backup picker, Settings inputs, Jump to Latest, and the `@`-mention list now derive theme-aware surfaces and headers from `--ssb-panel` instead of pairing light text with white backgrounds or cyan panels, while preserving the default sky-blue look and Blossom V4 overrides.
 - **Long Chat History & Settings Wiring:** renamed Infinite Chat History to **Long Chat History** with a **Chat History Limit** (`500` / `1,000` / `2,000` lines) selector. Both Chat History Limit and Mention Ping Volume now round-trip in Settings Codes, Presets, the Changed tab, Reset All, and Backup validation.

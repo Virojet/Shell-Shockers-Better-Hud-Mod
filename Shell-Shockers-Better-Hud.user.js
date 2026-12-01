@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      6.9.1
+// @version      6.9.2
 // @description  Adds a MODS tab to the Shell Shockers settings: FPS and ping display, HUD and effect toggles, match stats history, a custom crosshair editor, FPS helpers and a server picker, all styled like the game.
 // @namespace    https://github.com/ViroGear/Shell-Shockers-Better-Hud-Mod
 // @author       Virojet
@@ -103,7 +103,8 @@ var darkTheme = "html:has(" +
 "#blossom-v4-style:not([media='not all'])," +
 "#fuji-dark-style:not([media='not all'])," +
 "#fuji-dusk-style:not([media='not all'])," +
-"#gojo-theme-style:not([media='not all']))";
+"#gojo-theme-style:not([media='not all'])," +
+"#ss-darkpurple-style:not([media='not all']))";
 style.textContent = "#respawn-menu > .display-grid > .player-challenges-aside{align-self:start}" +
 "#respawn-menu .pause-ad-wrap{width:20em}" +
 "#pausePopupWrap > .pause-container{margin-left:calc(var(--ss-aside-panel-width,20em) / -2)}" +
@@ -129,7 +130,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.1";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.2";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -142,11 +143,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "6.9.1");
+.version) || "6.9.2");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.1",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.2",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -1700,7 +1701,7 @@ function visibility() {
 reset();
 }
 const api = window.__ssbEffects60 = {
-version: "6.9.1",
+version: "6.9.2",
 clean,
 settings: () => ({
 enabled: rate > 0,
@@ -8461,19 +8462,43 @@ const headers = rows.shift().map(v => v.trim());
 if (["Code", "Start", "Kills", "Deaths"].some(key => !headers.includes(key)) || new Set(headers).size !== headers.length)
 throw Error("Choose a Better HUD match-history CSV export.");
 const modes = {"Free for All": "ffa", "Teams": "team", "Capture the Spatula": "ctf", "King of the Coop": "king"};
+const serverMap = {
+"singapore": "singapore",
+"us west": "uswest",
+"sydney": "sydney",
+"us central": "uscentral",
+"us east": "useast",
+"germany": "germany",
+"chile": "santiago"
+};
+try {
+for (const r of eB || []) {
+if (r && r.value && r.text) serverMap[String(r.text).toLowerCase().trim()] = String(r.value).toLowerCase().trim();
+}
+} catch (_) {}
+const normServer = raw => {
+const s = String(raw || "").trim();
+if (!s || s === "-") return "";
+return serverMap[s.toLowerCase()] || s;
+};
 return rows.map(row => {
 const get = key => { const v = row[headers.indexOf(key)] || ""; return /^'[=+\-@\t\r]/.test(v) ? v.slice(1) : v; },
 n = key => get(key).trim() ? Number(get(key)) : NaN, stamp = Date.parse(get("Start")),
-start = get("Match Start") ? Date.parse(get("Match Start")) : stamp, duration = n("Duration (s)");
+start = get("Match Start") ? Date.parse(get("Match Start")) : stamp,
+rawDur = get("Duration (s)").trim(),
+isSpawned = get("Time Basis") === "Time Spawned In",
+hasDur = rawDur !== "",
+duration = hasDur ? Number(rawDur) : (isSpawned ? 0 : NaN);
 if (row.length !== headers.length || !Number.isFinite(start) || !Number.isFinite(stamp) || !Number.isFinite(duration) || duration < 0 || duration > 31536000) return null;
 const player = {name: "You (CSV summary)", isMe: true, team: 0, kills: n("Kills"), deaths: n("Deaths")};
 for (const [col, key, scale] of [["Coop Time (s)", "coopMs", 1000], ["Captures", "coopCaptures", 1], ["Takeovers", "coopTakeovers", 1]])
 if (Number.isFinite(n(col))) player[key] = n(col) * scale;
 const h = {code: get("Code"), label: get("Name"), startMs: start, endMs: start + duration * 1000,
-map: get("Map"), mode: modes[get("Mode")] || get("Mode"), server: get("Server"), kept: get("Kept").toLowerCase() === "yes",
+map: get("Map"), mode: modes[get("Mode")] || get("Mode"), server: normServer(get("Server")), kept: get("Kept").toLowerCase() === "yes",
 players: [player], importSummary: true};
-if (get("Time Basis") === "Time Spawned In") { h.spawnedMs = duration * 1000; h.spawnStartMs = stamp; }
-else { h.lobbyMs = duration * 1000; h.lobbyStartMs = stamp; }
+if (isSpawned) {
+if (hasDur) { h.spawnedMs = duration * 1000; h.spawnStartMs = stamp; }
+} else { h.lobbyMs = duration * 1000; h.lobbyStartMs = stamp; }
 const perf = {};
 for (const [col, key] of [["Avg FPS", "avg"], ["Lowest FPS", "low"], ["Freezes", "frz"], ["Lowest Resolution (%)", "res"]])
 if (Number.isFinite(n(col))) perf[key] = n(col);
@@ -8525,9 +8550,12 @@ if (!preview.added) return window.__ssbUI.toast(parsed.invalid ? "No new valid m
 const keepNote = _ssbHistoryLimit() && preview.history.filter(h => !h.kept).length > _ssbHistoryLimit() ? " Your " + _ssbHistoryLimit() + "-match limit still applies at the next match save; change Saved Match Limit to keep more imported matches." : "";
 if (!await window.__ssbUI.confirm({title: "Import Match History", text: "Add " + preview.added + " matches? " + preview.duplicate + " duplicates and " + parsed.invalid + " invalid entries will be skipped. Existing matches stay unchanged." +
 (csv ? " CSV restores only your exported summary and duration; use JSON for all players and both clocks." : "") + keepNote, ok: "Import"})) return;
-const merged = _stImportMerge(parsed.entries, _ssbHist()), encoded = JSON.stringify(merged.history);
+const merged = _stImportMerge(parsed.entries, _ssbHist()), encoded = _ssbHistSerialize(merged.history);
 localStorage.setItem("tp-statsHistory", encoded);
-_ssbHistSet(merged.history);
+clearTimeout(_histT);
+_histT = 0;
+_histLockDue = 0;
+_histMem = merged.history;
 ef("ui_onchange");
 eb._histFilter = {mode: "", map: "", query: "", from: "", to: ""};
 eHIST('[data-act="imstats"]');
@@ -8567,7 +8595,8 @@ lines = [
 ].concat(fps ? ["Avg FPS", "Lowest FPS", "Freezes", "Lowest Resolution (%)"] : []).join(",")
 ];
 list.forEach(h => {
-let m = (h.players || []).find(p => p.isMe) || {
+if (!h) return;
+let m = (h.players || []).find(p => p && p.isMe) || {
 kills: 0,
 deaths: 0
 },
@@ -10444,13 +10473,64 @@ for (const key of Object.keys(B)) {
 const v = value[key], def = B[key];
 if (v === undefined) continue;
 if (typeof def === "boolean") { if (typeof v !== "boolean") return null; }
-else if (typeof def === "number") { if (!Number.isFinite(v) || v < 0 || v > 1000) return null; }
+else if (typeof def === "number") {
+const min = key === "armGap" ? -100 : 0;
+if (!Number.isFinite(v) || v < min || v > 1000) return null;
+}
 else if (/Color|Border$/.test(key)) { if (typeof v !== "string" || !/^#[0-9a-f]{6}$/i.test(v)) return null; }
 else if (key === "dotShape") { if (!["dot", "plus", "still"].includes(v)) return null; }
 else if (typeof v !== typeof def) return null;
 out[key] = v;
 }
 return Object.keys(out).length ? _withDot(out) : null;
+}
+const _BAD_REC_KEY = new Set(["__proto__", "constructor", "prototype"]);
+function _ssbCleanRecEntry(e) {
+if (!e || typeof e !== "object" || Array.isArray(e)) return null;
+const n = Number(e.n);
+if (!Number.isFinite(n) || n <= 0 || n > 1e6) return null;
+const out = {
+n,
+c: typeof e.c === "string" ? e.c.slice(0, 64) : "",
+s: Number.isFinite(Number(e.s)) && Number(e.s) >= 0 ? Number(e.s) : 0,
+m: typeof e.m === "string" ? e.m.slice(0, 120) : ""
+};
+if (e.prev && typeof e.prev === "object" && !Array.isArray(e.prev)) {
+const pn = Number(e.prev.n);
+if (Number.isFinite(pn) && pn > 0 && pn < n) {
+out.prev = {
+n: pn,
+c: typeof e.prev.c === "string" ? e.prev.c.slice(0, 64) : "",
+s: Number.isFinite(Number(e.prev.s)) && Number(e.prev.s) >= 0 ? Number(e.prev.s) : 0,
+m: typeof e.prev.m === "string" ? e.prev.m.slice(0, 120) : ""
+};
+}
+}
+return out;
+}
+function _ssbMergeRecords(curRaw, incRaw) {
+const out = Object.create(null);
+for (const grp of ["modes", "maps"]) {
+const dst = Object.create(null);
+for (const srcObj of [curRaw, incRaw]) {
+const g = srcObj && typeof srcObj === "object" && !Array.isArray(srcObj) && Object.prototype.hasOwnProperty.call(srcObj, grp) ? srcObj[grp] : null;
+if (!g || typeof g !== "object" || Array.isArray(g)) continue;
+for (const name of Object.keys(g)) {
+if (!name || name.length > 120 || _BAD_REC_KEY.has(name)) continue;
+const box = g[name];
+if (!box || typeof box !== "object" || Array.isArray(box)) continue;
+for (const stat of ["k", "r"]) {
+if (!Object.prototype.hasOwnProperty.call(box, stat)) continue;
+const rec = _ssbCleanRecEntry(box[stat]);
+if (!rec) continue;
+const dbox = dst[name] || (dst[name] = Object.create(null));
+if (!dbox[stat] || rec.n > dbox[stat].n) dbox[stat] = rec;
+}
+}
+}
+if (Object.keys(dst).length) out[grp] = dst;
+}
+return out;
 }
 async function _ssbBackupRestore(backup, allowed) {
 const U = window.__ssbUI, obj = v => v && typeof v === "object" && !Array.isArray(v),
@@ -10569,16 +10649,46 @@ if (localStorage.getItem(key) !== value) { plan.set(key, value); count++; }
 if (count) summary.push(group.label + ": " + count + " changed");
 }
 if (selected("profiles")) {
-const current = parse(localStorage.getItem("ch2-profiles"), {}), merged = Object.assign(Object.create(null), obj(current) ? current : {}), names = [];
+const current = parse(localStorage.getItem("ch2-profiles"), {}),
+merged = Object.assign(Object.create(null), obj(current) ? current : {}),
+names = [],
+remap = new Map();
 for (const [name, choice] of profileChoices) {
 if (!choice.take.checked || choice.select.value === "skip") continue;
 let target = name;
 if (has(merged, name) && choice.select.value !== "replace") {
 let n = 2; while (has(merged, target = name + " (" + n++ + ")")) {}
 }
-merged[target] = profiles[name]; names.push(target);
+merged[target] = profiles[name]; names.push(target); remap.set(name, target);
 }
-if (names.length) { plan.set("ch2-profiles", JSON.stringify(merged)); summary.push(names.length + " crosshair profiles loaded"); }
+if (names.length) {
+plan.set("ch2-profiles", JSON.stringify(merged));
+summary.push(names.length + " crosshair profiles loaded");
+const rawOrder = parse(src["ch2-profileOrder"], null),
+curOrder = parse(localStorage.getItem("ch2-profileOrder"), []),
+cleanCur = Array.isArray(curOrder) ? curOrder.filter(n => typeof n === "string" && has(merged, n)) : [],
+nextOrder = [],
+pushOrder = n => { if (typeof n === "string" && has(merged, n) && !nextOrder.includes(n)) nextOrder.push(n); };
+if (Array.isArray(rawOrder)) {
+for (const n of rawOrder) {
+if (typeof n !== "string") continue;
+pushOrder(remap.has(n) ? remap.get(n) : n);
+}
+}
+for (const n of cleanCur) pushOrder(n);
+for (const n of names) pushOrder(n);
+for (const n of Object.keys(merged)) pushOrder(n);
+const nextOrderStr = JSON.stringify(nextOrder);
+if (localStorage.getItem("ch2-profileOrder") !== nextOrderStr) plan.set("ch2-profileOrder", nextOrderStr);
+if (has(src, "ch2-currentProfile")) {
+const rawCur = src["ch2-currentProfile"].trim();
+const mappedCur = rawCur && remap.has(rawCur) ? remap.get(rawCur) :
+(rawCur && !localStorage.getItem("ch2-currentProfile") && has(merged, rawCur) ? rawCur : "");
+if (mappedCur && localStorage.getItem("ch2-currentProfile") !== mappedCur) {
+plan.set("ch2-currentProfile", mappedCur);
+}
+}
+}
 }
 if (selected("favorites")) {
 const incoming = parse(src["tp-favItems"], []), current = parse(localStorage.getItem("tp-favItems"), []),
@@ -10597,10 +10707,29 @@ _ssbHistTrim(newHistory, effective);
 plan.set("tp-statsHistory", _ssbHistSerialize(newHistory));
 summary.push(merged.added + " new matches merged; history limit applies");
 }
-for (const key of ["tp-statsRecords", "tp-statsGameNo"]) if (has(src, key) && localStorage.getItem(key) !== src[key]) {
-const value = parse(src[key], null);
-if (key === "tp-statsRecords" ? !obj(value) : !Number.isSafeInteger(value) || value < 0) continue;
-plan.set(key, src[key]); summary.push(key === "tp-statsRecords" ? "Personal records restored" : "Match counter restored");
+if (has(src, "tp-statsRecords")) {
+const incRec = parse(src["tp-statsRecords"], null);
+if (obj(incRec)) {
+const curRec = parse(localStorage.getItem("tp-statsRecords"), {}),
+mergedRec = _ssbMergeRecords(curRec, incRec),
+nextStr = JSON.stringify(mergedRec);
+if (Object.keys(mergedRec).length && nextStr !== JSON.stringify(_ssbMergeRecords(curRec, null))) {
+plan.set("tp-statsRecords", nextStr);
+summary.push("Personal records merged");
+}
+}
+}
+if (has(src, "tp-statsGameNo")) {
+const val = parse(src["tp-statsGameNo"], null),
+curVal = parse(localStorage.getItem("tp-statsGameNo"), 0);
+if (Number.isSafeInteger(val) && val >= 0) {
+const nextNo = Number.isSafeInteger(curVal) && curVal > val ? curVal : val;
+const nextStr = JSON.stringify(nextNo);
+if (localStorage.getItem("tp-statsGameNo") !== nextStr) {
+plan.set("tp-statsGameNo", nextStr);
+summary.push("Match counter restored");
+}
+}
 }
 }
 if (!plan.size) { U.toast("Nothing selected would change your saved data."); return false; }
@@ -11041,7 +11170,7 @@ n.textContent =
 #mod-settings-section .mod-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap: 10px 40px; margin-bottom: 20px; }
 #mod-settings-section .mod-item { display:flex; flex-direction:row; align-items:center; gap:20px; cursor:pointer; -webkit-user-select:none; user-select:none; margin-bottom:0; }
 #mod-settings-section .mod-item input[type="checkbox"] { position:absolute; opacity:0; width:0; height:0; pointer-events:none; }
-#mod-settings-section .mod-box { width: 36px; height: 36px; border-radius: 9px; background:#ffffff !important; opacity: 1 !important; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+#mod-settings-section .mod-box { width: 36px; height: 36px; border-radius: 9px; background:var(--ssb-surface,#ffffff) !important; opacity: 1 !important; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
 #mod-settings-section .mod-box::after { content:''; display:none; width: 9px; height: 18px; border: 5px solid var(--ssb-blue); border-top:none; border-left:none; transform: rotate(45deg); margin-top: -4px; }
 #mod-settings-section .mod-item input:checked ~ .mod-box::after { display:block; }
 #mod-settings-section .mod-label { font-family:"Nunito", system-ui, sans-serif !important; font-size: 22px; font-weight:700; color:var(--ssb-blue); line-height:1.2; }
@@ -11051,7 +11180,7 @@ n.textContent =
 #mod-settings-section .mod-slider-limit { font-size:11px; color:var(--ssb-muted, #216a80); font-weight:700; opacity:0.75; min-width:20px; }
 #mod-settings-section .mod-slider-limit:first-child { text-align:right; }
 #mod-settings-section .mod-slider-limit:last-child { text-align:left; }
-#mod-settings-section .mod-slider { -webkit-appearance:none; flex:1; height:10px; border-radius:5px; background:#ffffff !important; border: 1px solid rgba(12,87,111,0.15); outline:none; cursor:pointer; }
+#mod-settings-section .mod-slider { -webkit-appearance:none; flex:1; height:10px; border-radius:5px; background:var(--ssb-surface,#ffffff) !important; border: 1px solid rgba(12,87,111,0.15); outline:none; cursor:pointer; }
 #mod-settings-section .mod-slider::-webkit-slider-thumb { -webkit-appearance:none; width:28px; height:28px; border-radius:50%; background:var(--ssb-yolk) !important; border:4px solid #ffffff !important; box-shadow:0 1px 4px rgba(0,0,0,0.35); cursor:pointer; }
 #mod-settings-section .mod-slider::-moz-range-thumb { width:28px; height:28px; border-radius:50%; background:var(--ssb-yolk) !important; border:4px solid #ffffff !important; box-shadow:0 1px 4px rgba(0,0,0,0.35); cursor:pointer; }
 #mod-settings-section .mod-num-input { width:100px; padding:8px 12px; border:none !important; border-radius:10px; background:var(--ssb-surface,#ffffff) !important; color:var(--ssb-ink) !important; font-family:"Nunito", system-ui, sans-serif !important; font-size: 18px; font-weight: 700; text-align:center; outline:none; transition:border-color 0.15s,background 0.15s; -moz-appearance:textfield; }
@@ -11076,7 +11205,7 @@ n.textContent =
 #mod-crosshair-section .ch2-hex:focus { border:none !important; }
 #mod-crosshair-section .ch2-slider-wrap { margin-bottom: 20px; }
 #mod-crosshair-section .ch2-slider-lrow { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-#mod-crosshair-section .ch2-slider { -webkit-appearance: none; width: 100%; height: 6px; border-radius: 5px; background: #ffffff !important; border: 1px solid rgba(12,87,111,0.15); outline: none; cursor: pointer; }
+#mod-crosshair-section .ch2-slider { -webkit-appearance: none; width: 100%; height: 6px; border-radius: 5px; background: var(--ssb-surface, #ffffff) !important; border: 1px solid rgba(12,87,111,0.15); outline: none; cursor: pointer; }
 #mod-crosshair-section .ch2-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 21px !important; height: 21px !important; border-radius: 50%; background: var(--ssb-yolk) !important; border: 4.5px solid #ffffff !important; box-shadow: 0 1px 4px rgba(0,0,0,0.3); cursor: pointer; }
 #mod-crosshair-section .ch2-slider::-moz-range-thumb { width: 21px !important; height: 21px !important; border-radius: 50%; background: var(--ssb-yolk) !important; border: 4.5px solid #ffffff !important; box-shadow: 0 1px 4px rgba(0,0,0,0.3); cursor: pointer; }
 #mod-crosshair-section .ch2-num { width: 60px; padding: 4px 8px; border:none !important; border-radius: 10px; background: var(--ssb-surface, #ffffff) !important; color: var(--ssb-ink) !important; font-family: "Nunito", system-ui, sans-serif !important; font-size: 14px; font-weight: 700; text-align: center; outline: none; -moz-appearance: textfield; }
@@ -11084,7 +11213,7 @@ n.textContent =
 #mod-crosshair-section .ch2-num:focus { border:none !important; }
 #mod-crosshair-section .ch2-check-label { display: flex; align-items: center; gap: 20px; cursor: pointer; user-select: none; margin-bottom: 10px; }
 #mod-crosshair-section .ch2-check-label input[type=checkbox] { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
-#mod-crosshair-section .ch2-check-box { width: 36px; height: 36px; border-radius: 9px; background: #ffffff !important; opacity: 1 !important; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+#mod-crosshair-section .ch2-check-box { width: 36px; height: 36px; border-radius: 9px; background: var(--ssb-surface, #ffffff) !important; opacity: 1 !important; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 #mod-crosshair-section .ch2-check-label input:checked ~ .ch2-check-box::after { content: ''; display: block; width: 9px; height: 18px; border: 5px solid var(--ssb-blue); border-top: none; border-left: none; transform: rotate(45deg); margin-top: -4px; }
 #mod-crosshair-section .ch2-check-text { font-family:"Nunito", system-ui, sans-serif !important; font-size: 22px; font-weight: 700; color: var(--ssb-blue); line-height: 1.2; }
 #mod-crosshair-section .ch2-shape-row { display: flex; gap: 16px; margin-bottom: 24px; }
@@ -11171,17 +11300,17 @@ wider-than-tall screens; all five tabs share the strip equally and may shrink be
 #mod-top-bar .mod-search-clear { position:absolute; right:7px; top:50%; transform:translateY(-50%); width:22px; height:22px; margin:0; padding:0; border:none; border-radius:50%; background:var(--ssb-blue); color:#fff; font-family:"Nunito",system-ui,sans-serif; font-size:16px; font-weight:900; line-height:22px; text-align:center; cursor:pointer; visibility:hidden; }
 #mod-top-bar .mod-search-clear:hover { background:var(--ssb-blue-hi); }
 #mod-top-bar .mod-jump-bar { display:flex; flex-wrap:wrap; gap:6px; }
-#mod-top-bar .mod-jump-chip { height:30px; margin:0; padding:0 11px; border:2px solid var(--ssb-line); border-radius:999px; background:rgba(255,255,255,0.35); color:var(--ssb-ink); font-family:"Nunito",system-ui,sans-serif; font-size:13px; font-weight:900; white-space:nowrap; cursor:pointer; transition:background 0.12s, border-color 0.12s, color 0.12s, opacity 0.12s; }
-#mod-top-bar .mod-jump-chip:hover { border-color:var(--ssb-blue); background:rgba(255,255,255,0.6); }
+#mod-top-bar .mod-jump-chip { height:30px; margin:0; padding:0 11px; border:2px solid var(--ssb-line); border-radius:999px; background:var(--ssb-glass,rgba(255,255,255,0.35)); color:var(--ssb-ink); font-family:"Nunito",system-ui,sans-serif; font-size:13px; font-weight:900; white-space:nowrap; cursor:pointer; transition:background 0.12s, border-color 0.12s, color 0.12s, opacity 0.12s; }
+#mod-top-bar .mod-jump-chip:hover { border-color:var(--ssb-blue); background:var(--ssb-glass-hi,rgba(255,255,255,0.6)); }
 #mod-top-bar .mod-jump-chip.active { border-color:var(--ssb-blue); background:var(--ssb-blue); color:#fff; }
 #mod-top-bar .mod-jump-chip:disabled { opacity:0.45; cursor:default; }
 
 /* ---- MODS sidebar ---- */
 #popupInnards.mod-tab-active {
---pm-glass: rgba(255,255,255,0.24); --pm-glass-hi: rgba(255,255,255,0.42); --pm-edge: rgba(255,255,255,0.5);
---pm-sub: rgba(12,87,111,0.72); --pm-lift: 0 10px 26px rgba(8,62,84,0.16);
+--pm-glass: var(--ssb-glass, rgba(255,255,255,0.24)); --pm-glass-hi: var(--ssb-glass-hi, rgba(255,255,255,0.42)); --pm-edge: var(--ssb-glass-edge, rgba(255,255,255,0.5));
+--pm-sub: color-mix(in srgb, var(--ssb-ink) 72%, transparent); --pm-lift: 0 10px 26px rgba(8,62,84,0.16);
 --pm-orange: linear-gradient(180deg,#ffb23f 0%,#ff961d 100%); --pm-orange-edge: #cf700c;
---pm-line: rgba(12,87,111,0.1); --pm-field: rgba(255,255,255,0.72);
+--pm-line: color-mix(in srgb, var(--ssb-ink) 10%, transparent); --pm-field: var(--ssb-surface-tint, rgba(255,255,255,0.72));
 }
 #popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) {
 display:grid !important; grid-template-columns:minmax(150px, 10.5em) minmax(0, 1fr); grid-template-rows:minmax(0, 1fr) auto; gap:12px 18px;
@@ -11191,8 +11320,8 @@ display:grid !important; grid-template-columns:minmax(150px, 10.5em) minmax(0, 1
 #popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-top-bar {
 grid-column:1; grid-row:1; flex-direction:column; flex-wrap:nowrap; align-items:stretch; align-self:stretch; gap:14px; min-height:0; overflow:visible;
 margin:0 0 2px; padding:12px 12px 28px; border:1px solid var(--pm-edge); border-radius:18px;
-background:linear-gradient(180deg, rgba(255,255,255,0.32), rgba(255,255,255,0.14));
-box-shadow:inset 0 1px 0 rgba(255,255,255,0.65), var(--pm-lift);
+background:linear-gradient(180deg, var(--pm-glass-hi), var(--pm-glass));
+box-shadow:inset 0 1px 0 var(--pm-edge), var(--pm-lift);
 }
 #popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-top-bar .mod-search-wrap { min-width:0; order:0; }
 #popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-top-bar .ssb-settings-feedback { flex-basis:auto; order:1; margin:-6px 2px 0; font-size:12px; }
@@ -11279,7 +11408,7 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,0.5), 0 2px 6px rgba(8,62,84,0.06);
 transition:background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
 #mod-settings-section.ssb-paged .mod-item:hover { background:var(--pm-glass-hi); box-shadow:inset 0 1px 0 rgba(255,255,255,0.6), 0 8px 18px rgba(8,62,84,0.12); transform:translateY(-1px); }
-#mod-settings-section.ssb-paged .mod-item:has(input:checked) { background:rgba(255,255,255,0.4); border-color:rgba(255,152,31,0.6); }
+#mod-settings-section.ssb-paged .mod-item:has(input:checked) { background:var(--pm-glass-hi); border-color:rgba(255,152,31,0.6); }
 #mod-settings-section.ssb-paged .mod-label { grid-area:name; font-size:16.5px; font-weight:800; line-height:1.25; color:var(--ssb-ink); }
 #mod-settings-section.ssb-paged .mod-item::after {
 content:attr(data-tooltip); grid-area:desc; min-width:0;
@@ -11316,12 +11445,12 @@ While searching and on Changed they show like any other card, and the gear goes.
 #mod-settings-section .ssb-uc-gear {
 --ssb-gear:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M9.96 4.89L10.23 1.95L13.77 1.95L14.04 4.89A7.4 7.4 0 0 1 15.59 5.53L17.85 3.64L20.36 6.15L18.47 8.41A7.4 7.4 0 0 1 19.11 9.96L22.05 10.23L22.05 13.77L19.11 14.04A7.4 7.4 0 0 1 18.47 15.59L20.36 17.85L17.85 20.36L15.59 18.47A7.4 7.4 0 0 1 14.04 19.11L13.77 22.05L10.23 22.05L9.96 19.11A7.4 7.4 0 0 1 8.41 18.47L6.15 20.36L3.64 17.85L5.53 15.59A7.4 7.4 0 0 1 4.89 14.04L1.95 13.77L1.95 10.23L4.89 9.96A7.4 7.4 0 0 1 5.53 8.41L3.64 6.15L6.15 3.64L8.41 5.53A7.4 7.4 0 0 1 9.96 4.89Z'/%3E%3Ccircle cx='12' cy='12' r='3.2'/%3E%3C/svg%3E");
 grid-area:gear; position:relative; flex:none; width:36px; height:36px; margin:0; padding:0;
-border:1px solid rgba(12,87,111,0.16); border-radius:11px; background:rgba(255,255,255,0.5); color:var(--ssb-ink);
-box-shadow:inset 0 1px 0 rgba(255,255,255,0.7), 0 1px 3px rgba(8,62,84,0.1); cursor:pointer;
+border:1px solid var(--pm-edge); border-radius:11px; background:var(--pm-field); color:var(--ssb-ink);
+box-shadow:inset 0 1px 0 var(--pm-edge), 0 1px 3px rgba(8,62,84,0.1); cursor:pointer;
 transition:background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
 #mod-settings-section .ssb-uc-gear::before { content:""; position:absolute; inset:0; margin:auto; width:20px; height:20px; background:currentColor; -webkit-mask:var(--ssb-gear) center / contain no-repeat; mask:var(--ssb-gear) center / contain no-repeat; transition:transform 0.4s cubic-bezier(0.3,1.3,0.6,1); }
-#mod-settings-section .ssb-uc-gear:hover { background:#fff; border-color:rgba(12,87,111,0.26); box-shadow:inset 0 1px 0 #fff, 0 4px 10px rgba(8,62,84,0.16); }
+#mod-settings-section .ssb-uc-gear:hover { background:var(--ssb-surface,#fff); border-color:var(--pm-edge); box-shadow:inset 0 1px 0 var(--pm-edge), 0 4px 10px rgba(8,62,84,0.16); }
 #mod-settings-section .ssb-uc-gear:hover::before { transform:rotate(30deg); }
 #mod-settings-section .ssb-uc-gear:active { transform:translateY(1px); }
 #mod-settings-section .ssb-uc-gear:focus-visible { outline:2px solid var(--ssb-blue); outline-offset:2px; }
@@ -11343,9 +11472,9 @@ It lives in #popupInnards (not the list), so it only shows while MODS or CROSSHA
 grid-column:1 / -1; grid-row:2; zoom:var(--ssb-ui-scale, 1);
 display:flex !important; flex-wrap:nowrap; align-items:center; justify-content:flex-start !important; gap:12px !important;
 margin:0 !important; padding:9px 14px !important; min-width:0;
-border:1px solid rgba(255,255,255,0.6) !important; border-radius:16px;
-background:linear-gradient(180deg, rgba(232,249,254,0.72), rgba(210,241,251,0.82));
-box-shadow:inset 0 1px 0 rgba(255,255,255,0.85), 0 8px 22px rgba(8,62,84,0.12);
+border:1px solid var(--pm-edge) !important; border-radius:16px;
+background:var(--ssb-surface-soft,linear-gradient(180deg, rgba(232,249,254,0.72), rgba(210,241,251,0.82)));
+box-shadow:inset 0 1px 0 var(--pm-edge), 0 8px 22px rgba(8,62,84,0.12);
 }
 :is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])), #popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"]))) > #mod-settings-footer .mod-footer-version {
 display:inline-flex; align-items:center; gap:8px; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
@@ -11358,8 +11487,8 @@ box-shadow:0 0 0 1.5px rgba(12,87,111,0.22), 0 1px 3px rgba(8,62,84,0.25);
 }
 :is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])), #popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"]))) > #mod-settings-footer .mod-footer-version:hover { color:var(--ssb-blue); text-decoration:underline; }
 :is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])), #popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"]))) > #mod-settings-footer .mod-footer-mid { margin-left:auto; flex-wrap:nowrap; }
-:is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])), #popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"]))) > #mod-settings-footer .mod-footer-btn { height:30px; border-width:2px; border-radius:9px; background:rgba(255,255,255,0.7); font-size:13px !important; box-shadow:0 1px 0 rgba(255,255,255,0.8) inset, 0 2px 5px rgba(8,62,84,0.1); }
-:is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])), #popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"]))) > #mod-settings-footer .mod-footer-btn:hover { background:#fff; }
+:is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])), #popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"]))) > #mod-settings-footer .mod-footer-btn { height:30px; border-width:2px; border-radius:9px; background:var(--pm-field,rgba(255,255,255,0.7)); font-size:13px !important; box-shadow:0 1px 0 var(--pm-edge) inset, 0 2px 5px rgba(8,62,84,0.1); }
+:is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])), #popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"]))) > #mod-settings-footer .mod-footer-btn:hover { background:var(--ssb-surface,#fff); }
 :is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])), #popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"]))) > #mod-settings-footer #ssb-update-status, :is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])), #popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"]))) > #mod-settings-footer #ssb-update-status .ssb-upd-go { font-size:13px !important; }
 :is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])), #popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"]))) > #mod-settings-footer > a { flex:none; font-size:13px !important; font-weight:900; white-space:nowrap; }
 
@@ -11407,7 +11536,7 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,0.5), 0 2px 6px rgba(8,62,84,0.06);
 transition:background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
 #mod-settings-section.ssb-paged .ssb-om-card:hover { background:var(--pm-glass-hi); box-shadow:inset 0 1px 0 rgba(255,255,255,0.6), 0 8px 18px rgba(8,62,84,0.12); transform:translateY(-1px); }
-#mod-settings-section.ssb-paged .ssb-om-card.on { background:rgba(255,255,255,0.4); border-color:rgba(255,152,31,0.6); }
+#mod-settings-section.ssb-paged .ssb-om-card.on { background:var(--pm-glass-hi); border-color:rgba(255,152,31,0.6); }
 #mod-settings-section.ssb-paged .ssb-om-name { grid-area:name; font-size:16.5px; font-weight:800; line-height:1.25; color:var(--ssb-ink); }
 #mod-settings-section.ssb-paged .ssb-om-desc { grid-area:desc; min-width:0; font-size:12.5px; font-weight:600; line-height:1.35; color:var(--pm-sub); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 #mod-settings-section.ssb-paged .ssb-om-meta { grid-area:meta; display:flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:var(--pm-sub); white-space:nowrap; min-width:0; }
@@ -11421,7 +11550,7 @@ border:1px solid var(--pm-edge); border-radius:10px; background:var(--pm-glass-h
 font-family:"Nunito",system-ui,sans-serif; font-size:13.5px; font-weight:900; line-height:1; text-decoration:none; text-transform:none; letter-spacing:0.1px; cursor:pointer;
 box-shadow:inset 0 1px 0 rgba(255,255,255,0.6); transition:background 0.15s, transform 0.12s;
 }
-#mod-settings-section.ssb-paged .ssb-om-btn:hover { background:#fff; }
+#mod-settings-section.ssb-paged .ssb-om-btn:hover { background:var(--ssb-surface,#fff); }
 #mod-settings-section.ssb-paged .ssb-om-btn:active { transform:translateY(1px); }
 #mod-settings-section.ssb-paged .ssb-om-btn.quiet { background:transparent; box-shadow:none; border-color:transparent; font-weight:800; }
 #mod-settings-section.ssb-paged .ssb-om-btn.quiet:hover { background:var(--pm-glass-hi); }
@@ -11455,8 +11584,8 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,0.6); transition:background 0.15s, tra
 #popupInnards > #mod-crosshair-section .ch2-preview-col {
 flex:0 0 38% !important; min-width:0; position:static !important; display:flex !important; flex-direction:column;
 overflow-x:hidden !important; overflow-y:auto !important; scrollbar-width:none !important; box-sizing:border-box; padding:14px !important;
-border:1px solid var(--pm-edge); border-radius:18px; background:linear-gradient(180deg, rgba(255,255,255,0.32), rgba(255,255,255,0.14));
-box-shadow:inset 0 1px 0 rgba(255,255,255,0.65), var(--pm-lift);
+border:1px solid var(--pm-edge); border-radius:18px; background:linear-gradient(180deg, var(--pm-glass-hi), var(--pm-glass));
+box-shadow:inset 0 1px 0 var(--pm-edge), var(--pm-lift);
 }
 #popupInnards > #mod-crosshair-section .ch2-preview-col::-webkit-scrollbar { display:none; }
 #popupInnards > #mod-crosshair-section .ch2-preview-col .ch2-group-card { margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; background:none !important; box-shadow:none !important; }
@@ -11491,7 +11620,7 @@ border:1px solid rgba(12,87,111,0.16) !important; border-radius:14px !important;
 #popupInnards > #mod-crosshair-section .ch2-card-profiles > .ch2-icon-bar { grid-area:bar; }
 /* Profile tools: the toolbar and Undo / Redo / Revert share one white panel, split by an inset hairline. The second
 row uses the toolbar's own button look (transparent, blue glyph, tinted on hover), so both rows line up. */
-#popupInnards > #mod-crosshair-section .ch2-card-profiles > .ch2-prof-tools { grid-area:bar; min-width:0; margin:10px 0 0; border:1px solid rgba(255,255,255,0.78); border-radius:14px; background:linear-gradient(180deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.52) 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(14,118,151,0.14), 0 1px 2px rgba(8,62,84,0.12), 0 8px 18px rgba(8,62,84,0.16); }
+#popupInnards > #mod-crosshair-section .ch2-card-profiles > .ch2-prof-tools { grid-area:bar; min-width:0; margin:10px 0 0; border:1px solid var(--pm-edge); border-radius:14px; background:var(--ssb-surface-tint,linear-gradient(180deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.52) 100%)); box-shadow:inset 0 1px 0 var(--pm-edge), inset 0 -1px 0 var(--pm-line), 0 1px 2px rgba(8,62,84,0.12), 0 8px 18px rgba(8,62,84,0.16); }
 #popupInnards > #mod-crosshair-section .ch2-prof-tools > .ch2-icon-bar { margin:0 !important; border-radius:13px 13px 0 0 !important; background:transparent !important; box-shadow:none !important; }
 #popupInnards > #mod-crosshair-section .ch2-hist-row { position:relative; display:flex; align-items:center; gap:2px; height:40px; padding:0 4px; box-sizing:border-box; container-type:inline-size; }
 #popupInnards > #mod-crosshair-section .ch2-hist-row::before { content:""; position:absolute; top:0; left:10px; right:10px; height:1px; background:linear-gradient(90deg, rgba(14,118,151,0), rgba(14,118,151,0.24) 16%, rgba(14,118,151,0.24) 84%, rgba(14,118,151,0)); box-shadow:0 1px 0 rgba(255,255,255,0.75); }
@@ -11516,19 +11645,19 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,0.35), 0 2px 0 var(--ssb-yolk-shadow),
 font-size:13px !important; font-weight:900 !important; letter-spacing:0.1px !important; text-transform:none !important; text-shadow:0 1px 2px rgba(0,0,0,0.3) !important; transition:background-color 0.12s, box-shadow 0.12s;
 }
 #popupInnards > #mod-crosshair-section #ch2-open-gallery-btn::before { content:""; flex:none; width:14px; height:14px; background:#fff; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7.5' height='7.5' rx='1.5'/%3E%3Crect x='13.5' y='3' width='7.5' height='7.5' rx='1.5'/%3E%3Crect x='3' y='13.5' width='7.5' height='7.5' rx='1.5'/%3E%3Crect x='13.5' y='13.5' width='7.5' height='7.5' rx='1.5'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7.5' height='7.5' rx='1.5'/%3E%3Crect x='13.5' y='3' width='7.5' height='7.5' rx='1.5'/%3E%3Crect x='3' y='13.5' width='7.5' height='7.5' rx='1.5'/%3E%3Crect x='13.5' y='13.5' width='7.5' height='7.5' rx='1.5'/%3E%3C/svg%3E") center / contain no-repeat; }
-#popupInnards > #mod-crosshair-section #ch2-open-gallery-btn { display:inline-flex !important; align-items:center; height:32px !important; padding:0 12px !important; gap:7px !important; border:1px solid rgba(255,255,255,0.8) !important; border-radius:10px !important; background:linear-gradient(180deg,#f3fcff,#d3edf5) !important; color:var(--ssb-ink) !important; text-shadow:none !important; box-shadow:inset 0 1px 0 #fff,0 3px 8px rgba(8,62,84,0.12) !important; }
+#popupInnards > #mod-crosshair-section #ch2-open-gallery-btn { display:inline-flex !important; align-items:center; height:32px !important; padding:0 12px !important; gap:7px !important; border:1px solid var(--pm-edge) !important; border-radius:10px !important; background:var(--ssb-surface-soft,linear-gradient(180deg,#f3fcff,#d3edf5)) !important; color:var(--ssb-ink) !important; text-shadow:none !important; box-shadow:inset 0 1px 0 var(--pm-edge),0 3px 8px rgba(8,62,84,0.12) !important; }
 #popupInnards > #mod-crosshair-section #ch2-open-gallery-btn::before { background:currentColor; }
 #popupInnards > #mod-crosshair-section #ch2-open-gallery-btn::after { content:""; width:6px; height:6px; margin-left:3px; border-top:2px solid currentColor; border-right:2px solid currentColor; transform:rotate(45deg); }
-#popupInnards > #mod-crosshair-section #ch2-open-gallery-btn:hover { background:#fff !important; box-shadow:inset 0 1px 0 #fff,0 4px 10px rgba(8,62,84,0.18) !important; }
+#popupInnards > #mod-crosshair-section #ch2-open-gallery-btn:hover { background:var(--ssb-surface,#fff) !important; box-shadow:inset 0 1px 0 var(--pm-edge),0 4px 10px rgba(8,62,84,0.18) !important; }
 #popupInnards > #mod-crosshair-section #ch2-open-gallery-btn:active { transform:translateY(1px) !important; box-shadow:inset 0 1px 3px rgba(8,62,84,0.12) !important; }
 #popupInnards > #mod-crosshair-section .ch2-mini-row { margin:10px 0 0 !important; }
-#popupInnards > #mod-crosshair-section .ch2-mini-tile { border:2px solid #fff !important; border-radius:10px !important; box-shadow:0 2px 6px rgba(8,62,84,0.16) !important; transition:transform 0.12s, box-shadow 0.12s; }
+#popupInnards > #mod-crosshair-section .ch2-mini-tile { border:2px solid var(--pm-edge) !important; border-radius:10px !important; box-shadow:0 2px 6px rgba(8,62,84,0.16) !important; transition:transform 0.12s, box-shadow 0.12s; }
 #popupInnards > #mod-crosshair-section .ch2-mini-tile.selected { box-shadow:0 0 0 2.5px #ff981f, 0 4px 10px rgba(247,147,30,0.35) !important; }
-#popupInnards > #mod-crosshair-section .ch2-mini-more { border:2px solid #fff !important; border-radius:10px !important; background:rgba(255,255,255,0.55) !important; box-shadow:0 2px 6px rgba(8,62,84,0.16) !important; color:var(--ssb-ink) !important; text-shadow:none !important; }
-#popupInnards > #mod-crosshair-section .ch2-mini-more:hover { background:#fff !important; }
+#popupInnards > #mod-crosshair-section .ch2-mini-more { border:2px solid var(--pm-edge) !important; border-radius:10px !important; background:var(--ssb-surface-tint,rgba(255,255,255,0.55)) !important; box-shadow:0 2px 6px rgba(8,62,84,0.16) !important; color:var(--ssb-ink) !important; text-shadow:none !important; }
+#popupInnards > #mod-crosshair-section .ch2-mini-more:hover { background:var(--ssb-surface,#fff) !important; }
 #popupInnards > #mod-crosshair-section .ch2-icon-bar {
 height:42px; margin:10px 0 0 !important; padding:0 6px 0 4px !important; gap:2px !important; box-sizing:border-box !important; border:0 !important; border-radius:12px !important;
-background:linear-gradient(180deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.52) 100%) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(14,118,151,0.14), 0 1px 2px rgba(8,62,84,0.12), 0 8px 18px rgba(8,62,84,0.16) !important;
+background:var(--ssb-surface-tint,linear-gradient(180deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.52) 100%)) !important; box-shadow:inset 0 1px 0 var(--pm-edge), inset 0 -1px 0 var(--pm-line), 0 1px 2px rgba(8,62,84,0.12), 0 8px 18px rgba(8,62,84,0.16) !important;
 }
 #popupInnards > #mod-crosshair-section .ch2-profile-select { height:34px; padding:0 4px 0 8px !important; font-size:14px !important; font-weight:800 !important; }
 #popupInnards > #mod-crosshair-section .ch2-icon-divider { height:20px !important; margin:0 4px !important; background:rgba(14,118,151,0.18) !important; }
@@ -11605,7 +11734,7 @@ border:0 !important; border-radius:50%; background:#fff; box-shadow:0 2px 5px rg
 #popupInnards > #mod-crosshair-section .ch2-check-label input:checked ~ .ch2-check-box::after { transform:translateX(20px) !important; }
 
 /* Colors: swatch and hex share one white field, like the MODS number boxes */
-#popupInnards > #mod-crosshair-section .ch2-control-right { flex-wrap:nowrap !important; gap:2px !important; height:36px; box-sizing:border-box; padding:0 4px; border-radius:10px; background:#fff; box-shadow:inset 0 1px 3px rgba(8,62,84,0.16); }
+#popupInnards > #mod-crosshair-section .ch2-control-right { flex-wrap:nowrap !important; gap:2px !important; height:36px; box-sizing:border-box; padding:0 4px; border-radius:10px; background:var(--ssb-surface,#fff); box-shadow:inset 0 1px 3px rgba(8,62,84,0.16); }
 #popupInnards > #mod-crosshair-section .ch2-color { flex:none; width:30px !important; height:26px !important; border-radius:7px !important; }
 #popupInnards > #mod-crosshair-section .ch2-color::-webkit-color-swatch { border:1px solid rgba(0,0,0,0.12); border-radius:7px; }
 #popupInnards > #mod-crosshair-section .ch2-hex { width:68px !important; height:28px !important; padding:0 4px !important; border:0 !important; border-radius:6px !important; background:transparent !important; font-size:14px !important; font-weight:700 !important; }
@@ -11618,12 +11747,12 @@ border:0 !important; border-radius:50%; background:#fff; box-shadow:0 2px 5px rg
 #popupInnards > #mod-crosshair-section .ch2-slider-wrap::before { content:attr(data-min); grid-area:1 / 2; text-align:right; }
 #popupInnards > #mod-crosshair-section .ch2-slider-wrap::after { content:attr(data-max); grid-area:1 / 4; text-align:left; }
 #popupInnards > #mod-crosshair-section .ch2-slider { appearance:none; grid-area:1 / 3; width:100% !important; height:21px !important; margin:0; padding:0 !important; border:0 !important; border-radius:0 !important; background:transparent !important; }
-#popupInnards > #mod-crosshair-section .ch2-slider::-webkit-slider-runnable-track { height:8px; box-sizing:border-box; border:0; border-radius:5px; background:#fff; box-shadow:inset 0 0 0 1px rgba(12,87,111,0.15); }
-#popupInnards > #mod-crosshair-section .ch2-slider::-moz-range-track { height:8px; box-sizing:border-box; border:0; border-radius:5px; background:#fff; box-shadow:inset 0 0 0 1px rgba(12,87,111,0.15); }
+#popupInnards > #mod-crosshair-section .ch2-slider::-webkit-slider-runnable-track { height:8px; box-sizing:border-box; border:0; border-radius:5px; background:var(--ssb-surface,#fff); box-shadow:inset 0 0 0 1px rgba(12,87,111,0.15); }
+#popupInnards > #mod-crosshair-section .ch2-slider::-moz-range-track { height:8px; box-sizing:border-box; border:0; border-radius:5px; background:var(--ssb-surface,#fff); box-shadow:inset 0 0 0 1px rgba(12,87,111,0.15); }
 #popupInnards > #mod-crosshair-section .ch2-slider::-webkit-slider-thumb { appearance:none; width:21px !important; height:21px !important; margin-top:-6.5px !important; box-sizing:border-box !important; border:4.5px solid #fff !important; border-radius:50% !important; background:var(--ssb-yolk) !important; box-shadow:0 1px 4px rgba(0,0,0,0.35) !important; }
 #popupInnards > #mod-crosshair-section .ch2-slider::-moz-range-thumb { width:21px !important; height:21px !important; box-sizing:border-box !important; border:4.5px solid #fff !important; border-radius:50% !important; background:var(--ssb-yolk) !important; box-shadow:0 1px 4px rgba(0,0,0,0.35) !important; }
 #popupInnards > #mod-crosshair-section .ch2-slider-wrap .ch2-num { grid-area:1 / 5; }
-#popupInnards > #mod-crosshair-section .ch2-num { width:64px !important; height:36px !important; box-sizing:border-box; padding:0 6px !important; border:0 !important; border-radius:10px !important; background:#fff !important; box-shadow:inset 0 1px 3px rgba(8,62,84,0.16); font-size:15px !important; font-weight:700 !important; }
+#popupInnards > #mod-crosshair-section .ch2-num { width:64px !important; height:36px !important; box-sizing:border-box; padding:0 6px !important; border:0 !important; border-radius:10px !important; background:var(--ssb-surface,#fff) !important; box-shadow:inset 0 1px 3px rgba(8,62,84,0.16); font-size:15px !important; font-weight:700 !important; }
 
 /* Dot / Plus / Still: a segmented control, with a hairline above and below like the rows */
 #popupInnards > #mod-crosshair-section .ch2-shape-row { gap:4px !important; margin:10px 0 !important; padding:4px; border-radius:13px; background:rgba(12,87,111,0.1); box-shadow:inset 0 1px 3px rgba(8,62,84,0.14); }
@@ -11646,7 +11775,7 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -2px 0 rgba(0,0,0,0.12)
 The label fills the card, so the whole card is the click target. */
 #popupInnards > #mod-crosshair-section .ch2-right-col .ch2-card-enable { transition:background 0.15s, border-color 0.15s, box-shadow 0.15s; }
 #popupInnards > #mod-crosshair-section .ch2-right-col .ch2-card-enable:hover { background:var(--pm-glass-hi) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,0.6), 0 8px 18px rgba(8,62,84,0.12) !important; }
-#popupInnards > #mod-crosshair-section .ch2-right-col .ch2-card-enable:has(input:checked) { border-color:rgba(255,152,31,0.6) !important; background:rgba(255,255,255,0.4) !important; }
+#popupInnards > #mod-crosshair-section .ch2-right-col .ch2-card-enable:has(input:checked) { border-color:rgba(255,152,31,0.6) !important; background:var(--pm-glass-hi) !important; }
 #popupInnards > #mod-crosshair-section .ch2-card-enable .ch2-check-label {
 display:grid !important; grid-template-columns:minmax(0, 1fr) auto; grid-template-areas:"name box" "desc box";
 align-items:center; column-gap:14px !important; row-gap:3px !important; min-height:64px; padding:12px 14px !important; border:0 !important; cursor:pointer;
@@ -11670,7 +11799,7 @@ background:var(--pm-glass) !important; box-shadow:inset 0 1px 0 rgba(255,255,255
 font-size:14.5px !important; font-weight:800 !important; text-transform:none !important; letter-spacing:0.2px !important; text-shadow:none !important;
 }
 #popupInnards > #mod-crosshair-section #ch2-reset-crosshair::before { content:""; flex:none; width:16px; height:16px; background:currentColor; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E") center / contain no-repeat; }
-#popupInnards > #mod-crosshair-section #ch2-reset-crosshair:hover { border-color:rgba(216,39,39,0.35) !important; background:rgba(255,255,255,0.55) !important; }
+#popupInnards > #mod-crosshair-section #ch2-reset-crosshair:hover { border-color:rgba(216,39,39,0.35) !important; background:var(--pm-glass-hi) !important; }
 #popupInnards > #mod-crosshair-section #ch2-reset-crosshair:active { transform:translateY(1px) !important; }
 
 /* Gallery: a page like the others: heading and hint with the Back button beside them, then the cards */
@@ -11689,17 +11818,17 @@ background:var(--pm-glass) !important; box-shadow:inset 0 1px 0 rgba(255,255,255
 }
 #popupInnards > #mod-crosshair-section .ch2-gallery-card:hover { background:var(--pm-glass-hi) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,0.6), 0 8px 18px rgba(8,62,84,0.14) !important; transform:translateY(-2px) !important; }
 #popupInnards > #mod-crosshair-section .ch2-gallery-card:active { transform:none !important; }
-#popupInnards > #mod-crosshair-section .ch2-gallery-card.selected { border-color:rgba(255,152,31,0.9) !important; background:rgba(255,255,255,0.45) !important; box-shadow:0 0 0 2px #ff981f, 0 8px 18px rgba(247,147,30,0.22) !important; }
+#popupInnards > #mod-crosshair-section .ch2-gallery-card.selected { border-color:rgba(255,152,31,0.9) !important; background:var(--pm-glass-hi) !important; box-shadow:0 0 0 2px #ff981f, 0 8px 18px rgba(247,147,30,0.22) !important; }
 #popupInnards > #mod-crosshair-section .ch2-gallery-card.selected .ch2-gallery-title { color:#c46a00 !important; }
 #popupInnards > #mod-crosshair-section .ch2-gallery-mini-preview { height:104px !important; border-radius:10px !important; box-shadow:inset 0 0 0 1px rgba(12,87,111,0.12); }
 #popupInnards > #mod-crosshair-section .ch2-gallery-title { font-size:13px !important; text-shadow:none !important; }
 #popupInnards > #mod-crosshair-section .ch2-gallery-badge { top:-8px !important; right:-8px !important; background:var(--pm-orange) !important; box-shadow:0 0 0 2px #fff, 0 3px 8px rgba(247,147,30,0.4) !important; }
 #popupInnards > #mod-crosshair-section .ch2-gallery-badge svg { stroke:#fff; }
 #popupInnards > #mod-crosshair-section .ch2-gallery-actions { top:14px !important; right:14px !important; }
-#popupInnards > #mod-crosshair-section .ch2-gallery-abtn { width:26px !important; height:26px !important; border:1px solid var(--pm-edge) !important; border-radius:8px !important; background:rgba(255,255,255,0.88) !important; box-shadow:0 2px 6px rgba(8,62,84,0.18) !important; color:var(--ssb-blue) !important; }
-#popupInnards > #mod-crosshair-section .ch2-gallery-abtn:hover { background:#fff !important; }
+#popupInnards > #mod-crosshair-section .ch2-gallery-abtn { width:26px !important; height:26px !important; border:1px solid var(--pm-edge) !important; border-radius:8px !important; background:var(--ssb-surface-soft,rgba(255,255,255,0.88)) !important; box-shadow:0 2px 6px rgba(8,62,84,0.18) !important; color:var(--ssb-blue) !important; }
+#popupInnards > #mod-crosshair-section .ch2-gallery-abtn:hover { background:var(--ssb-surface,#fff) !important; }
 #popupInnards > #mod-crosshair-section .ch2-gallery-abtn.danger { color:var(--ssb-red) !important; }
-#popupInnards > #mod-crosshair-section .ch2-gallery-new-card { min-height:150px !important; border:2px dashed rgba(14,118,151,0.38) !important; border-radius:14px !important; background:rgba(255,255,255,0.14) !important; }
+#popupInnards > #mod-crosshair-section .ch2-gallery-new-card { min-height:150px !important; border:2px dashed rgba(14,118,151,0.38) !important; border-radius:14px !important; background:var(--pm-glass) !important; }
 #popupInnards > #mod-crosshair-section .ch2-gallery-new-card:hover { border-color:var(--ssb-orange) !important; background:var(--pm-glass) !important; }
 #popupInnards > #mod-crosshair-section .ch2-gallery-new-plus { background:var(--pm-orange) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,0.45), 0 4px 10px rgba(247,147,30,0.35) !important; }
 #popupInnards > #mod-crosshair-section .ch2-gallery-new-label { font-size:12px !important; letter-spacing:0.2px !important; text-transform:none !important; }
@@ -11732,8 +11861,8 @@ background:var(--pm-glass) !important; box-shadow:inset 0 1px 0 rgba(255,255,255
 #ssb-update-status .ssb-upd-go { display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 12px; box-sizing:border-box; border:2px solid #924e0c; border-radius:8px; background:#f79520; color:#fff; font-size:13px; font-weight:900; text-decoration:none; text-shadow:rgba(0,0,0,0.25) 1px 1px 0; box-shadow:inset 0 -3px 0 rgba(0,0,0,0.16); transition:filter 0.12s; }
 #ssb-update-status .ssb-upd-go:hover { filter:brightness(1.07); }
 #ssb-update-status .ssb-upd-go::before { content:"↑"; font-size:14px; }
-#mod-settings-footer .mod-footer-btn { height:30px; margin:0; padding:0 12px; border:2px solid var(--ssb-blue); border-radius:8px; background:rgba(255,255,255,0.35); color:var(--ssb-ink); font-family:"Nunito",system-ui,sans-serif; font-size:13px; font-weight:800; cursor:pointer; transition:background 0.12s; }
-#mod-settings-footer .mod-footer-btn:hover { background:rgba(255,255,255,0.65); }
+#mod-settings-footer .mod-footer-btn { height:30px; margin:0; padding:0 12px; border:2px solid var(--ssb-blue); border-radius:8px; background:var(--pm-glass,rgba(255,255,255,0.35)); color:var(--ssb-ink); font-family:"Nunito",system-ui,sans-serif; font-size:13px; font-weight:800; cursor:pointer; transition:background 0.12s; }
+#mod-settings-footer .mod-footer-btn:hover { background:var(--pm-glass-hi,rgba(255,255,255,0.65)); }
 #mod-settings-footer a.mod-footer-btn { display:inline-flex; align-items:center; box-sizing:border-box; text-decoration:none; white-space:nowrap; }
 #mod-settings-footer a.mod-footer-discord { width:30px; padding:0; justify-content:center; }
 #mod-settings-footer .mod-footer-discord svg { width:18px; height:18px; font-size:inherit; display:block; transition:color 0.12s; }
@@ -11792,7 +11921,7 @@ cursor: default;
 #ssb-dialog-panel .ssb-restore-choice { display:flex; align-items:center; gap:10px; min-height:28px; font-weight:800; cursor:pointer; overflow-wrap:anywhere; }
 /* The game's tick box, as in Match History: white, rounded, a thick blue tick. These sit on white cards,
 so a soft blue edge keeps an empty box visible. Profiles are greyed out while Crosshair Profiles is unticked. */
-#ssb-dialog-panel .ssb-restore-choice input { -webkit-appearance:none; appearance:none; flex:none; box-sizing:border-box; width:20px; height:20px; margin:0; border:0; border-radius:5px; background:#fff no-repeat center / 80%; box-shadow:inset 0 0 0 2px rgba(14,118,151,.5); cursor:pointer; }
+#ssb-dialog-panel .ssb-restore-choice input { -webkit-appearance:none; appearance:none; flex:none; box-sizing:border-box; width:20px; height:20px; margin:0; border:0; border-radius:5px; background:var(--ssb-surface,#fff) no-repeat center / 80%; box-shadow:inset 0 0 0 2px rgba(14,118,151,.5); cursor:pointer; }
 #ssb-dialog-panel .ssb-restore-choice input:checked { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 12.5l5 5L19.5 6.5' fill='none' stroke='%230E7697' stroke-width='4.2'/%3E%3C/svg%3E"); }
 #ssb-dialog-panel .ssb-restore-choice input:disabled { opacity:.45; cursor:default; }
 #ssb-dialog-panel .ssb-restore-choice input:focus-visible { outline:2px solid var(--ssb-blue); outline-offset:2px; }
@@ -14564,29 +14693,47 @@ localStorage.setItem("ch2-starterSeeded", "2");
 }
 function E() {
 y.innerHTML = "";
-let e = N(),
-t = PO(e),
+let all = N(),
+names = PO(all),
 o = document.createElement("option");
 o.value = "";
-o.textContent = t.length ? "--  select a profile -- " :
+o.textContent = names.length ? "--  select a profile -- " :
 "--  no profiles saved -- ";
 y.appendChild(o);
-t.forEach(e => {
-let t = document.createElement("option");
-t.value = e;
-t.textContent = e;
-y.appendChild(t);
+names.forEach(nm => {
+let op = document.createElement("option");
+op.value = nm;
+op.textContent = nm;
+y.appendChild(op);
 });
 y.value = z() || "";
 if (x) {
 x.textContent = "Gallery";
 }
+let pwSels = t.querySelectorAll(".ch2-pw-select");
+if (pwSels.length && window.__ssbPerWeapon) {
+let pm = window.__ssbPerWeapon.map();
+pwSels.forEach(sel => {
+let wn = sel.getAttribute("data-weapon");
+sel.innerHTML = "";
+[
+["", "Same as now"]
+].concat(names.map(nm => [nm, nm])).forEach(([v, lb]) => {
+let op = document.createElement("option");
+op.value = v;
+op.textContent = lb;
+sel.appendChild(op);
+});
+sel.value = names.includes(pm[wn]) ? pm[wn] : "";
+});
+}
 renderMini();
 if (window._ssbUpdateGallery) {
-if (window._ssbGalleryActive) window._ssbUpdateGallery(e, t, y.value);
+if (window._ssbGalleryActive) window._ssbUpdateGallery(all, names, y.value);
 else window
 ._ssbGalleryDirty = true;
 }
+if (window.__ssbChPaint) window.__ssbChPaint();
 }
 E();
 y.addEventListener("change", () => {
@@ -14795,10 +14942,31 @@ type: "success",
 ms: t.__notes && t.__notes.length ? 7000 : 0
 });
 });
+function delProfile(name) {
+let all = N();
+if (!all[name]) return false;
+delete all[name];
+M(all);
+PS(PO(all));
+if (z() === name) O("");
+let pw = window.__ssbPerWeapon;
+if (pw) {
+let m = pw.map(),
+changed = false;
+Object.keys(m).forEach(w => {
+if (m[w] === name) {
+delete m[w];
+changed = true;
+}
+});
+if (changed) pw.setMap(m);
+}
+return true;
+}
 let btnDel = mkIB("del", "Delete profile", "danger");
 btnDel.addEventListener("click", async () => {
-let e = y.value;
-if (!e) {
+let name = y.value;
+if (!name) {
 UI.toast("Select a profile first.", {
 type: "error"
 });
@@ -14806,16 +14974,13 @@ return
 }
 if ((await UI.confirm({
 title: "Delete Profile",
-text: "Delete the crosshair profile \"" + e + "\"?",
+text: "Delete the crosshair profile \"" + name + "\"?",
 ok: "Delete",
 danger: true
 }))) {
-function e(t) {
-let o = N();
-return !!o[t] && (delete o[t], M(o), z() === t && O(""), true)
-}(e);
+delProfile(name);
 E();
-ef("ui_click");
+if (typeof ef == "function") ef("ui_click");
 }
 });
 [btnSave, btnSaveAs, btnCopy, btnImport, btnDel].forEach(b => iconBar.appendChild(b));
@@ -15058,12 +15223,7 @@ name + "\"?",
 ok: "Delete",
 danger: true
 }))) return;
-let all = N();
-if (all[name]) {
-delete all[name];
-M(all);
-if (z() === name) O("");
-}
+delProfile(name);
 E();
 if (typeof ef == "function") ef("ui_click");
 });
@@ -15438,14 +15598,17 @@ text: "Reset all crosshair settings to their defaults?",
 ok: "Reset",
 danger: true
 }))) {
-Object.keys(B).forEach(e => {
-if (e !== "enabled" && e !== "hideCrosshair") A[e] = B[
-e];
+Object.keys(B).forEach(k => {
+if (k !== "enabled") A[k] = B[k];
 });
-Object.keys(A).forEach(e => F(e, A[e]));
+Object.keys(A).forEach(k => F(k, A[k]));
 t.innerHTML = "";
 e();
 G();
+if (typeof ef == "function") ef("ui_click");
+UI.toast("Crosshair reset to defaults.", {
+type: "success"
+});
 }
 });
 if (!A.enabled) et.style.setProperty("display", "none", "important");
@@ -16207,7 +16370,7 @@ let initTooltip = () => {
 let tooltipEl = document.createElement("div");
 tooltipEl.id = "ssb-global-tooltip";
 tooltipEl.style.cssText =
-"position:fixed;display:none;z-index:2147483647;background:#ffffff;color:#0C576F;padding:8px 12px;border-radius:8px;border:2px solid #2db8d4;font-family:'Nunito',system-ui,sans-serif;font-size:13px;font-weight:700;max-width:250px;box-shadow:0 4px 15px rgba(0,0,0,0.25);pointer-events:none;line-height:1.3;opacity:0;transition:opacity 0.12s cubic-bezier(0.4,0,0.2,1);";
+"position:fixed;display:none;z-index:2147483647;background:var(--ssb-surface,#ffffff);color:var(--ssb-ink,#0C576F);padding:8px 12px;border-radius:8px;border:2px solid var(--ssb-blue-hi,#2db8d4);font-family:'Nunito',system-ui,sans-serif;font-size:13px;font-weight:700;max-width:250px;box-shadow:0 4px 15px rgba(0,0,0,0.25);pointer-events:none;line-height:1.3;opacity:0;transition:opacity 0.12s cubic-bezier(0.4,0,0.2,1);";
 document.body.appendChild(
 tooltipEl
 );
@@ -17264,7 +17427,7 @@ border-radius: 6px !important;
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = "6.9.1";
+const displayVersion = "6.9.2";
 const changelogVersion = "6.9";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
@@ -17275,6 +17438,14 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v69Items = [{
+label: "Crosshair Editor & Dark-Theme Polish",
+text: "Fixed the Crosshair toolbar Delete Profile button, kept Per-Weapon dropdowns synced and pruned after saving/importing/deleting profiles, made Reset Crosshair reset Hide Arms too, and fixed dark-theme surfaces across Crosshair inputs, MODS cards/footer, tooltips, Inventory Count, and Dark Purple Pinned Stats.",
+group: "v6.9.2"
+}, {
+label: "Backup Restore & Match History Fixes",
+text: "Backup Restore now keeps negative-armGap (Valorant) profiles, restores profile order and active selection (including conflict renames), and merges Personal Records by best kills/KDR. Match History imports now write compact v2 storage once without double-writing, CSV export handles null player rows safely, and CSV import restores canonical server regions and empty spawned durations.",
+group: "v6.9.2"
+}, {
 label: "Dark-Theme Contrast & Panels",
 text: "Dialogs, Changelog, Welcome Guide, Backup picker, Settings inputs, Jump to Latest, and the @-mention list now adapt automatically to dark theme palettes instead of pairing light text with white surfaces or cyan headers.",
 group: "v6.9.1"
@@ -21861,8 +22032,8 @@ function ensureStyle() {
 if (document.getElementById(STYLE)) return;
 const s = document.createElement("style");
 s.id = STYLE;
-s.textContent = `#mod-settings-section .ssb-inv-card { grid-column:1 / -1; box-sizing:border-box; min-width:0; padding:12px 16px 11px; border:1px solid var(--pm-edge, rgba(255,255,255,0.5)); border-radius:14px;
-background:var(--pm-glass, rgba(255,255,255,0.24)); box-shadow:inset 0 1px 0 rgba(255,255,255,0.5), 0 2px 6px rgba(8,62,84,0.06);
+s.textContent = `#mod-settings-section .ssb-inv-card { grid-column:1 / -1; box-sizing:border-box; min-width:0; padding:12px 16px 11px; border:1px solid var(--pm-edge, var(--ssb-glass-edge, rgba(255,255,255,0.5))); border-radius:14px;
+background:var(--pm-glass, var(--ssb-glass, rgba(255,255,255,0.24))); box-shadow:inset 0 1px 0 var(--pm-edge, var(--ssb-glass-edge, rgba(255,255,255,0.5))), 0 2px 6px rgba(8,62,84,0.06);
 font-family:"Nunito", system-ui, sans-serif; color:var(--ssb-ink, #0c576f); }
 #mod-settings-section .mod-grid:has(> .ssb-inv-card) { grid-auto-flow:row dense; }
 #mod-settings-section.mod-searching .ssb-inv-card { display:none !important; }
@@ -21873,13 +22044,13 @@ font-family:"Nunito", system-ui, sans-serif; color:var(--ssb-ink, #0c576f); }
 #mod-settings-section .ssb-inv-line > span { margin:0; padding:0; font-family:inherit; font-size:inherit; font-weight:inherit; line-height:inherit; color:inherit; }
 #mod-settings-section .ssb-inv-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #mod-settings-section .ssb-inv-num { font-weight:900; font-variant-numeric:tabular-nums; white-space:nowrap; }
-#mod-settings-section .ssb-inv-bar { display:block; height:6px; margin-top:3px; border-radius:3px; background:rgba(12,87,111,0.16); overflow:hidden; }
+#mod-settings-section .ssb-inv-bar { display:block; height:6px; margin-top:3px; border-radius:3px; background:color-mix(in srgb, var(--ssb-ink, #0c576f) 16%, transparent); overflow:hidden; }
 #mod-settings-section .ssb-inv-bar > b { display:block; height:100%; border-radius:3px; background:var(--ssb-blue, #216a80); }
 #mod-settings-section .ssb-inv-total { grid-column:1 / -1; margin-top:3px; }
 #mod-settings-section .ssb-inv-total .ssb-inv-line { font-size:15.5px; font-weight:900; }
 #mod-settings-section .ssb-inv-total .ssb-inv-bar { height:8px; border-radius:4px; }
 #mod-settings-section .ssb-inv-total .ssb-inv-bar > b { border-radius:4px; }
-#mod-settings-section .ssb-inv-note { margin-top:9px; font-size:12.5px; font-weight:600; line-height:1.35; color:var(--pm-sub, rgba(12,87,111,0.72)); }
+#mod-settings-section .ssb-inv-note { margin-top:9px; font-size:12.5px; font-weight:600; line-height:1.35; color:var(--pm-sub, color-mix(in srgb, var(--ssb-ink, #0c576f) 72%, transparent)); }
 `;
 (document.head || document.documentElement).appendChild(s);
 }
