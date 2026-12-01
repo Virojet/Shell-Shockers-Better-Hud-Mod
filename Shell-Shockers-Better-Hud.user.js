@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      6.9.2
+// @version      6.9.3
 // @description  Adds a MODS tab to the Shell Shockers settings: FPS and ping display, HUD and effect toggles, match stats history, a custom crosshair editor, FPS helpers and a server picker, all styled like the game.
 // @namespace    https://github.com/ViroGear/Shell-Shockers-Better-Hud-Mod
 // @author       Virojet
@@ -130,7 +130,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.2";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.3";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -143,11 +143,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "6.9.2");
+.version) || "6.9.3");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.2",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.3",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -1130,7 +1130,9 @@ var FEATURE = {
 "scope-lines": "Hide Scope Lines",
 "ssb:bullet-splats": "Hide Bullet Splats",
 "auto-detail": "Smart Auto Detail",
-"effects60:decorative": "Effects FPS"
+"effects60:decorative": "Effects FPS",
+"stats:coop-time": "King of the Coop Stats",
+"spectate-follow": "Spectate Camera Fix"
 };
 function said() {
 try {
@@ -1469,7 +1471,7 @@ adOn = JSON.parse(localStorage.getItem("tp-adBypass") || "false") === true;
 } catch (e) {
 window.__ssbErr("patches#2", e)
 }
-if (!chatOn && !adOn) return;
+window.__ssbChatBypass = chatOn;
 var nativeReplaceAll = String.prototype.replaceAll;
 var esc = function(v) {
 return v.replace("$", "\\$");
@@ -1506,7 +1508,7 @@ if (before === this.js) console.log(TAG + " no-op: " + find);
 }
 };
 }
-if (chatOn) window.__ssbPatches.add("chat", function(js) {
+window.__ssbPatches.add("chat", function(js) {
 var m = modifier(js);
 var fn = js.match(/this\.lastControlTeam=255\,.*?function ([A-z]+)\((.)\)/);
 if (!fn) {
@@ -1515,9 +1517,9 @@ return js;
 }
 var isBad = fn[1],
 arg = fn[2];
-m.mod("!" + esc(isBad) + "(" + esc(arg) + ")", "((!" + esc(isBad) + "(" + esc(arg) + "))||true)");
+m.mod("!" + esc(isBad) + "(" + esc(arg) + ")", "((!" + esc(isBad) + "(" + esc(arg) + "))||window.__ssbChatBypass===true)");
 var render = m.js.match(/\)\),([a-zA-Z$_]+)\.innerHTML=([a-zA-Z$_]+),/);
-if (render) m.mod(render[0], render[0] + esc(isBad) + "(" + render[2] + ')&&true&&!arguments[3]&&(' +
+if (render) m.mod(render[0], render[0] + "window.__ssbChatBypass===true&&" + esc(isBad) + "(" + render[2] + ')&&!arguments[3]&&(' +
 render[1] + '.style.color="red"),');
 return m.js;
 });
@@ -1701,7 +1703,7 @@ function visibility() {
 reset();
 }
 const api = window.__ssbEffects60 = {
-version: "6.9.2",
+version: "6.9.3",
 clean,
 settings: () => ({
 enabled: rate > 0,
@@ -2927,6 +2929,8 @@ window.__ssbErr("fov#2", e)
 firing = false;
 }
 function apply(f) {
+f = +f;
+f = Number.isFinite(f) && f > 0 ? Math.max(1, Math.min(1.8, f)) : 1;
 want = f;
 if (!(f > 1.001) && !box) return;
 var mode = resizeAll(),
@@ -3342,6 +3346,10 @@ try {
 if (localStorage.getItem("tp-statsHistoryLimit") === null && localStorage.getItem("tp-statsUnlimited") === "true") d.stats.historyLimit = 0;
 } catch (_) {}
 d.stats.historyLimit = _ssbCleanHistoryLimit(d.stats.historyLimit);
+{
+let f = +d.gameplay.fovStretch;
+d.gameplay.fovStretch = Number.isFinite(f) && f > 0 ? Math.max(1, Math.min(1.8, Math.round(20 * f) / 20)) : 1
+}
 window.__ssbEffects60.connect(d.perf);
 window.__ssbHideBulletSplats = !!d.gameplay.noBulletSplats || !!d.perf.noParticles;
 window.__ssbSkinUnlocker = !!d.gameplay
@@ -4666,7 +4674,8 @@ let Z, X, J = `
 			.vol-row  { display:flex !important; align-items:center !important; gap:12px !important; margin-bottom:10px !important; }
 			#mod-volDisplay { font-family:"Nunito", system-ui, sans-serif !important; font-size: 16px !important; font-weight:bold !important; color:var(--ss-blue5, #0C576F) !important; min-width:55px !important; }
 			.mod-vol-slider { -webkit-appearance:none !important; appearance:none !important; flex:1 !important; height:6px !important; border-radius:5px !important;
-			              background:#ffffff !important; border:1px solid rgba(12,87,111,0.15) !important; outline:0 !important; cursor:pointer !important; }
+			              background:var(--ssb-surface-hi, #ffffff) !important; border:1px solid color-mix(in srgb, var(--ssb-ink, #0C576F) 15%, transparent) !important; outline:0 !important; cursor:pointer !important; }
+		.mod-vol-slider:focus-visible { outline:2px solid var(--ssb-focus, #a34d00) !important; outline-offset:3px !important; }
 			.mod-vol-slider::-webkit-slider-thumb { -webkit-appearance:none !important; appearance:none !important; width:21px !important; height:21px !important; margin-top:-8px !important;
 				border-radius:50% !important; background:var(--ssb-yolk, var(--ss-yolk, #ff9800)) !important; border:4.5px solid #fff !important; box-sizing:border-box !important;
 				box-shadow:0 1px 4px rgba(0,0,0,.35) !important; cursor:pointer !important; }
@@ -4674,34 +4683,53 @@ let Z, X, J = `
 				background:var(--ssb-yolk, var(--ss-yolk, #ff9800)) !important; border:4.5px solid #fff !important; box-sizing:border-box !important;
 				box-shadow:0 1px 4px rgba(0,0,0,.35) !important; cursor:pointer !important; }
 			#resetVolBtn { position:static!important; display:flex; align-items:center; justify-content:center; gap:6px; width:fit-content; margin:8px auto 0;
-				height:30px; padding:0 13px 0 11px; box-sizing:border-box; border:1px solid var(--bv-edge, rgba(255,255,255,0.7)); border-radius:10px;
-				background:var(--bv-glass, rgba(255,255,255,0.42)); box-shadow:inset 0 1px 0 rgba(255,255,255,0.28), 0 2px 6px rgba(8,62,84,0.12);
-				color:var(--ssb-ink); font-family:"Nunito", system-ui, sans-serif; font-size:13px; font-weight:800; letter-spacing:0.1px; line-height:1;
+				height:30px; padding:0 13px 0 11px; box-sizing:border-box; border:1px solid var(--bv-edge, var(--ssb-glass-edge, rgba(255,255,255,0.7))); border-radius:10px;
+				background:var(--bv-glass, var(--ssb-glass, rgba(255,255,255,0.42))); box-shadow:inset 0 1px 0 color-mix(in srgb, var(--ssb-glass-hi, #fff) 28%, transparent), 0 2px 6px rgba(8,62,84,0.12);
+				color:var(--ssb-ink, #0C576F); font-family:"Nunito", system-ui, sans-serif; font-size:13px; font-weight:800; letter-spacing:0.1px; line-height:1;
 				cursor:pointer; transition:background .15s, box-shadow .15s, transform .15s; }
 			#resetVolBtn::before { content:""; flex:none; width:14px; height:14px; background:var(--ssb-blue); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E") center / contain no-repeat; }
-			#resetVolBtn:hover  { background:var(--bv-glass-hi, rgba(255,255,255,0.72)); box-shadow:inset 0 1px 0 rgba(255,255,255,0.35), 0 6px 14px rgba(8,62,84,0.16); transform:translateY(-1px); }
+			#resetVolBtn:hover  { background:var(--bv-glass-hi, var(--ssb-glass-hi, rgba(255,255,255,0.72))); box-shadow:inset 0 1px 0 rgba(255,255,255,0.35), 0 6px 14px rgba(8,62,84,0.16); transform:translateY(-1px); }
 			#resetVolBtn:active { transform:none; box-shadow:inset 0 1px 0 rgba(255,255,255,0.8), 0 1px 3px rgba(8,62,84,0.12); }
 		</style>
 		<div class="vol-wrap">
 			<div class="vol-row">
 				<span id="mod-volDisplay"></span>
-				<input type="range" min="0" max="1" step="0.01" class="mod-vol-slider" id="mod-vol-slider">
+				<input type="range" min="0" max="1" step="0.01" class="mod-vol-slider" id="mod-vol-slider" aria-label="Volume">
 			</div>
-			<button id="resetVolBtn" onclick="window.resetVolume()">Reset Volume</button>
+			<button id="resetVolBtn" type="button">Reset Volume</button>
 		</div>`,
+_ssbVolHost = null,
+_ssbVolNow = function() {
+try {
+let v = parseFloat(localStorage.getItem("volume") ?? .6);
+return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : null
+} catch (e) {
+return null
+}
+},
+_ssbVolShow = function(force) {
+if (!X || !Z || !X.isConnected) return;
+if (!force && (document.activeElement === X || X._ssbDrag)) return;
+let v = _ssbVolNow();
+if (v === null || Math.abs(parseFloat(X.value) - v) < 0.001) return;
+X.value = v;
+Z.innerText = Math.round(100 * v) + "%";
+},
 Q = window.__ssbMenuPoll(function() {
 let e = document.getElementsByClassName("pause-game-weapon-select")[0];
-if (e) {
-Q();
-let t = document.createElement("div");
+if (!e) return;
+if (X && X.isConnected && e.contains(X)) {
+_ssbVolShow();
+return;
+}
+if (_ssbVolHost) _ssbVolHost.remove();
+let t = _ssbVolHost = document.createElement("div");
+t.className = "ssb-vol-host";
 t.innerHTML = J;
 e.appendChild(t);
-Z = document.getElementById("mod-volDisplay");
-X = document
-.getElementById("mod-vol-slider");
-let o = parseFloat(localStorage.getItem("volume") ?? .6);
-X.value = o;
-Z.innerText = Math.round(100 * o) + "%";
+Z = t.querySelector("#mod-volDisplay");
+X = t.querySelector("#mod-vol-slider");
+_ssbVolShow(true);
 X.oninput = function() {
 let e = parseFloat(this.value);
 Z.innerText = Math.round(100 * e) + "%";
@@ -4711,7 +4739,16 @@ X.onchange = function() {
 window.__ssbSaveVolume(parseFloat(this.value));
 if (typeof ef == "function") ef("ui_onchange");
 };
-}
+X.addEventListener("pointerdown", () => { X._ssbDrag = 1 });
+X.addEventListener("pointerup", () => { X._ssbDrag = 0 });
+X.addEventListener("pointercancel", () => { X._ssbDrag = 0 });
+X.addEventListener("keydown", ev => {
+if (/^(Arrow(Up|Down|Left|Right)|Home|End|PageUp|PageDown)$/.test(ev.key)) ev.stopPropagation()
+});
+t.querySelector("#resetVolBtn").addEventListener("click", () => window.resetVolume());
+try {
+_sd(t.querySelector(".vol-wrap"), d.ui.showVolumeSlider ? "" : "none")
+} catch (e) {}
 }, 1e3),
 ee = Date.now();
 function et(e) {
@@ -4725,7 +4762,7 @@ return o > 0 ? `${o}:${a(n)}:${a(i)}` : `${a(n)}:${a(i)}`
 function _ssbSessMs() {
 let now = Date.now();
 if (d.hideFPS.sessionFrom === 1) try {
-if (eb.matchStartMs && eb.inMatch) return Math.max(0, (eb.matchEndMs || now) - eb.matchStartMs)
+if (eb.matchStartMs && !eb._readyForReset && _stInGame()) return Math.max(0, (eb.matchEndMs || now) - eb.matchStartMs)
 } catch (x) {}
 return now - ee
 }
@@ -4870,12 +4907,16 @@ _hhStop();
 _hhStop = null
 }
 }
+function _ssbHotkeyOff(e) {
+if (!e.key || e.ctrlKey || e.altKey || e.metaKey) return true;
+let t = document.activeElement;
+if (t && (/^(INPUT|TEXTAREA|SELECT)$/i.test(t.tagName) || t.isContentEditable)) return true;
+return !!(document.querySelector(".mod-key-listening") || document.getElementById("ssb-dialog-overlay") ||
+document.getElementById("ssb-intro-overlay") || document.getElementById("ssb-changelog-overlay"));
+}
 window.addEventListener("keydown", function(e) {
 let k = d.ui.hideHudKey;
-if (!k || !e.key || e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.key.toLowerCase() !== k.toLowerCase())
-return;
-let t = document.activeElement;
-if (t && (/^(INPUT|TEXTAREA|SELECT)$/i.test(t.tagName) || t.isContentEditable)) return;
+if (!k || e.repeat || _ssbHotkeyOff(e) || e.key.toLowerCase() !== k.toLowerCase()) return;
 if (window.extern?.inGame !== true) return;
 _ssbHideHud(!_hhOn);
 }, true);
@@ -5037,10 +5078,8 @@ _toKill = 0;
 });
 if (ea) window.removeEventListener("keydown", ea, true);
 ea = function(e) {
-let t = document.activeElement;
-if (!(t && (/^(INPUT|TEXTAREA)$/i.test(t.tagName) || t.isContentEditable)) && e.key && e.key
-.toLowerCase() === d
-.gameplay.tabOutKey.toLowerCase())(function() {
+let k = d.gameplay.tabOutKey;
+if (k && !_ssbHotkeyOff(e) && e.key.toLowerCase() === k.toLowerCase())(function() {
 let t = document.activeElement?.id === "chatIn",
 o = window.vueApp?.game?.isPaused;
 if (!t && !o) {
@@ -5711,6 +5750,83 @@ window.__ssbErr("stats.records", re)
 window.__ssbErr("stats.save", e)
 }
 }
+function _ssbFoldSession() {
+try {
+let raw = localStorage.getItem("tp-statsSession");
+if (!raw) return false;
+let s;
+try {
+s = JSON.parse(raw)
+} catch (pe) {
+return false
+}
+if (!s || typeof s !== "object" || typeof s.code !== "string" || !s.code) return false;
+let start = +s.matchStartMs,
+ts = +s.ts,
+by = s.byName;
+if (!(start > 0) || !(ts - start >= 2e4) || ts > Date.now() + 6e4) return false;
+if (!by || typeof by !== "object" || Array.isArray(by)) return false;
+let num = v => Number.isFinite(+v) && +v >= 0 ? Math.floor(+v) : 0,
+players = Object.keys(by).map(k => by[k]).filter(o => o && typeof o === "object" && typeof o.name ===
+"string" && o.name).map(o => ({
+name: o.name,
+team: o.team,
+kills: num(o.kills),
+deaths: num(o.deaths),
+isMe: !!o.isMe,
+..._stKotcSaved(o)
+}));
+if (!players.length) return false;
+let hist = _ssbHist(),
+idx = hist.findIndex(h => h && h.code === s.code && Math.abs((h.startMs || 0) - start) < 15e3);
+if (idx >= 0 && (hist[idx].endMs || 0) >= ts) return false;
+let timing = {},
+t = s.timing && typeof s.timing === "object" ? s.timing : {};
+for (let k of ["lobbyStartMs", "spawnStartMs", "lobbyMs", "spawnedMs"])
+if (typeof t[k] === "number" && Number.isFinite(t[k]) && t[k] >= 0) timing[k] = t[k];
+let entry = {
+code: s.code,
+map: s.map,
+server: s.server,
+mode: s.mode,
+startMs: start,
+endMs: ts,
+...timing,
+kotc: s.kotcScore && typeof s.kotcScore === "object" ? s.kotcScore : {
+1: 0,
+2: 0
+},
+players: players
+};
+if (idx >= 0) {
+let old = hist[idx];
+if (old.no > 0) entry.no = old.no;
+if (old.label) entry.label = old.label;
+if (old.kept) entry.kept = true;
+if (old.perf) entry.perf = old.perf;
+hist[idx] = entry;
+} else {
+try {
+entry.no = (parseInt(localStorage.getItem("tp-statsGameNo"), 10) || 0) + 1;
+localStorage.setItem("tp-statsGameNo", String(entry.no))
+} catch (ne) {}
+let at = hist.findIndex(h => h && (h.startMs || 0) < start);
+hist.splice(at < 0 ? hist.length : at, 0, entry);
+}
+_ssbHistTrim(hist);
+_ssbHistWrite(1);
+try {
+_ssbRecords(entry)
+} catch (re) {
+window.__ssbErr("stats.records", re)
+}
+return true
+} catch (e) {
+window.__ssbErr("stats.fold", e);
+return false
+}
+}
+setTimeout(_ssbFoldSession, 0);
 function _ssbRestoreStats(gc, mp) {
 try {
 if (eb._restoreDone) return false;
@@ -7315,7 +7431,7 @@ if (kd.children[i].textContent !== text) kd.children[i].textContent = text;
 function _stOverlay() {
 _stCss();
 let ov = document.getElementById("ssb-stats-overlay");
-if (ov) return ov;
+if (ov) return _stThemed(ov);
 ov = document.createElement("div");
 ov.id = "ssb-stats-overlay";
 let eat = false,
@@ -7369,6 +7485,14 @@ e1();
 }
 });
 document.body.appendChild(ov);
+return _stThemed(ov);
+}
+function _stThemed(ov) {
+let p = "";
+try {
+p = getComputedStyle(document.documentElement).getPropertyValue("--ssb-panel").trim().toLowerCase()
+} catch (e) {}
+ov.toggleAttribute("data-ssb-themed", !!p && p !== "#8ed9e8");
 return ov;
 }
 function _stCss() {
@@ -7381,15 +7505,19 @@ t.textContent = `#ssb-stats-overlay { position:fixed; inset:0; z-index:214748364
 --st-ink:#0C576F; --st-sub:rgba(12,87,111,0.74); --st-glass:rgba(255,255,255,0.26); --st-glass-hi:rgba(255,255,255,0.44); --st-edge:rgba(255,255,255,0.55);
 --st-line:rgba(12,87,111,0.12); --st-field:rgba(255,255,255,0.8); --st-orange:linear-gradient(180deg,#ffb23f,#ff961d); --st-orange-edge:#cf700c; --st-red:#c42020;
 --st-lift:0 10px 26px rgba(8,62,84,0.16); --st-grid:minmax(0,1fr) 172px 100px;
+--st-bg:linear-gradient(#1192bc 0%, #3ea2c7 20%, #5bb2d2 42%, #75c3de 70%, #8dd3ea 100%); --st-border:#0C576F; --st-pop:#f4fbfe; --st-solid:#fff; --st-accent:#0E7697;
+--st-chip:rgba(255,255,255,0.28); --st-hdr:rgba(255,255,255,0.24); --st-me:rgba(255,255,255,0.3); --st-soft:rgba(255,255,255,0.18); --st-focus-bg:rgba(255,255,255,0.7); --st-sheen:rgba(255,255,255,0.5); --st-sheen-hi:rgba(255,255,255,0.6);
+--st-tint:rgba(14,118,151,0.1); --st-hover:rgba(14,118,151,0.12); --st-editing:rgba(14,118,151,0.09); --st-input-edge:rgba(14,118,151,0.28); --st-input-on:rgba(14,118,151,0.4); --st-input-hi:rgba(14,118,151,0.5);
+--st-ink-28:rgba(12,87,111,0.28); --st-ink-30:rgba(12,87,111,0.3); --st-ink-35:rgba(12,87,111,0.35); --st-ink-50:rgba(12,87,111,0.5);
 position:relative; box-sizing:border-box; display:flex; flex-direction:column; width:720px; max-height:min(640px, calc(76vh / var(--ssb-ui-scale, 1))); margin:0; padding:14px 22px 22px;
-border:3px solid #0C576F; border-radius:12px; background:linear-gradient(#1192bc 0%, #3ea2c7 20%, #5bb2d2 42%, #75c3de 70%, #8dd3ea 100%);
+border:3px solid var(--st-border); border-radius:12px; background:var(--st-bg);
 color:var(--st-ink); box-shadow:0 18px 50px rgba(0,0,0,0.4); font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 font-size:14px; font-weight:700; line-height:1.3; text-align:left; letter-spacing:normal; word-spacing:normal; font-variant-ligatures:none;
 }
 /* The game gives every element font-size:1.95vh; inside the panel only our own sizes count. */
 #ssb-stats-panel * { box-sizing:border-box; font-size:inherit; letter-spacing:normal !important; word-spacing:normal !important; }
 #ssb-stats-panel:focus { outline:none; }
-#ssb-stats-panel :is(button, [tabindex="0"]):focus-visible { outline:none !important; background-color:rgba(255,255,255,0.7); }
+#ssb-stats-panel :is(button, [tabindex="0"]):focus-visible { outline:none !important; background-color:var(--st-focus-bg); }
 #ssb-stats-panel :is(.ssb-btn, .ssb-link, .ssb-dd-btn) { margin:0; font-family:inherit; line-height:1.2; text-transform:none; text-shadow:none; cursor:pointer; }
 #ssb-stats-panel.ssb-in { animation:ssb-st-in 0.2s ease-out both; }
 @keyframes ssb-st-in { from { opacity:0; transform:translateY(8px) scale(0.985); } to { opacity:1; transform:none; } }
@@ -7399,8 +7527,8 @@ font-size:14px; font-weight:700; line-height:1.3; text-align:left; letter-spacin
 #ssb-stats-panel .ssb-head { position:relative; z-index:4; flex:none; display:flex; align-items:center; gap:10px 16px; margin:0 0 14px; padding:0 0 14px; border-bottom:1px solid var(--st-edge); }
 #ssb-stats-panel .ssb-head .ssb-actions { flex:none; flex-wrap:nowrap; gap:6px; }
 #ssb-stats-panel .ssb-chips { flex:1 1 auto; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
-#ssb-stats-panel .ssb-chip { display:inline-flex; align-items:center; height:28px; padding:0 10px; border:1px solid var(--st-edge); border-radius:999px; background:rgba(255,255,255,0.28); color:var(--st-sub); font-size:12px; font-weight:800; line-height:1; white-space:nowrap; }
-#ssb-stats-panel .ssb-chip-strong { background:var(--st-field); color:var(--st-ink); font-weight:900; box-shadow:inset 0 1px 0 #fff; }
+#ssb-stats-panel .ssb-chip { display:inline-flex; align-items:center; height:28px; padding:0 10px; border:1px solid var(--st-edge); border-radius:999px; background:var(--st-chip); color:var(--st-sub); font-size:12px; font-weight:800; line-height:1; white-space:nowrap; }
+#ssb-stats-panel .ssb-chip-strong { background:var(--st-field); color:var(--st-ink); font-weight:900; box-shadow:inset 0 1px 0 var(--st-solid); }
 /* Individual matches grow to the header's natural width. Keep every chip on one row;
 if the screen is narrower, scroll just the chips and leave the actions in view. */
 #ssb-stats-panel:is(.ssb-v-match, .ssb-v-live) { width:max-content; min-width:min(720px, calc(96vw / var(--ssb-ui-scale, 1))) !important; max-width:calc(96vw / var(--ssb-ui-scale, 1)) !important; }
@@ -7408,7 +7536,7 @@ if the screen is narrower, scroll just the chips and leave the actions in view. 
 #ssb-stats-panel:is(.ssb-v-match, .ssb-v-live) .ssb-chips { flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; padding:3px; margin:-3px; }
 #ssb-stats-panel:is(.ssb-v-match, .ssb-v-live) .ssb-chip { flex:none; }
 #ssb-stats-panel .ssb-admin-cell { cursor:text; text-decoration:underline dotted; text-underline-offset:4px; }
-#ssb-stats-panel .ssb-editing { outline:none !important; border:0 !important; background-color:rgba(14,118,151,0.09) !important; min-width:2ch; cursor:text; text-overflow:clip !important; }
+#ssb-stats-panel .ssb-editing { outline:none !important; border:0 !important; background-color:var(--st-editing) !important; min-width:2ch; cursor:text; text-overflow:clip !important; }
 #ssb-stats-panel .ssb-history-name { cursor:text; }
 #ssb-stats-panel .ssb-match-name { all:unset; font:inherit; color:inherit; cursor:text; max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #ssb-stats-panel .ssb-name-input { box-sizing:border-box; width:240px; max-width:100%; height:28px; border:1px solid var(--st-ink); border-radius:8px; padding:0 8px; background:var(--st-field); color:var(--st-ink); font:800 12px "Nunito",sans-serif; }
@@ -7419,18 +7547,18 @@ if the screen is narrower, scroll just the chips and leave the actions in view. 
 #ssb-stats-panel .ssb-fx { display:flex; gap:6px; margin-left:auto; }
 #ssb-stats-panel .ssb-btn.ssb-sm { height:30px; padding:0 11px; font-size:12px; }
 #ssb-stats-panel .ssb-btn { height:32px; padding:0 12px; border:1px solid var(--st-edge); border-radius:9px; background:var(--st-field); color:var(--st-ink); font-size:13px; font-weight:800; white-space:nowrap; box-shadow:0 2px 6px rgba(8,62,84,0.08); transition:background 0.15s, box-shadow 0.15s, transform 0.12s; }
-#ssb-stats-panel .ssb-btn:hover { background:#fff; box-shadow:0 6px 14px rgba(8,62,84,0.14); }
+#ssb-stats-panel .ssb-btn:hover { background:var(--st-solid); box-shadow:0 6px 14px rgba(8,62,84,0.14); }
 #ssb-stats-panel .ssb-btn:active { transform:translateY(1px); }
-#ssb-stats-panel .ssb-link { padding:2px 4px; border:none; background:none; color:var(--st-ink); font-size:13.5px; font-weight:800; text-decoration:underline; text-underline-offset:3px; text-decoration-color:rgba(12,87,111,0.35); white-space:nowrap; }
+#ssb-stats-panel .ssb-link { padding:2px 4px; border:none; background:none; color:var(--st-ink); font-size:13.5px; font-weight:800; text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--st-ink-35); white-space:nowrap; }
 #ssb-stats-panel .ssb-link:hover { text-decoration-color:currentColor; }
 #ssb-stats-panel .ssb-danger { color:var(--st-ink); }
-#ssb-stats-panel .ssb-link.ssb-danger { text-decoration-color:rgba(12,87,111,0.35); }
+#ssb-stats-panel .ssb-link.ssb-danger { text-decoration-color:var(--st-ink-35); }
 #ssb-stats-panel .ssb-link.ssb-danger:hover { text-decoration-color:currentColor; }
 #ssb-stats-panel .ssb-export { position:relative; display:flex; }
-#ssb-stats-panel .ssb-export-menu { position:absolute; z-index:7; top:calc(100% + 7px); right:0; min-width:170px; padding:5px; border:1px solid var(--st-edge); border-radius:12px; background:#f4fbfe; box-shadow:0 12px 28px rgba(8,62,84,0.25); }
+#ssb-stats-panel .ssb-export-menu { position:absolute; z-index:7; top:calc(100% + 7px); right:0; min-width:170px; padding:5px; border:1px solid var(--st-edge); border-radius:12px; background:var(--st-pop); box-shadow:0 12px 28px rgba(8,62,84,0.25); }
 #ssb-stats-panel .ssb-export-menu[hidden] { display:none; }
 #ssb-stats-panel .ssb-export-menu button { display:flex; align-items:center; justify-content:space-between; gap:20px; width:100%; margin:0; padding:10px 12px; border:0; border-radius:8px; background:transparent; color:var(--st-ink); font:800 14px "Nunito",system-ui,sans-serif; text-align:left; cursor:pointer; }
-#ssb-stats-panel .ssb-export-menu button:is(:hover,:focus-visible) { background:rgba(14,118,151,0.12); outline:none !important; }
+#ssb-stats-panel .ssb-export-menu button:is(:hover,:focus-visible) { background:var(--st-hover); outline:none !important; }
 #ssb-stats-panel .ssb-export-menu small { font-size:11px; font-weight:700; color:var(--st-sub); }
 
 /* Content */
@@ -7438,19 +7566,19 @@ if the screen is narrower, scroll just the chips and leave the actions in view. 
 #ssb-stats-panel :is(.ssb-body, .ssb-hist-list, .ssb-dd-list, .ssb-prog) { scrollbar-width:auto !important; scrollbar-color:auto !important; }
 #ssb-stats-panel :is(.ssb-body, .ssb-hist-list, .ssb-dd-list, .ssb-prog)::-webkit-scrollbar { width:6px; height:6px; }
 #ssb-stats-panel :is(.ssb-body, .ssb-hist-list, .ssb-dd-list, .ssb-prog)::-webkit-scrollbar-track { background:transparent; }
-#ssb-stats-panel :is(.ssb-body, .ssb-hist-list, .ssb-dd-list, .ssb-prog)::-webkit-scrollbar-thumb { border-radius:999px; background:rgba(12,87,111,0.28); }
-#ssb-stats-panel :is(.ssb-body, .ssb-hist-list, .ssb-dd-list, .ssb-prog)::-webkit-scrollbar-thumb:hover { background:rgba(12,87,111,0.5); }
+#ssb-stats-panel :is(.ssb-body, .ssb-hist-list, .ssb-dd-list, .ssb-prog)::-webkit-scrollbar-thumb { border-radius:999px; background:var(--st-ink-28); }
+#ssb-stats-panel :is(.ssb-body, .ssb-hist-list, .ssb-dd-list, .ssb-prog)::-webkit-scrollbar-thumb:hover { background:var(--st-ink-50); }
 
 /* Scoreboard */
 #ssb-stats-panel .ssb-cols { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); align-items:start; gap:14px; }
 #ssb-stats-panel:has(.ssb-coop-cols) { width:1160px; }
 #ssb-stats-panel col.ssb-c-coop { width:68px; }
 #ssb-stats-panel td.ssb-coop-time { white-space:nowrap; }
-#ssb-stats-panel .ssb-team { --tc:var(--st-ink); --st-bar:rgba(12,87,111,0.18); min-width:0; overflow:hidden; border:1px solid var(--st-edge); border-radius:14px; background:var(--st-glass); box-shadow:inset 0 1px 0 rgba(255,255,255,0.5), 0 2px 6px rgba(8,62,84,0.06); }
+#ssb-stats-panel .ssb-team { --tc:var(--st-ink); --st-bar:rgba(12,87,111,0.18); min-width:0; overflow:hidden; border:1px solid var(--st-edge); border-radius:14px; background:var(--st-glass); box-shadow:inset 0 1px 0 var(--st-sheen), 0 2px 6px rgba(8,62,84,0.06); }
 #ssb-stats-panel .ssb-team-blue { --tc:#0E7697; --st-bar:rgba(14,118,151,0.22); }
 #ssb-stats-panel .ssb-team-red { --tc:#d82727; --st-bar:rgba(216,39,39,0.18); }
 #ssb-stats-panel .ssb-team-ffa { grid-column:1 / -1; }
-#ssb-stats-panel .ssb-team-hdr { display:flex; align-items:baseline; gap:10px; padding:12px 14px 10px; border-top:4px solid var(--tc); border-bottom:1px solid var(--st-line); background:rgba(255,255,255,0.24); }
+#ssb-stats-panel .ssb-team-hdr { display:flex; align-items:baseline; gap:10px; padding:12px 14px 10px; border-top:4px solid var(--tc); border-bottom:1px solid var(--st-line); background:var(--st-hdr); }
 #ssb-stats-panel .ssb-team-name { font-family:"Sigmar One",sans-serif; font-weight:normal; font-size:17px; line-height:1.2; text-transform:uppercase; color:var(--tc); }
 #ssb-stats-panel .ssb-team-info { font-size:13px; font-weight:700; color:var(--st-sub); }
 #ssb-stats-panel .ssb-team-score { margin-left:auto; font-size:15px; font-weight:900; color:var(--st-ink); }
@@ -7471,10 +7599,10 @@ if the screen is narrower, scroll just the chips and leave the actions in view. 
 #ssb-stats-panel .ssb-gun { display:inline-block; width:1.3em; height:1.3em; margin-right:.4em; vertical-align:-.3em; opacity:.85; }
 #ssb-stats-panel .ssb-gun-none { height:auto; vertical-align:baseline; text-align:center; opacity:.5; }
 #ssb-stats-panel tr.ssb-kill-row { background:linear-gradient(90deg,var(--st-bar) var(--ssb-kill,0%),transparent var(--ssb-kill,0%)); }
-#ssb-stats-panel tr.ssb-me td { box-shadow:inset 0 0 0 999px rgba(255,255,255,0.3); }
+#ssb-stats-panel tr.ssb-me td { box-shadow:inset 0 0 0 999px var(--st-me); }
 #ssb-stats-panel tr.ssb-me td.ssb-name { font-weight:900; }
 #ssb-stats-panel td.ssb-none { padding:14px; color:var(--st-sub); text-align:center; }
-#ssb-stats-panel .ssb-empty { flex:none; padding:30px 20px; border:1px dashed rgba(12,87,111,0.3); border-radius:14px; background:rgba(255,255,255,0.18); color:var(--st-sub); font-size:15px; font-weight:800; text-align:center; }
+#ssb-stats-panel .ssb-empty { flex:none; padding:30px 20px; border:1px dashed var(--st-ink-30); border-radius:14px; background:var(--st-soft); color:var(--st-sub); font-size:15px; font-weight:800; text-align:center; }
 
 /* Match History */
 #ssb-stats-panel.ssb-v-hist { height:min(600px, calc(76vh / var(--ssb-ui-scale, 1))); }
@@ -7491,22 +7619,22 @@ is a little wider for them, and when the line is still full the count gives way 
 #ssb-stats-panel .ssb-prog > * { flex:none; }
 #ssb-stats-panel .ssb-prog-card .ssb-team-hdr { align-items:center; flex-wrap:wrap; }
 #ssb-stats-panel .ssb-prog-ctrls { display:flex; align-items:center; gap:6px; margin-left:auto; }
-#ssb-stats-panel .ssb-prog-metric { display:flex; gap:3px; padding:3px; border-radius:10px; background:rgba(14,118,151,0.1); }
+#ssb-stats-panel .ssb-prog-metric { display:flex; gap:3px; padding:3px; border-radius:10px; background:var(--st-tint); }
 #ssb-stats-panel .ssb-prog-metric button { margin:0; padding:5px 12px; border:0; border-radius:8px; background:transparent; color:var(--st-ink); font:800 13px "Nunito",sans-serif; line-height:1.2; cursor:pointer; }
 #ssb-stats-panel .ssb-prog-range button { padding:5px 9px; }
-#ssb-stats-panel .ssb-prog-metric button[aria-pressed="true"] { background:#fff; box-shadow:0 1px 4px rgba(8,62,84,0.15); }
+#ssb-stats-panel .ssb-prog-metric button[aria-pressed="true"] { background:var(--st-solid); box-shadow:0 1px 4px rgba(8,62,84,0.15); }
 #ssb-stats-panel .ssb-prog-svg { display:block; width:100%; height:auto; padding:8px 6px 0; overflow:visible; }
 #ssb-stats-panel .ssb-prog-svg text { font:700 11px "Nunito",sans-serif; fill:var(--st-sub); }
 #ssb-stats-panel .ssb-prog-grid { stroke:var(--st-line); stroke-width:1; }
 #ssb-stats-panel .ssb-prog-even { stroke:var(--st-sub); stroke-width:1; stroke-dasharray:4 4; opacity:0.55; }
-#ssb-stats-panel .ssb-prog-each { fill:none; stroke:rgba(12,87,111,0.28); stroke-width:1.5; stroke-linejoin:round; }
+#ssb-stats-panel .ssb-prog-each { fill:none; stroke:var(--st-ink-28); stroke-width:1.5; stroke-linejoin:round; }
 #ssb-stats-panel .ssb-prog-avg { fill:none; stroke:var(--st-ink); stroke-width:3; stroke-linejoin:round; stroke-linecap:round; }
-#ssb-stats-panel .ssb-prog-dot { fill:#fff; stroke:#0E7697; stroke-width:1.75; transform-box:fill-box; transform-origin:center; transition:transform .12s ease, fill .12s ease; }
+#ssb-stats-panel .ssb-prog-dot { fill:var(--st-solid); stroke:var(--st-accent); stroke-width:1.75; transform-box:fill-box; transform-origin:center; transition:transform .12s ease, fill .12s ease; }
 #ssb-stats-panel .ssb-prog-pt { cursor:pointer; outline:none !important; }
 #ssb-stats-panel .ssb-prog-pt-avg { cursor:default; }
 #ssb-stats-panel .ssb-prog-hit { fill:transparent; stroke:none; }
-#ssb-stats-panel .ssb-prog-ring { fill:none; stroke:#0E7697; stroke-width:2; opacity:0; pointer-events:none; }
-#ssb-stats-panel .ssb-prog-pt:is(:hover, :focus-visible) .ssb-prog-dot { fill:#0E7697; stroke:#fff; transform:scale(1.5); }
+#ssb-stats-panel .ssb-prog-ring { fill:none; stroke:var(--st-accent); stroke-width:2; opacity:0; pointer-events:none; }
+#ssb-stats-panel .ssb-prog-pt:is(:hover, :focus-visible) .ssb-prog-dot { fill:var(--st-accent); stroke:var(--st-solid); transform:scale(1.5); }
 #ssb-stats-panel .ssb-prog-pt:focus-visible .ssb-prog-ring { opacity:1; }
 @media (prefers-reduced-motion: reduce) { #ssb-stats-panel .ssb-prog-dot { transition:none; } }
 #ssb-stats-panel .ssb-prog-foot { display:flex; flex-wrap:wrap; gap:4px 16px; padding:2px 14px 12px; font-size:12.5px; font-weight:800; color:var(--st-sub); }
@@ -7516,36 +7644,36 @@ is a little wider for them, and when the line is still full the count gives way 
 #ssb-stats-panel .ssb-prog-table col.ssb-pc-r { width:58px; }
 #ssb-stats-panel .ssb-prog-table :is(th, td):nth-child(n+2) { text-align:center; }
 #ssb-stats-panel .ssb-filters { flex:none; position:relative; z-index:3; display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
-#ssb-stats-panel .ssb-history-search { flex:1 1 220px; width:220px; min-width:140px; height:40px; box-sizing:border-box; margin:0; padding:0 12px; border:2px solid rgba(14,118,151,0.28); border-radius:12px; background:#fff; color:var(--st-ink); font:800 14px "Nunito",system-ui,sans-serif; outline:none; }
+#ssb-stats-panel .ssb-history-search { flex:1 1 220px; width:220px; min-width:140px; height:40px; box-sizing:border-box; margin:0; padding:0 12px; border:2px solid var(--st-input-edge); border-radius:12px; background:var(--st-solid); color:var(--st-ink); font:800 14px "Nunito",system-ui,sans-serif; outline:none; }
 #ssb-stats-panel .ssb-history-search::placeholder { color:var(--st-sub); opacity:0.85; }
-#ssb-stats-panel .ssb-history-search:focus-visible { border-color:rgba(14,118,151,0.5); outline:none; background:#f4fbfe; }
+#ssb-stats-panel .ssb-history-search:focus-visible { border-color:var(--st-input-hi); outline:none; background:var(--st-pop); }
 #ssb-stats-panel .ssb-filters .ssb-dd-btn { min-width:145px; max-width:190px; }
 #ssb-stats-panel .ssb-date { position:relative; flex:none; }
 #ssb-stats-panel .ssb-date-btn { display:flex; align-items:center; justify-content:center; width:40px; height:40px; padding:8px; box-sizing:border-box; list-style:none; cursor:pointer; }
 #ssb-stats-panel .ssb-date-btn::-webkit-details-marker { display:none; }
 #ssb-stats-panel .ssb-date-btn svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
-#ssb-stats-panel .ssb-date-active, #ssb-stats-panel .ssb-date[open] > summary { border-color:rgba(14,118,151,0.4); background:#fff; }
-#ssb-stats-panel .ssb-date-pop { position:absolute; right:0; top:calc(100% + 6px); z-index:6; width:272px; box-sizing:border-box; padding:16px; border:1px solid var(--st-edge); border-radius:14px; background:#f4fbfe; box-shadow:0 14px 30px rgba(8,62,84,0.28); color:var(--st-ink); font-size:14px; }
+#ssb-stats-panel .ssb-date-active, #ssb-stats-panel .ssb-date[open] > summary { border-color:var(--st-input-on); background:var(--st-solid); }
+#ssb-stats-panel .ssb-date-pop { position:absolute; right:0; top:calc(100% + 6px); z-index:6; width:272px; box-sizing:border-box; padding:16px; border:1px solid var(--st-edge); border-radius:14px; background:var(--st-pop); box-shadow:0 14px 30px rgba(8,62,84,0.28); color:var(--st-ink); font-size:14px; }
 #ssb-stats-panel .ssb-date-title { font-size:16px; font-weight:900; margin-bottom:10px; }
-#ssb-stats-panel .ssb-date-modes { display:flex; gap:4px; padding:3px; margin-bottom:12px; border-radius:10px; background:rgba(14,118,151,0.1); }
+#ssb-stats-panel .ssb-date-modes { display:flex; gap:4px; padding:3px; margin-bottom:12px; border-radius:10px; background:var(--st-tint); }
 #ssb-stats-panel .ssb-date-modes button { flex:1; padding:7px 4px; border:0; border-radius:8px; background:transparent; color:inherit; font:800 13px "Nunito",sans-serif; cursor:pointer; }
-#ssb-stats-panel .ssb-date-modes button[aria-pressed="true"] { background:#fff; box-shadow:0 1px 4px rgba(8,62,84,0.15); }
+#ssb-stats-panel .ssb-date-modes button[aria-pressed="true"] { background:var(--st-solid); box-shadow:0 1px 4px rgba(8,62,84,0.15); }
 #ssb-stats-panel .ssb-date-pop label { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:8px 0; font-weight:800; }
 #ssb-stats-panel .ssb-date-pop [hidden] { display:none !important; }
-#ssb-stats-panel .ssb-date-pop input { min-width:0; width:165px; box-sizing:border-box; padding:7px; border:1px solid var(--st-edge); border-radius:8px; background:#fff; color:var(--st-ink); font:700 13px "Nunito",sans-serif; }
+#ssb-stats-panel .ssb-date-pop input { min-width:0; width:165px; box-sizing:border-box; padding:7px; border:1px solid var(--st-edge); border-radius:8px; background:var(--st-solid); color:var(--st-ink); font:700 13px "Nunito",sans-serif; }
 #ssb-stats-panel .ssb-date-presets, #ssb-stats-panel .ssb-date-actions { display:flex; justify-content:space-between; gap:8px; margin-top:10px; }
 #ssb-stats-panel .ssb-date-error { color:var(--ss-red,#b82d2d); font-size:12px; font-weight:800; }
 #ssb-stats-panel .ssb-dd { position:relative; }
-#ssb-stats-panel .ssb-dd-btn { display:flex; align-items:center; gap:10px; min-width:200px; height:40px; padding:0 12px 0 14px; border:2px solid rgba(14,118,151,0.28); border-radius:12px; background:#fff; color:var(--st-ink); font-size:14.5px; font-weight:800; box-shadow:inset 0 2px 4px rgba(8,62,84,0.08); transition:border-color 0.15s, box-shadow 0.15s; }
-#ssb-stats-panel .ssb-dd-btn:hover { border-color:rgba(14,118,151,0.5); }
-#ssb-stats-panel .ssb-dd.ssb-open .ssb-dd-btn { border-color:rgba(14,118,151,0.5); background:#f4fbfe; box-shadow:none; }
+#ssb-stats-panel .ssb-dd-btn { display:flex; align-items:center; gap:10px; min-width:200px; height:40px; padding:0 12px 0 14px; border:2px solid var(--st-input-edge); border-radius:12px; background:var(--st-solid); color:var(--st-ink); font-size:14.5px; font-weight:800; box-shadow:inset 0 2px 4px rgba(8,62,84,0.08); transition:border-color 0.15s, box-shadow 0.15s; }
+#ssb-stats-panel .ssb-dd-btn:hover { border-color:var(--st-input-hi); }
+#ssb-stats-panel .ssb-dd.ssb-open .ssb-dd-btn { border-color:var(--st-input-hi); background:var(--st-pop); box-shadow:none; }
 #ssb-stats-panel .ssb-dd-val { flex:1; min-width:0; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #ssb-stats-panel .ssb-dd-car { flex:none; width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; transition:transform 0.15s; }
 #ssb-stats-panel .ssb-dd.ssb-open .ssb-dd-car { transform:rotate(180deg); }
-#ssb-stats-panel .ssb-dd-list { display:none; position:absolute; top:calc(100% + 6px); left:0; z-index:5; min-width:100%; max-height:280px; overflow-y:auto; padding:5px; border:1px solid var(--st-edge); border-radius:12px; background:#f4fbfe; box-shadow:0 14px 30px rgba(8,62,84,0.28); }
+#ssb-stats-panel .ssb-dd-list { display:none; position:absolute; top:calc(100% + 6px); left:0; z-index:5; min-width:100%; max-height:280px; overflow-y:auto; padding:5px; border:1px solid var(--st-edge); border-radius:12px; background:var(--st-pop); box-shadow:0 14px 30px rgba(8,62,84,0.28); }
 #ssb-stats-panel .ssb-dd.ssb-open .ssb-dd-list { display:block; }
 #ssb-stats-panel .ssb-dd-opt { padding:8px 12px; border-radius:8px; color:var(--st-ink); font-size:14.5px; font-weight:800; white-space:nowrap; cursor:pointer; outline:none; }
-#ssb-stats-panel .ssb-dd-opt:is(:hover, :focus) { background:rgba(14,118,151,0.12); }
+#ssb-stats-panel .ssb-dd-opt:is(:hover, :focus) { background:var(--st-hover); }
 #ssb-stats-panel .ssb-dd-opt[aria-selected="true"] { background:var(--st-orange); color:#fff; text-shadow:0 1px 0 rgba(0,0,0,0.22); }
 #ssb-stats-panel .ssb-dd-opt[aria-selected="true"]:focus { box-shadow:inset 0 0 0 2px rgba(255,255,255,0.75); }
 #ssb-stats-panel :is(.ssb-colhd, .ssb-hist-row) { display:grid; grid-template-columns:var(--st-grid); align-items:center; column-gap:16px; }
@@ -7554,7 +7682,7 @@ is a little wider for them, and when the line is still full the count gives way 
 #ssb-stats-panel .ssb-hist-row:not(.ssb-hr-live) { position:relative; padding-left:48px; }
 #ssb-stats-panel .ssb-hist-pick { position:absolute; left:15px; top:50%; transform:translateY(-50%); width:20px; height:20px; margin:0; }
 /* Tick boxes look like the game's own: a white rounded box with a thick blue tick (as CROSSHAIR's). */
-#ssb-stats-panel :is(.ssb-hist-pick, .ssb-bulk input[type="checkbox"]) { -webkit-appearance:none; appearance:none; flex:none; box-sizing:border-box; border:0; border-radius:5px; background:#fff no-repeat center / 80%; cursor:pointer; }
+#ssb-stats-panel :is(.ssb-hist-pick, .ssb-bulk input[type="checkbox"]) { -webkit-appearance:none; appearance:none; flex:none; box-sizing:border-box; border:0; border-radius:5px; background:var(--st-solid) no-repeat center / 80%; cursor:pointer; }
 #ssb-stats-panel :is(.ssb-hist-pick, .ssb-bulk input[type="checkbox"]):checked { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 12.5l5 5L19.5 6.5' fill='none' stroke='%230E7697' stroke-width='4.2'/%3E%3C/svg%3E"); }
 /* Select shown is half ticked when only some shown matches are: a blue dash, as the native box drew. */
 #ssb-stats-panel .ssb-bulk input[type="checkbox"]:indeterminate { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12h12' fill='none' stroke='%230E7697' stroke-width='4.2'/%3E%3C/svg%3E"); }
@@ -7566,8 +7694,10 @@ is a little wider for them, and when the line is still full the count gives way 
 #ssb-stats-panel .ssb-bulk .ssb-btn { flex:none; font-size:12px; padding:5px 8px; min-height:30px; }
 #ssb-stats-panel .ssb-bulk button:disabled { opacity:0.4; cursor:default; }
 #ssb-stats-panel .ssb-hist-list { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:8px; margin:0 -10px; padding:4px 10px 10px; overflow-y:auto; }
-#ssb-stats-panel .ssb-hist-row { flex:none; min-height:64px; padding:10px 16px; border:1px solid var(--st-edge); border-radius:14px; background:var(--st-glass); box-shadow:inset 0 1px 0 rgba(255,255,255,0.5), 0 2px 6px rgba(8,62,84,0.06); cursor:pointer; transition:background 0.15s, box-shadow 0.15s, transform 0.15s; }
-#ssb-stats-panel .ssb-hist-row:is(:hover, :focus-visible) { background:var(--st-glass-hi); box-shadow:inset 0 1px 0 rgba(255,255,255,0.6), 0 8px 18px rgba(8,62,84,0.12); transform:translateY(-1px); }
+#ssb-stats-panel .ssb-hist-more { flex:none; align-self:center; gap:8px; margin:4px 0 2px; }
+#ssb-stats-panel .ssb-hist-more span { font-weight:500; opacity:0.75; }
+#ssb-stats-panel .ssb-hist-row { flex:none; min-height:64px; padding:10px 16px; border:1px solid var(--st-edge); border-radius:14px; background:var(--st-glass); box-shadow:inset 0 1px 0 var(--st-sheen), 0 2px 6px rgba(8,62,84,0.06); cursor:pointer; transition:background 0.15s, box-shadow 0.15s, transform 0.15s; }
+#ssb-stats-panel .ssb-hist-row:is(:hover, :focus-visible) { background:var(--st-glass-hi); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 8px 18px rgba(8,62,84,0.12); transform:translateY(-1px); }
 #ssb-stats-panel .ssb-hr-main { min-width:0; }
 #ssb-stats-panel .ssb-hr-name { font-size:16px; font-weight:900; color:var(--st-ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #ssb-stats-panel .ssb-hr-sub { margin-top:2px; font-size:12.5px; font-weight:700; color:var(--st-sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -7579,7 +7709,7 @@ The hidden Played cell lets clicks through: at opacity 0 it paints on top of the
 #ssb-stats-panel .ssb-hr-when > * { grid-area:1 / 1; min-width:0; transition:opacity 0.12s; }
 #ssb-stats-panel .ssb-hr-acts { display:flex; flex-wrap:wrap; gap:0 4px; margin-left:-4px; opacity:0; pointer-events:none; }
 /* Keep: a kept match carries a small Kept mark, and the 40-match trim skips it */
-#ssb-stats-panel .ssb-kept-pill { display:inline-block; margin-left:8px; padding:1px 7px; border-radius:999px; background:var(--st-field); color:var(--st-ink); font-size:11px; font-weight:900; letter-spacing:0.4px; vertical-align:2px; box-shadow:inset 0 1px 0 #fff; }
+#ssb-stats-panel .ssb-kept-pill { display:inline-block; margin-left:8px; padding:1px 7px; border-radius:999px; background:var(--st-field); color:var(--st-ink); font-size:11px; font-weight:900; letter-spacing:0.4px; vertical-align:2px; box-shadow:inset 0 1px 0 var(--st-solid); }
 /* Personal Records: one compact card above the list */
 #ssb-stats-panel .ssb-records { flex:none; display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; padding:8px 14px; border:1px solid var(--st-edge); border-radius:12px; background:var(--st-glass); }
 #ssb-stats-panel .ssb-rec-h { font-size:11px; font-weight:900; letter-spacing:0.6px; text-transform:uppercase; color:var(--st-sub); }
@@ -7587,7 +7717,7 @@ The hidden Played cell lets clicks through: at opacity 0 it paints on top of the
 #ssb-stats-panel .ssb-rec-t { margin-right:2px; color:var(--st-sub); }
 #ssb-stats-panel .ssb-hist-row:is(:hover, :focus-within) .ssb-hr-acts { opacity:1; pointer-events:auto; }
 #ssb-stats-panel .ssb-hist-row:not(.ssb-hr-live):is(:hover, :focus-within) .ssb-hr-info { opacity:0; pointer-events:none; }
-#ssb-stats-panel .ssb-hr-live { border-color:#fff; background:var(--st-glass-hi); }
+#ssb-stats-panel .ssb-hr-live { border-color:var(--st-solid); background:var(--st-glass-hi); }
 @media (hover: none) { #ssb-stats-panel .ssb-hr-acts { opacity:1; pointer-events:auto; } #ssb-stats-panel .ssb-hist-row:not(.ssb-hr-live) .ssb-hr-info { opacity:0; pointer-events:none; } }
 
 /* Narrow screens: one column, and narrower list columns */
@@ -7600,6 +7730,24 @@ The hidden Played cell lets clicks through: at opacity 0 it paints on top of the
 #ssb-stats-panel.ssb-in { animation:none; }
 #ssb-stats-panel .ssb-hist-row:is(:hover, :focus-visible) { transform:none; }
 }
+/* A theme that sets its own --ssb-panel (Fuji Dark, Gojo, Cherry Blossom...) colours this panel too, as it does
+Dialogs and What's New: _stThemed() marks the overlay when it opens. :where() keeps these at the plain rules'
+weight, so a theme's own "html #ssb-stats-panel" rules (Blossom V4) still win. With no theme none of this
+applies and the sky-blue look stays exactly as it was. */
+:where(#ssb-stats-overlay[data-ssb-themed]) #ssb-stats-panel {
+--st-ink:var(--ssb-ink); --st-sub:color-mix(in srgb, var(--ssb-ink) 88%, transparent); --st-border:var(--ssb-ink);
+--st-glass:var(--ssb-glass); --st-glass-hi:var(--ssb-glass-hi); --st-edge:var(--ssb-glass-edge); --st-line:color-mix(in srgb, var(--ssb-ink) 14%, transparent);
+--st-field:var(--ssb-surface-soft); --st-bg:var(--ssb-dialog-bg); --st-pop:var(--ssb-surface); --st-solid:var(--ssb-surface-hi); --st-accent:var(--ssb-blue);
+--st-chip:var(--ssb-glass); --st-hdr:color-mix(in srgb, var(--ssb-surface) 40%, transparent); --st-me:color-mix(in srgb, var(--ssb-ink) 10%, transparent);
+--st-soft:color-mix(in srgb, var(--ssb-surface) 35%, transparent); --st-focus-bg:var(--ssb-glass-hi); --st-sheen:var(--ssb-glass-edge); --st-sheen-hi:var(--ssb-glass-edge);
+--st-tint:color-mix(in srgb, var(--ssb-ink) 10%, transparent); --st-hover:color-mix(in srgb, var(--ssb-ink) 12%, transparent); --st-editing:color-mix(in srgb, var(--ssb-ink) 9%, transparent);
+--st-input-edge:color-mix(in srgb, var(--ssb-ink) 28%, transparent); --st-input-on:color-mix(in srgb, var(--ssb-ink) 40%, transparent); --st-input-hi:color-mix(in srgb, var(--ssb-ink) 50%, transparent);
+--st-ink-28:color-mix(in srgb, var(--ssb-ink) 28%, transparent); --st-ink-30:color-mix(in srgb, var(--ssb-ink) 30%, transparent);
+--st-ink-35:color-mix(in srgb, var(--ssb-ink) 35%, transparent); --st-ink-50:color-mix(in srgb, var(--ssb-ink) 50%, transparent);
+}
+/* The blue tick is drawn for the white box; on a theme's box the browser's own box in the theme's colour picks a tick that shows. */
+:where(#ssb-stats-overlay[data-ssb-themed]) #ssb-stats-panel :is(.ssb-hist-pick, .ssb-bulk input[type="checkbox"]) { -webkit-appearance:auto; appearance:auto; background:none; accent-color:var(--st-accent); }
+:where(#ssb-stats-overlay[data-ssb-themed]) #ssb-stats-panel :is(.ssb-hist-pick, .ssb-bulk input[type="checkbox"]):is(:checked, :indeterminate) { background-image:none; }
 /* Copy Image / Download: only the title, the match card and the scoreboard. */
 #ssb-stats-panel.ssb-shot { height:auto !important; animation:none !important; box-shadow:none; }
 #ssb-stats-panel.ssb-shot .ssb-noimg { display:none !important; }
@@ -7869,15 +8017,34 @@ else Object.keys(R.modes || {}).filter(m => !flt.mode || m === flt.mode).sort((a
 (order.indexOf(b) + 1 || 9)).forEach(m => add(_stMode(m), R.modes[m]));
 return rows.length ? `<div class="ssb-records"><span class="ssb-rec-h">Personal records</span>${rows.join("")}</div>` : ""
 }
+const _stSearchCache = new WeakMap(),
+_HIST_PAGE = 100;
+let _stHistLight = null;
+function _stSearchText(h) {
+const sig = [h.label, h.code, h.map, h.mode, h.server, h.startMs, h.endMs, (h.players || []).length].join("\u0001");
+let c = _stSearchCache.get(h);
+if (c && c.sig === sig) return c;
+const day = h.startMs ? _stDate(h.startMs) : "";
+c = {
+sig,
+day,
+text: null,
+make() {
+return this.text || (this.text = [h.label, h.code, h.map, h.mode, _stMode(h.mode), h.server, eSN(h.server), day,
+h.startMs && _stWhen(h.startMs), h.startMs && new Date(h.startMs).toLocaleDateString(),
+...(h.players || []).map(p => p && p.name)].filter(Boolean).join(" ").toLocaleLowerCase())
+}
+};
+_stSearchCache.set(h, c);
+return c;
+}
 function _stHistoryFits(h, f) {
 if (f.mode && h.mode !== f.mode || f.map && h.map !== f.map) return false;
-const day = h.startMs ? _stDate(h.startMs) : "";
+const c = _stSearchText(h), day = c.day;
 if ((f.from || f.to) && (!day || f.from && day < f.from || f.to && day > f.to)) return false;
 const words = String(f.query || "").toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
 if (!words.length) return true;
-const text = [h.label, h.code, h.map, h.mode, _stMode(h.mode), h.server, eSN(h.server), day,
-h.startMs && _stWhen(h.startMs), h.startMs && new Date(h.startMs).toLocaleDateString(),
-...(h.players || []).map(p => p && p.name)].filter(Boolean).join(" ").toLocaleLowerCase();
+const text = c.make();
 return words.every(word => text.includes(word));
 }
 function _stDateFilter(f) {
@@ -7887,19 +8054,28 @@ return `<details class="ssb-date"><summary class="ssb-btn ssb-date-btn${active ?
 }
 function _stHistoryFilterWire(ov, f) {
 const search = ov.querySelector(".ssb-history-search");
+let timer = 0;
+const run = () => {
+timer = 0;
+if (!search.isConnected) return;
+if (_stHistLight && _stHistLight.live()) return _stHistLight(null, true);
+const start = search.selectionStart, end = search.selectionEnd;
+eHIST(".ssb-history-search");
+const next = ov.querySelector(".ssb-history-search");
+if (next) next.setSelectionRange(start, end);
+};
 search.oninput = ev => {
 if (ev.isComposing) return;
-const start = search.selectionStart, end = search.selectionEnd;
 f.query = search.value.slice(0, 200);
-eHIST(".ssb-history-search");
-ov.querySelector(".ssb-history-search").setSelectionRange(start, end);
+clearTimeout(timer);
+timer = setTimeout(run, 120);
 };
 search.onkeydown = ev => {
 ev.stopPropagation();
 if (ev.key === "Escape") {
 ev.preventDefault();
 window.__ssbEatKeyUp(ev.key);
-if (search.value) { f.query = ""; eHIST(".ssb-history-search"); }
+if (search.value) { search.value = ""; f.query = ""; clearTimeout(timer); run(); }
 else search.blur();
 }
 };
@@ -8147,39 +8323,51 @@ for (const id of selection) if (!ids.has(id)) selection.delete(id);
 if (flt.mode && !all.some(h => h.mode === flt.mode) && !(live && lMode === flt.mode)) flt.mode = "";
 if (flt.map &&
 !all.some(h => h.map === flt.map) && !(live && lMap === flt.map)) flt.map = "";
-let hist = all.filter(h => _stHistoryFits(h, flt)),
-showLive = live && _stHistoryFits({label: cur?.label, code: lCode, mode: lMode, map: lMap,
-server: eb.server, startMs: eb.matchStartMs, players: eb.snapshot}, flt),
+let hist, showLive, sk, sd,
 me = h => (h.players || []).find(p => p && p.isMe) || {
 kills: 0,
 deaths: 0
 },
 keyOf = h => `data-code="${eC(h.code || "")}" data-start="${eC(String(h.startMs || ""))}"`,
-rowSel = (c, st) => '.ssb-hist-row[data-code="' + CSS.escape(c) + '"][data-start="' + CSS.escape(st) + '"]',
-sk = 0,
+rowSel = (c, st) => '.ssb-hist-row[data-code="' + CSS.escape(c) + '"][data-start="' + CSS.escape(st) + '"]';
+const fitAll = () => {
+hist = all.filter(h => _stHistoryFits(h, flt));
+showLive = live && _stHistoryFits({label: cur?.label, code: lCode, mode: lMode, map: lMap,
+server: eb.server, startMs: eb.matchStartMs, players: eb.snapshot}, flt);
+sk = 0;
 sd = 0;
 hist.forEach(h => {
 let m = me(h);
 sk += +m.kills || 0;
 sd += +m.deaths || 0;
 });
-let part = hist.length !== all.length,
-keptN = all.filter(h => h.kept).length,
+const fk = JSON.stringify([flt.mode, flt.map, flt.query, flt.from, flt.to]);
+if (eb._histShowKey !== fk) {
+eb._histShowKey = fk;
+eb._histShow = _HIST_PAGE;
+}
+};
+fitAll();
+let keptN = all.filter(h => h.kept).length,
 games = n => n + " " + (n === 1 ? "game" : "games"),
+chipsHtml = () => {
+const part = hist.length !== all.length,
 count = part ? hist.length + " of " + all.length + " games" : games(all.length) + " &middot; " + (window.__ssbHistUnlimited && window.__ssbHistUnlimited() ? "all saved" : keptN ? "last " + _ssbHistoryLimit() + " + " +
-keptN + " kept" : "last " + _ssbHistoryLimit() + " saved"),
-chips = `<span class="ssb-head-name">${prog ? "Progress" : "Match History"}</span>` + (all.length ?
+keptN + " kept" : "last " + _ssbHistoryLimit() + " saved");
+return `<span class="ssb-head-name">${prog ? "Progress" : "Match History"}</span>` + (all.length ?
 `<span class="ssb-chip ssb-chip-fit"><span>${count}</span></span>` + _stChips([], [sk + " / " + sd]) +
-`<span class="ssb-chip ssb-chip-strong">KDR ${_stKdr(sk, sd)}</span>` : ""),
+`<span class="ssb-chip ssb-chip-strong">KDR ${_stKdr(sk, sd)}</span>` : "")
+},
 modes = [...new Set([...all.map(h => h.mode), live && lMode].filter(Boolean).map(String))],
 maps = [...new Set([...all.map(h => h.map), live && lMap].filter(Boolean).map(String))].sort(),
-lm = _stMe(),
+liveRowHtml = () => {
+if (!showLive) return "";
+const lm = _stMe(),
 lk = +lm.kills || 0,
-ld = +lm.deaths || 0,
-liveRow = showLive ?
-`<div class="ssb-hist-row ssb-hr-live" tabindex="0" role="button" data-live="1" aria-label="${eC("Current match, " + (lMap || "unknown map") + ", playing now")}"><div class="ssb-hr-main"><div class="ssb-hr-name">${eC(cur && cur.label || eb.gameCode || "Current match")}</div><div class="ssb-hr-sub">${[cur && cur.label && eb.gameCode, lMap, _stMode(lMode), eb.server && eSN(eb.server)].filter(Boolean).map(eC).join(" &middot; ") || "&nbsp;"}</div></div><div class="ssb-hr-when"><div class="ssb-hr-info"><div class="ssb-hr-strong">Playing now</div><div class="ssb-hr-sub ssb-dur">${_stDur()}</div></div></div><div class="ssb-hr-kd ssb-live-kd"><div class="ssb-hr-strong">${lk} / ${ld}</div><div class="ssb-hr-sub">KDR ${_stKdr(lk, ld)}</div></div></div>` :
-"",
-rows = liveRow + hist.filter(h => !isCur(h)).map(h => {
+ld = +lm.deaths || 0;
+return `<div class="ssb-hist-row ssb-hr-live" tabindex="0" role="button" data-live="1" aria-label="${eC("Current match, " + (lMap || "unknown map") + ", playing now")}"><div class="ssb-hr-main"><div class="ssb-hr-name">${eC(cur && cur.label || eb.gameCode || "Current match")}</div><div class="ssb-hr-sub">${[cur && cur.label && eb.gameCode, lMap, _stMode(lMode), eb.server && eSN(eb.server)].filter(Boolean).map(eC).join(" &middot; ") || "&nbsp;"}</div></div><div class="ssb-hr-when"><div class="ssb-hr-info"><div class="ssb-hr-strong">Playing now</div><div class="ssb-hr-sub ssb-dur">${_stDur()}</div></div></div><div class="ssb-hr-kd ssb-live-kd"><div class="ssb-hr-strong">${lk} / ${ld}</div><div class="ssb-hr-sub">KDR ${_stKdr(lk, ld)}</div></div></div>`
+},
+rowHtml = h => {
 let m = me(h),
 k = +m.kills || 0,
 dd = +m.deaths || 0,
@@ -8189,16 +8377,30 @@ meta = [h.label && h.code, h.map, _stMode(h.mode), h.server && eSN(h.server), _s
 Boolean)
 .map(eC).join(" &middot; ");
 return `<div class="ssb-hist-row${h.kept ? " ssb-hr-kept" : ""}" tabindex="0" role="button" ${keyOf(h)} aria-label="${eC(name + ", " + (h.map || "unknown map") + ", " + k + " kills, " + dd + " deaths" + (h.kept ? ", kept" : ""))}"><input type="checkbox" class="ssb-hist-pick" aria-label="${eC("Select " + name)}" ${selection.has(_stHistoryId(h)) ? "checked" : ""}><div class="ssb-hr-main"><div class="ssb-hr-name"><span class="ssb-history-name" role="button" tabindex="0" aria-label="Rename match">${eC(name)}</span>${h.kept ? '<span class="ssb-kept-pill">Kept</span>' : ""}</div><div class="ssb-hr-sub">${meta || "&nbsp;"}</div></div><div class="ssb-hr-when"><div class="ssb-hr-info"><div class="ssb-hr-strong">${eC(_stWhen(h.startMs))}</div><div class="ssb-hr-sub">${len || "&nbsp;"}</div></div><div class="ssb-hr-acts"><button type="button" class="ssb-hist-abtn ssb-link" data-hact="keep" ${keyOf(h)} data-tooltip="${h.kept ? "Let the saved-match limit remove it again" : "Keep it when older matches are removed (up to 20)"}">${h.kept ? "Unkeep" : "Keep"}</button><button type="button" class="ssb-hist-abtn ssb-link" data-hact="rename" ${keyOf(h)}>Rename</button><button type="button" class="ssb-hist-abtn ssb-link ssb-danger" data-hact="del" ${keyOf(h)}>Delete</button></div></div><div class="ssb-hr-kd"><div class="ssb-hr-strong">${k} / ${dd}</div><div class="ssb-hr-sub">KDR ${_stKdr(k, dd)}</div></div></div>`
-}).join("") ||
-`<div class="ssb-empty">${all.length ? "No saved matches fit these filters." : "No games recorded yet. Finish a match and it shows up here."}</div>`,
+},
+shownRest = () => hist.filter(h => !isCur(h)),
+moreHtml = left => `<button type="button" class="ssb-btn ssb-sm ssb-hist-more" data-hist-more>Show ${Math.min(_HIST_PAGE, left)} more<span>${left} not shown</span></button>`,
+listHtml = () => {
+const rest = shownRest();
+let n = Math.max(_HIST_PAGE, eb._histShow || 0);
+if (eb._histKey) {
+const i = rest.findIndex(h => (h.code || "") === eb._histKey[0] && String(h.startMs || "") === eb._histKey[1]);
+if (i >= n) n = Math.ceil((i + 1) / _HIST_PAGE) * _HIST_PAGE;
+}
+eb._histShow = n;
+return (liveRowHtml() + rest.slice(0, n).map(rowHtml).join("") + (rest.length > n ? moreHtml(rest.length - n) : "")) ||
+`<div class="ssb-empty">${all.length ? "No saved matches fit these filters." : "No games recorded yet. Finish a match and it shows up here."}</div>`
+},
+bulkHtml = () => selection.size ? _stHistoryBulkBar(selection.size, shownRest().length) : "",
 filters = `<div class="ssb-filters"><input type="search" class="ssb-history-search" aria-label="Search match history" placeholder="Search matches, players, maps…" maxlength="200" value="${eC(flt.query || "")}">${_stDd("mode", "All modes", flt.mode, modes, _stMode)}${_stDd("map", "All maps", flt.map, maps)}${_stDateFilter(flt)}</div>`,
 body = prog ? filters + _stProgress(hist, all.length) : filters + `<input type="file" data-stats-file accept=".json,.csv,application/json,text/csv" hidden>` + _stRecCard(flt) + (all.length || showLive ?
 `<div class="ssb-colhd" aria-hidden="true"><span>Match</span><span>Played</span><span>K / D</span></div>` :
-"") + `<div class="ssb-hist-list">${rows}</div>` +
-(selection.size ? _stHistoryBulkBar(selection.size, hist.filter(h => !isCur(h)).length) : "");
+"") + `<div class="ssb-hist-list">${listHtml()}</div>` +
+bulkHtml();
+_stHistLight = null;
 ov.innerHTML = _stShell("hist", "", prog ? _stIcoBtn("histlist", "Match History") + _stIcoBtn("close", "Close", "ssb-danger") :
 _stIcoBtn("progress", "Progress") + _stExportTools() + (all.length ? _stIcoBtn("clearhist", "Clear History", "ssb-danger") : "") +
-_stIcoBtn("close", "Close", "ssb-danger"), body, chips);
+_stIcoBtn("close", "Close", "ssb-danger"), body, chipsHtml());
 let list = ov.querySelector(".ssb-hist-list"),
 keep = () => list && list.isConnected ? list.scrollTop : 0,
 on = (sel, fn) => {
@@ -8287,7 +8489,7 @@ eHIST();
 }
 });
 _stExportWire(ov, () => { const selected = _ssbHist().filter(h => h && selection.has(_stHistoryId(h))); return selected.length ? selected : hist; });
-_stHistoryBulkWire(ov, all, hist.filter(h => !isCur(h)), selection, keep);
+_stHistoryBulkWire(ov, all, shownRest(), selection, keep);
 _stHistoryFilterWire(ov, flt);
 _stImportWire(ov);
 _stDdWire(ov, (key, v) => {
@@ -8312,60 +8514,66 @@ ef("ui_toggletab");
 eHISTDetail(h);
 }
 };
-ov.querySelectorAll(".ssb-hist-row").forEach(row => {
-row.onclick = ev => {
-if (!ev.target.closest(".ssb-history-name, .ssb-hist-pick")) open(row);
-};
+const refresh = (focusSel, redraw) => {
+if (!refresh.live()) {
+eHIST(focusSel || null);
+return;
+}
+if (redraw) {
+fitAll();
+const chipBox = ov.querySelector(".ssb-chips");
+if (chipBox) chipBox.innerHTML = chipsHtml();
+list.innerHTML = listHtml();
+list.scrollTop = 0;
+if (showLive) _stTick();
+} else list.querySelectorAll(".ssb-hist-row[data-code]").forEach(row => {
 const pick = row.querySelector(".ssb-hist-pick");
-if (pick) {
-pick.onclick = ev => ev.stopPropagation();
-pick.onchange = () => { const h = hist.find(same(row)); if (!h) return;
-const id = _stHistoryId(h); if (pick.checked) selection.add(id); else selection.delete(id);
-ef("ui_onchange"); eHIST(rowSel(h.code, String(h.startMs)) + " .ssb-hist-pick", keep()); };
+if (pick) pick.checked = selection.has(JSON.stringify([row.getAttribute("data-code") || "", +row.getAttribute("data-start") || 0]));
+});
+const oldBar = ov.querySelector(".ssb-bulk"),
+bar = bulkHtml(),
+exportButton = ov.querySelector('[data-act="exstats"]');
+if (oldBar) oldBar.remove();
+if (bar) list.insertAdjacentHTML("afterend", bar);
+if (exportButton && !selection.size) {
+exportButton.setAttribute("aria-label", "Export Stats");
+exportButton.removeAttribute("title");
 }
-const name = row.querySelector(".ssb-history-name");
-if (name) {
-const rename = ev => {
+_stHistoryBulkWire(ov, all, shownRest(), selection, keep);
+if (focusSel) {
+const el = ov.querySelector(focusSel);
+if (el) el.focus({
+preventScroll: true
+});
+}
+};
+refresh.live = () => !!(list && list.isConnected && ov.contains(list));
+_stHistLight = refresh;
+const showMore = btn => {
+const rest = shownRest(),
+from = Math.max(_HIST_PAGE, eb._histShow || 0),
+to = Math.min(rest.length, from + _HIST_PAGE);
+eb._histShow = from + _HIST_PAGE;
+btn.insertAdjacentHTML("beforebegin", rest.slice(from, to).map(rowHtml).join(""));
+const first = rest[from] && list.querySelector(rowSel(rest[from].code || "", String(rest[from].startMs || "")));
+btn.remove();
+if (rest.length > to) list.insertAdjacentHTML("beforeend", moreHtml(rest.length - to));
+ef("ui_click");
+if (first) first.focus({
+preventScroll: true
+});
+},
+rename = (name, ev) => {
 ev.stopPropagation();
-const h = hist.find(same(row));
+const h = hist.find(same(name.closest(".ssb-hist-row")));
 if (h) _stRenameStart(name, h, () => eHIST(rowSel(h.code, String(h.startMs)), keep()));
-};
-name.onclick = rename;
-name.onkeydown = ev => {
-if (!name.isContentEditable && (ev.key === "Enter" || ev.key === " ")) {
-ev.preventDefault();
-rename(ev);
-}
-};
-}
-row.onkeydown = ev => {
-if (!(ev.target !== row || ev.key !== "Enter" && ev.key !== " ")) {
-ev.preventDefault();
-open(
-row);
-}
-};
-});
-ov.querySelectorAll(".ssb-rec").forEach(b => b.onclick = ev => {
-ev.stopPropagation();
-let h = all.find(x => x.code === (b.getAttribute("data-rec-code") || "") && String(x.startMs || "") === (b
-.getAttribute("data-rec-start") || ""));
-if (!h) {
-window.__ssbUI.toast("That match is no longer in your history. Keep a match to stop it being removed.");
-return
-}
-eb._histTop = keep();
-eb._histKey = [h.code || "", String(h.startMs || "")];
-ef("ui_toggletab");
-eHISTDetail(h);
-});
-ov.querySelectorAll(".ssb-hist-abtn").forEach(b => b.onclick = async ev => {
-ev.stopPropagation();
-let act = b.getAttribute("data-hact"),
+},
+act = async b => {
+let action = b.getAttribute("data-hact"),
 H = _ssbHist(),
 x = H.find(same(b));
 if (!x) return;
-if (act === "keep") {
+if (action === "keep") {
 let t = keep();
 if (!x.kept && H.filter(h => h && h.kept).length >= _HIST_KEPT) {
 window.__ssbUI.toast("You can keep up to " + _HIST_KEPT + " matches. Unkeep one first.");
@@ -8378,7 +8586,7 @@ ef("ui_click");
 eHIST(rowSel(b.getAttribute("data-code") || "", b.getAttribute("data-start") || ""), t);
 return
 }
-if (act === "del") {
+if (action === "del") {
 if (await window.__ssbUI.confirm({
 title: "Delete Match",
 text: "Delete this match from your history?",
@@ -8394,10 +8602,69 @@ _ssbHistSet(H);
 }
 eHIST(null, t);
 }
-} else if (act === "rename") {
+} else if (action === "rename") {
 const name = b.closest(".ssb-hist-row").querySelector(".ssb-history-name");
 _stRenameStart(name, x, () => eHIST(rowSel(x.code, String(x.startMs)), keep()));
 }
+};
+if (list) {
+list.onclick = ev => {
+const t = ev.target;
+if (!t || !t.closest) return;
+const more = t.closest("[data-hist-more]");
+if (more) return showMore(more);
+const b = t.closest(".ssb-hist-abtn");
+if (b) {
+ev.stopPropagation();
+act(b);
+return
+}
+const name = t.closest(".ssb-history-name");
+if (name) return rename(name, ev);
+if (t.closest(".ssb-hist-pick")) return ev.stopPropagation();
+const row = t.closest(".ssb-hist-row");
+if (row) open(row);
+};
+list.onchange = ev => {
+const pick = ev.target && ev.target.closest && ev.target.closest(".ssb-hist-pick");
+if (!pick) return;
+const h = hist.find(same(pick.closest(".ssb-hist-row")));
+if (!h) return;
+const id = _stHistoryId(h);
+if (pick.checked) selection.add(id);
+else selection.delete(id);
+ef("ui_onchange");
+refresh(null, false);
+};
+list.onkeydown = ev => {
+const t = ev.target;
+if (!t || !t.closest) return;
+const name = t.closest(".ssb-history-name");
+if (name) {
+if (!name.isContentEditable && (ev.key === "Enter" || ev.key === " ")) {
+ev.preventDefault();
+rename(name, ev);
+}
+return
+}
+if (t.classList.contains("ssb-hist-row") && (ev.key === "Enter" || ev.key === " ")) {
+ev.preventDefault();
+open(t);
+}
+};
+}
+ov.querySelectorAll(".ssb-rec").forEach(b => b.onclick = ev => {
+ev.stopPropagation();
+let h = all.find(x => x.code === (b.getAttribute("data-rec-code") || "") && String(x.startMs || "") === (b
+.getAttribute("data-rec-start") || ""));
+if (!h) {
+window.__ssbUI.toast("That match is no longer in your history. Keep a match to stop it being removed.");
+return
+}
+eb._histTop = keep();
+eb._histKey = [h.code || "", String(h.startMs || "")];
+ef("ui_toggletab");
+eHISTDetail(h);
 });
 if (showLive) _stTick();
 }
@@ -9104,6 +9371,20 @@ let at = align === "right" ? X - total : align === "center" ? X - total / 2 : X;
 for (const p of parts) at += tx(x, p[0], at, cy, p[1], p[2], "left", p[3]);
 return total;
 }
+function share(x, list, f, max) {
+const w = list.map(s => width(x, s, f)),
+caps = w.slice();
+if (w.reduce((a, b) => a + b, 0) > max) {
+let left = Math.max(0, max),
+rest = list.length;
+for (const i of w.map((v, i) => i).sort((a, b) => w[a] - w[b])) {
+const fair = left / rest--;
+caps[i] = Math.min(w[i], fair);
+left -= caps[i];
+}
+}
+return list.map((s, i) => caps[i] < w[i] ? fit(x, s, f, caps[i]) : s);
+}
 const num = v => typeof v === "number" && Number.isFinite(v) && v >= 0,
 n0 = v => num(v) ? Math.floor(v) : 0,
 kdr = p => n0(p.kills) / Math.max(1, n0(p.deaths)),
@@ -9190,15 +9471,22 @@ for (const [bx, by, sx, sy] of [
 x.fillRect(Math.min(bx, bx + sx * 151), Math.min(by, by + sy * 5), 151, 5);
 x.fillRect(Math.min(bx, bx + sx * 5), Math.min(by, by + sy * 151), 5, 151);
 }
-const tf = "bold 30.8px " + DV;
-runs(x, [
-[fit(x, m.name || m.code || "Match", tf, W * 0.3), tf, WHITE],
-[" | ", tf, GREY],
-[m.serverId || "", tf, GREY],
-[" | ", tf, GREY],
-[m.map || "", tf, WHITE],
-[" — " + ms2(len(m)), tf, GREY]
-], 98, 165);
+const tf = "bold 30.8px " + DV,
+hp = [
+[fit(x, m.name || m.code || "Match", tf, W * 0.3), WHITE],
+[String(m.serverId || "").trim(), GREY],
+[String(m.map || "").trim(), WHITE]
+].filter(h => h[0]),
+tail = " — " + ms2(len(m)),
+cut = share(x, hp.map(h => h[0]), tf, W - 98 - 88 - width(x, tail, tf) - width(x, " | ", tf) * (hp
+.length - 1)),
+hr = [];
+hp.forEach((h, i) => {
+if (i) hr.push([" | ", tf, GREY]);
+hr.push([cut[i], tf, h[1]]);
+});
+hr.push([tail, tf, GREY]);
+runs(x, hr, 98, 165);
 const wf = "bold 57.5px " + DV;
 runs(x, [
 ["SHELL ", wf, "#3b87fd"],
@@ -9590,20 +9878,24 @@ x.lineWidth = 1;
 rr(x, 0.5, 0.5, W - 1, H - 1, 16);
 x.stroke();
 const sf = "400 12px " + INT,
-line = (p) => p ? (p.name || "Player") + " (" + n0(p.kills) + " K, " + n0(p.deaths) + " D, KDR: " +
-kdr2(p) + ")" : "–";
+FRAG = 590 - 16 - 59,
+MILE = W - 52 - (808 + 16),
+named = (lead, p, tail, max) => lead + fit(x, p.name || "Player", sf, max - width(x, lead + tail, sf)) +
+tail,
+line = (lead, p) => p ? named(lead, p, " (" + n0(p.kills) + " K, " + n0(p.deaths) + " D, KDR: " +
+kdr2(p) + ")", FRAG) : lead + "–";
 let y = 41;
 for (const s of sp.sides) {
 tx(x, (sp.solo ? "Players" : s.team === 2 ? "Red" : "Blue") + ":", 52, y, sf, SOFT);
-tx(x, "Top Frag: " + line(s.list[0]), 59, y + 16, sf, SOFT);
-tx(x, "Bottom Frag: " + line(s.list[s.list.length - 1]), 59, y + 32, sf, SOFT);
+tx(x, line("Top Frag: ", s.list[0]), 59, y + 16, sf, SOFT);
+tx(x, line("Bottom Frag: ", s.list[s.list.length - 1]), 59, y + 32, sf, SOFT);
 y += 64;
 }
 const miles = (m.players || []).filter(p => n0(p.bestKs) >= 10).sort((a, b) => n0(b.bestKs) - n0(a
 .bestKs)).slice(0, 6);
 tx(x, "Kill Milestones", W - 52, 41, sf, SOFT, "right");
 if (!miles.length) tx(x, "None", W - 52, 57, sf, SOFT, "right");
-miles.forEach((p, i) => tx(x, (p.name || "Player") + ": " + n0(p.bestKs) + " streak", W - 52, 57 + 16 *
+miles.forEach((p, i) => tx(x, named("", p, ": " + n0(p.bestKs) + " streak", MILE), W - 52, 57 + 16 *
 i, sf, SOFT, "right"));
 tx(x, "SHELL", 700, 50, "900 45px " + ORB, "#ffffff", "center", 1);
 const gl = x.createLinearGradient(590, 0, 808, 0);
@@ -9770,12 +10062,15 @@ const rf = "25px " + DV,
 RC = "#f1eaea";
 s.list.forEach((p, r) => {
 const cy = Y + 99 + 69 * r,
-cells = [fit(x, p.name || "Player", rf, cw - 62), withOn(p.kills, p.onKills, on), withOn(p
-.deaths, p.onDeaths, on), kdr2(p)].concat(coop ? [mss(p.coopMs), n0(p.coopCaptures) +
-" | " + n0(p.coopTakeovers)
-] : []);
+cells = [withOn(p.kills, p.onKills, on), withOn(p.deaths, p.onDeaths, on), kdr2(p)].concat(
+coop ? [mss(p.coopMs), n0(p.coopCaptures) + " | " + n0(p.coopTakeovers)] : []);
 drawIcon(x, p.gun, 163, cy - 6, 50, "#ffffff");
-cells.forEach((t, k) => tx(x, t, cc(k), cy, rf, RC, "center"));
+const nl = 196,
+nr = edges[1] - 12,
+nm = fit(x, p.name || "Player", rf, nr - nl),
+nw = width(x, nm, rf);
+tx(x, nm, Math.min(Math.max(cc(0) - nw / 2, nl), nr - nw), cy, rf, RC);
+cells.forEach((t, k) => tx(x, t, cc(k + 1), cy, rf, RC, "center"));
 });
 });
 return c;
@@ -9817,6 +10112,9 @@ hf)) + (k ? 12 : 54)),
 sum = need.reduce((v, w) => v + w, 0),
 cols = [0];
 need.forEach(w => cols.push(cols[cols.length - 1] + w * TW / sum));
+s.list.forEach((p, r) => {
+rows[r][0] = fit(x, p.name || "Player", rf, Math.max(12, Math.min(190, cols[1] - 42)))
+});
 fill(x, tc, X, 68, BW, BH);
 fill(x, "#1e1e1e", X + 4, 72, BW - 8, BH - 8);
 fill(x, "#2c2c2c", TX, 82, TW, 37);
@@ -10023,6 +10321,11 @@ if (ci === 8 && /^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(P.u || "")) col = "#" + P.u
 .slice(0, 6).toLowerCase();
 const outline = num("h", 1) !== 0 && num("t", 1) > 0 && num("o", .5) >= .2;
 const ob = outline ? 1.053 : 0;
+const bdPx = (w, s) => {
+const i = Math.min(.05 * s, .3 * w) * fsH;
+return i > .25 ? Math.max(1, Math.round(i)) : 0
+};
+const bdFor = (fillPx, s) => bdPx((fillPx + 2 * bdPx((fillPx + 2 * Bt) / fsH, s)) / fsH, s);
 const iT = num("0t", 2),
 iA = num("0a", .8),
 iO = num("0o", 3);
@@ -10041,15 +10344,22 @@ const dot = num("d", 0) !== 0 && dZ > 0 && dA > .02;
 const p = Object.assign({}, defaults),
 notes = [];
 p.armColor = p.dotColor = p.staticColor = col;
-p.armBorder = p.dotBorder = outline ? "#000000" : col;
-p.staticBorder = "#000000";
-p.staticOutlineEnabled = outline;
+p.armBorder = p.dotBorder = p.staticBorder = "#000000";
+p.staticOutlineEnabled = p.armOutlineEnabled = p.dotOutlineEnabled = outline;
 p.hideCrosshair = !inner;
 if (inner) {
+p.armOpacity = R2(CL(iA, 0, 1));
+if (outline) {
 p.armLength = R2(CL(em(iL + 2 * ob), 0, 3));
 p.armWidth = R2(CL(em(iT + 2 * ob), .05, 2));
-p.armOpacity = R2(CL(iA, 0, 1));
 p.armGap = Math.round(CL((iO - ob) * k, -3, 60));
+} else {
+const W = Math.round(iT * k);
+p.armWidth = R2(CL((W + 2 * bdFor(W, 1)) / fsH, .05, 2));
+const b = bdPx(p.armWidth, 1);
+p.armLength = R2(CL((Math.round(iL * k) + 2 * b) / fsH, 0, 3));
+p.armGap = Math.round(CL(iO * k - b, -3, 60));
+}
 }
 if (dot) {
 const F = dZ / 21.06;
@@ -10067,12 +10377,21 @@ if (outline ? need <= 1.15 : need <= 4) {
 p.dotScale = R2(CL(need, outline ? .23 : .1, 5));
 if (outline) p.dotBorderWidth = Math.min(.2, Math.ceil(Math.max(1, Math
 .round(Bt / p.dotScale)) / fsH * 100) / 100);
-} else {
+} else if (outline) {
 const wide = R2(.1 + F),
 s = R2(CL(em(iT + 2 * ob) / wide, .1, 5));
 p.armLength = R2(CL(em(iL + 2 * ob) / s, 0, 3));
 p.armWidth = wide;
 p.armScale = s;
+} else {
+const wide = R2(.1 + F),
+W = Math.round(iT * k),
+s = R2(CL((W + 2 * bdFor(W, (W + 2 * Bt) / fsH / wide)) / fsH / wide, .1, 5)),
+b = bdPx(wide * s, s);
+p.armLength = R2(CL((Math.round(iL * k) + 2 * b) / fsH / s, 0, 3));
+p.armWidth = wide;
+p.armScale = s;
+p.armGap = Math.round(CL(iO * k - b, -3, 60));
 }
 }
 } else if (outer) {
@@ -10092,19 +10411,48 @@ value: notes
 });
 return p;
 }
+const _ssbXhHex = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+function _ssbXhJson(parsed) {
+const bad = () => new Error("Invalid code format");
+if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw bad();
+const out = {};
+for (const k of Object.keys(parsed)) {
+if (k === "__proto__" || k === "constructor" || k === "prototype") throw bad();
+if (!Object.prototype.hasOwnProperty.call(B, k)) continue;
+const d = B[k];
+let v = parsed[k];
+if (typeof d === "number") {
+if (typeof v !== "number" || !Number.isFinite(v)) throw bad();
+} else if (typeof d === "boolean") {
+if (v === 0 || v === 1) v = !!v;
+if (typeof v !== "boolean") throw bad();
+} else if (k === "dotShape") {
+if (v !== "dot" && v !== "plus" && v !== "still") throw bad();
+} else if (typeof v !== "string" || !_ssbXhHex.test(v)) throw bad();
+out[k] = v;
+}
+if (!Object.keys(out).length) throw bad();
+return _withDot(out);
+}
 function unpackCrosshair(code) {
 if (!code) throw new Error("Invalid code format");
 if (_ssbIsValorantCode(code)) return _ssbValorantCrosshair(code, B, window
 .innerHeight);
 if (code.startsWith("X-")) {
 let body = code.substring(2);
+if (body === "") return Object.assign({}, B);
+if (!/^(?:[A-Z][a-z][0-9a-z]*)+$/.test(body)) throw new Error("Invalid code format");
 let p = Object.assign({}, B),
-sawDb = false;
+sawDb = false,
+known = 0;
 let regex = /([A-Z][a-z])([0-9a-z]*)/g;
 let match;
 while ((match = regex.exec(body)) !== null) {
 let key = match[1];
 let valStr = match[2];
+if (/^(?:Hc|Ac|Ab|Al|Aw|Ao|Ar|Ag|As|Hd|Ds|Dc|Dr|Db|Dw|Do|Pl|Pw|Dz|Ps|Sc|Sb|So|Sl|Sw|Sg|Se|Ae|De|Ss)$/.test(key)) known++;
+if (/^(?:Ac|Ab|Dc|Db|Sc|Sb)$/.test(key) && valStr && !(parseInt(valStr, 36) <= 0xffffff))
+throw new Error("Invalid code format");
 switch (key) {
 case "Hc":
 p.hideCrosshair = valStr === "1";
@@ -10200,32 +10548,44 @@ p.stillScale = _ssbUnpackNum(valStr);
 break;
 }
 }
+if (!known) throw new Error("Invalid code format");
 if (!sawDb) p.dotBorder = p.armBorder;
 return p;
 }
-if (!code.startsWith("SSB-")) {
+const json = s => {
 try {
-let parsed = JSON.parse(atob(code.trim()));
-if (parsed && typeof parsed === "object") {
-return _withDot(parsed);
+return JSON.parse(atob(s))
+} catch (e) {
+return undefined
 }
-} catch (err) {
-window.__ssbErr("crosshair#1", err)
-}
-throw new Error("Invalid code format");
+};
+if (!code.startsWith("SSB-")) {
+const parsed = json(code.trim());
+if (parsed === undefined) throw new Error("Invalid code format");
+return _ssbXhJson(parsed);
 }
 let body = code.substring(4);
 if (!body.includes(".")) {
-try {
-let parsed = JSON.parse(atob(body));
-if (parsed && typeof parsed === "object") {
-return _withDot(parsed);
+const parsed = json(body);
+if (parsed !== undefined) return _ssbXhJson(parsed);
 }
-} catch (err) {
-window.__ssbErr("crosshair#2", err)
-}
-}
-let p = Object.assign({}, B);
+let p = Object.assign({}, B),
+known = 0;
+const bad = () => new Error("Invalid code format"),
+hex = v => {
+if (!_ssbXhHex.test("#" + v)) throw bad();
+return "#" + v
+},
+fl = v => {
+if (!/^-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(v)) throw bad();
+const x = parseFloat(v);
+if (!Number.isFinite(x)) throw bad();
+return x
+},
+int = v => {
+if (!/^-?\d+$/.test(v)) throw bad();
+return parseInt(v, 10)
+};
 let parts = body.split(".");
 parts.forEach(part => {
 if (!part) return;
@@ -10237,33 +10597,34 @@ valStr = part.substring(2);
 key = part.substring(0, 1);
 valStr = part.substring(1);
 }
+if ("acblowrgshdxnpkjzfqveimss".includes(key) && key.length) known++;
 switch (key) {
 case "a":
 p.hideCrosshair = valStr === "1";
 break;
 case "c":
-p.armColor = "#" + valStr;
+p.armColor = hex(valStr);
 break;
 case "b":
-p.armBorder = "#" + valStr;
+p.armBorder = hex(valStr);
 break;
 case "l":
-p.armLength = parseFloat(valStr);
+p.armLength = fl(valStr);
 break;
 case "w":
-p.armWidth = parseFloat(valStr);
+p.armWidth = fl(valStr);
 break;
 case "o":
-p.armOpacity = parseFloat(valStr);
+p.armOpacity = fl(valStr);
 break;
 case "r":
-p.armRotation = parseInt(valStr, 10);
+p.armRotation = int(valStr);
 break;
 case "g":
-p.armGap = parseInt(valStr, 10);
+p.armGap = int(valStr);
 break;
 case "s":
-p.armScale = parseFloat(valStr);
+p.armScale = fl(valStr);
 break;
 case "h":
 p.hideDot = valStr === "1";
@@ -10273,49 +10634,50 @@ p.dotShape = valStr === "p" ? "plus" : valStr === "s" ?
 "still" : "dot";
 break;
 case "x":
-p.dotColor = "#" + valStr;
+p.dotColor = hex(valStr);
 break;
 case "n":
 p.dotRound = valStr === "1";
 break;
 case "p":
-p.dotOpacity = parseFloat(valStr);
+p.dotOpacity = fl(valStr);
 break;
 case "k":
-p.dotPlusLen = parseInt(valStr, 10);
+p.dotPlusLen = int(valStr);
 break;
 case "j":
-p.dotPlusWidth = parseInt(valStr, 10);
+p.dotPlusWidth = int(valStr);
 break;
 case "z":
-p.dotScale = parseFloat(valStr);
+p.dotScale = fl(valStr);
 break;
 case "f":
-p.plusScale = parseFloat(valStr);
+p.plusScale = fl(valStr);
 break;
 case "q":
-p.staticColor = "#" + valStr;
+p.staticColor = hex(valStr);
 break;
 case "v":
-p.staticOpacity = parseFloat(valStr);
+p.staticOpacity = fl(valStr);
 break;
 case "e":
-p.staticLength = parseFloat(valStr);
+p.staticLength = fl(valStr);
 break;
 case "t":
-p.staticWidth = parseFloat(valStr);
+p.staticWidth = fl(valStr);
 break;
 case "i":
-p.staticGap = parseFloat(valStr);
+p.staticGap = fl(valStr);
 break;
 case "m":
 p.staticOutlineEnabled = valStr !== "0";
 break;
 case "ss":
-p.stillScale = parseFloat(valStr);
+p.stillScale = fl(valStr);
 break;
 }
 });
+if (!known) throw bad();
 p.dotBorder = p.armBorder;
 return p;
 }
@@ -10382,14 +10744,15 @@ if (!input) return;
 const after = () => selected.size ? '[data-bulk="visible"]' : ".ssb-hist-pick";
 input.checked = visible.length > 0 && n === visible.length;
 input.indeterminate = n > 0 && n < visible.length;
+const redraw = () => _stHistLight && _stHistLight.live() ? _stHistLight(after(), false) : eHIST(after(), top());
 input.onchange = () => {
 for (const h of visible) { const id = _stHistoryId(h); if (input.checked) selected.add(id); else selected.delete(id); }
-ef("ui_onchange"); eHIST(after(), top());
+ef("ui_onchange"); redraw();
 };
 ov.querySelectorAll("button[data-bulk]").forEach(button => button.onclick = async () => {
 const action = button.dataset.bulk;
 ef("ui_click");
-if (action === "clear") { selected.clear(); eHIST(after(), top()); return; }
+if (action === "clear") { selected.clear(); redraw(); return; }
 let history = _ssbHist(), matches = history.filter(h => h && selected.has(_stHistoryId(h)));
 if (!matches.length) return;
 if (action === "delete") {
@@ -12628,16 +12991,22 @@ box.value = range.value;
 range.addEventListener("change", () => run(parseFloat(range.value)));
 const typed = () => {
 const v = parseFloat(box.value);
-if (isNaN(v)) {
-if (cfg.fallback) box.value = String(cfg.fallback());
+if (!Number.isFinite(v) || (box.validity && box.validity.badInput)) {
+box.value = String(cfg.fallback ? cfg.fallback() : range.value);
 } else run(v);
 };
 box.addEventListener("change", typed);
 box.addEventListener("keydown", e => {
+if (e.key !== "Escape") e.stopPropagation();
 if (e.key === "Enter") {
+e.preventDefault();
+window.__ssbEatKeyUp(e.key);
 typed();
 box.blur();
 }
+});
+box.addEventListener("keyup", e => {
+if (e.key !== "Escape") e.stopPropagation();
 });
 row.__ssbSet = run;
 }
@@ -12651,6 +13020,7 @@ min: "0.4",
 max: "1.2",
 step: "0.05",
 value: window.__ssbGuiScale(),
+fallback: () => window.__ssbGuiScale(),
 apply(v, range, box) {
 v = Math.max(.4, Math.min(1.2, Math.round(20 * v) / 20));
 range.value = v;
@@ -12864,6 +13234,7 @@ min: "0.25",
 max: "4",
 step: "0.05",
 value: window.__ssbRenderScale(),
+fallback: () => window.__ssbRenderScale(),
 apply(v, range, box) {
 v = Math.max(.25, Math.min(4, Math.round(100 * v) / 100));
 range.value = v;
@@ -12971,6 +13342,7 @@ min: "1",
 max: "1.8",
 step: "0.05",
 value: d.gameplay.fovStretch,
+fallback: () => d.gameplay.fovStretch,
 apply(v, range, box) {
 v = Math.max(1, Math.min(1.8, Math.round(20 * v) / 20));
 range.value = v;
@@ -13289,10 +13661,9 @@ if (o && o[sec]) o[sec][prop] = d[sec][prop];
 return o;
 }
 function _ssbSecretsOff() {
-let reload = false;
 try {
-reload = JSON.parse(localStorage.getItem("tp-chatBypass") || "false") === true;
 localStorage.setItem("tp-chatBypass", "false");
+window.__ssbChatBypass = false;
 localStorage.setItem("tp-statsAdmin", "false");
 if (typeof window.__ssbSetScopeFrame === "function") window.__ssbSetScopeFrame(false);
 else localStorage.setItem("tp-hideScopeFrame", "false");
@@ -13303,7 +13674,7 @@ window.__ssbSkinUnlocker = false;
 if (window.__ssbAutoCw) window.__ssbAutoCw.off();
 if (window.__ssbApplyParticles) window.__ssbApplyParticles();
 document.dispatchEvent(new Event("ssb:settings-change"));
-return reload ? "\nPress F5 to finish." : "";
+return "";
 }
 function packModSettings(current, regParts) {
 const S = window.__ssbSettings,
@@ -13357,6 +13728,19 @@ return;
 if (key === "Uo") {
 const n = Math.round(20 * _ssbUnpackNum(v)) / 20;
 res[sec][prop] = n >= .25 && n <= 1 ? n : 1;
+return;
+}
+if (key === "Gv" || key === "Ui") {
+const lo = key === "Gv" ? 1 : .4,
+hi = key === "Gv" ? 1.8 : 1.2,
+n = _ssbUnpackNum(v);
+res[sec][prop] = Number.isFinite(n) && n > 0 ? Math.max(lo, Math.min(hi, Math.round(20 * n) / 20)) : 1;
+return;
+}
+if (key === "Sy") {
+const n = _ssbUnpackNum(v, 1),
+max = (typeof _lgNames !== "undefined" ? _lgNames.length : 1) - 1;
+res[sec][prop] = Number.isInteger(n) && n >= 0 && n <= max ? n : 0;
 return;
 }
 if (key === "Er") {
@@ -13514,8 +13898,8 @@ return on ? "Hide Scope Frame is ON." : "Hide Scope Frame is OFF."
 let on = !(JSON.parse(localStorage.getItem("tp-chatBypass") || "false") ===
 true);
 localStorage.setItem("tp-chatBypass", JSON.stringify(on));
-return "Chat Filter Bypass is " + (on ? "ON" : "OFF") +
-".\nFully reload the page (F5) for this to take effect — leaving and rejoining a match is not enough.";
+window.__ssbChatBypass = on;
+return "Chat Filter Bypass is " + (on ? "ON" : "OFF") + ". It applies to new messages right away.";
 }],
 [/^block ads$/i, () => {
 let on = !(JSON.parse(localStorage.getItem("tp-adBypass") || "false") === true);
@@ -14368,6 +14752,7 @@ if (fm.querySelector(
 let ec = document.createElement("a");
 ec.href = "https://www.youtube.com/@subtovirojet?sub_confirmation=1";
 ec.target = "_blank";
+ec.rel = "noopener noreferrer";
 ec
 .textContent = "Created by Virojet";
 ec.style.cssText =
@@ -14391,6 +14776,27 @@ em.appendChild(el);
 (function e() {
 let t = document.getElementById("mod-crosshair-section");
 if (!t) return;
+const fieldKeys = (box, done, restore) => {
+box.addEventListener("keydown", e => {
+if (e.key !== "Escape") e.stopPropagation();
+if (e.key === "Enter") {
+e.preventDefault();
+window.__ssbEatKeyUp(e.key);
+done();
+box.blur();
+}
+});
+box.addEventListener("keyup", e => {
+if (e.key !== "Escape") e.stopPropagation();
+});
+box.addEventListener("change", restore);
+},
+sliderKeys = r => {
+for (const ev of ["keydown", "keyup"]) r.addEventListener(ev, e => {
+if (/^(Arrow|Home$|End$|PageUp$|PageDown$)/.test(e.key)) e.stopPropagation();
+});
+},
+HEX_OK = v => /^#[0-9a-f]{6}$/i.test(v);
 let o = (e, ...t) => {
 let o = document.createElement("div");
 if (o.className = "ch2-control-row", e) {
@@ -14434,6 +14840,10 @@ Y();
 ef("ui_onchange");
 }
 });
+const hexBack = () => {
+if (!HEX_OK(a.value)) a.value = n[t];
+};
+fieldKeys(a, hexBack, hexBack);
 return o(e, i, a);
 },
 i = (e, t, o, n, i, a) => {
@@ -14461,7 +14871,8 @@ schedUpd(t, o[t]);
 r.addEventListener("change", () => ef("ui_onchange"));
 let l = () => {
 let e = parseFloat(s.value);
-if (!isNaN(e)) {
+if (!Number.isFinite(e) || (s.validity && s.validity.badInput)) s.value = o[t];
+else {
 e = Math.max(parseFloat(n), Math.min(parseFloat(i), e));
 s
 .value = e;
@@ -14474,13 +14885,8 @@ ef(
 "ui_onchange");
 }
 };
-s.addEventListener("change", l);
-s.addEventListener("keydown", e => {
-if (e.key === "Enter") {
-l();
-s.blur();
-}
-});
+fieldKeys(s, l, l);
+sliderKeys(r);
 let d = document.createElement("div");
 d.className = "ch2-slider-wrap";
 d.dataset.min = n;
@@ -14561,6 +14967,10 @@ localStorage.setItem(
 Y();
 }
 });
+const bgBack = () => {
+if (!HEX_OK(p.value)) p.value = c.value;
+};
+fieldKeys(p, bgBack, bgBack);
 let h = o("Background", c, p);
 h.style.marginTop = "6px";
 previewCard.appendChild(h);
@@ -16375,6 +16785,7 @@ document.body.appendChild(
 tooltipEl
 );
 let tipFor = null,
+fadeDone = null,
 tipMove = e => {
 let t = tipFor;
 if (t) {
@@ -16388,6 +16799,7 @@ if (!text) return;
 tipFor = target;
 document.addEventListener("mousemove", tipMove, true);
 if (document.body.lastElementChild !== tooltipEl) document.body.appendChild(tooltipEl);
+if (fadeDone) fadeDone(true);
 tooltipEl.textContent = text;
 tooltipEl.style.display = "block";
 let rect = target.getBoundingClientRect();
@@ -16413,12 +16825,26 @@ tipFor = null;
 document.removeEventListener("mousemove", tipMove, true);
 if (tooltipEl.style.opacity === "0") return;
 tooltipEl.style.opacity = "0";
-let onTransitionEnd = () => {
-if (tooltipEl.style.opacity === "0") tooltipEl.style.display = "none";
-tooltipEl
-.removeEventListener("transitionend", onTransitionEnd);
-};
-tooltipEl.addEventListener("transitionend", onTransitionEnd)
+if (fadeDone) fadeDone(true);
+let cs = getComputedStyle(tooltipEl),
+fade = Math.max(0, ...cs.transitionDuration.split(",").map(v => parseFloat(v) || 0));
+if (!fade || cs.transitionProperty === "none" || tooltipEl.style.display === "none") {
+tooltipEl.style.display = "none";
+return;
+}
+let timer = 0,
+done = keep => {
+tooltipEl.removeEventListener("transitionend", end);
+tooltipEl.removeEventListener("transitioncancel", end);
+clearTimeout(timer);
+if (fadeDone === done) fadeDone = null;
+if (keep !== true && tooltipEl.style.opacity === "0") tooltipEl.style.display = "none";
+},
+end = () => done();
+fadeDone = done;
+tooltipEl.addEventListener("transitionend", end);
+tooltipEl.addEventListener("transitioncancel", end);
+timer = setTimeout(end, fade * 1000 + 100)
 };
 document.body.addEventListener("mouseover", e => {
 let target = e.target.closest("[data-tooltip]");
@@ -17427,7 +17853,7 @@ border-radius: 6px !important;
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = "6.9.2";
+const displayVersion = "6.9.3";
 const changelogVersion = "6.9";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
@@ -17438,6 +17864,18 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v69Items = [{
+label: "Settings & Keyboard Fixes",
+text: "Number and colour boxes in MODS and the Crosshair editor keep your typing and Enter away from the game, and a cleared box shows its value again. Tab Out Key and Hide HUD Key ignore Ctrl / Alt shortcuts and typing, so Alt+Tab works. The What's New window closes with Esc or a click outside without closing Settings, and the pause-menu Volume Slider comes back after the menu reloads.",
+group: "v6.9.3"
+}, {
+label: "Match History & Stats",
+text: "Match History stays quick with 1,000 or more matches (100 rows at a time, then Show more). Session time counted from Match Start no longer jumps when you die, a match still running when the page closed is saved on the next load, League Stats cards no longer overlap names and icons, and the stats window follows Mod Menu themes.",
+group: "v6.9.3"
+}, {
+label: "Crosshair & Chat Fixes",
+text: "Valorant crosshair imports keep their outline setting, broken crosshair codes are refused, and Settings Codes keep FOV and GUI Scale in range. The @-mention list and crosshair-code preview line up with FOV (Black Bars) on, and the update reminder waits until you leave the match.",
+group: "v6.9.3"
+}, {
 label: "Crosshair Editor & Dark-Theme Polish",
 text: "Fixed the Crosshair toolbar Delete Profile button, kept Per-Weapon dropdowns synced and pruned after saving/importing/deleting profiles, made Reset Crosshair reset Hide Arms too, and fixed dark-theme surfaces across Crosshair inputs, MODS cards/footer, tooltips, Inventory Count, and Dark Purple Pinned Stats.",
 group: "v6.9.2"
@@ -17524,7 +17962,7 @@ return false;
 if (!forceOpen && window.__ssbIntro && window.__ssbIntro.busy())
 return false;
 if (document.pointerLockElement) return false;
-const style = document.createElement("style");
+const style = document.getElementById("ssb-changelog-style") || document.createElement("style");
 style.id = "ssb-changelog-style";
 style.textContent = `#ssb-changelog-overlay {
 position: fixed;
@@ -17791,13 +18229,65 @@ renderRelease(parseInt(selector.value, 10) || 0);
 changelogSound("ui_onchange");
 });
 renderRelease(0);
-overlay.querySelector("button").addEventListener("click", () => {
+const panel = overlay.querySelector("#ssb-changelog-panel");
+const gotIt = overlay.querySelector(".ssb-changelog-foot button");
+const prevFocus = document.activeElement;
+let closed = false;
+function close() {
+if (closed) return;
+closed = true;
+window.removeEventListener("keydown", onKey, true);
+window.removeEventListener("keyup", swallow, true);
+window.removeEventListener("keypress", swallow, true);
 markChangelogSeen();
 overlay.remove();
 changelogSound("ui_popupclose");
+try {
+if (prevFocus && prevFocus.isConnected && prevFocus.focus) prevFocus.focus({
+preventScroll: true
 });
-(document.head || document.documentElement).appendChild(style);
+} catch (e) {
+window.__ssbErr("changelog#focus", e);
+}
+}
+function swallow(e) {
+if (overlay.isConnected) e.stopPropagation();
+}
+function onKey(e) {
+if (!overlay.isConnected) return close();
+e.stopPropagation();
+if (e.key === "Escape") {
+e.preventDefault();
+if (window.__ssbEatKeyUp) window.__ssbEatKeyUp("Escape");
+close();
+} else if (e.key === "Tab") {
+e.preventDefault();
+const list = [...panel.querySelectorAll("a[href], select:not(:disabled), button:not(:disabled)")]
+.filter(el => el.getClientRects().length > 0),
+i = list.indexOf(document.activeElement),
+next = list[i < 0 ? (e.shiftKey ? list.length - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + list
+.length) % list.length];
+if (next) next.focus();
+}
+}
+gotIt.addEventListener("click", close);
+let downOnBackdrop = false;
+overlay.addEventListener("mousedown", e => {
+downOnBackdrop = e.target === overlay;
+});
+overlay.addEventListener("click", e => {
+if (e.target === overlay && downOnBackdrop) close();
+});
+window.addEventListener("keydown", onKey, true);
+window.addEventListener("keyup", swallow, true);
+window.addEventListener("keypress", swallow, true);
+if (!style.isConnected) (document.head || document.documentElement).appendChild(style);
 document.body.appendChild(overlay);
+try {
+gotIt.focus({
+preventScroll: true
+});
+} catch (e) {}
 changelogSound("ui_popupopen");
 return true;
 }
@@ -18044,6 +18534,7 @@ paintStatus();
 const statusFor = remote => isNewer(remote, installed) ? (installed_clicked === remote ? "reload" :
 "available") : "latest";
 window.__ssbPaintUpdateStatus = paintStatus;
+let considerLater = false;
 function consider(remote, manual) {
 const ui = window.__ssbUI;
 if (!isNewer(remote, installed)) {
@@ -18056,6 +18547,18 @@ if (!manual) {
 const seen = lsGet("ssb-better-ui-changelog-seen");
 if (seen && !isNewer(remote, seen)) return;
 if (lsGet("ssb-update-dismissed") === remote || lsGet("ssb-update-reminded") === remote) return;
+if (document.pointerLockElement) {
+if (!considerLater) {
+considerLater = true;
+document.addEventListener("pointerlockchange", () => {
+considerLater = false;
+consider(remote, false);
+}, {
+once: true
+});
+}
+return;
+}
 lsSet("ssb-update-reminded", remote);
 } else {
 const old = document.getElementById("ssb-update-toast");
@@ -18675,8 +19178,8 @@ if (!body) return [];
 const ids = [];
 for (const part of body.split(".")) {
 if (!part) continue;
-const n = parseInt(part, 36);
-if (Number.isFinite(n) && n >= 0) ids.push(n);
+if (!/^[0-9a-z]{1,10}$/i.test(part)) return null;
+ids.push(parseInt(part, 36));
 }
 return ids;
 }
@@ -18700,10 +19203,11 @@ text: "Paste a favorites code. It starts with FAV-.",
 placeholder: "FAV-…",
 ok: "Import",
 validate: (v) => !v.trim() ? "Paste a code first." : decodeFavCode(v) ? "" :
-"That isn't a favorites code. It should start with FAV-."
+"That isn't a favorites code. It starts with FAV-, then letters and numbers separated by dots."
 });
 if (code === null) return;
 const ids = decodeFavCode(code);
+if (!ids) return;
 const cur = getFavs();
 if (cur.size && !(await ui.confirm({
 title: "Import Favorites",
@@ -21772,9 +22276,20 @@ type: "error"
 busyXh = false;
 }
 }
-let tip = null;
+let tip = null,
+tipFor = null,
+tipWatch = 0;
 function hideTip() {
+if (tipWatch) clearInterval(tipWatch);
+tipWatch = 0;
+tipFor = null;
 if (tip) tip.remove();
+}
+function onTipKey(e) {
+if (e.key === "Escape" && tipFor) hideTip();
+}
+function onTipAway() {
+if (tipFor) hideTip();
 }
 function showTip(a) {
 const X = window.__ssbXh,
@@ -21787,13 +22302,23 @@ tip.setAttribute("aria-hidden", "true");
 }
 tip.innerHTML = X.mini(p, 84);
 document.body.appendChild(tip);
-const r = a.getBoundingClientRect(),
+tipFor = a;
+if (!tipWatch) tipWatch = setInterval(() => {
+if (!tipFor || !tipFor.isConnected) hideTip();
+}, 250);
+const vb = window.__ssbViewBox ? window.__ssbViewBox() : {
+left: 0,
+top: 0,
+width: window.innerWidth,
+height: window.innerHeight
+},
+r = a.getBoundingClientRect(),
 w = 112;
 let y = r.top - w - 8;
-if (y < 8) y = r.bottom + 8;
-tip.style.left = Math.round(Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8)) +
-"px";
-tip.style.top = Math.round(y) + "px";
+if (y < vb.top + 8) y = r.bottom + 8;
+const x = Math.min(Math.max(vb.left + 8, r.left + r.width / 2 - w / 2), vb.left + vb.width - w - 8);
+tip.style.left = Math.round(x - vb.left) + "px";
+tip.style.top = Math.round(y - vb.top) + "px";
 }
 const xhEl = (e) => e.target && e.target.closest ? e.target.closest(".ssb-chat-xh") : null;
 function onOver(e) {
@@ -21870,6 +22395,12 @@ document.addEventListener("mouseout", onOut, true);
 document.addEventListener("focusin", onOver, true);
 document.addEventListener("focusout", onOut, true);
 document.addEventListener("pointerlockchange", hideTip);
+document.addEventListener("scroll", onTipAway, {
+capture: true,
+passive: true
+});
+document.addEventListener("mousedown", onTipAway, true);
+document.addEventListener("keydown", onTipKey, true);
 }
 }
 function disable() {
@@ -21883,6 +22414,11 @@ document.removeEventListener("mouseout", onOut, true);
 document.removeEventListener("focusin", onOver, true);
 document.removeEventListener("focusout", onOut, true);
 document.removeEventListener("pointerlockchange", hideTip);
+document.removeEventListener("scroll", onTipAway, {
+capture: true
+});
+document.removeEventListener("mousedown", onTipAway, true);
+document.removeEventListener("keydown", onTipKey, true);
 }
 hideTip();
 unwrapAll();
@@ -22230,6 +22766,7 @@ lastChatOut = null,
 lastChatCount = 0,
 wasDead = false,
 listening = false,
+keyListening = false,
 typing = false,
 sending = false,
 buttons = 0,
@@ -22638,6 +23175,7 @@ syncMatchChat();
 if (!on) {
 typing = false;
 hideBox();
+unwatchLayout();
 return;
 }
 try {
@@ -22647,6 +23185,7 @@ if (c === null) {
 dropWaiting("you left the match");
 typing = false;
 hideBox();
+unwatchLayout();
 return;
 }
 if (pb) watchLayout(pb);
@@ -22684,6 +23223,7 @@ return;
 const show = chatShown(pb) && document.activeElement !== pb && (locked || waiting.length > 0 || typing);
 if (!show) {
 hideBox();
+if (!locked && !waiting.length && !typing) unwatchLayout();
 if (typing && !chatShown(pb)) closeField(false);
 if (waiting.length) timer = setTimeout(update, 500);
 return;
@@ -22755,37 +23295,39 @@ if (wasTyping) focusGame();
 const s = document.getElementById(STYLE_ID);
 if (s) s.remove();
 }
-function start() {
+function sync() {
+const wantKey = on || noDup;
+if (wantKey !== keyListening) {
+keyListening = wantKey;
+if (wantKey) window.addEventListener("keydown", onKey, true);
+else window.removeEventListener("keydown", onKey, true);
+}
+if (on) {
 if (!stopPoll) stopPoll = window.__ssbMenuPoll(poll, 2000, {
 inMatch: true
 });
-if (!listening) {
-listening = true;
-window.addEventListener("keydown", onKey, true);
-window.addEventListener("mousedown", onButtons, true);
-window.addEventListener("mouseup", onButtons, true);
-window.addEventListener("resize", poll);
-window.addEventListener("blur", clearButtons);
-document.addEventListener("pointerlockchange", onLock);
-document.addEventListener("focusin", onFocusIn, true);
-document.addEventListener("visibilitychange", onVisible);
+} else if (stopPoll) {
+stopPoll();
+stopPoll = null;
 }
-update();
+if (on === listening) return;
+listening = on;
+const m = on ? "addEventListener" : "removeEventListener";
+window[m]("mousedown", onButtons, true);
+window[m]("mouseup", onButtons, true);
+window[m]("resize", poll);
+window[m]("blur", clearButtons);
+document[m]("pointerlockchange", onLock);
+document[m]("focusin", onFocusIn, true);
+document[m]("visibilitychange", onVisible);
+if (!on) buttons = 0;
+}
+function start() {
+sync();
+if (on) update();
 }
 function stop() {
-if (stopPoll) stopPoll();
-stopPoll = null;
-if (listening) {
-listening = false;
-window.removeEventListener("keydown", onKey, true);
-window.removeEventListener("mousedown", onButtons, true);
-window.removeEventListener("mouseup", onButtons, true);
-window.removeEventListener("resize", poll);
-window.removeEventListener("blur", clearButtons);
-document.removeEventListener("pointerlockchange", onLock);
-document.removeEventListener("focusin", onFocusIn, true);
-document.removeEventListener("visibilitychange", onVisible);
-}
+sync();
 teardownBox();
 }
 function boot() {
@@ -22807,7 +23349,6 @@ get: () => on,
 set: (v) => {
 setOn(v);
 if (on) start();
-else if (noDup) teardownBox();
 else stop();
 }
 });
@@ -22823,11 +23364,10 @@ keywords: "chat duplicate repeat same message twice second time filter skip bloc
 get: () => noDup,
 set: (v) => {
 setNoDup(v);
-if (on || noDup) start();
-else stop();
+sync();
 }
 });
-if (on || noDup) start();
+start();
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
 else boot();
@@ -23019,16 +23559,22 @@ st.fontSize = cs.fontSize;
 st.fontWeight = cs.fontWeight;
 st.letterSpacing = cs.letterSpacing;
 st.borderRadius = cs.borderRadius;
-st.left = Math.round(r.left) + "px";
+const vb = window.__ssbViewBox ? window.__ssbViewBox() : {
+left: 0,
+top: 0,
+width: window.innerWidth,
+height: window.innerHeight
+};
+st.left = Math.round(r.left - vb.left) + "px";
 st.minWidth = Math.round(Math.min(r.width, Math.max(r.width * 0.4, 120))) + "px";
 st.maxWidth = Math.round(Math.max(r.width, 120)) + "px";
 const h = list.offsetHeight;
-if (r.top - h - 2 >= 0) {
+if (r.top - h - 2 >= vb.top) {
 st.top = "auto";
-st.bottom = Math.round(window.innerHeight - r.top + 2) + "px";
+st.bottom = Math.round(vb.top + vb.height - r.top + 2) + "px";
 } else {
 st.bottom = "auto";
-st.top = Math.round(r.bottom + 2) + "px";
+st.top = Math.round(r.bottom + 2 - vb.top) + "px";
 }
 }
 function update(el) {
@@ -23392,12 +23938,23 @@ if (preview) ping(true);
 r.setAttribute("aria-valuetext", pingVol + "%");
 r.addEventListener("input", () => setVol(r.value, false));
 r.addEventListener("change", () => setVol(r.value, true));
-num.addEventListener("change", () => setVol(num.value, true));
 for (const evType of ["keydown", "keyup"]) {
-num.addEventListener(evType, (e) => {
-if (e.key !== "Escape") e.stopPropagation();
+r.addEventListener(evType, (e) => {
+if (/^(Arrow|Home$|End$|PageUp$|PageDown$)/.test(e.key)) e.stopPropagation();
 });
 }
+num.addEventListener("change", () => setVol(num.value, true));
+num.addEventListener("keydown", (e) => {
+if (e.key !== "Escape") e.stopPropagation();
+if (e.key === "Enter") {
+e.preventDefault();
+if (window.__ssbEatKeyUp) window.__ssbEatKeyUp(e.key);
+num.blur();
+}
+});
+num.addEventListener("keyup", (e) => {
+if (e.key !== "Escape") e.stopPropagation();
+});
 c.append(l, iw, num);
 g.insertBefore(c, pingRow.nextSibling);
 }
