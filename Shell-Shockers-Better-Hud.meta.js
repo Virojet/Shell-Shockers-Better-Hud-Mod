@@ -1,7 +1,14 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      6.9.3
-// @description  Adds a MODS tab to the Shell Shockers settings: FPS and ping display, HUD and effect toggles, match stats history, a custom crosshair editor, FPS helpers and a server picker, all styled like the game.
+// @version      6.9.4
+// @description  Better HUD for Shell Shockers: FPS and ping counter, Uncap FPS, a custom crosshair editor, match stats with KDR history, HUD and effect toggles, chat tools and a server picker, in MODS and CROSSHAIR tabs styled like the game.
+// @description:es     Better HUD para Shell Shockers: contador de FPS y ping, Uncap FPS, editor de mira (crosshair), estadísticas de partidas con historial de KDR, opciones de HUD y efectos, herramientas de chat y selector de servidor. Menús en inglés.
+// @description:pt-BR  Better HUD para Shell Shockers: contador de FPS e ping, Uncap FPS, editor de mira (crosshair), estatísticas das partidas com histórico de KDR, opções de HUD e efeitos, ferramentas de chat e seletor de servidor. Menus em inglês.
+// @description:ru     Better HUD для Shell Shockers: счётчик FPS и пинга, Uncap FPS, редактор прицела (crosshair), статистика матчей с историей KDR, настройки HUD и эффектов, инструменты чата и выбор сервера. Меню на английском.
+// @description:tr     Shell Shockers için Better HUD: FPS ve ping sayacı, Uncap FPS, nişangah düzenleyici (crosshair), KDR geçmişiyle maç istatistikleri, HUD ve efekt ayarları, sohbet araçları ve sunucu seçici. Menüler İngilizce.
+// @description:id     Better HUD untuk Shell Shockers: penghitung FPS dan ping, Uncap FPS, editor crosshair, statistik pertandingan dengan riwayat KDR, pengaturan HUD dan efek, alat chat, dan pemilih server. Menu dalam bahasa Inggris.
+// @description:fr     Better HUD pour Shell Shockers : compteur de FPS et de ping, Uncap FPS, éditeur de viseur (crosshair), statistiques des parties avec historique du KDR, réglages du HUD et des effets, outils de chat et choix du serveur. Menus en anglais.
+// @description:de     Better HUD für Shell Shockers: FPS- und Ping-Anzeige, Uncap FPS, Fadenkreuz-Editor (crosshair), Match-Statistiken mit KDR-Verlauf, HUD- und Effekt-Schalter, Chat-Werkzeuge und Serverauswahl. Menüs auf Englisch.
 // @namespace    https://github.com/ViroGear/Shell-Shockers-Better-Hud-Mod
 // @author       Virojet
 // @license      MIT

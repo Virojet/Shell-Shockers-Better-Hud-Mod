@@ -1,7 +1,14 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      6.9.3
-// @description  Adds a MODS tab to the Shell Shockers settings: FPS and ping display, HUD and effect toggles, match stats history, a custom crosshair editor, FPS helpers and a server picker, all styled like the game.
+// @version      6.9.4
+// @description  Better HUD for Shell Shockers: FPS and ping counter, Uncap FPS, a custom crosshair editor, match stats with KDR history, HUD and effect toggles, chat tools and a server picker, in MODS and CROSSHAIR tabs styled like the game.
+// @description:es     Better HUD para Shell Shockers: contador de FPS y ping, Uncap FPS, editor de mira (crosshair), estadísticas de partidas con historial de KDR, opciones de HUD y efectos, herramientas de chat y selector de servidor. Menús en inglés.
+// @description:pt-BR  Better HUD para Shell Shockers: contador de FPS e ping, Uncap FPS, editor de mira (crosshair), estatísticas das partidas com histórico de KDR, opções de HUD e efeitos, ferramentas de chat e seletor de servidor. Menus em inglês.
+// @description:ru     Better HUD для Shell Shockers: счётчик FPS и пинга, Uncap FPS, редактор прицела (crosshair), статистика матчей с историей KDR, настройки HUD и эффектов, инструменты чата и выбор сервера. Меню на английском.
+// @description:tr     Shell Shockers için Better HUD: FPS ve ping sayacı, Uncap FPS, nişangah düzenleyici (crosshair), KDR geçmişiyle maç istatistikleri, HUD ve efekt ayarları, sohbet araçları ve sunucu seçici. Menüler İngilizce.
+// @description:id     Better HUD untuk Shell Shockers: penghitung FPS dan ping, Uncap FPS, editor crosshair, statistik pertandingan dengan riwayat KDR, pengaturan HUD dan efek, alat chat, dan pemilih server. Menu dalam bahasa Inggris.
+// @description:fr     Better HUD pour Shell Shockers : compteur de FPS et de ping, Uncap FPS, éditeur de viseur (crosshair), statistiques des parties avec historique du KDR, réglages du HUD et des effets, outils de chat et choix du serveur. Menus en anglais.
+// @description:de     Better HUD für Shell Shockers: FPS- und Ping-Anzeige, Uncap FPS, Fadenkreuz-Editor (crosshair), Match-Statistiken mit KDR-Verlauf, HUD- und Effekt-Schalter, Chat-Werkzeuge und Serverauswahl. Menüs auf Englisch.
 // @namespace    https://github.com/ViroGear/Shell-Shockers-Better-Hud-Mod
 // @author       Virojet
 // @license      MIT
@@ -130,7 +137,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.3";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.4";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -143,11 +150,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "6.9.3");
+.version) || "6.9.4");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.3",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.4",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -488,6 +495,11 @@ var CSS = `#ssb-dialog-overlay { position:fixed; inset:0; z-index:2147483647; di
 #ssb-toast-stack .ssb-toast-out { opacity:0; }
 @keyframes ssb-pop-in { from { opacity:0; transform:scale(0.96); } to { opacity:1; transform:none; } }
 @keyframes ssb-toast-in { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:none; } }
+/* Reduced motion (the system setting): dialogs and toasts appear in place, and buttons don't move when pressed. */
+@media (prefers-reduced-motion: reduce) {
+#ssb-dialog-panel, #ssb-toast-stack .ssb-toast { animation:none; }
+#ssb-dialog-panel .ssb-dlg-btn { transition:none; }
+}
 `;
 var ownCss = null;
 function ensureCss() {
@@ -1703,7 +1715,7 @@ function visibility() {
 reset();
 }
 const api = window.__ssbEffects60 = {
-version: "6.9.3",
+version: "6.9.4",
 clean,
 settings: () => ({
 enabled: rate > 0,
@@ -3240,6 +3252,7 @@ const _ssbCore = [
 ["stats", "killBars", "tp-statsKillBars", "Sb", false, "b", "Kill Bars"],
 ["stats", "highlightMe", "tp-statsHighlightMe", "Sn", true, "b", "Highlight Your Name"],
 ["stats", "showGuns", "tp-statsShowGuns", "Sg", false, "b", "Show Guns"],
+["stats", "hideNames", "tp-statsHideNames", "Sa", false, "b", "Hide Other Players' Names"],
 ["stats", "kotcEnd", "tp-statsKotcEnd", "Sm", 0, "n1", "When King of the Coop Ends"],
 ["stats", "style", "tp-statsStyle", "Sy", 0, "n1", "Stats Style"],
 ["stats", "timeMode", "tp-statsTimeMode", "St", 0, "n1", "Match Time"],
@@ -6964,13 +6977,13 @@ return id && _stGunSvg[id] || '<span class="ssb-gun ssb-gun-none" aria-hidden="t
 function _stKotcCount(n) {
 return Number.isFinite(n) && n >= 0 ? String(Math.floor(n)) : "–"
 }
-function eL(title, cls, players, mode, team, source = players) {
+function _stTeamTable(title, cls, players, mode, team, source = players) {
 const king = mode === "king",
 coop = king && d.stats.kotc;
 const top = d.stats.killBars ? players.reduce((n, p) => Math.max(n, Number.isFinite(+p.kills) ? +p.kills : 0), 0) : 0;
 const stat = (key, text, cls = "") => `<td data-stat="${key}"${cls ? ' class="' + cls + '"' : ""}>${text}</td>`;
 const rows = players.map((p, i) =>
-`<tr data-source="${source.indexOf(p)}" class="${p.isMe && d.stats.highlightMe !== false ? "ssb-me " : ""}${d.stats.killBars ? "ssb-kill-row" : ""}"${d.stats.killBars ? ' style="--ssb-kill:' + (top && Number.isFinite(+p.kills) ? Math.max(0, Math.min(100, +p.kills / top * 100)).toFixed(2) : 0) + '%"' : ""}${Number.isFinite(p.id) ? ' data-player-id="' + p.id + '"' : ""}><td class="ssb-rank">${i + 1}</td><td class="ssb-name">${_stGun(p)}${eC(p.name || "Player")}</td>${stat("kills", +p.kills || 0)}${stat("deaths", +p.deaths || 0)}${stat("kdr", _stKdr(p.kills, p.deaths))}${coop ? stat("coopMs", _stCoopTime(p.coopMs), "ssb-coop-time") + stat("coopCaptures", _stKotcCount(p.coopCaptures)) + stat("coopTakeovers", _stKotcCount(p.coopTakeovers)) : ""}</tr>`
+`<tr data-source="${source.indexOf(p)}"${p.isMe ? ' data-me="1"' : ""} class="${p.isMe && d.stats.highlightMe !== false ? "ssb-me " : ""}${d.stats.killBars ? "ssb-kill-row" : ""}"${d.stats.killBars ? ' style="--ssb-kill:' + (top && Number.isFinite(+p.kills) ? Math.max(0, Math.min(100, +p.kills / top * 100)).toFixed(2) : 0) + '%"' : ""}${Number.isFinite(p.id) ? ' data-player-id="' + p.id + '"' : ""}><td class="ssb-rank">${i + 1}</td><td class="ssb-name">${_stGun(p)}${eC(p.name || "Player")}</td>${stat("kills", +p.kills || 0)}${stat("deaths", +p.deaths || 0)}${stat("kdr", _stKdr(p.kills, p.deaths))}${coop ? stat("coopMs", _stCoopTime(p.coopMs), "ssb-coop-time") + stat("coopCaptures", _stKotcCount(p.coopCaptures)) + stat("coopTakeovers", _stKotcCount(p.coopTakeovers)) : ""}</tr>`
 ).join("") || `<tr><td class="ssb-none" colspan="${coop ? 8 : 5}">No players</td></tr>`;
 const score = king && (team === 1 || team === 2) ?
 `<span class="ssb-team-score">Score ${+(eb.kotcScore && eb.kotcScore[team]) || 0}</span>` : "";
@@ -6988,9 +7001,9 @@ if (p && typeof p == "object") t[mode !== "ffa" && (p.team === 1 || p.team === 2
 Object.values(t).forEach(a => a.sort((x, y) => (+y.kills || 0) - (+x.kills || 0) || (+x.deaths || 0) - (+y
 .deaths || 0)));
 let teams = t[1].length || t[2].length,
-out = teams ? eL("Blue Team", "ssb-team-blue", t[1], mode, 1, list) + eL("Red Team", "ssb-team-red", t[2], mode,
+out = teams ? _stTeamTable("Blue Team", "ssb-team-blue", t[1], mode, 1, list) + _stTeamTable("Red Team", "ssb-team-red", t[2], mode,
 2, list) : "";
-if (t[0].length) out += eL(teams ? "Other Players" : "Players", "ssb-team-ffa", t[0], mode, 0, list);
+if (t[0].length) out += _stTeamTable(teams ? "Other Players" : "Players", "ssb-team-ffa", t[0], mode, 0, list);
 return out ? `<div class="ssb-cols${mode === "king" && d.stats.kotc ? " ssb-coop-cols" : ""}">${out}</div>` :
 `<div class="ssb-empty">${empty}</div>`
 }
@@ -7029,17 +7042,17 @@ if (b) b.onclick = fn;
 };
 on('[data-act="close"]', () => {
 ef("ui_toggletab");
-e1();
+_stMarkClosed();
 });
 on('[data-act="backhist"]', () => {
 let k = eb._histKey,
 prog = view === "match" && eb._histFrom === "progress";
 _stHistPref("View", prog ? "progress" : "");
 ef("ui_toggletab");
-eHIST(view === "live" ? ".ssb-hr-live" : k ? (prog ? ".ssb-prog-pt" : ".ssb-hist-row") + '[data-code="' + CSS
-.escape(k[0]) + '"][data-start="' + CSS.escape(k[1]) + '"]' : null, eb._histTop);
+eHIST(view === "live" ? ".ssb-hr-live > .ssb-hr-open" : k ? (prog ? ".ssb-prog-pt" : ".ssb-hist-row") + '[data-code="' + CSS
+.escape(k[0]) + '"][data-start="' + CSS.escape(k[1]) + '"]' + (prog ? "" : " > .ssb-hr-open") : null, eb._histTop);
 });
-on('[data-act="copy"]', () => eA());
+on('[data-act="copy"]', () => _stCopyPicture());
 on('[data-act="copytext"]', () => {
 ef("ui_click");
 const src = view === "live" ? _stLiveMatch() : match,
@@ -7065,6 +7078,16 @@ window.__ssbUI.copyText(text, i + 1 < n
 : "Copied part " + n + " of " + n + ".");
 });
 on('[data-act="download"]', () => e4());
+on('[data-act="hidenames"]', () => {
+ef("ui_click");
+d.stats.hideNames = !d.stats.hideNames;
+try {
+localStorage.setItem("tp-statsHideNames", JSON.stringify(d.stats.hideNames));
+} catch (x) {}
+_stHideSync();
+window.__ssbUI.toast(d.stats.hideNames ? "Copies now show the other players as Player 1, Player 2 and so on." :
+"Copies show everyone's names again.");
+});
 _stWireRename(ov, match || (view === "live" ? {code: _stLiveCode(), startMs: eb.matchStartMs} : null));
 }
 function _stLiveCode() {
@@ -7081,8 +7104,48 @@ const saved = _stSavedMatch(_stLiveCode(), eb.matchStartMs);
 return {code: _stLiveCode(), label: saved && saved.label, startMs: eb.matchStartMs, mode: eb.mode || e0(), map: eb.map,
 server: eb.server, players: eb.snapshot || [], kotc: eb.kotcScore};
 }
+function _stAliased(list, mode) {
+const all = (list || []).filter(p => p && typeof p == "object"),
+t = {1: [], 2: [], 0: []},
+alias = new Map();
+all.forEach(p => t[mode !== "ffa" && (p.team === 1 || p.team === 2) ? p.team : 0].push(p));
+Object.values(t).forEach(a => a.sort((x, y) => (+y.kills || 0) - (+x.kills || 0) || (+x.deaths || 0) - (+y.deaths || 0)));
+let n = 0;
+t[1].concat(t[2], t[0]).forEach(p => {
+if (!p.isMe) alias.set(p, "Player " + ++n);
+});
+return (list || []).map(p => alias.has(p) ? Object.assign({}, p, {name: alias.get(p)}) : p);
+}
+function _stHideShotNames(panel) {
+const was = [];
+let n = 0;
+panel.querySelectorAll("tr[data-source] > td.ssb-name").forEach(td => {
+if (td.parentNode.hasAttribute("data-me")) return;
+const tn = [...td.childNodes].reverse().find(x => x.nodeType === 3);
+if (!tn) return;
+was.push([tn, tn.nodeValue]);
+tn.nodeValue = "Player " + ++n;
+});
+return () => was.forEach(([tn, v]) => {
+tn.nodeValue = v;
+});
+}
+function _stHideBtn() {
+const on = !!d.stats.hideNames;
+return `<button type="button" class="ssb-btn ssb-ico" data-act="hidenames" aria-pressed="${on}" data-tooltip="Hide Other Players' Names: ${on ? "On" : "Off"}" aria-label="Hide Other Players' Names"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg></button>`
+}
+function _stHideSync() {
+const on = !!d.stats.hideNames;
+document.querySelectorAll('#ssb-stats-overlay [data-act="hidenames"]').forEach(b => {
+b.setAttribute("aria-pressed", String(on));
+b.setAttribute("data-tooltip", "Hide Other Players' Names: " + (on ? "On" : "Off"));
+});
+document.dispatchEvent(new Event("ssb:settings-change"));
+}
+window.__ssbStatsHideSync = _stHideSync;
 let _stCopySplit = null;
 function _stMatchTextParts(h, live) {
+if (d.stats.hideNames) h = Object.assign({}, h, {players: _stAliased(h.players, h.mode || "ffa")});
 const DISCORD_MAX = 2000,
 mode = h.mode || "ffa",
 coop = mode === "king" && d.stats.kotc,
@@ -7466,7 +7529,7 @@ return
 }
 if (ev.target === ov && downOv) {
 ef("ui_toggletab");
-e1();
+_stMarkClosed();
 }
 }, true);
 ov.addEventListener("keydown", ev => {
@@ -7481,7 +7544,7 @@ else if (dd) _stDdClose(dd, true, true);
 else if (calendar) { calendar.open = false; calendar.querySelector("summary").focus(); }
 else {
 ef("ui_toggletab");
-e1();
+_stMarkClosed();
 }
 });
 document.body.appendChild(ov);
@@ -7653,6 +7716,7 @@ is a little wider for them, and when the line is still full the count gives way 
 #ssb-stats-panel .ssb-date-btn::-webkit-details-marker { display:none; }
 #ssb-stats-panel .ssb-date-btn svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
 #ssb-stats-panel .ssb-date-active, #ssb-stats-panel .ssb-date[open] > summary { border-color:var(--st-input-on); background:var(--st-solid); }
+#ssb-stats-panel .ssb-ico[aria-pressed="true"] { border-color:var(--st-input-on); background:var(--st-solid); box-shadow:inset 0 0 0 1px var(--st-input-on); }
 #ssb-stats-panel .ssb-date-pop { position:absolute; right:0; top:calc(100% + 6px); z-index:6; width:272px; box-sizing:border-box; padding:16px; border:1px solid var(--st-edge); border-radius:14px; background:var(--st-pop); box-shadow:0 14px 30px rgba(8,62,84,0.28); color:var(--st-ink); font-size:14px; }
 #ssb-stats-panel .ssb-date-title { font-size:16px; font-weight:900; margin-bottom:10px; }
 #ssb-stats-panel .ssb-date-modes { display:flex; gap:4px; padding:3px; margin-bottom:12px; border-radius:10px; background:var(--st-tint); }
@@ -7696,8 +7760,12 @@ is a little wider for them, and when the line is still full the count gives way 
 #ssb-stats-panel .ssb-hist-list { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:8px; margin:0 -10px; padding:4px 10px 10px; overflow-y:auto; }
 #ssb-stats-panel .ssb-hist-more { flex:none; align-self:center; gap:8px; margin:4px 0 2px; }
 #ssb-stats-panel .ssb-hist-more span { font-weight:500; opacity:0.75; }
-#ssb-stats-panel .ssb-hist-row { flex:none; min-height:64px; padding:10px 16px; border:1px solid var(--st-edge); border-radius:14px; background:var(--st-glass); box-shadow:inset 0 1px 0 var(--st-sheen), 0 2px 6px rgba(8,62,84,0.06); cursor:pointer; transition:background 0.15s, box-shadow 0.15s, transform 0.15s; }
-#ssb-stats-panel .ssb-hist-row:is(:hover, :focus-visible) { background:var(--st-glass-hi); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 8px 18px rgba(8,62,84,0.12); transform:translateY(-1px); }
+#ssb-stats-panel .ssb-hist-rows { flex:none; display:flex; flex-direction:column; gap:8px; }
+#ssb-stats-panel .ssb-hist-row { position:relative; flex:none; min-height:64px; padding:10px 16px; border:1px solid var(--st-edge); border-radius:14px; background:var(--st-glass); box-shadow:inset 0 1px 0 var(--st-sheen), 0 2px 6px rgba(8,62,84,0.06); cursor:pointer; transition:background 0.15s, box-shadow 0.15s, transform 0.15s; }
+/* Each row is a list item. Its Open match button covers the row for the keyboard and screen readers only:
+pointer-events:none leaves mouse clicks to the row (list.onclick), and the row shows the button's focus. */
+#ssb-stats-panel .ssb-hist-row > .ssb-hr-open { -webkit-appearance:none; appearance:none; position:absolute; inset:0; z-index:0; display:block; width:auto; height:auto; min-height:0; margin:0; padding:0; border:0; border-radius:inherit; background:transparent !important; box-shadow:none; color:inherit; font:inherit; pointer-events:none; }
+#ssb-stats-panel .ssb-hist-row:is(:hover, :has(> .ssb-hr-open:focus-visible)) { background:var(--st-glass-hi); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 8px 18px rgba(8,62,84,0.12); transform:translateY(-1px); }
 #ssb-stats-panel .ssb-hr-main { min-width:0; }
 #ssb-stats-panel .ssb-hr-name { font-size:16px; font-weight:900; color:var(--st-ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #ssb-stats-panel .ssb-hr-sub { margin-top:2px; font-size:12.5px; font-weight:700; color:var(--st-sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -7728,7 +7796,7 @@ The hidden Played cell lets clicks through: at opacity 0 it paints on top of the
 }
 @media (prefers-reduced-motion: reduce) {
 #ssb-stats-panel.ssb-in { animation:none; }
-#ssb-stats-panel .ssb-hist-row:is(:hover, :focus-visible) { transform:none; }
+#ssb-stats-panel .ssb-hist-row:is(:hover, :has(> .ssb-hr-open:focus-visible)) { transform:none; }
 }
 /* A theme that sets its own --ssb-panel (Fuji Dark, Gojo, Cherry Blossom...) colours this panel too, as it does
 Dialogs and What's New: _stThemed() marks the overlay when it opens. :where() keeps these at the plain rules'
@@ -7763,7 +7831,7 @@ return _stChips([_stNameChip(h), h.label && eb.gameCode && `<span data-match-cod
 `<span class="ssb-dur">${_stDur()}</span>`
 ])
 }
-function e6(focus) {
+function _stOpenLive(focus) {
 let ov = _stOverlay();
 ew();
 if (!ov.classList.contains("open")) eb._histTop = 0;
@@ -7771,7 +7839,7 @@ let snap = eb.snapshot || [],
 mode = eb.mode || e0(),
 chips = _stLiveChips(mode);
 ov.innerHTML = _stShell("live", "", _stIcoBtn("backhist", "Match History") + _stIcoBtn("copy", "Copy Image") +
-_stIcoBtn("copytext", "Copy as Text") + _stIcoBtn("download", "Download") + _stIcoBtn("reset", "Reset Live Stats", "ssb-danger") + _stIcoBtn(
+_stIcoBtn("copytext", "Copy as Text") + _stIcoBtn("download", "Download") + _stHideBtn() + _stIcoBtn("reset", "Reset Live Stats", "ssb-danger") + _stIcoBtn(
 "close", "Close", "ssb-danger"), _stTeams(snap, mode,
 "No player data yet. Join a match and the scoreboard shows up here."), chips);
 _stWire(ov, "live", "Live match", focus);
@@ -7917,7 +7985,7 @@ preventScroll: true
 });
 }
 }
-function e1() {
+function _stMarkClosed() {
 eb.userClosed = true;
 let e = document.getElementById("ssb-stats-overlay"),
 wasOpen = !!e && e.classList.contains("open");
@@ -7985,7 +8053,7 @@ ef("ui_click")
 window.__ssbErr("stats#8", e)
 }
 let ov = document.getElementById("ssb-stats-overlay");
-if (ov && ov.classList.contains("open")) e6();
+if (ov && ov.classList.contains("open")) _stOpenLive();
 else {
 ew();
 eS();
@@ -8329,7 +8397,8 @@ kills: 0,
 deaths: 0
 },
 keyOf = h => `data-code="${eC(h.code || "")}" data-start="${eC(String(h.startMs || ""))}"`,
-rowSel = (c, st) => '.ssb-hist-row[data-code="' + CSS.escape(c) + '"][data-start="' + CSS.escape(st) + '"]';
+rowSel = (c, st) => '.ssb-hist-row[data-code="' + CSS.escape(c) + '"][data-start="' + CSS.escape(st) + '"]',
+openSel = (c, st) => rowSel(c, st) + " > .ssb-hr-open";
 const fitAll = () => {
 hist = all.filter(h => _stHistoryFits(h, flt));
 showLive = live && _stHistoryFits({label: cur?.label, code: lCode, mode: lMode, map: lMap,
@@ -8365,7 +8434,7 @@ if (!showLive) return "";
 const lm = _stMe(),
 lk = +lm.kills || 0,
 ld = +lm.deaths || 0;
-return `<div class="ssb-hist-row ssb-hr-live" tabindex="0" role="button" data-live="1" aria-label="${eC("Current match, " + (lMap || "unknown map") + ", playing now")}"><div class="ssb-hr-main"><div class="ssb-hr-name">${eC(cur && cur.label || eb.gameCode || "Current match")}</div><div class="ssb-hr-sub">${[cur && cur.label && eb.gameCode, lMap, _stMode(lMode), eb.server && eSN(eb.server)].filter(Boolean).map(eC).join(" &middot; ") || "&nbsp;"}</div></div><div class="ssb-hr-when"><div class="ssb-hr-info"><div class="ssb-hr-strong">Playing now</div><div class="ssb-hr-sub ssb-dur">${_stDur()}</div></div></div><div class="ssb-hr-kd ssb-live-kd"><div class="ssb-hr-strong">${lk} / ${ld}</div><div class="ssb-hr-sub">KDR ${_stKdr(lk, ld)}</div></div></div>`
+return `<div class="ssb-hist-row ssb-hr-live" role="listitem" data-live="1"><button type="button" class="ssb-hr-open" aria-label="${eC("Open current match, " + (lMap || "unknown map") + ", playing now")}"></button><div class="ssb-hr-main"><div class="ssb-hr-name">${eC(cur && cur.label || eb.gameCode || "Current match")}</div><div class="ssb-hr-sub">${[cur && cur.label && eb.gameCode, lMap, _stMode(lMode), eb.server && eSN(eb.server)].filter(Boolean).map(eC).join(" &middot; ") || "&nbsp;"}</div></div><div class="ssb-hr-when"><div class="ssb-hr-info"><div class="ssb-hr-strong">Playing now</div><div class="ssb-hr-sub ssb-dur">${_stDur()}</div></div></div><div class="ssb-hr-kd ssb-live-kd"><div class="ssb-hr-strong">${lk} / ${ld}</div><div class="ssb-hr-sub">KDR ${_stKdr(lk, ld)}</div></div></div>`
 },
 rowHtml = h => {
 let m = me(h),
@@ -8376,7 +8445,7 @@ name = h.label || h.code || "-",
 meta = [h.label && h.code, h.map, _stMode(h.mode), h.server && eSN(h.server), _stPerf(h)].filter(
 Boolean)
 .map(eC).join(" &middot; ");
-return `<div class="ssb-hist-row${h.kept ? " ssb-hr-kept" : ""}" tabindex="0" role="button" ${keyOf(h)} aria-label="${eC(name + ", " + (h.map || "unknown map") + ", " + k + " kills, " + dd + " deaths" + (h.kept ? ", kept" : ""))}"><input type="checkbox" class="ssb-hist-pick" aria-label="${eC("Select " + name)}" ${selection.has(_stHistoryId(h)) ? "checked" : ""}><div class="ssb-hr-main"><div class="ssb-hr-name"><span class="ssb-history-name" role="button" tabindex="0" aria-label="Rename match">${eC(name)}</span>${h.kept ? '<span class="ssb-kept-pill">Kept</span>' : ""}</div><div class="ssb-hr-sub">${meta || "&nbsp;"}</div></div><div class="ssb-hr-when"><div class="ssb-hr-info"><div class="ssb-hr-strong">${eC(_stWhen(h.startMs))}</div><div class="ssb-hr-sub">${len || "&nbsp;"}</div></div><div class="ssb-hr-acts"><button type="button" class="ssb-hist-abtn ssb-link" data-hact="keep" ${keyOf(h)} data-tooltip="${h.kept ? "Let the saved-match limit remove it again" : "Keep it when older matches are removed (up to 20)"}">${h.kept ? "Unkeep" : "Keep"}</button><button type="button" class="ssb-hist-abtn ssb-link" data-hact="rename" ${keyOf(h)}>Rename</button><button type="button" class="ssb-hist-abtn ssb-link ssb-danger" data-hact="del" ${keyOf(h)}>Delete</button></div></div><div class="ssb-hr-kd"><div class="ssb-hr-strong">${k} / ${dd}</div><div class="ssb-hr-sub">KDR ${_stKdr(k, dd)}</div></div></div>`
+return `<div class="ssb-hist-row${h.kept ? " ssb-hr-kept" : ""}" role="listitem" ${keyOf(h)}><button type="button" class="ssb-hr-open" aria-label="${eC("Open match: " + name + ", " + (h.map || "unknown map") + ", " + k + " kills, " + dd + " deaths" + (h.kept ? ", kept" : ""))}"></button><input type="checkbox" class="ssb-hist-pick" aria-label="${eC("Select " + name)}" ${selection.has(_stHistoryId(h)) ? "checked" : ""}><div class="ssb-hr-main"><div class="ssb-hr-name"><span class="ssb-history-name" role="button" tabindex="0" aria-label="${eC("Rename match: " + name)}">${eC(name)}</span>${h.kept ? '<span class="ssb-kept-pill">Kept</span>' : ""}</div><div class="ssb-hr-sub">${meta || "&nbsp;"}</div></div><div class="ssb-hr-when"><div class="ssb-hr-info"><div class="ssb-hr-strong">${eC(_stWhen(h.startMs))}</div><div class="ssb-hr-sub">${len || "&nbsp;"}</div></div><div class="ssb-hr-acts"><button type="button" class="ssb-hist-abtn ssb-link" data-hact="keep" ${keyOf(h)} aria-label="${eC((h.kept ? "Unkeep " : "Keep ") + name)}" data-tooltip="${h.kept ? "Let the saved-match limit remove it again" : "Keep it when older matches are removed (up to 20)"}">${h.kept ? "Unkeep" : "Keep"}</button><button type="button" class="ssb-hist-abtn ssb-link" data-hact="rename" ${keyOf(h)} aria-label="${eC("Rename " + name)}">Rename</button><button type="button" class="ssb-hist-abtn ssb-link ssb-danger" data-hact="del" ${keyOf(h)} aria-label="${eC("Delete " + name)}">Delete</button></div></div><div class="ssb-hr-kd"><div class="ssb-hr-strong">${k} / ${dd}</div><div class="ssb-hr-sub">KDR ${_stKdr(k, dd)}</div></div></div>`
 },
 shownRest = () => hist.filter(h => !isCur(h)),
 moreHtml = left => `<button type="button" class="ssb-btn ssb-sm ssb-hist-more" data-hist-more>Show ${Math.min(_HIST_PAGE, left)} more<span>${left} not shown</span></button>`,
@@ -8388,7 +8457,8 @@ const i = rest.findIndex(h => (h.code || "") === eb._histKey[0] && String(h.star
 if (i >= n) n = Math.ceil((i + 1) / _HIST_PAGE) * _HIST_PAGE;
 }
 eb._histShow = n;
-return (liveRowHtml() + rest.slice(0, n).map(rowHtml).join("") + (rest.length > n ? moreHtml(rest.length - n) : "")) ||
+const rows = liveRowHtml() + rest.slice(0, n).map(rowHtml).join("");
+return rows ? `<div class="ssb-hist-rows" role="list" aria-label="Matches">${rows}</div>` + (rest.length > n ? moreHtml(rest.length - n) : "") :
 `<div class="ssb-empty">${all.length ? "No saved matches fit these filters." : "No games recorded yet. Finish a match and it shows up here."}</div>`
 },
 bulkHtml = () => selection.size ? _stHistoryBulkBar(selection.size, shownRest().length) : "",
@@ -8502,7 +8572,7 @@ open = row => {
 if (row.hasAttribute("data-live")) {
 eb._histTop = keep();
 ef("ui_toggletab");
-e6('[data-act="backhist"]');
+_stOpenLive('[data-act="backhist"]');
 return
 }
 let h = hist.find(same(row));
@@ -8554,8 +8624,9 @@ const rest = shownRest(),
 from = Math.max(_HIST_PAGE, eb._histShow || 0),
 to = Math.min(rest.length, from + _HIST_PAGE);
 eb._histShow = from + _HIST_PAGE;
-btn.insertAdjacentHTML("beforebegin", rest.slice(from, to).map(rowHtml).join(""));
-const first = rest[from] && list.querySelector(rowSel(rest[from].code || "", String(rest[from].startMs || "")));
+const box = list.querySelector(".ssb-hist-rows");
+if (box) box.insertAdjacentHTML("beforeend", rest.slice(from, to).map(rowHtml).join(""));
+const first = rest[from] && list.querySelector(openSel(rest[from].code || "", String(rest[from].startMs || "")));
 btn.remove();
 if (rest.length > to) list.insertAdjacentHTML("beforeend", moreHtml(rest.length - to));
 ef("ui_click");
@@ -8566,7 +8637,7 @@ preventScroll: true
 rename = (name, ev) => {
 ev.stopPropagation();
 const h = hist.find(same(name.closest(".ssb-hist-row")));
-if (h) _stRenameStart(name, h, () => eHIST(rowSel(h.code, String(h.startMs)), keep()));
+if (h) _stRenameStart(name, h, () => eHIST(openSel(h.code, String(h.startMs)), keep()));
 },
 act = async b => {
 let action = b.getAttribute("data-hact"),
@@ -8583,7 +8654,7 @@ if (x.kept) delete x.kept;
 else x.kept = true;
 _ssbHistSet(H);
 ef("ui_click");
-eHIST(rowSel(b.getAttribute("data-code") || "", b.getAttribute("data-start") || ""), t);
+eHIST(openSel(b.getAttribute("data-code") || "", b.getAttribute("data-start") || ""), t);
 return
 }
 if (action === "del") {
@@ -8604,7 +8675,7 @@ eHIST(null, t);
 }
 } else if (action === "rename") {
 const name = b.closest(".ssb-hist-row").querySelector(".ssb-history-name");
-_stRenameStart(name, x, () => eHIST(rowSel(x.code, String(x.startMs)), keep()));
+_stRenameStart(name, x, () => eHIST(openSel(x.code, String(x.startMs)), keep()));
 }
 };
 if (list) {
@@ -8646,10 +8717,6 @@ ev.preventDefault();
 rename(name, ev);
 }
 return
-}
-if (t.classList.contains("ssb-hist-row") && (ev.key === "Enter" || ev.key === " ")) {
-ev.preventDefault();
-open(t);
 }
 };
 }
@@ -8920,7 +8987,7 @@ let chips = _stChips([_stNameChip(h), h.label && _stRoomCode(h.code) && `<span d
 eC(_stMode(mode)), `<span class="ssb-hist-dur">${eC(_stLen(h))}</span>`, h.kept && "Kept", h.importSummary && "CSV summary", eC(_stPerf(h, true))
 ]);
 ov.innerHTML = _stShell("match", "", _stIcoBtn("backhist", eb._histFrom ? "Back to Progress" : "Match History") + _stIcoBtn("copy", "Copy Image") +
-_stIcoBtn("copytext", "Copy as Text") + _stIcoBtn("download", "Download") + _stIcoBtn("close", "Close", "ssb-danger"), teams, chips);
+_stIcoBtn("copytext", "Copy as Text") + _stIcoBtn("download", "Download") + _stHideBtn() + _stIcoBtn("close", "Close", "ssb-danger"), teams, chips);
 _stWire(ov, "match", "Match details", '[data-act="backhist"]', h);
 eb._lgView = h;
 _stAdminWire(ov, h.players, h);
@@ -8934,7 +9001,7 @@ window.__ssbErr("stats#9", _he)
 };
 let e8 = null,
 eI = null;
-function e9(e, panel) {
+function _stPicture(e, panel) {
 let t = panel || document.querySelector("#ssb-stats-overlay #ssb-stats-panel");
 if (!t) return Promise.resolve(null);
 _stPaintTime(t, panel ? null : eb._lgView);
@@ -8967,9 +9034,11 @@ t.style.setProperty("zoom", "1", "important");
 t.style.setProperty(
 "max-height", "none", "important");
 t.style.setProperty("overflow", "visible", "important");
+let _names = d.stats.hideNames ? _stHideShotNames(t) : null;
 let _restore = () => {
 t.classList.remove("ssb-shot");
 t.style.cssText = _css;
+if (_names) _names();
 };
 return (window.__ssbUI && window.__ssbUI.fontCSS ? window.__ssbUI.fontCSS() : Promise.resolve("")).then(fc => window.htmlToImage.toBlob(t, {
 backgroundColor: null,
@@ -9002,8 +9071,8 @@ type: "error"
 return null
 });
 }
-function eA() {
-e9(e => {
+function _stCopyPicture() {
+_stPicture(e => {
 if (e) try {
 navigator.clipboard.write([new ClipboardItem({
 "image/png": e
@@ -9036,7 +9105,7 @@ t.remove();
 setTimeout(() => URL.revokeObjectURL(t.href), 1e3);
 }
 function e4() {
-e9(e => {
+_stPicture(e => {
 _stSavePng(e);
 ef("ui_click");
 })
@@ -9070,7 +9139,7 @@ host?.remove();
 window.__ssbErr("stats.kotcEnd", x);
 return
 }
-e9(null, host.firstElementChild).then(png => {
+_stPicture(null, host.firstElementChild).then(png => {
 const out = _stEndOut();
 if (!png || !out) return;
 if (out === 2) {
@@ -9140,11 +9209,11 @@ e.preventDefault();
 let o = document.getElementById("ssb-stats-overlay");
 if (o && o.classList.contains("open")) {
 ef("ui_toggletab");
-e1();
+_stMarkClosed();
 } else {
 eb.userClosed = false;
 ef("ui_toggletab");
-if (_stLive()) e6();
+if (_stLive()) _stOpenLive();
 else eHIST();
 }
 }, true);
@@ -9160,7 +9229,7 @@ let dd = o.querySelector(".ssb-dd.ssb-open");
 if (dd) _stDdClose(dd, true, true);
 else {
 ef("ui_toggletab");
-e1();
+_stMarkClosed();
 }
 }, true);
 document.addEventListener("pointerlockchange", function() {
@@ -10245,7 +10314,8 @@ function _lgShot(cb, h) {
 let m;
 try {
 if (!h) _ssbSaveStats(1);
-m = _lgMatch(h)
+m = _lgMatch(h);
+if (d.stats.hideNames) m.players = _stAliased(m.players, m.mode)
 } catch (x) {
 window.__ssbErr("stats.league", x);
 return Promise.resolve(null)
@@ -10410,6 +10480,150 @@ Object.defineProperty(p, "__notes", {
 value: notes
 });
 return p;
+}
+/* CS2 crosshair share codes. CSGO-xxxxx-xxxxx-xxxxx-xxxxx-xxxxx holds 18 bytes: version 1 the console settings,
+versions 3 and 4 pixel sizes for a screen height. CS2's newer CS + 44 characters holds 32 bytes (version 1, pixel
+sizes). Either is one number in base 57 (the dictionary below), least significant character first, written as
+big-endian bytes; byte 0 is the sum of the others (mod 256). Byte layout as in the MIT-licensed csgo-sharecode
+library by akiver. The crosshair is drawn as it rests: its sizes become pixels at 1080p and go through the
+Valorant reader above, so the arms come out pixel-exact the same way. Dynamic spread, splits and follow-recoil
+have no counterpart in the game; T-style is noted. */
+const _ssbCs2Dict = "ABCDEFGHJKLMNOPQRSTUVWXYZabcdefhijkmnopqrstuvwxyz23456789",
+_ssbCs2Rx = new RegExp("^(?:CSGO(?:-?[" + _ssbCs2Dict + "]{5}){5}|CS[" + _ssbCs2Dict + "]{44})$");
+function _ssbIsCs2Code(v) {
+return _ssbCs2Rx.test(String(v).trim());
+}
+function _ssbCs2Decode(code) {
+code = String(code).trim();
+if (!_ssbIsCs2Code(code)) return new Error("Invalid code format");
+const legacy = code.startsWith("CSGO"),
+chars = legacy ? code.slice(4).replace(/-/g, "") : code.slice(2),
+n = legacy ? 18 : 32,
+b = new Array(n).fill(0);
+for (const ch of Array.from(chars).reverse()) {
+let carry = _ssbCs2Dict.indexOf(ch);
+for (let i = n - 1; i >= 0; i--) {
+const v = b[i] * 57 + carry;
+b[i] = v & 255;
+carry = v >> 8;
+}
+if (carry) return new Error("This CS2 code is damaged: a character is wrong.");
+}
+if (b[0] !== b.slice(1).reduce((a, x) => a + x, 0) % 256) return new Error("This CS2 code is damaged: a character is wrong or two are swapped.");
+const i8 = x => (x << 24) >> 24,
+old = () => new Error("This CS2 code is from a version that can't be read (version " + b[1] + ").");
+if (!legacy) {
+if (b[1] !== 1) return old();
+const h = b[2] | (b[3] << 8),
+bits = (b[18] | (b[19] << 8) | (b[20] << 16) | (b[21] << 24)) >>> 0;
+if (!h) return new Error("This CS2 code is damaged: it has no screen height.");
+return {
+format: "cs2-v1",
+style: Math.min(b[4] & 31, 9),
+followRecoil: !!(b[4] & 32),
+centerDotEnabled: !!(b[4] & 64),
+tStyleEnabled: !!(b[4] & 128),
+outlineMode: Math.min(b[13] >>> 6, 2),
+red: b[5],
+green: b[6],
+blue: b[7],
+alpha: b[8],
+outlineRed: b[9],
+outlineGreen: b[10],
+outlineBlue: b[11],
+outlineAlpha: b[12],
+gap: Math.min(3840, Math.max(-3840, ((b[14] | (b[15] << 8)) << 16) >> 16)),
+length: b[16],
+thickness: Math.min(b[13] & 63, 32),
+splitDistance: bits & 127,
+screenHeight: Math.max(h, 240)
+};
+}
+if (b[1] === 1) return {
+format: "legacy-v1",
+gap: i8(b[2]) / 10,
+outline: b[3] / 2,
+red: b[4],
+green: b[5],
+blue: b[6],
+alpha: b[7],
+splitDistance: b[8] & 7,
+followRecoil: ((b[8] >> 4) & 8) === 8,
+fixedCrosshairGap: i8(b[9]) / 10,
+color: b[10] & 7,
+outlineEnabled: (b[10] & 8) === 8,
+thickness: b[12] / 10,
+centerDotEnabled: ((b[13] >> 4) & 1) === 1,
+alphaEnabled: ((b[13] >> 4) & 4) === 4,
+tStyleEnabled: ((b[13] >> 4) & 8) === 8,
+style: (b[13] & 15) >> 1,
+length: b[14] / 10
+};
+if (b[1] !== 3 && b[1] !== 4) return old();
+const bits = (b[10] | (b[11] << 8) | (b[12] << 16) | (b[13] << 24)) >>> 0,
+o = {
+format: "legacy-v" + b[1],
+style: b[2] & 15,
+followRecoil: !!(b[2] & 16),
+centerDotEnabled: !!(b[2] & 64),
+tStyleEnabled: !!(b[2] & 128),
+red: b[3],
+green: b[4],
+blue: b[5],
+alpha: b[6],
+gap: b[7],
+length: b[8],
+splitDistance: bits & 127,
+thickness: (bits >> 23) & 31,
+screenHeight: b[14] | (b[15] << 8)
+};
+if (b[1] === 3) o.outlineEnabled = !!(b[2] & 32);
+else o.outlineMode = (b[13] >> 4) & 3;
+return o;
+}
+function _ssbCs2Crosshair(code, defaults, height) {
+const c = _ssbCs2Decode(code);
+if (c instanceof Error) throw c;
+const R2 = v => Math.round(v * 100) / 100,
+hex = (r, g, b) => [r, g, b].map(x => (x | 0).toString(16).padStart(2, "0")).join("");
+let rgb = [c.red, c.green, c.blue],
+alpha = c.alpha / 255,
+outline, outlineCol = null, thick, len, gap, notes = [];
+if (c.format === "legacy-v1") {
+const PRE = [[250, 50, 50], [50, 250, 50], [250, 250, 50], [50, 50, 250], [50, 250, 250]];
+if (c.color < 5) rgb = PRE[c.color] || PRE[1];
+if (!c.alphaEnabled) alpha = 1;
+outline = c.outlineEnabled;
+thick = Math.max(1, Math.round(c.thickness * 1080 / 480));
+len = Math.round(c.length * 1080 / 480);
+gap = Math.ceil(4 * 1080 / 1200 + c.gap);
+if (outline && c.outline > 1) notes.push("The outline is drawn 1 px wide (the code's is " + c.outline + " px).");
+} else {
+const s = 1080 / (c.screenHeight || 1080);
+outline = c.format === "legacy-v3" ? c.outlineEnabled : c.outlineMode > 0;
+if (c.format === "cs2-v1") {
+if (c.outlineAlpha < 51) outline = false;
+outlineCol = "#" + hex(c.outlineRed, c.outlineGreen, c.outlineBlue);
+}
+thick = Math.max(1, R2(c.thickness * s));
+len = R2(c.length * s);
+gap = R2(c.gap * s);
+}
+if (c.tStyleEnabled) notes.push("T-style (no top arm) can't be drawn here: all four arms are shown.");
+if (gap < -3) notes.push("The arms overlap the centre less than in CS2 (the editor's gap stops at -3).");
+if (gap > 60) notes.push("The arms start closer to the centre than in CS2 (the editor's gap stops at 60).");
+if ((len + 2) / 21.06 > 3) notes.push("The arms are shorter than in CS2 (the editor's longest is 3).");
+const A = R2(Math.min(1, Math.max(0, alpha))),
+val = "0;P;c;8;u;" + hex(...rgb) + "FF;h;" + (outline ? 1 : 0) + ";t;1;o;1;d;" + (c.centerDotEnabled ? 1 : 0) +
+";z;" + thick + ";a;" + A + ";0t;" + thick + ";0l;" + len + ";0o;" + gap + ";0a;" + A + ";0b;" + (len > 0 ? 1 : 0) + ";1b;0",
+p = _ssbValorantCrosshair(val, defaults, height);
+if (outline && outlineCol) p.armBorder = p.dotBorder = p.staticBorder = outlineCol;
+p.__notes.push(...notes);
+return p;
+}
+function _ssbReadXhCode(code) {
+code = String(code == null ? "" : code).trim();
+return _ssbIsCs2Code(code) ? _ssbCs2Crosshair(code, B, window.innerHeight) : unpackCrosshair(code);
 }
 const _ssbXhHex = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 function _ssbXhJson(parsed) {
@@ -10685,9 +10899,9 @@ window.__ssbXh = {
 read(code) {
 let p;
 code = String(code == null ? "" : code).trim();
-if (!/^(?:X-|SSB-)./.test(code) && !_ssbIsValorantCode(code)) return null;
+if (!/^(?:X-|SSB-)./.test(code) && !_ssbIsValorantCode(code) && !_ssbIsCs2Code(code)) return null;
 try {
-p = unpackCrosshair(code)
+p = _ssbReadXhCode(code)
 } catch (e) {
 return null
 }
@@ -11125,7 +11339,7 @@ ef("ui_equip"); U.toast("Selected backup data loaded. Reloading…", {type: "suc
 setTimeout(() => location.reload(), 900);
 return true;
 }
-function e5(_force) {
+function _ssbServerPicker(_force) {
 ! function e() {
 if (document.getElementById("mod-server-style")) return;
 let t = document.createElement("style");
@@ -11314,12 +11528,14 @@ a(false)
 }! function e() {
 let t = window.WebSocket;
 window.WebSocket = function(e, o) {
+let _isGame = false;
 try {
 let n = new URL(e),
 i = n.hostname;
 try {
 let _gm = /\/game\/([^/?#]+)/.exec(n.pathname || "");
 if (_gm) {
+_isGame = true;
 if (_gm[1] !== window.__ssbGameCode && !document.pointerLockElement) eb._readyForReset =
 true;
 window.__ssbGameCode = _gm[1];
@@ -11352,7 +11568,13 @@ if (!l && /\/game\//.test(n.pathname || "")) console.log(
 } catch (d) {
 window.__ssbErr("net#2", d)
 }
-return new t(e, o)
+let _ws = new t(e, o);
+if (_isGame && typeof window.__ssbRejoinWatch === "function") try {
+window.__ssbRejoinWatch(_ws)
+} catch (_we) {
+window.__ssbErr("net#3", _we)
+}
+return _ws
 };
 window.WebSocket.prototype = t.prototype;
 Object.assign(window.WebSocket, t);
@@ -11394,7 +11616,7 @@ if (e2) e2.textContent = eT();
 let _pn = document.querySelectorAll(".mod-server-clone .mod-server-ping");
 if (_pn.length && _pn.length !== eBv().length) {
 try {
-e5(true)
+_ssbServerPicker(true)
 } catch (_e5) {
 let _cl = i(".mod-server-clone");
 if (_cl) _cl.remove();
@@ -11504,6 +11726,7 @@ let o = {
 "Advanced Settings": "Shows the Effects and Gameplay tabs in the MODS sidebar, and what each Manage button does under it. Off by default. The settings on the hidden tabs keep working, and searching still finds them.",
 "King of the Coop Stats": "Adds each player's time on the coop, captures and takeovers to the King of the Coop scoreboard and match history. Needs Stats Tracker on.",
 "Show Guns": "Shows each player's gun by their name in the stats window, Match History and the pictures (Copy Image, Download, every Stats Style): the primary they got the most kills with. Pistol, grenade and melee kills don't count. Before their first kill with a primary, it's the primary they last held; a dash when that isn't known (matches saved by older versions).",
+"Hide Other Players' Names": "Copy Image, Copy as Text and Download (every Stats Style, and the picture When King of the Coop Ends makes) show the other players as Player 1, Player 2 and so on, in the order the scoreboard lists them. Your own name and the teams stay. The stats window and Match History keep the real names, and nothing saved changes. The eye button next to Download switches it too.",
 "Stats Style":"How Copy Image and Download draw a match: Better HUD's own look, or a league's result card (Shell Strike, ShellStrike2, Shell Ranked, Shell Blitz, Shell Drill, OG Stats Mod, Nameless). The stats window itself stays the same. The numbers in brackets on the league cards and the coop columns need King of the Coop Stats on.",
 "Match Time": "Which duration the stats window, Match History and exports show. Time in Lobby (default) counts the whole time connected to the match, including waiting, respawns and menus. Time Spawned In counts time playing and pauses in menus. Both are saved for new matches; older matches keep their original recorded duration.",
 "When King of the Coop Ends": "When a team wins a King of the Coop game, copies the scoreboard picture to your clipboard or downloads it. It's the picture Copy Image and Download make in the stats window. Needs Stats Tracker on.",
@@ -11826,6 +12049,9 @@ transition:background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1
 @media (prefers-reduced-motion: reduce) {
 #mod-settings-section .ssb-uc-gear::before { transition:none; }
 #mod-settings-section .ssb-uc-open > .ssb-uc-sub { animation:none; }
+/* MODS and Crosshair pages appear in place instead of sliding in */
+#mod-settings-section.ssb-paged.pm-enter > .mod-header, #mod-settings-section.ssb-paged.pm-enter > .mod-grid,
+#popupInnards > #mod-crosshair-section.pm-enter .ch2-preview-col, #popupInnards > #mod-crosshair-section.pm-enter .ch2-right-col { animation:none; }
 }
 
 /* Footer: version, update status and credit on one bar along the bottom of the window.
@@ -11881,8 +12107,6 @@ font-size:15px !important; font-weight:900 !important; line-height:1.2;
 #mod-settings-section.ssb-paged .mod-grid[data-section="manage"] > button[data-pm="intro"] { min-height:84px; --pm-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15.5 8.5l-2.1 4.9-4.9 2.1 2.1-4.9z'/%3E%3C/svg%3E"); }
 #mod-settings-section.ssb-paged .mod-grid[data-section="manage"] > button.ch2-reset-btn { --pm-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E"); min-height:84px; }
 #mod-settings-section.ssb-paged .mod-grid[data-section="manage"] > button[data-pm="wipe"] { --pm-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M6 6l1 14a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-14M10 11v6M14 11v6'/%3E%3C/svg%3E"); }
-#mod-settings-section.ssb-paged .mod-grid[data-section="manage"] > button[data-pm="favexp"] { --pm-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3M7 8l5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2'/%3E%3C/svg%3E"); }
-#mod-settings-section.ssb-paged .mod-grid[data-section="manage"] > button[data-pm="favimp"] { --pm-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12M7 10l5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2'/%3E%3C/svg%3E"); }
 
 #mod-settings-section.ssb-paged .mod-grid[data-section="manage"] > button[data-pm="presets"] { --pm-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 3 9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 16l9 5 9-5'/%3E%3C/svg%3E"); }
 #mod-settings-section.ssb-paged .mod-grid[data-section="manage"] > button[data-pm="preset-save"] { --pm-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2zM7 3v6h9V3M7 21v-8h10v8'/%3E%3C/svg%3E"); }
@@ -12209,6 +12433,20 @@ background:var(--pm-glass) !important; box-shadow:inset 0 1px 0 rgba(255,255,255
 #popupInnards > #mod-crosshair-section .ch2-preview-wrap { flex:none; height:160px !important; }
 }
 #mod-settings-section .mod-search-empty { padding:30px 10px 10px; text-align:center; font-size:17px; font-weight:800; color:var(--ssb-ink); }
+#mod-settings-section .mod-dym { margin-top:10px; padding:6px 14px; border:2px solid var(--ssb-blue); border-radius:10px; background:var(--ssb-panel, #fff); color:var(--ssb-ink); font:inherit; font-size:15px; font-weight:800; cursor:pointer; }
+#mod-settings-section .mod-dym:hover, #mod-settings-section .mod-dym:focus-visible { background:var(--ssb-blue); color:#fff; }
+/* Crosshair editor controls found by the MODS search */
+#mod-settings-section .mod-xh-results { margin:4px 0 18px; }
+#mod-settings-section .mod-xh-head { margin:0 0 12px; font-family:"Sigmar One", sans-serif; font-size:20px; text-transform:uppercase; color:var(--ssb-ink); }
+#mod-settings-section .mod-xh-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 12px; }
+#mod-settings-section .mod-xh-hit { display:flex; flex-direction:column; align-items:flex-start; gap:3px; min-width:0; padding:11px 14px; text-align:left; border:1px solid var(--pm-edge, rgba(255,255,255,0.5)); border-radius:14px; background:var(--pm-glass, rgba(255,255,255,0.24)); color:var(--ssb-ink); font:inherit; cursor:pointer; }
+#mod-settings-section .mod-xh-hit:hover, #mod-settings-section .mod-xh-hit:focus-visible { background:var(--pm-glass-hi, rgba(255,255,255,0.42)); border-color:var(--ssb-blue); }
+#mod-settings-section .mod-xh-name { font-size:16px; font-weight:800; line-height:1.25; }
+#mod-settings-section .mod-xh-more { justify-content:center; font-size:15px; font-weight:800; }
+#mod-settings-section .mod-xh-where { font-size:12.5px; font-weight:600; line-height:1.35; color:var(--pm-sub, var(--ssb-ink)); }
+#mod-crosshair-section .ssb-xh-flash { border-radius:10px; animation:ssb-xh-flash 2.2s ease-out; }
+@keyframes ssb-xh-flash { 0%, 35% { box-shadow:0 0 0 3px var(--ssb-orange, #FF981F); background-color:rgba(255,152,31,0.22); } 100% { box-shadow:0 0 0 3px rgba(255,152,31,0); background-color:transparent; } }
+@media (prefers-reduced-motion: reduce) { #mod-crosshair-section .ssb-xh-flash { animation:none; box-shadow:0 0 0 3px var(--ssb-orange, #FF981F); } }
 #mod-settings-footer { flex-wrap:wrap; gap:10px 14px; }
 #mod-settings-footer .mod-footer-mid { display:inline-flex; align-items:center; flex-wrap:wrap; justify-content:center; gap:8px; }
 /* Update status beside "Check for updates": a quiet pill when current, the orange game button when there's an update. */
@@ -12219,6 +12457,7 @@ background:var(--pm-glass) !important; box-shadow:inset 0 1px 0 rgba(255,255,255
 #ssb-update-status.is-checking, #ssb-update-status.is-error, #ssb-update-status.is-reload { background:rgba(12,87,111,0.1); color:var(--ssb-ink); }
 #ssb-update-status.is-checking::before { animation:ssb-upd-pulse 0.9s ease-in-out infinite alternate; }
 @keyframes ssb-upd-pulse { from { opacity:0.25; } to { opacity:1; } }
+@media (prefers-reduced-motion: reduce) { #ssb-update-status.is-checking::before { animation:none; } }
 #ssb-update-status.is-available { padding:0; background:none; }
 #ssb-update-status.is-available::before { display:none; }
 #ssb-update-status .ssb-upd-go { display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 12px; box-sizing:border-box; border:2px solid #924e0c; border-radius:8px; background:#f79520; color:#fff; font-size:13px; font-weight:900; text-decoration:none; text-shadow:rgba(0,0,0,0.25) 1px 1px 0; box-shadow:inset 0 -3px 0 rgba(0,0,0,0.16); transition:filter 0.12s; }
@@ -12242,6 +12481,7 @@ background:var(--pm-glass) !important; box-shadow:inset 0 1px 0 rgba(255,255,255
 #mod-settings-footer .mod-footer-update:disabled { cursor:default; }
 #mod-settings-footer .mod-footer-update:disabled svg { animation:ssb-upd-spin 0.8s linear infinite; }
 @keyframes ssb-upd-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #mod-settings-footer .mod-footer-update svg { transition:none; } #mod-settings-footer .mod-footer-update:disabled svg { animation:none; } }
 
 /* Key-binding buttons: listening state and the Clear link */
 #mod-settings-section .mod-key-btn.mod-key-listening { width:auto !important; min-width:120px; border:none !important; background:var(--ssb-card) !important; box-shadow:inset 0 0 0 2px var(--ssb-muted); text-transform:none !important; }
@@ -12341,6 +12581,7 @@ let kw = {
 "Kill Bars": "scoreboard row fill kills team bar graph",
 "Highlight Your Name": "stats scoreboard own player me highlight row",
 "Show Guns": "stats weapon gun icon primary class kills league picture",
+"Hide Other Players' Names": "stats anonymous anonymise anonymize hide names streamer privacy player 1 copy image text download export league picture",
 "Pin Stats on Pause Menu": "keep stats pinned",
 "Stats Style": "league stats style format picture image copy download export shell strike shellstrike2 ranked blitz drill og stats mod nameless scoreboard card",
 "Match Time": "duration timer time lobby match connected waiting respawn menus spawned playing alive",
@@ -12836,25 +13077,165 @@ passive: true
 window.__ssbPaintModTop = null;
 window.__ssbSyncModChips =
 syncChips;
+const _sWords = s => s.split(/[^a-z0-9]+/).filter(Boolean),
+_sOne = (a, b) => {
+let la = a.length,
+lb = b.length;
+if (Math.abs(la - lb) > 1) return false;
+if (la === lb) {
+let d = -1,
+m = 0;
+for (let x = 0; x < la; x++)
+if (a[x] !== b[x]) {
+if (++m > 2) return false;
+if (m === 1) d = x;
+}
+return m < 2 || (a[d] === b[d + 1] && a[d + 1] === b[d]);
+}
+if (la > lb)[a, b] = [b, a];
+let x = 0;
+while (x < a.length && a[x] === b[x]) x++;
+return a.slice(x) === b.slice(x + 1);
+},
+_sWc = new Map(),
+_sWordsOf = s => {
+let r = _sWc.get(s);
+if (!r) {
+if (_sWc.size > 3000) _sWc.clear();
+_sWc.set(s, r = _sWords(s));
+}
+return r;
+},
+_sNear = (x, ws) => ws.some(y => _sOne(x, y) || (x.length >= 5 && y.length > x.length && (_sOne(x, y
+.slice(0, x.length)) || _sOne(x, y.slice(0, x.length + 1))))),
+_sLev = (a, b) => {
+let p = Array.from({
+length: b.length + 1
+}, (_, j) => j);
+for (let x = 1; x <= a.length; x++) {
+let q = [x];
+for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[x - 1] === b[j - 1] ? 0 : 1));
+p = q;
+}
+return p[b.length];
+},
+_sName = t => {
+let l = t.querySelector(".mod-label, .mod-slider-label") || t;
+return (Array.from(l.childNodes).filter(x => x.nodeType === 3).map(x => x.textContent).join("").trim() || l.textContent).trim();
+};
+const _xhList = () => {
+let ep = document.getElementById("mod-crosshair-section"),
+out = [];
+if (ep) ep.querySelectorAll(".ch2-group-card .ch2-control-row, .ch2-group-card .ch2-slider-wrap, .ch2-group-card .ch2-check-label").forEach(el => {
+let lab = el.querySelector(".ch2-label, .ch2-check-text"),
+name = lab && lab.textContent.trim(),
+card = el.closest(".ch2-group-card"),
+title = card && card.querySelector(".ch2-card-title");
+if (name) out.push({
+el,
+name,
+where: title ? title.textContent.trim() : "",
+ep
+});
+});
+return out;
+},
+_xhReveal = h => {
+let ep = h.ep,
+hidden = x => {
+for (; x && x !== ep; x = x.parentElement)
+if (x.style.display === "none" || x.classList.contains("collapsed")) return x;
+return null;
+},
+t = h.el,
+hint = "";
+for (let n = 0; n < 3; n++) {
+let b = hidden(t);
+if (!b) break;
+let card = t.closest(".ch2-group-card"),
+sw = card && card.querySelector(".ch2-card-list > .ch2-check-label"),
+ol = b.parentElement && Array.from(b.parentElement.children).find(c => c.classList.contains("ch2-check-label") && /^outline$/i.test(c.textContent.trim()));
+if (b.classList.contains("collapsed") && sw) {
+t = sw;
+hint = "turn off “" + sw.textContent.trim() + "”";
+} else if (ol && ol !== b) {
+t = ol;
+hint = "turn on “Outline”";
+} else if (card && card.querySelector(".ch2-shape-row")) {
+t = card.querySelector(".ch2-shape-row");
+hint = "pick another shape";
+} else {
+t = card || t;
+break;
+}
+}
+return {
+t,
+hint
+};
+},
+_xhGo = h => {
+let tab = document.getElementById("mod-crosshair-tab");
+if (!h.el.isConnected) h = _xhList().find(x => x.name === h.name && x.where === h.where) || h;
+if (!tab || !h.el.isConnected) return;
+if (getComputedStyle(h.ep).display === "none") tab.click();
+setTimeout(() => {
+let t = _xhReveal(h).t,
+still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+t.scrollIntoView({
+block: "center",
+behavior: still ? "auto" : "smooth"
+});
+t.classList.remove("ssb-xh-flash");
+void t.offsetWidth;
+t.classList.add("ssb-xh-flash");
+clearTimeout(t.__ssbXhT);
+t.__ssbXhT = setTimeout(() => t.classList.remove("ssb-xh-flash"), 2400);
+let f = t.matches("input, button") ? t : t.querySelector("input:not([type=color]), button, input");
+if (f) f.focus({
+preventScroll: true
+});
+}, 60);
+};
+let xr = document.createElement("div");
+xr.className = "mod-xh-results";
+xr.style.display = "none";
 function E() {
 let e = k.value.toLowerCase().trim(),
 w = e.split(/\s+/).filter(Boolean),
 n = 0;
 kx.style.visibility = e ? "visible" : "hidden";
 i.classList.toggle("mod-searching", !!e);
-i
-.querySelectorAll(".mod-grid").forEach(o => {
+let rows = [],
+xh = e ? _xhList() : [];
+i.querySelectorAll(".mod-grid").forEach(o => {
 let h = o.previousElementSibling,
-sec = h && h.classList.contains("mod-header") ? h.textContent : "",
-c = 0;
+sec = h && h.classList.contains("mod-header") ? h.textContent : "";
 Array.from(o.children).forEach(t => {
 if (t.id === "ssb-inv-card") return;
 let tt = t.getAttribute("data-tooltip") || (t.querySelector(
-"[data-tooltip]") || t).getAttribute("data-tooltip") || "",
-hay = (t.textContent + " " + tt + " " + (t.getAttribute(
-"data-keywords") || "") + " " + sec).toLowerCase(),
-hit = w.every(x => hay.includes(x));
-if (hit && tt) {
+"[data-tooltip]") || t).getAttribute("data-tooltip") || "";
+rows.push({
+o,
+t,
+tt,
+hay: e ? (t.textContent + " " + tt + " " + (t.getAttribute(
+"data-keywords") || "") + " " + sec).toLowerCase() : ""
+});
+});
+});
+xh.forEach(x => x.hay = (x.name + " " + x.where + " crosshair").toLowerCase());
+let all = rows.concat(xh),
+typo = w.filter(x => x.length >= 4 && !all.some(r => r.hay.includes(x))),
+match = r => w.every(x => r.hay.includes(x) || (typo.includes(x) && _sNear(x, _sWordsOf(r.hay))));
+let shown = new Map();
+rows.forEach(r => {
+let {
+o,
+t,
+tt
+} = r, hit = !e || match(r);
+if (hit && tt && e) {
 let host = t.classList.contains("mod-item") ? t.querySelector(
 ".mod-label") : t.querySelector(".mod-slider-label");
 if (host && !host.querySelector(".mod-search-tip")) {
@@ -12866,9 +13247,12 @@ host
 }
 }
 t.style.display = hit ? "" : "none";
-if (hit) c++;
+shown.set(o, (shown.get(o) || 0) + (hit ? 1 : 0));
 });
-let v = c > 0;
+i.querySelectorAll(".mod-grid").forEach(o => {
+let c = shown.get(o) || 0,
+h = o.previousElementSibling,
+v = c > 0;
 o.style.display = v ? "" : "none";
 jb.querySelectorAll("[data-jump]").forEach(
 b => {
@@ -12878,9 +13262,82 @@ if (h && h.classList.contains("mod-header")) h.style.display = v ?
 "" : "none";
 n += c;
 });
+let xs = e ? xh.filter(match) : [],
+xKey = xs.map(x => x.where + "/" + x.name + "/" + _xhReveal(x).hint).join("|");
+xr.style.display = xs.length ? "" : "none";
+if (xs.length && (xr.parentNode !== i || xr.nextElementSibling)) i.appendChild(xr);
+if (xKey !== xr.__ssbKey) {
+xr.__ssbKey = xKey;
+xr.textContent = "";
+}
+if (xs.length && !xr.firstChild) {
+let hd = document.createElement("div"),
+g = document.createElement("div");
+hd.className = "mod-xh-head";
+hd.textContent = "Crosshair editor";
+g.className = "mod-xh-grid";
+xs.slice(0, 12).forEach(x => {
+let b = document.createElement("button"),
+nm = document.createElement("span"),
+wh = document.createElement("span"),
+hint = _xhReveal(x).hint;
+b.type = "button";
+b.className = "mod-xh-hit";
+nm.className = "mod-xh-name";
+nm.textContent = x.name;
+wh.className = "mod-xh-where";
+wh.textContent = "Crosshair › " + x.where + (hint ? " · " + hint : "");
+b.append(nm, wh);
+b.setAttribute("aria-label", x.name + ", Crosshair tab, " + x.where + (hint ? ", " + hint : ""));
+b.addEventListener("click", () => _xhGo(x));
+g.appendChild(b);
+});
+if (xs.length > 12) {
+let b = document.createElement("button");
+b.type = "button";
+b.className = "mod-xh-hit mod-xh-more";
+b.textContent = (xs.length - 12) + " more in the Crosshair tab";
+b.addEventListener("click", () => {
+let tab = document.getElementById("mod-crosshair-tab");
+if (tab) tab.click();
+});
+g.appendChild(b);
+}
+xr.append(hd, g);
+}
+n += xs.length;
 emp.style.display = e && !n ? "" : "none";
 emp.textContent = e && !n ?
 "No settings match “" + k.value.trim() + "”" : "";
+if (e && !n) {
+let best = null,
+bs = Infinity,
+seen = new Set();
+rows.map(r => _sName(r.t)).concat(xh.map(x => x.name)).forEach(nm => {
+let l = nm.toLowerCase();
+if (!l || seen.has(l)) return;
+seen.add(l);
+let lw = _sWords(l);
+if (!lw.length) return;
+let s = w.reduce((a, x) => a + Math.min(...lw.map(y => Math.min(_sLev(x, y), x.length < y.length ? _sLev(x, y.slice(0, x.length)) + 1 : 99))), 0);
+if (s < bs) {
+bs = s;
+best = nm;
+}
+});
+if (best && bs <= Math.max(2, Math.ceil(e.replace(/\s+/g, "").length / 3))) {
+let dym = document.createElement("button");
+dym.type = "button";
+dym.className = "mod-dym";
+dym.textContent = "Did you mean “" + best + "”?";
+dym.addEventListener("click", () => {
+k.value = best;
+E();
+k.focus();
+});
+emp.append(document.createElement("br"), dym);
+}
+}
 if (!e) syncChips();
 if (window
 .__ssbRequestLayout) window.__ssbRequestLayout();
@@ -13272,6 +13729,8 @@ s(St, "King of the Coop Stats", d
 s(St, "Kill Bars", d.stats, "killBars", "tp-statsKillBars");
 s(St, "Highlight Your Name", d.stats, "highlightMe", "tp-statsHighlightMe");
 s(St, "Show Guns", d.stats, "showGuns", "tp-statsShowGuns");
+s(St, "Hide Other Players' Names", d.stats, "hideNames", "tp-statsHideNames", () => window
+.__ssbStatsHideSync && window.__ssbStatsHideSync());
 s(St, "Pin Stats on Pause Menu", d.stats, "pinned",
 "tp-statsPinned");
 St.appendChild(seg("When King of the Coop Ends", ["Off", "Copy", "Download"], _stEndMode(), v => {
@@ -13477,6 +13936,18 @@ c.querySelector(".ssb-om-meta")
 typeof v == "string" ? " · v" + v : "") : "Not installed";
 let act = c.querySelector(".ssb-om-act");
 act.textContent = "";
+let up = "";
+try {
+up = on && !m[5] && typeof v == "string" && typeof window.__ssbModUpdate ==
+"function" ? window.__ssbModUpdate(m[3], v) : ""
+} catch (x) {}
+c.classList.toggle("upd", !!up);
+if (up) {
+c.querySelector(".ssb-om-meta").textContent = "Update available · v" + up;
+let u = link("", "Update", W + m[2] + "/main/" + m[3]);
+u.title = "Installed: v" + v + ". Opens v" + up + " for Tampermonkey to install.";
+act.appendChild(u);
+}
 if (m[5]) act.appendChild(link("quiet", "GitHub", R + m[2]));
 else {
 if (on && m[0] === "Mod Menu" && window.ssModMenu && typeof window
@@ -13976,6 +14447,12 @@ if (/^copy chat$/i.test(v)) return "";
 if (cmds.some(c => c[0].test(v))) return "";
 if (/^SSB-MODS-/i.test(v) || /^eyJ[A-Za-z0-9+/=]*$/.test(v))
 return "That code is from an older Better HUD and can't be imported anymore. Settings codes now start with M2-.";
+if (/^FAV-/i.test(v)) {
+let f = window.__ssbFavCodes;
+if (!f) return "Favorites aren't ready yet. Try again in a moment.";
+return f.decode(v) ? "" :
+"That favorites code is damaged. Favorites now travel in Backup File (MODS > Manage).";
+}
 if (!/^M2?-/.test(v))
 return "That isn't a settings code. It should start with M2- or M-.";
 try {
@@ -13995,6 +14472,10 @@ code = code.trim();
 if (/^copy chat$/i.test(code)) {
 if (window.__ssbCopyChat) window.__ssbCopyChat();
 else U.toast("Chat isn't ready yet. Try again in a moment.", {type: "error"});
+return;
+}
+if (/^FAV-/i.test(code)) {
+window.__ssbFavCodes.importCode(code);
 return;
 }
 for (let [re, run] of cmds) {
@@ -14359,13 +14840,13 @@ type: "success"
 });
 _rebuild();
 });
-let _ssbOwnTp = new Set(("advancedSettings audioOptimized autoFullscreen autoPickBest autoPickHeld autoShow boxOpacity chatCountdown chatCrosshair chatHistoryCap chatJoin chatLinks chatMentionAtOnly chatMentionHighlightMe chatMentionHighlightOthers chatMentionPing chatMentionTitle chatMentionVol chatMentions chatNoDup chatTimes chatWhileDead cleanLeave coopIconSize earlyRespawnGuard earlySpectate effects60FPS enabled explosionColor favFirst favItems favOnly fixChickenWinner fovResizeAll fovStretch gameFixes guiScale hide hideAmmo hideBestStreak hideBox hideChallenges hideChat hideChickenWinner hideEggCount hideFPS hideGameStats hideGrenade hideHP hideHudKey hideKillFeed hideNametags hidePing hidePlayerList hideScopeLines hotkey infiniteChat instantChickenWinner inventoryCount legacySkins legacySounds max min miniEggSize miniEggs mode noAA noBulletProjectiles noBulletSplats noChatCooldown noExplosionFire noParticles noPostProcess noShadows noShellBurst noSplats noToasts noYolk perfPriority personalRecords pinned preconnect presets quickQuit random renderScale schema sessionTimeFrom showChangedTab showFavIcon showMatchHistory showMs showServerList showSessionTime showVolumeSlider smartDetail smokeLogo smokeLogoImg spectateFix statsAutoShow statsDebug statsEnabled statsHighlightMe statsGameNo statsHistMetric statsHistRange statsHistView statsHistWarnedAt statsHistory statsHistoryLimit statsHotkey statsKillBars statsKotc statsKotcEnd statsLifetime statsPinned statsRecords statsSession statsStyle statsTimeMode statsShowFps statsShowGuns statsUnlimited tabOutKey ultraPerf uncap uncapControlled uncapFPS uncapTarget"
+let _ssbOwnTp = new Set(("advancedSettings audioOptimized autoFullscreen autoPickBest autoPickHeld autoShow boxOpacity chatCountdown chatCrosshair chatHistoryCap chatJoin chatLinks chatMentionAtOnly chatMentionHighlightMe chatMentionHighlightOthers chatMentionPing chatMentionTitle chatMentionVol chatMentions chatNoDup chatTimes chatWhileDead cleanLeave coopIconSize earlyRespawnGuard earlySpectate effects60FPS enabled explosionColor favFirst favItems favOnly fixChickenWinner fovResizeAll fovStretch gameFixes guiScale hide hideAmmo hideBestStreak hideBox hideChallenges hideChat hideChickenWinner hideEggCount hideFPS hideGameStats hideGrenade hideHP hideHudKey hideKillFeed hideNametags hidePing hidePlayerList hideScopeLines hotkey infiniteChat instantChickenWinner inventoryCount legacySkins legacySounds max min miniEggSize miniEggs mode noAA noBulletProjectiles noBulletSplats noChatCooldown noExplosionFire noParticles noPostProcess noShadows noShellBurst noSplats noToasts noYolk perfPriority personalRecords pinned preconnect presets quickQuit random rejoinLast rejoinMatch renderScale schema sessionTimeFrom showChangedTab showFavIcon showMatchHistory showMs showServerList showSessionTime showVolumeSlider smartDetail smokeLogo smokeLogoImg spectateFix statsAutoShow statsDebug statsEnabled statsHideNames statsHighlightMe statsGameNo statsHistMetric statsHistRange statsHistView statsHistWarnedAt statsHistory statsHistoryLimit statsHotkey statsKillBars statsKotc statsKotcEnd statsLifetime statsPinned statsRecords statsSession statsStyle statsTimeMode statsShowFps statsShowGuns statsUnlimited tabOutKey ultraPerf uncap uncapControlled uncapFPS uncapTarget"
 + " statsAdmin adBypass chatBypass chwAuto chwAutoDay chwAutoMax chwAutoWins hideScopeFrame hideScopeFrameMigrated lastSkinCache maxFPS maxPing minFPS minPing noExplosionSmoke randomFPS randomPing skinUnlocker"
 ).split(" ")),
 _ssbIsOwnTp = k => k.slice(0, 3) === "tp-" && _ssbOwnTp.has(k.slice(3)),
 _ssbOwnKey = k => _ssbIsOwnTp(k) || /^(ch2|ssb)-/.test(k) || k === "mod-server-hosts";
 let _bkOk = k => (_ssbIsOwnTp(k) || /^ch2-/.test(k)) && !
-/^tp-(statsAdmin|chatBypass|adBypass|skinUnlocker|hideScopeFrame|hideScopeFrameMigrated|randomFPS|minFPS|maxFPS|randomPing|minPing|maxPing|noExplosionSmoke|statsDebug|statsHistWarnedAt|statsLifetime|statsSession|lastSkinCache|schema|chwAuto|chwAutoMax|chwAutoDay|chwAutoWins)$/
+/^tp-(statsAdmin|chatBypass|adBypass|skinUnlocker|hideScopeFrame|hideScopeFrameMigrated|randomFPS|minFPS|maxFPS|randomPing|minPing|maxPing|noExplosionSmoke|statsDebug|statsHistWarnedAt|statsLifetime|statsSession|rejoinMatch|lastSkinCache|schema|chwAuto|chwAutoMax|chwAutoDay|chwAutoWins)$/
 .test(k),
 _bkPj = (v, fb) => {
 try {
@@ -14379,6 +14860,8 @@ _bkObj = v => v && typeof v == "object" && !Array.isArray(v);
 let bk_save = document.createElement("button");
 bk_save.className = "ch2-profile-btn";
 bk_save.setAttribute("data-pm", "bsave");
+bk_save.setAttribute("data-keywords",
+"backup save download export favorites favourites stars starred inventory items crosshairs match history");
 bk_save
 .textContent = "Save Backup File";
 bk_save.setAttribute("data-tooltip",
@@ -14426,6 +14909,8 @@ type: "error"
 let bk_load = document.createElement("button");
 bk_load.className = "ch2-profile-btn";
 bk_load.setAttribute("data-pm", "bload");
+bk_load.setAttribute("data-keywords",
+"backup load restore import favorites favourites stars starred inventory items crosshairs match history");
 bk_load
 .textContent = "Load Backup File";
 bk_load.setAttribute("data-tooltip",
@@ -14600,43 +15085,6 @@ type: "success"
 });
 setTimeout(() => location.reload(), 900);
 });
-let fav_exp = document.createElement("button");
-fav_exp.className = "ch2-profile-btn";
-fav_exp.setAttribute("data-pm", "favexp");
-fav_exp
-.setAttribute("data-keywords",
-"export favorites favourites favorite stars starred inventory items copy code share");
-fav_exp.textContent = "Export Favorites";
-fav_exp.setAttribute("data-tooltip",
-"Copy your starred inventory items as a short code you can share or keep.");
-fav_exp
-.style.cssText = "width: 100%; cursor: pointer; box-sizing: border-box;";
-fav_exp
-.addEventListener("click", () => {
-let f = window.__ssbFavCodes;
-if (f) f.exportCode();
-else U.toast("Favorites aren't ready yet. Try again in a moment.", {
-type: "error"
-});
-});
-let fav_imp = document.createElement("button");
-fav_imp.className = "ch2-profile-btn";
-fav_imp.setAttribute("data-pm", "favimp");
-fav_imp
-.setAttribute("data-keywords",
-"import favorites favourites favorite stars starred inventory items paste code");
-fav_imp.textContent = "Import Favorites";
-fav_imp.setAttribute("data-tooltip",
-"Paste a favorites code to star the same inventory items. It replaces the ones you have now."
-);
-fav_imp.style.cssText = "width: 100%; cursor: pointer; box-sizing: border-box;";
-fav_imp.addEventListener("click", () => {
-let f = window.__ssbFavCodes;
-if (f) f.importCode();
-else U.toast("Favorites aren't ready yet. Try again in a moment.", {
-type: "error"
-});
-});
 et.appendChild(_ssbStorageCard(_ssbOwnKey));
 et.appendChild(ec_code);
 et.appendChild(ei_code);
@@ -14645,8 +15093,6 @@ et.appendChild(pr_save);
 et.appendChild(bk_save);
 et.appendChild(
 bk_load);
-et.appendChild(fav_exp);
-et.appendChild(fav_imp);
 et.appendChild(es_sup);
 et
 .appendChild(es_intro);
@@ -15308,18 +15754,20 @@ let btnImport = mkIB("imp", "Import code");
 btnImport.addEventListener("click", async () => {
 let e = await UI.prompt({
 title: "Import Crosshair",
-text: "Paste a crosshair code. It starts with X- or SSB-. A crosshair code from Valorant works too (it starts with 0;).",
+text: "Paste a crosshair code. It starts with X- or SSB-. Crosshair codes from Valorant (they start with 0;) and CS2 (CSGO-…) work too.",
 placeholder: "X-…",
 ok: "Next",
 validate: v => {
 if (!(v = v.trim())) return "Paste a code first.";
+if (/^CS(?:GO-?)?[A-Za-z0-9]/.test(v) && !_ssbIsCs2Code(v))
+return "That CS2 code is incomplete or mistyped. It looks like CSGO-xxxxx-xxxxx-xxxxx-xxxxx-xxxxx.";
 if (!v.startsWith("X-") && !v.startsWith("SSB-") &&
-!_ssbIsValorantCode(v))
-return "That isn't a crosshair code. It should start with X-, SSB- or 0;.";
+!_ssbIsValorantCode(v) && !_ssbIsCs2Code(v))
+return "That isn't a crosshair code. It should start with X-, SSB-, 0; or CSGO-.";
 try {
-unpackCrosshair(v)
+_ssbReadXhCode(v)
 } catch (i) {
-return "That crosshair code is damaged."
+return _ssbIsCs2Code(v) ? i.message : "That crosshair code is damaged."
 }
 return ""
 }
@@ -15327,7 +15775,7 @@ return ""
 if (e == null) return;
 let t;
 try {
-t = unpackCrosshair(e.trim())
+t = _ssbReadXhCode(e.trim())
 } catch (i) {
 UI.toast("Import failed: " + i.message, {
 type: "error"
@@ -15335,7 +15783,7 @@ type: "error"
 return
 }
 let o = await nameDlg("Name Profile", (_ssbIsValorantCode(e) ?
-"Valorant_" : "Imported_") + Math.floor(1e3 * Math
+"Valorant_" : _ssbIsCs2Code(e) ? "CS2_" : "Imported_") + Math.floor(1e3 * Math
 .random()));
 if (!o) return;
 let n = N();
@@ -16227,7 +16675,7 @@ keep: true
 }
 try {
 if (d.ui.showServerList) {
-if (!eG()) e5();
+if (!eG()) _ssbServerPicker();
 } else {
 let t = document.querySelector(".mod-server-clone");
 if (t) t.remove();
@@ -16448,7 +16896,7 @@ return
 }
 if (e) e.style.removeProperty("display");
 try {
-e5()
+_ssbServerPicker()
 } catch (i) {
 console.error("server inject error", i)
 }
@@ -17853,8 +18301,8 @@ border-radius: 6px !important;
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = "6.9.3";
-const changelogVersion = "6.9";
+const displayVersion = "6.9.4";
+const changelogVersion = "6.9.4";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
 try {
@@ -17864,6 +18312,30 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v69Items = [{
+label: "Rejoin Last Game",
+text: "Lost your connection, got kicked, or closed the tab in the middle of a match? A Rejoin button next to Play on the home screen takes you back into that game for 5 minutes. Leaving on purpose never shows it, and the small x hides it. Turn it off with MODS ▸ Menus ▸ Rejoin Button.",
+group: "v6.9.4"
+}, {
+label: "Hide Other Players' Names",
+text: "A new option in MODS ▸ Stats, also the eye button next to Download in the stats window. When it's on, Copy Image, Copy as Text and Download show everyone else as Player 1, Player 2 and so on. Your own name and the teams stay, and your Match History keeps the real names.",
+group: "v6.9.4"
+}, {
+label: "CS2 Crosshair Codes",
+text: "Crosshair Import takes CS2 and CS:GO share codes (CSGO-…) as well as X-, SSB- and Valorant codes, and a CS2 code said in chat can be clicked like the others. Anything Shell Shockers can't show, like T-style, is named in the import message.",
+group: "v6.9.4"
+}, {
+label: "Smarter MODS Search",
+text: "Search finds settings even with a typo (\"crosshiar\", \"scorebaord\"), offers \"Did you mean…?\" when nothing matches, and lists the Crosshair editor's own switches and sliders: click one to jump straight to it.",
+group: "v6.9.4"
+}, {
+label: "Reduced Motion & Keyboard Fixes",
+text: "With your system's reduce-motion setting on, dialogs, toasts and the MODS and Crosshair pages appear without moving. Match History rows each have an Open match button, so Tab, Enter and Space open a match, and each row's tick box, name, Keep, Rename and Delete say which match they belong to.",
+group: "v6.9.4"
+}, {
+label: "Favorites in Backup File",
+text: "The Export Favorites and Import Favorites tiles are gone from MODS ▸ Manage: Save Backup File and Load Backup File carry your favorites. An old favorites code (FAV-…) pasted into Import Settings Code still works in this version.",
+group: "v6.9.4"
+}, {
 label: "Settings & Keyboard Fixes",
 text: "Number and colour boxes in MODS and the Crosshair editor keep your typing and Enter away from the game, and a cleared box shows its value again. Tab Out Key and Hide HUD Key ignore Ctrl / Alt shortcuts and typing, so Alt+Tab works. The What's New window closes with Esc or a click outside without closing Settings, and the pause-menu Volume Slider comes back after the menu reloads.",
 group: "v6.9.3"
@@ -18397,6 +18869,7 @@ const TOAST_CSS = `#ssb-update-toast { position:fixed; top:14px; right:14px; z-i
 #ssb-update-toast .ssb-upd-secondary:hover { background:var(--ssb-surface-hi,#f5fdff); }
 #ssb-update-toast .ssb-upd-link { margin-left:auto; color:var(--ssb-ink,#0C576F); font-size:13px; font-weight:800; text-decoration:underline; text-underline-offset:3px; }
 #ssb-update-toast .ssb-upd-note { margin:10px 0 0; padding-top:8px; border-top:1px solid rgba(12,87,111,0.18); font-size:12px; font-weight:700; line-height:1.3; opacity:0.85; }
+@media (prefers-reduced-motion: reduce) { #ssb-update-toast { animation:none; } }
 `;
 let installed_clicked = "";
 function afterInstallClick(remote, toast) {
@@ -18598,6 +19071,57 @@ type: "error"
 window.__ssbCheckUpdate = check;
 if (document.body) check(false);
 else window.addEventListener("DOMContentLoaded", () => check(false));
+})();
+(function ssbModCatalog() {
+const CATALOG_URL = "https://raw.githubusercontent.com/Virojet/virojet.github.io/main/site/catalog.json",
+EVERY = 24 * 60 * 60 * 1000,
+KEY = "ssb-catalog-versions",
+AT = "ssb-catalog-checked",
+VER = /^\d{1,4}(\.\d{1,6}){0,3}$/;
+let latest = {};
+try {
+const o = JSON.parse(localStorage.getItem(KEY) || "{}");
+if (o && typeof o === "object" && !Array.isArray(o)) latest = o;
+} catch (e) {}
+function newer(a, b) {
+const x = String(a).split("."),
+y = String(b).split(".");
+for (let i = 0; i < Math.max(x.length, y.length); i++) {
+const p = parseInt(x[i] || "0", 10),
+q = parseInt(y[i] || "0", 10);
+if (p !== q) return p > q;
+}
+return false;
+}
+window.__ssbModUpdate = (file, installed) => {
+const v = Object.prototype.hasOwnProperty.call(latest, file) ? latest[file] : "";
+return typeof v === "string" && VER.test(v) && VER.test(String(installed)) && newer(v, installed) ? v : "";
+};
+function ask() {
+try {
+const last = parseInt(localStorage.getItem(AT), 10) || 0;
+if (last <= Date.now() && Date.now() - last < EVERY) return;
+localStorage.setItem(AT, String(Date.now()));
+} catch (e) {
+return;
+}
+fetch(CATALOG_URL, {
+credentials: "omit",
+referrerPolicy: "no-referrer",
+cache: "no-store"
+}).then(r => r.ok ? r.json() : null).then(list => {
+if (!Array.isArray(list)) return;
+const out = {};
+for (const e of list)
+if (e && typeof e.file === "string" && VER.test(String(e.version))) out[e.file] = String(e.version);
+latest = out;
+try {
+localStorage.setItem(KEY, JSON.stringify(out));
+} catch (e) {}
+if (typeof window.__ssbPaintOthers === "function") window.__ssbPaintOthers();
+}).catch(() => {});
+}
+setTimeout(ask, 10000);
 })();
 })();
 (function() {
@@ -19164,11 +19688,6 @@ if (window.BAWK && window.BAWK.play) window.BAWK.play("ui_click");
 window.__ssbErr("favorites#16", e)
 }
 }
-function encodeFavCode() {
-const ids = [...getFavs()].map(Number).filter((n) => Number.isFinite(n) && n >= 0).map((n) => Math.floor(
-n));
-return "FAV-" + ids.map((n) => n.toString(36)).join(".");
-}
 function decodeFavCode(code) {
 if (typeof code !== "string") return null;
 code = code.trim();
@@ -19183,29 +19702,8 @@ ids.push(parseInt(part, 36));
 }
 return ids;
 }
-function exportFavCode() {
-const ui = window.__ssbUI,
-favs = getFavs();
-if (!favs.size) {
-ui.toast("You haven't favorited any items yet.\nStar some inventory items first, then export.", {
-type: "error"
-});
-return;
-}
-favClick();
-ui.copyCode(encodeFavCode(), "Favorites code (" + favs.size + " item" + (favs.size === 1 ? "" : "s") + ")");
-}
-async function importFavCode() {
+async function importFavCode(code) {
 const ui = window.__ssbUI;
-const code = await ui.prompt({
-title: "Import Favorites",
-text: "Paste a favorites code. It starts with FAV-.",
-placeholder: "FAV-…",
-ok: "Import",
-validate: (v) => !v.trim() ? "Paste a code first." : decodeFavCode(v) ? "" :
-"That isn't a favorites code. It starts with FAV-, then letters and numbers separated by dots."
-});
-if (code === null) return;
 const ids = decodeFavCode(code);
 if (!ids) return;
 const cur = getFavs();
@@ -19228,12 +19726,13 @@ refreshGrid();
 } catch (e) {
 window.__ssbErr("favorites#18", e)
 }
-ui.toast("Imported " + ids.length + " favorite" + (ids.length === 1 ? "" : "s") + ".", {
+ui.toast("Imported " + ids.length + " favorite" + (ids.length === 1 ? "" : "s") +
+".\nFavorites now travel in Backup File (MODS > Manage).", {
 type: "success"
 });
 }
 window.__ssbFavCodes = {
-exportCode: exportFavCode,
+decode: decodeFavCode,
 importCode: importFavCode
 };
 function registerModMenuToggles() {
@@ -19463,7 +19962,7 @@ el.textContent += `
                 #mod-crosshair-section .ch2-check-label { position:relative; }
                 #ssb-global-tooltip { max-width:min(250px,calc((100vw - 24px) / var(${VAR_NAME}, 1)))!important; box-sizing:border-box; overflow-wrap:anywhere; }
                 @container (max-width:520px) {
-                    #mod-settings-section .mod-grid { grid-template-columns:minmax(0,1fr); }
+                    #mod-settings-section .mod-grid, #mod-settings-section .mod-xh-grid { grid-template-columns:minmax(0,1fr); }
                     #mod-crosshair-section .ch2-top { flex-direction:column; gap:16px; }
                     #mod-crosshair-section .ch2-preview-col { position:static; width:min(100%,300px); align-self:center; flex:none!important; }
                     #mod-crosshair-section .ch2-right-col { width:100%; }
@@ -22000,7 +22499,9 @@ TIP_ID = "ssb-xh-tip",
 XH = [
 /(?<![\w-])X-(?:(?:Hc|Ac|Ab|Al|Aw|Ao|Ar|Ag|As|Ae|Hd|Ds|Dc|Dr|Db|Dw|De|Do|Pl|Pw|Dz|Ps|Sc|Sb|So|Sl|Sw|Sg|Se|Ss)[0-9a-z]*)+(?![\w-])/g,
 /(?<![\w-])SSB-[A-Za-z0-9+\/=]{16,}/g,
-/(?<![\w;.])0;(?:[0-9A-Za-z.]+;){2,}[0-9A-Za-z.]+/g
+/(?<![\w;.])0;(?:[0-9A-Za-z.]+;){2,}[0-9A-Za-z.]+/g,
+/(?<![\w-])CSGO(?:-[A-HJ-Za-fh-km-z2-9]{5}){5}(?![\w-])/g,
+/(?<![\w-])CS[A-HJ-Za-fh-km-z2-9]{44}(?![\w-])/g
 ];
 const flag = (key) => () => {
 try {
@@ -22454,7 +22955,7 @@ after: KEY,
 label: "Crosshair Codes in Chat",
 code: "Cx",
 def: true,
-tip: "Underlines a crosshair code said in chat (one that starts with X- or SSB-, or a Valorant code). Hover it to see the crosshair; click it to save it as a profile. Chat can only be clicked while the mouse is free, so pause first.",
+tip: "Underlines a crosshair code said in chat (one that starts with X- or SSB-, or a Valorant or CS2 code). Hover it to see the crosshair; click it to save it as a profile. Chat can only be clicked while the mouse is free, so pause first.",
 keywords: "chat crosshair code detect preview hover import save profile share valorant",
 get: xhOn,
 set: (v) => {
@@ -24214,4 +24715,265 @@ status: () => ({ blocked, by, shown: !!(root && root.isConnected) })
 };
 stopCheck = window.__ssbMenuPoll(check, 2000, { inMatch: true });
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", check, { once: true });
+})();
+(function() {
+"use strict";
+const KEY = "tp-rejoinLast",
+REC = "tp-rejoinMatch",
+BOX_ID = "ssb-rejoin",
+STYLE_ID = "ssb-rejoin-css",
+CODE_RX = /^[a-z]{4}-[a-z]{4}-[a-z]{4}$/,
+STATES = /^(live|away|lost|gone|left)$/,
+FRESH = 3e5,
+STALE = 2e4,
+BEAT = 5e3;
+const isOn = () => {
+try {
+const v = localStorage.getItem(KEY);
+return v === null ? true : JSON.parse(v) === true;
+} catch (e) {
+return true;
+}
+};
+const setOn = (v) => {
+try {
+localStorage.setItem(KEY, JSON.stringify(!!v));
+if (!v) localStorage.removeItem(REC);
+} catch (e) {
+if (window.__ssbErr) window.__ssbErr("rejoin#1", e);
+}
+};
+const read = () => {
+try {
+const r = JSON.parse(localStorage.getItem(REC));
+if (!r || typeof r !== "object" || typeof r.code !== "string" || !CODE_RX.test(r.code)) return null;
+return {
+code: r.code,
+map: typeof r.map === "string" ? r.map.trim().slice(0, 40) : "",
+ts: Number.isFinite(+r.ts) ? +r.ts : 0,
+state: STATES.test(r.state) ? r.state : "left"
+};
+} catch (e) {
+return null;
+}
+};
+const write = (r) => {
+try {
+localStorage.setItem(REC, JSON.stringify(r));
+} catch (e) {
+if (window.__ssbErr) window.__ssbErr("rejoin#2", e);
+}
+};
+let cur = "";
+const mark = (state) => {
+const r = read();
+if (!cur || !r || r.code !== cur || r.state === "left") return;
+r.state = state;
+r.ts = Date.now();
+write(r);
+};
+const shareCode = () => {
+try {
+const c = String(window.vueData.game.shareLinkPopup.code || "").toLowerCase();
+return CODE_RX.test(c) ? c : "";
+} catch (e) {
+return "";
+}
+};
+const mapName = () => {
+try {
+const vd = window.vueApp && (window.vueApp.$data || window.vueApp) || {},
+maps = vd.maps;
+for (const p of window.players || []) {
+const i = p && p.gameData && p.gameData.mapIdx;
+if (typeof i === "number" && maps && maps[i] && typeof maps[i].name === "string") return maps[i].name;
+}
+} catch (e) {}
+return "";
+};
+let latest = null;
+window.__ssbRejoinWatch = function(ws) {
+latest = ws;
+let mine = false;
+const close = ws.close;
+if (typeof close === "function") ws.close = function() {
+mine = true;
+return close.apply(this, arguments);
+};
+ws.addEventListener("close", () => {
+if (ws !== latest) return;
+latest = null;
+if (isOn()) mark(mine ? "left" : "lost");
+if (mine) cur = "";
+paint();
+});
+};
+let lastBeat = 0;
+function beat(force) {
+const ex = window.extern;
+if (!ex || !ex.inGame || document.hidden || !isOn()) return;
+const code = shareCode(),
+now = Date.now();
+if (!code || (force !== true && code === cur && now - lastBeat < BEAT)) return;
+const r = read();
+cur = code;
+lastBeat = now;
+write({
+code: code,
+map: mapName() || (r && r.code === code ? r.map : ""),
+ts: now,
+state: "live"
+});
+}
+function want() {
+const ex = window.extern,
+v = window.vueApp;
+if (!isOn() || !ex || !v || ex.inGame || !v.screens || v.showScreen !== v.screens.home) return null;
+const r = read();
+if (!r || r.state === "left" || r.state === "away") return null;
+if (r.state === "live" && r.code === cur) return null;
+const age = Date.now() - r.ts;
+if (age < -6e4 || age > FRESH || (r.state === "live" && age < STALE)) return null;
+return r;
+}
+const CSS = [
+"#ssb-rejoin { position:absolute; left:100%; top:50%; transform:translateY(-50%); margin-left:0.8em; display:flex; align-items:center; gap:0.3em; z-index:2; white-space:nowrap; }",
+"#ssb-rejoin .ssb-rejoin-go { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; width:auto; min-width:6.5em; max-width:12em; height:auto; min-height:0; padding:0.3em 0.9em 0.45em; font-size:1em; line-height:1.1; text-align:left; }",
+"#ssb-rejoin .ssb-rejoin-t { font-size:1em; }",
+"#ssb-rejoin .ssb-rejoin-map { font-family:'Nunito', sans-serif; font-weight:800; font-size:0.8em; max-width:100%; overflow:hidden; text-overflow:ellipsis; text-transform:none; }",
+"#ssb-rejoin .ssb-rejoin-x { width:1.7em; height:1.7em; padding:0; border:0; border-radius:50%; cursor:pointer; font:800 1.1em/1 'Nunito', sans-serif; color:var(--ssb-ink, #0C576F); background:var(--ssb-card, rgba(255,255,255,0.85)); box-shadow:0 0.12em 0 var(--ssb-card-shadow, rgba(0,0,0,0.25)); }",
+"#ssb-rejoin .ssb-rejoin-x:hover { background:var(--ssb-card-hi, #fff); }",
+"#ssb-rejoin button:focus-visible { outline:0.15em solid var(--ssb-focus, #fff); outline-offset:0.15em; }"
+].join("\n");
+function build() {
+const box = document.createElement("div");
+box.id = BOX_ID;
+const go = document.createElement("button");
+go.type = "button";
+go.className = "ss_button btn_medium btn_yolk bevel_yolk ssb-rejoin-go";
+const t = document.createElement("span");
+t.className = "ssb-rejoin-t";
+t.textContent = "Rejoin";
+const m = document.createElement("span");
+m.className = "ssb-rejoin-map";
+go.append(t, m);
+const x = document.createElement("button");
+x.type = "button";
+x.className = "ssb-rejoin-x";
+x.textContent = "×";
+x.setAttribute("aria-label", "Hide the Rejoin button");
+x.setAttribute("data-tooltip", "Hide");
+go.addEventListener("click", (e) => {
+e.preventDefault();
+e.stopPropagation();
+rejoin();
+});
+x.addEventListener("click", (e) => {
+e.preventDefault();
+e.stopPropagation();
+const r = read();
+if (r) {
+r.state = "left";
+write(r);
+}
+paint();
+});
+box.append(go, x);
+return box;
+}
+function paint() {
+let box = document.getElementById(BOX_ID);
+const r = !document.pointerLockElement && want(),
+grp = r && document.querySelector(".play-panel-btn-group");
+if (!r || !grp) {
+if (box) box.remove();
+return;
+}
+if (!document.getElementById(STYLE_ID)) {
+const st = document.createElement("style");
+st.id = STYLE_ID;
+st.textContent = CSS;
+(document.head || document.documentElement).appendChild(st);
+}
+if (!box) box = build();
+if (box.parentElement !== grp) grp.appendChild(box);
+const sig = r.code + "|" + r.map;
+if (box.getAttribute("data-for") !== sig) {
+box.setAttribute("data-for", sig);
+box.querySelector(".ssb-rejoin-map").textContent = r.map || "Last game";
+const go = box.querySelector(".ssb-rejoin-go"),
+what = "Rejoin your last game" + (r.map ? " on " + r.map : "") + " (" + r.code + ")";
+go.setAttribute("aria-label", what);
+go.setAttribute("data-tooltip", what + ". It joins by the game's code, the same as Join Game.");
+}
+}
+function rejoin() {
+const r = want();
+if (!r) {
+paint();
+return;
+}
+try {
+if (window.BAWK && window.BAWK.play) window.BAWK.play("ui_toggletab");
+} catch (e) {}
+write({
+code: r.code,
+map: r.map,
+ts: Date.now(),
+state: "left"
+});
+paint();
+try {
+const play = window.vueApp.$refs.homeScreen.$refs.playPanel;
+play.showJoinPrivateGamePopup(r.code, true);
+play.onJoinConfirmed();
+} catch (e) {
+if (window.__ssbErr) window.__ssbErr("rejoin#3", e);
+if (window.__ssbUI) window.__ssbUI.toast("Couldn't rejoin " + r.code + ". Type it into Join Game on the home screen.", {
+type: "error"
+});
+}
+}
+function boot() {
+window.__ssbSettings.add({
+key: KEY,
+section: "menus",
+after: "tp-showMatchHistory",
+label: "Rejoin Button",
+code: "Rj",
+def: true,
+tip: "If a match ends without you leaving it (the connection dropped, the page reloaded or the browser closed), the home screen shows a Rejoin button for 5 minutes. Click it to join that game again by its code. With Stats Tracker on, the match's stats carry on.",
+keywords: "rejoin reconnect join again back last game match disconnect disconnected connection lost crash crashed reload refresh code",
+get: isOn,
+set: (v) => {
+setOn(v);
+paint();
+}
+});
+window.__ssbMenuPoll(paint, 1000);
+window.__ssbMenuPoll(beat, 2000, {
+inMatch: true
+});
+document.addEventListener("visibilitychange", () => {
+const ex = window.extern;
+if (!ex || !ex.inGame || !isOn()) return;
+if (document.hidden) mark("away");
+else beat(true);
+});
+window.addEventListener("pagehide", () => {
+const ex = window.extern;
+if (ex && ex.inGame && isOn()) mark("gone");
+});
+paint();
+}
+window.__ssbRejoin = {
+status: () => ({
+on: isOn(),
+record: read(),
+current: cur,
+shown: !!document.getElementById(BOX_ID)
+})
+};
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+else boot();
 })();

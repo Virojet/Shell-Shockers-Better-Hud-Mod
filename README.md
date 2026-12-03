@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-6.9.3-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-6.9.4-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -77,6 +77,8 @@ Want it right now? Press **Update** (or the **Check for updates** arrows button)
 - **Faster Screenshots & Lighter Overhead:** stats screenshots share the Latin-only font embedder, chat features share one ordered chat-line pipeline, and idle home-screen polling was reduced by ~30%.
 - **Settings Shade & Menu Sound Fixes:** fixed the dark backdrop behind Settings appearing with noticeable latency, and made menu opening sounds recover cleanly when browser audio is briefly suspended or interrupted.
 
+New in v6.9.4: **Rejoin Last Game**, **Hide Other Players' Names**, **CS2 crosshair codes**, a MODS search that forgives typos, and **Update available** on the Other Mods cards.
+
 Also new in v6.8: Hide HUD Key, Spectate Camera Fix, Smoother Long Matches and case-sensitive Skip Duplicate Messages. [Full changelog ↓](#changelog)
 
 ---
@@ -87,12 +89,12 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 
 | Feature | What it does |
 |---|---|
-| **Crosshair editor** | Build any crosshair with a live preview, save it as a profile, share it as a code, and switch in one click |
+| **Crosshair editor** | Build any crosshair with a live preview, save it as a profile, share it as a code (or bring one in from Valorant or CS2), and switch in one click |
 | **HUD controls** | FPS / ping display, hide any HUD element or all of it with one key, long chat history, @ mentions in chat, volume slider, tab-out key |
 | **Effects & FPS** | Uncap FPS, Smart Auto Detail, Render Scale, FPS Check, disable anti-aliasing, hide bullets / explosions / splats / particles, wider FOV with black bars |
 | **Server picker** | Choose your region from the home screen, with live ping |
 | **Stats tracker** | Live scoreboards, session K / D / KDR, optional King of the Coop time, captures and takeovers, an end-of-match overlay, league-style pictures, and a match history you can search, filter, chart and export |
-| **Inventory favorites** | Star inventory items, list them first, share them with a code and count how many you own |
+| **Inventory favorites** | Star inventory items, list them first, keep them in your backup file and count how many you own |
 | **Legacy skins & sounds** | Classic gun models and sound effects |
 
 <details>
@@ -112,6 +114,7 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - **Chat Countdown**: shows how long the game makes you wait before your next chat message, and lets you type ahead: up to 3 lines wait and send themselves as soon as the game allows. Backspace in an empty box takes the last waiting line back; **Shift+Backspace** drops them all. Off by default
 - **Skip Duplicate Messages**: stops a chat message that repeats the one you sent right before it, since the game filters repeats out. Capital letters count, as in the game. On by default
 - **Match History button**: a round clock button on the home screen, beside Game Mode
+- **Rejoin Last Game**: lost your connection, got kicked or closed the tab in the middle of a match? A **Rejoin** button next to Play takes you back into that game for 5 minutes. Leaving on purpose never shows it. On by default (**MODS ▸ Menus ▸ Rejoin Button**)
 - **Instant Chick'n Winner**: one click cracks the egg in the Chick'n Winner egg game instead of six. Off by default (**MODS ▸ Menus**)
 - **Quick Quit**: Quit in the pause menu leaves at once, without the confirm pop-up. Off by default (**MODS ▸ Menus**)
 - **Disable Toasts**: hides Better HUD's pop-up messages at the top of the screen, such as "Copied to clipboard." A few warnings still show: a game update breaking part of Better HUD, two copies running at once, and Match History getting too big. Off by default (**MODS ▸ Menus**)
@@ -125,6 +128,7 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 #### Crosshair editor
 - **Profiles**: save / load / duplicate / export / import, with a visual **gallery** you can reorder by dragging
 - **Valorant codes**: Import also takes a crosshair code copied from Valorant and turns the shape and color of your main crosshair into a profile
+- **CS2 codes**: Import also takes CS2 and CS:GO share codes (`CSGO-…`), and a CS2 code said in chat can be clicked like the others. Anything Shell Shockers can't show, like T-style, is named in the import message
 - **Starter crosshairs** to try, and a **quick picker** of small previews under GALLERY
 - Color, length, width, gap, opacity, rotation, scale, outline (with an on / off switch for the arms and the dot), dot shape, dot outline color and width
 - Static (outer) lines, plus-shape dot, rounded dot, and more
@@ -153,6 +157,7 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - **Show Guns** (off by default): each player's gun by their name in the stats window, Match History and the pictures
 - **Match Time**: **Time in Lobby** (the default) counts the whole time in the match, waiting, respawns and menus included; **Time Spawned In** counts only time playing
 - **Copy as Text**: copies a match as text for Discord, each team's table in a code block so the columns line up
+- **Hide Other Players' Names** (off by default, **MODS ▸ Stats**, or the eye button next to Download): Copy Image, Copy as Text and Download show everyone else as Player 1, Player 2 and so on. Your own name, the teams and your Match History keep the real names
 - **King of the Coop Stats** (off by default, **MODS ▸ Stats**): each player's time on the coop, captures and takeovers in the King of the Coop scoreboard, match history and CSV export. Matches saved before show a dash. Needs Stats Tracker on
 - **When King of the Coop Ends** (off by default, **MODS ▸ Stats**): when a team wins a King of the Coop game, copy the scoreboard picture to the clipboard or download it. Needs Stats Tracker on
 - Pinned compact stats above the pause weapon select
@@ -163,14 +168,13 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - **Legacy Sounds**: classic weapon and game sound effects
 
 #### Other
-- Export / import settings and inventory favorites as shareable codes
+- Export / import settings as shareable codes
 - **Backup File**: save settings, crosshairs, favorites and match history to one file and load it in another browser. Loading asks what to bring back (MODS settings, your current crosshair, each profile, favorites, match history and records) and shows the changes before anything is saved
 - **Local Storage**: a card in **MODS ▸ Manage** that shows how much of your browser's storage Better HUD, Match History and your crosshairs use
 - **Remove All Mod Data**: delete everything Better HUD saved in this browser and start fresh (**MODS ▸ Manage**)
-- **Export / Import Favorites**: copy your starred inventory items as a code and paste one back in (**MODS ▸ Manage**)
 - **Favorites First**: the inventory items you've starred come first, ahead of the rest. Off by default (**MODS ▸ Menus**)
 - **Inventory Count**: a card with how many hats, stamps, guns, grenades and melee weapons you own, out of everything the game lists. Off by default (**MODS ▸ Menus**)
-- Searchable settings, with a sidebar of sections (HUD, Chat, FPS & Ping, Menus, Stats, Other Mods, Manage). **Effects** and **Gameplay** appear once **MODS ▸ Menus ▸ Advanced Settings** is on, and **Changed** once **Show Changed Tab** is. Open Settings and just start typing to search; search also finds settings on hidden tabs
+- Searchable settings, with a sidebar of sections (HUD, Chat, FPS & Ping, Menus, Stats, Other Mods, Manage). **Effects** and **Gameplay** appear once **MODS ▸ Menus ▸ Advanced Settings** is on, and **Changed** once **Show Changed Tab** is. Open Settings and just start typing to search; search also finds settings on hidden tabs, forgives typos ("crosshiar"), offers "Did you mean…?", and lists the Crosshair editor's own switches and sliders
 - **Advanced Settings**: off by default. Shows the Effects and Gameplay tabs, and explanations under the **MODS ▸ Manage** buttons
 - **Game Fixes**: workarounds for bugs in the game itself, in **MODS ▸ Gameplay**. One switch for all, and a gear that opens **Chick'n Winner Fix**, **Early Respawn Guard**, **Blank Egg Fix**, **Spectate Camera Fix** and **Chat While Dead** one by one
 - **Changed** page (optional): only the settings you've changed, each with its own Reset. Enable **MODS ▸ Menus ▸ Show Changed Tab** to show it; off by default
@@ -178,6 +182,8 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - **Welcome Guide**: the three-step setup a new install opens with; open it again from **MODS ▸ Manage**
 - In-game pop-ups for codes and confirmations instead of browser popups
 - **Check for updates** (the arrows button at the bottom of the MODS tab), with an **Up to date** / **Update** status beside it
+- **Update available for other mods**: **MODS ▸ Other Mods** cards say when a newer version of a mod you have installed is out, with an **Update** link
+- **Reduced motion**: with your system's reduce-motion setting on, dialogs, toasts and the MODS and Crosshair pages appear without moving
 - Settings persist via `localStorage`
 
 </details>
@@ -277,10 +283,11 @@ Works on **shellshock.io and 70+ mirror domains**, in any browser that runs Tamp
 
 ## Privacy
 
-Better HUD makes four kinds of request, and sends nothing about you or your settings in any of them:
+Better HUD makes five kinds of request, and sends nothing about you or your settings in any of them:
 
 - **Install count:** the first time it runs, one anonymous hit goes to a public counter ([Abacus](https://abacus.jasoncameron.dev)) so the installs badge above stays current. No settings, stats, names or IDs. It's sent once per browser; the `ssb-install-counted` key in site storage remembers it
 - **Update check:** it reads the small version file from this repo on GitHub, at most every 30 minutes, to tell you when a new version is out
+- **Mod versions:** at most once a day it reads the Mod Hub's list of mods ([catalog.json](https://github.com/Virojet/virojet.github.io/blob/main/site/catalog.json), on GitHub), so **MODS ▸ Other Mods** can say when one of your installed mods has an update
 - **Pictures:** the first time you take a stats screenshot or an FPS Check picture, it loads the html-to-image library from cdnjs
 - **Fonts:** the pictures, including the league styles, use fonts from Google Fonts
 
@@ -288,7 +295,17 @@ Your settings, saved presets, crosshairs, personal records and match history sta
 
 ## Changelog
 
-#### v6.9.3 — current
+#### v6.9.4 — current
+
+- **Rejoin Last Game:** Lost your connection, got kicked, or closed the tab in the middle of a match? A **Rejoin** button next to Play on the home screen takes you back into that game for 5 minutes. Leaving on purpose never shows it, and the small x hides it. Turn it off with **MODS ▸ Menus ▸ Rejoin Button**.
+- **Hide Other Players' Names:** A new option in **MODS ▸ Stats**, also the eye button next to Download in the stats window. When it's on, **Copy Image**, **Copy as Text** and **Download** show everyone else as Player 1, Player 2 and so on. Your own name and the teams stay, and your Match History keeps the real names.
+- **CS2 Crosshair Codes:** Crosshair Import takes CS2 and CS:GO share codes (`CSGO-…`) as well as `X-`, `SSB-` and Valorant codes, and a CS2 code said in chat can be clicked like the others. Anything Shell Shockers can't show, like T-style, is named in the import message.
+- **Smarter MODS Search:** Search finds settings even with a typo ("crosshiar", "scorebaord"), offers "Did you mean…?" when nothing matches, and lists the Crosshair editor's own switches and sliders: click one to jump straight to it.
+- **Reduced Motion & Keyboard Fixes:** With your system's reduce-motion setting on, dialogs, toasts and the MODS and Crosshair pages appear without moving. Match History rows each have an **Open match** button, so Tab, Enter and Space open a match, and each row's tick box, name, Keep, Rename and Delete say which match they belong to.
+- **Favorites in Backup File:** The Export Favorites and Import Favorites tiles are gone from **MODS ▸ Manage**: **Save Backup File** and **Load Backup File** carry your favorites. An old favorites code (`FAV-…`) pasted into **Import Settings Code** still works in this version.
+- **Update Available for Other Mods:** **MODS ▸ Other Mods** cards say **Update available** when a newer version of a mod you have installed is out, with an **Update** link that opens it for Tampermonkey. Better HUD checks the Mod Hub's list of mods at most once a day; offline, it stays quiet.
+
+#### v6.9.3
 
 - **Settings & Keyboard Fixes:** Number and colour boxes in MODS and the Crosshair editor keep your typing and Enter away from the game, and a cleared box shows its value again. Tab Out Key and Hide HUD Key ignore Ctrl / Alt shortcuts and typing, so Alt+Tab works. The What's New window closes with Esc or a click outside without closing Settings, and the pause-menu Volume Slider comes back after the menu reloads.
 - **Match History & Stats:** Match History stays quick with 1,000 or more matches (100 rows at a time, then Show more). Session time counted from Match Start no longer jumps when you die, a match still running when the page closed is saved on the next load, League Stats cards no longer overlap names and icons, and the stats window follows Mod Menu themes.
