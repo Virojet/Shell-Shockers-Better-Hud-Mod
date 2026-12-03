@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-6.9.4-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-6.9.5-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -288,14 +288,20 @@ Better HUD makes five kinds of request, and sends nothing about you or your sett
 - **Install count:** the first time it runs, one anonymous hit goes to a public counter ([Abacus](https://abacus.jasoncameron.dev)) so the installs badge above stays current. No settings, stats, names or IDs. It's sent once per browser; the `ssb-install-counted` key in site storage remembers it
 - **Update check:** it reads the small version file from this repo on GitHub, at most every 30 minutes, to tell you when a new version is out
 - **Mod versions:** at most once a day it reads the Mod Hub's list of mods ([catalog.json](https://github.com/Virojet/virojet.github.io/blob/main/site/catalog.json), on GitHub), so **MODS ▸ Other Mods** can say when one of your installed mods has an update
-- **Pictures:** the first time you take a stats screenshot or an FPS Check picture, it loads the html-to-image library from cdnjs
+- **Pictures:** the first time you take a stats screenshot or an FPS Check picture, it loads the SRI-verified html-to-image library from cdnjs (falling back to jsDelivr if cdnjs is unavailable)
 - **Fonts:** the pictures, including the league styles, use fonts from Google Fonts
 
 Your settings, saved presets, crosshairs, personal records and match history stay in your browser. **MODS ▸ Manage ▸ Remove All Mod Data** deletes all of it (Better HUD's own `tp-` settings, everything under the `ch2-` and `ssb-` names, and the server list) and reloads the page. Other userscripts that also save under `tp-` names keep their data, and backup files leave it out too. It keeps the `ssb-install-counted` key, so starting fresh isn't counted as a new install.
 
 ## Changelog
 
-#### v6.9.4 — current
+#### v6.9.5 — current
+
+- **Reliability & Fallback Mirrors:** Stats and FPS Check screenshots now share one SRI-verified image loader with a jsDelivr fallback and font-fetch timeouts, and the Update Checker and Mod Catalog enforce timeouts, HTTP status checks, and jsDelivr mirrors without locking out retries on failed catalog fetches.
+- **Accessibility & 4K Polish:** The home-screen Server Picker now supports full keyboard navigation (`Enter`/`Space`/Arrows/`Escape`), scales ping pills in `em` for 4K displays, short-circuits outside-click checks when closed, guards storage access, and honors Reduce Motion. Crosshair Gallery cards separate the select button from Copy/Delete siblings (preserving drag-and-drop and `Alt`+Arrow reordering), and Crosshair Editor buttons and inputs have accessible names.
+- **Safer Storage, Backups & Lighter Menus:** Backup File restore clamps and validates all numeric MODS settings with the same rules as Settings Codes, interactive storage writes handle full-storage errors cleanly without aborting live UI updates, and menu DOM observation is scoped strictly to mounted Settings and play-button roots.
+
+#### v6.9.4
 
 - **Rejoin Last Game:** Lost your connection, got kicked, or closed the tab in the middle of a match? A **Rejoin** button next to Play on the home screen takes you back into that game for 5 minutes. Leaving on purpose never shows it, and the small x hides it. Turn it off with **MODS ▸ Menus ▸ Rejoin Button**.
 - **Hide Other Players' Names:** A new option in **MODS ▸ Stats**, also the eye button next to Download in the stats window. When it's on, **Copy Image**, **Copy as Text** and **Download** show everyone else as Player 1, Player 2 and so on. Your own name and the teams stay, and your Match History keeps the real names.
