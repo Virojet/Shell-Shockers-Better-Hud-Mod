@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-6.9.5-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-6.9.6-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -21,6 +21,9 @@
 </div>
 
 ---
+
+> [!WARNING]
+> **Shell Shockers 1.1 support is a work in progress.** The game's December 2026 update replaced its engine. Better HUD runs on 1.1, but some features are unavailable there (dimmed in MODS with a note) and some may not work right yet. Fixes are coming: please [report anything that breaks](https://github.com/Virojet/Shell-Shockers-Better-Hud-Mod/issues).
 
 ## Install
 
@@ -295,7 +298,17 @@ Your settings, saved presets, crosshairs, personal records and match history sta
 
 ## Changelog
 
-#### v6.9.5 — current
+#### v6.9.6 — current
+
+- **Shell Shockers 1.1: Work in Progress:** Shell Shockers 1.1 replaced the game's engine (Rust/WebAssembly instead of Babylon.js), and updating Better HUD for it is **still a work in progress**. This version runs on 1.1: Stats, Match History, kill counting, the FPS readout options, Server Picker and Rejoin have been reworked for it, but not every part has been tested in real matches yet, so some things may not work right. Effect, detail, scope-line, King of the Coop stats, spectate and Legacy Skins options that relied on the old engine are dimmed with a note on 1.1, as is Uncap FPS where the game draws in a background worker; saved choices are kept. More fixes are coming: please [report anything that breaks](https://github.com/Virojet/Shell-Shockers-Better-Hud-Mod/issues).
+- **Language Selector (Traditional Chinese):** Added a **Language** selector in MODS ▸ Manage (English by default) with Traditional Chinese (`繁體中文`) support that switches both Better HUD (menus, tooltips, Crosshair editor, Match History, dialogs) and the entire Shell Shockers game UI live without reloading.
+- **Reliability & Stability Fixes:** Fixed the v6.9.5 `showSettingsPopup` re-wrapping leak, preserved non-enumerable `WebSocket` constants (`OPEN`/`CONNECTING`/`CLOSING`/`CLOSED`) and 1-arg construction, preserved pre-existing `window.BAWK` on late injection, hardened Crosshair and region storage reads against corrupt/`NaN`/blocked storage, guarded `tp-statsSession` writes so quota errors never abort Match History saves, and restored `Storage.prototype.setItem` immediately if Remove All Mod Data fails.
+- **In-Play Chat 5-Message Limit:** Long Chat History now shows only the newest 5 messages while spawned in while preserving the full 500–2,000 line history when paused or copying chat.
+- **Shell Domain Links Join Directly:** Links to any official Shell Shockers domain with a room code (like `https://shellshock.io/#mine-robe-near` or mirror domains) are no longer treated as external new-tab links — clicking them joins the match directly through Join From Chat.
+- **Glass Look (MODS ▸ Stats):** Added an opt-in **Glass Look** toggle in MODS ▸ Stats (off by default) that gives Match History, Progress, and scoreboards a frosted-glass shell and controls while keeping Copy Image and Download solid.
+- **Settings Footer & Rejoin Button Polish:** Reverted the MODS and Crosshair Settings bottom bar to the same frosted-glass gradient as the sidebar and setting cards instead of a solid white strip, and aligned the home-screen Rejoin button flush with the Play row (`btn_big` height/bevel) with its dismiss `×` badge on the top-right corner.
+
+#### v6.9.5
 
 - **Reliability & Fallback Mirrors:** Stats and FPS Check screenshots now share one SRI-verified image loader with a jsDelivr fallback and font-fetch timeouts, and the Update Checker and Mod Catalog enforce timeouts, HTTP status checks, and jsDelivr mirrors without locking out retries on failed catalog fetches.
 - **Accessibility & 4K Polish:** The home-screen Server Picker now supports full keyboard navigation (`Enter`/`Space`/Arrows/`Escape`), scales ping pills in `em` for 4K displays, short-circuits outside-click checks when closed, guards storage access, and honors Reduce Motion. Crosshair Gallery cards separate the select button from Copy/Delete siblings (preserving drag-and-drop and `Alt`+Arrow reordering), and Crosshair Editor buttons and inputs have accessible names.

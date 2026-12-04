@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      6.9.5
+// @version      6.9.6
 // @description  Better HUD for Shell Shockers: FPS and ping counter, Uncap FPS, a custom crosshair editor, match stats with KDR history, HUD and effect toggles, chat tools and a server picker, in MODS and CROSSHAIR tabs styled like the game.
 // @description:es     Better HUD para Shell Shockers: contador de FPS y ping, Uncap FPS, editor de mira (crosshair), estadísticas de partidas con historial de KDR, opciones de HUD y efectos, herramientas de chat y selector de servidor. Menús en inglés.
 // @description:pt-BR  Better HUD para Shell Shockers: contador de FPS e ping, Uncap FPS, editor de mira (crosshair), estatísticas das partidas com histórico de KDR, opções de HUD e efeitos, ferramentas de chat e seletor de servidor. Menus em inglês.
@@ -137,7 +137,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.5";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.6";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -150,11 +150,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "6.9.5");
+.version) || "6.9.6");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.5",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.6",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -299,11 +299,109 @@ if (v !== null && v !== "true" && v !== "false") localStorage.removeItem(k);
 window.__ssbErr("boot#1", e)
 }
 }();
+window.__ssbRustGame = window.__ssbRustGame || function(src) {
+if (typeof src === "string") return src.indexOf("rust/worker.js") >= 0 || src.indexOf("Rust engine") >= 0;
+if (window.__ssbEngine) return window.__ssbEngine === "rust";
+return !!window.extern && !(window.P && window.P.scene);
+};
+window.__ssbRustWorker = window.__ssbRustWorker || function() {
+if (!window.__ssbRustGame()) return false;
+if (typeof window.__ssbEngineWorker === "boolean") return window.__ssbEngineWorker;
+return typeof Worker === "function" && typeof OffscreenCanvas === "function" && typeof HTMLCanvasElement !== "undefined" &&
+"transferControlToOffscreen" in HTMLCanvasElement.prototype;
+};
 window.__ssbPatches = window.__ssbPatches || (function() {
 var patches = [];
 var originals = new WeakMap();
 var nodeText = Object.getOwnPropertyDescriptor(Node.prototype, "textContent");
 var nativeAppend = HTMLElement.prototype.appendChild;
+var GAME_URL = /\/js\/shellshock\.js(?:[?#]|$)/;
+function looksLikeGame(src) {
+return !!src && src.length > 100000 && src.startsWith("(()=>{");
+}
+function runPatches(src) {
+var orig = src,
+applied = [],
+missed = [],
+skipped = [],
+t0 = performance.now();
+if (window.__ssbRustGame(src)) window.__ssbEngine = "rust";
+else window.__ssbEngine = window.__ssbEngine || "babylon";
+for (var i = 0; i < patches.length; i++) {
+try {
+var out = patches[i].fn(src);
+if (out === null) skipped.push(patches[i].name);
+else if (typeof out === "string" && out !== src) {
+src = out;
+applied.push(patches[i].name);
+} else missed.push(patches[i].name);
+} catch (e) {
+missed.push(patches[i].name + " (error)");
+console.warn("[Better HUD] Patch '" + patches[i].name + "' failed:", e);
+}
+}
+var ms = +(performance.now() - t0).toFixed(1);
+window.__ssbPatchReport = {
+applied: applied,
+missed: missed,
+skipped: skipped,
+engine: window.__ssbEngine,
+ms: ms,
+len: orig.length
+};
+console.log("[Better HUD] Game patches: " + applied.length + " applied" + (applied.length ?
+" (" + applied.join(", ") + ")" : "") +
+(missed.length ? "; NOT applied: " + missed.join(", ") + " (game updated?)" : "") +
+(skipped.length ? "; not needed on this game version: " + skipped.join(", ") : "") +
+" in " + ms + " ms");
+return src;
+}
+function holdGameScript(parent, node, url) {
+var put = function() {
+return nativeAppend.call(parent, node);
+},
+unpatched = function(why) {
+console.warn("[Better HUD] " + why + ", so the game loads without Better HUD's game patches.");
+originals.delete(node);
+if (!node.hasAttribute("src")) {
+nodeText.set.call(node, "");
+node.setAttribute("src", url);
+}
+window.__ssbPatchReport = {
+applied: [],
+missed: patches.map(function(p) {
+return p.name;
+}),
+skipped: [],
+ms: 0,
+len: 0
+};
+put();
+};
+fetch(url, {
+credentials: "same-origin"
+}).then(function(r) {
+if (!r.ok) throw new Error("HTTP " + r.status);
+return r.text();
+}).then(function(src) {
+if (!looksLikeGame(src)) return unpatched("The game's code at " + url + " doesn't start the usual way");
+var out = runPatches(src);
+originals.set(node, src);
+node.removeAttribute("src");
+nodeText.set.call(node, out);
+put();
+try {
+if (nodeText.get.call(node) !== out) noteBroken("replaced",
+"Another script replaced the game's code after Better HUD patched it, so Better HUD's game patches may not apply.");
+} catch (e) {}
+setTimeout(function() {
+node.dispatchEvent(new Event("load"));
+}, 0);
+}).catch(function(e) {
+window.__ssbErr("boot#fetch", e);
+if (!node.isConnected) unpatched("Better HUD couldn't read the game's code (" + (e && e.message || e) + ")");
+});
+}
 var gameSeen = false,
 broken = "";
 function noteBroken(why, line) {
@@ -336,44 +434,25 @@ setTimeout(check, 20000);
 }
 HTMLElement.prototype.appendChild = function(node) {
 var wrote = null;
+if (node && node.tagName === "SCRIPT" && node.src && !gameSeen && patches.length && !originals.has(node) &&
+GAME_URL.test(String(node.src))) {
+gameSeen = true;
+holdGameScript(this, node, String(node.src));
+return node;
+}
 if (node && node.tagName === "SCRIPT" && !node.src && !originals.has(node) && !gameSeen) {
 var src = nodeText.get.call(node);
-var isGame = !!src && src.length > 100000 && src.startsWith("(()=>{");
+var isGame = looksLikeGame(src);
 if (isGame) gameSeen = true;
 else if (src && (src.length > 1000000 || /^\s*(undefined|null)\s*$/.test(src))) noteBroken("arrived-broken",
 "The game's code reached Better HUD already changed by another script (" + (src.length > 1000000 ?
 "it no longer starts the usual way" : "it reads \"" + src.trim() + "\"") + "), so Better HUD's game patches were skipped.");
 if (isGame && !patches.length) wrote = src;
 if (isGame && patches.length) {
-var orig = src,
-applied = [],
-missed = [],
-t0 = performance.now();
-for (var i = 0; i < patches.length; i++) {
-try {
-var out = patches[i].fn(src);
-if (typeof out === "string" && out !== src) {
-src = out;
-applied.push(patches[i].name);
-} else missed.push(patches[i].name);
-} catch (e) {
-missed.push(patches[i].name + " (error)");
-console.warn("[Better HUD] Patch '" + patches[i].name + "' failed:", e);
-}
-}
+var orig = src;
+src = runPatches(src);
 originals.set(node, orig);
 if (src !== orig) nodeText.set.call(node, src);
-var ms = +(performance.now() - t0).toFixed(1);
-window.__ssbPatchReport = {
-applied: applied,
-missed: missed,
-ms: ms,
-len: orig.length
-};
-console.log("[Better HUD] Game patches: " + applied.length + " applied" + (applied.length ?
-" (" + applied.join(", ") + ")" : "") +
-(missed.length ? "; NOT applied: " + missed.join(", ") + " (game updated?)" : "") +
-" in " + ms + " ms");
 wrote = src;
 }
 }
@@ -1250,7 +1329,8 @@ var FEATURE = {
 "auto-detail": "Smart Auto Detail",
 "effects60:decorative": "Effects FPS",
 "stats:coop-time": "King of the Coop Stats",
-"spectate-follow": "Spectate Camera Fix"
+"spectate-follow": "Spectate Camera Fix",
+"match-socket": "Rejoin Button"
 };
 function said() {
 try {
@@ -1627,6 +1707,7 @@ if (before === this.js) console.log(TAG + " no-op: " + find);
 };
 }
 window.__ssbPatches.add("chat", function(js) {
+if (window.__ssbRustGame(js)) return console.log(TAG + " chat: not ported to Shell Shockers 1.1"), null;
 var m = modifier(js);
 var fn = js.match(/this\.lastControlTeam=255\,.*?function ([A-z]+)\((.)\)/);
 if (!fn) {
@@ -1821,7 +1902,7 @@ function visibility() {
 reset();
 }
 const api = window.__ssbEffects60 = {
-version: "6.9.5",
+version: "6.9.6",
 clean,
 settings: () => ({
 enabled: rate > 0,
@@ -2136,10 +2217,11 @@ window.__ssbErr("effects60.patch", e);
 return src;
 }
 }
-window.__ssbPatches.add("effects60:decorative", patchGame);
+window.__ssbPatches.add("effects60:decorative", src => window.__ssbRustGame(src) ? null : patchGame(src));
 api.start();
 })();
 window.__ssbPatches.add("ssb:bullet-splats", function(src) {
+if (window.__ssbRustGame(src)) return null;
 const mark = "/*ssb-bullet-splats*/";
 if (src.includes(mark)) return src;
 const anchor = "if(this.hitsMap){";
@@ -2474,6 +2556,7 @@ window.__ssbAutoDetailOwns = function() {
 return patched && isOn() && !!engine;
 };
 window.__ssbPatches.add("auto-detail", function(src) {
+if (window.__ssbRustGame(src)) return null;
 var i = src.indexOf(".getFps()<");
 if (i < 0 || src.indexOf(".getFps()<", i + 1) >= 0) return src;
 var from = Math.max(0, i - 120),
@@ -3083,7 +3166,7 @@ childList: true
 st.textContent = "html{background:#000!important;overflow:hidden!important}" +
 "body{position:fixed!important;left:0!important;top:" + box.top +
 "px!important;width:100%!important;height:" + box.height +
-"px!important;margin:0!important;overflow:hidden!important;contain:layout!important}#canvas{will-change:transform}" +
+"px!important;margin:0!important;overflow:hidden!important;contain:layout!important}#canvas,#rustCanvas{will-change:transform}" +
 ":root{--ssb-vh:" + box.height / 100 + "px}" +
 "#egg-floatie-layer:not(.egg-floatie-layer--corner){translate:0 " + -box.top + "px}";
 } else {
@@ -3092,7 +3175,7 @@ watch.disconnect();
 watch = null;
 }
 if (box) st.textContent = "html{background:#000!important}" +
-"#canvas{position:fixed!important;left:0!important;top:" + box.top +
+"#canvas,#rustCanvas{position:fixed!important;left:0!important;top:" + box.top +
 "px!important;right:auto!important;bottom:auto!important;width:100%!important;height:" + box.height +
 "px!important}" +
 "#scopeBorder{top:" + box.top + "px!important;height:" + box.height + "px!important}" +
@@ -3144,14 +3227,9 @@ apply(want);
 });
 }();
 ! function() {
-let _ssbBawk = undefined;
-Object.defineProperty(window, 'BAWK', {
-get() {
-return _ssbBawk;
-},
-set(val) {
-_ssbBawk = val;
-if (val) {
+let _ssbBawk = window.BAWK;
+function _ssbHookBawk(val) {
+if (!val) return;
 try {
 let originalAddChild = val.addChild;
 if (originalAddChild && !originalAddChild._ssbHooked) {
@@ -3286,10 +3364,22 @@ val.play = wrappedPlay;
 console.warn("[Better HUD] Audio optimization hook failed:", err);
 }
 }
+if (_ssbBawk) _ssbHookBawk(_ssbBawk);
+try {
+Object.defineProperty(window, 'BAWK', {
+get() {
+return _ssbBawk;
+},
+set(val) {
+_ssbBawk = val;
+_ssbHookBawk(val);
 },
 configurable: true,
 enumerable: true
 });
+} catch (err) {
+if (window.__ssbErr) window.__ssbErr("audio.define", err);
+}
 let _ssbGetYawPitch = undefined;
 Object.defineProperty(window, "get_yaw_pitch", {
 get() {
@@ -3359,6 +3449,7 @@ const _ssbCore = [
 ["stats", "highlightMe", "tp-statsHighlightMe", "Sn", true, "b", "Highlight Your Name"],
 ["stats", "showGuns", "tp-statsShowGuns", "Sg", false, "b", "Show Guns"],
 ["stats", "hideNames", "tp-statsHideNames", "Sa", false, "b", "Hide Other Players' Names"],
+["stats", "glass", "tp-statsGlass", "Sl", false, "b", "Glass Look"],
 ["stats", "kotcEnd", "tp-statsKotcEnd", "Sm", 0, "n1", "When King of the Coop Ends"],
 ["stats", "style", "tp-statsStyle", "Sy", 0, "n1", "Stats Style"],
 ["stats", "timeMode", "tp-statsTimeMode", "St", 0, "n1", "Match Time"],
@@ -3472,7 +3563,7 @@ d.gameplay.fovStretch = Number.isFinite(f) && f > 0 ? Math.max(1, Math.min(1.8, 
 window.__ssbEffects60.connect(d.perf);
 window.__ssbHideBulletSplats = !!d.gameplay.noBulletSplats || !!d.perf.noParticles;
 window.__ssbSkinUnlocker = !!d.gameplay
-.skinUnlocker;
+.skinUnlocker && !window.__ssbRustGame();
 ! function() {
 let last = window.__ssbSkinUnlocker,
 hook = () => {
@@ -3488,7 +3579,7 @@ e.__ssbSkinUnlockerRuntime = true;
 return true
 };
 document.addEventListener("ssb:settings-change", () => {
-window.__ssbSkinUnlocker = !!d.gameplay.skinUnlocker;
+window.__ssbSkinUnlocker = !!d.gameplay.skinUnlocker && !window.__ssbRustGame();
 if (window.__ssbSkinUnlocker === last) return;
 last = window.__ssbSkinUnlocker;
 try {
@@ -3524,6 +3615,7 @@ return d.gameplay.hideScopeLines ? 0 : 536870912
 };
 let n = /,this\.(..)\.position\.z=2/;
 window.__ssbPatches.add("scope-lines", function(e) {
+if (window.__ssbRustGame(e)) return null;
 let a = n.exec(e);
 if (!a || !a[1]) return e;
 let r = a[1],
@@ -3752,7 +3844,7 @@ window.__ssbErr("core#10", e)
 return true
 }
 function applyLegacySkins(on) {
-if (_lskinWant = on, !on) return _lskinRename(false);
+if (_lskinWant = on, !on || window.__ssbRustGame()) return _lskinRename(false);
 if (_lskinBusy) return true;
 if (!_lskinItems().length || !_lskinReady()) return false;
 _lskinBusy = true;
@@ -3881,8 +3973,8 @@ return arguments[0]
 e[t] = n;
 }
 I("FakePing", function(e) {
-return d.ping.random ? Math.floor(Math.random() * (d.ping.max - d.ping.min + 1)) + d.ping.min : Date
-.now() - e
+return d.ping.random ? Math.floor(Math.random() * (d.ping.max - d.ping.min + 1)) + d.ping.min : e > 1e12 ? Date
+.now() - e : e
 });
 I("FakeFps", function(e) {
 let t = d.hideFPS;
@@ -3895,16 +3987,42 @@ if (o > 0) return (1e3 / o).toFixed(1)
 return t.random ? Math.floor(Math.random() * (t.max - t.min + 1)) + t.min : e
 });
 (function() {
-let W = window.__ssbPatches;
+let W = window.__ssbPatches,
+R = s => window.__ssbRustGame(s),
+once = (s, t) => {
+let a = s.indexOf(t);
+return a >= 0 && s.indexOf(t, a + t.length) < 0 ? a : -1
+},
+put = (s, at, t) => s.slice(0, at) + t + s.slice(at);
+let F = e.FakeFps;
 W.add("ping-display", i => {
+let r = /onPing\(([\w$]+)\)\{this\.host\.countPing\(\1\);/.exec(i);
+if (r && once(i, r[0]) >= 0) return put(i, r.index + r[0].length, `${r[1]}=window.${e.FakePing}(${r[1]});`);
+if (R(i)) return i;
 let a = /(case [A-Za-z$_]+\.[A-Za-z$_]+\:[A-Za-z$_]+\=)Date\.now\(\)-([A-Za-z$_]+),/.exec(i);
 return a ? P.call(i, a[0], `${a[1]}window.${e.FakePing}(${a[2]}),`) : i
 });
 W.add("fps-display", i => {
+let k = once(i, 'this.text("FPS",');
+if (k >= 0) {
+let s = k + 16,
+depth = 1,
+j = s;
+for (; j < i.length && depth && j - s < 300; j++) {
+if (i[j] === "(") depth++;
+else if (i[j] === ")") depth--;
+}
+if (!depth) return put(put(i, j - 1, ")"), s, `window.${F}(`);
+}
+if (R(i)) return i;
 let r = /(document\.getElementById\("FPS"\)\.innerText=)(.*?)}/.exec(i);
-return r ? P.call(i, r[0], `${r[1]}window.${e.FakeFps}(${r[2]})}`) : i
+return r ? P.call(i, r[0], `${r[1]}window.${F}(${r[2]})}`) : i
 });
 W.add("players", i => {
+let r = /([\w$]+)&&\(this\.slow=JSON\.parse\(\1\),this\.rosterDirty=!0\)/.exec(i);
+if (r && once(i, r[0]) >= 0) return put(i, r.index + r[0].length - 1,
+",window.__ssbRoster&&window.__ssbRoster(this)");
+if (R(i)) return i;
 let k = i.indexOf("[this.playerIdx]"),
 j = k;
 for (; j > 0 && /[\w$]/.test(i[j - 1]);) j--;
@@ -3912,13 +4030,27 @@ if (k < 1 || j === k) return i;
 let l = i.slice(j, k);
 return P.call(i, `${l}=[]`, `${l}=[],window.players=${l}`)
 });
+W.add("match-socket", i => {
+if (!R(i)) return null;
+let r = /([\w$]+)=new ([\w$]+)\(([\w$]+),([\w$]+)\.gameJoined_\)/.exec(i);
+return r && once(i, r[0]) >= 0 ? i.slice(0, r.index) + `${r[1]}=(__ssbS=>(window.__ssbGameSocket&&window.__ssbGameSocket(__ssbS,${r[3]}),__ssbS))(new ${r[2]}(${r[3]},${r[4]}.gameJoined_))` +
+i.slice(r.index + r[0].length) : i
+});
 W.add("my-player-idx", i => {
+if (R(i)) return null;
 let s = /gameJoined_ received"\),(\w+)=\w+\.unPackInt8U\(\)/.exec(i) ||
 /([A-Z]{2})=[A-Za-z$_]+\.unPackInt8U\(\)/.exec(i);
 return s ? P.call(i, s[0], `${s[0]},window.myPlayerIdx=${s[1]}`) : i
 });
 W.add("trade-kills", i => {
-if (i.includes("__ssbSkippedKills")) return i;
+if (i.includes("__ssbSkippedKills") || i.includes("__ssbRosterKill")) return i;
+let o = /onKilled\(([\w$]+),([\w$]+)\)\{/.exec(i);
+if (o && once(i, o[0]) >= 0) {
+let out = put(i, o.index + o[0].length, `window.__ssbRosterKill&&window.__ssbRosterKill(this,${o[1]});`),
+c = /countKill:([\w$]+)=>\{const ([\w$]+)=([\w$]+)\[\1\.dmgType\]\?\3\[\1\.dmgType\]\.name:"";/.exec(out);
+return c && once(out, c[0]) >= 0 ? put(out, c.index + c[0].length, `window.__ssbDmgTypes=${c[3]};`) : out
+}
+if (R(i)) return i;
 let a = i.indexOf(".isDead()||(");
 if (a < 0 || i.indexOf(".isDead()||(", a + 1) >= 0) return i;
 let j = a;
@@ -3938,9 +4070,11 @@ k +
 ".__ssbSkippedKills=(" + k + ".__ssbSkippedKills|0)+1)," + i.slice(j, a + 9) + ")" + i
 .slice(a + 9) : i
 });
-W.add("inventory", i => P.call(i, "if(this.inventory[t]&&this.inventory[t].id===e.id)return!0;return!1",
-"if(this.inventory[t]&&this.inventory[t].id===e.id)return!0;if(window.__ssbSkinUnlocker)return!0;return!1"
-));
+W.add("inventory", i => {
+if (R(i)) return window.__ssbSkinUnlocker = false, console.log("[Better HUD] inventory: not ported to Shell Shockers 1.1"), null;
+return P.call(i, "if(this.inventory[t]&&this.inventory[t].id===e.id)return!0;return!1",
+"if(this.inventory[t]&&this.inventory[t].id===e.id)return!0;if(window.__ssbSkinUnlocker)return!0;return!1")
+});
 W.add("loadout", i => {
 let m = /applyLoadoutObject\(([\w$]+)\)\{/.exec(i);
 if (!m || i.indexOf(m[0], m.index + 1) >= 0) return i;
@@ -3952,6 +4086,7 @@ return i.slice(0, at) +
 i.slice(at)
 });
 W.add("meshes", i => {
+if (R(i)) return null;
 let m = /console\.log\("Object meshes loaded"\),([\w$]+)=([\w$]+),([\w$]+)\(\)\}\),\2\)/.exec(
 i);
 if (!m) return i;
@@ -3960,44 +4095,219 @@ return i.slice(0, m.index) +
 `console.log("Object meshes loaded"),${m[1]}=${f},${m[3]}()}),${f})` + i.slice(m.index + m[
 0].length)
 });
-W.add("menu-stutter", i => i.replace(
+W.add("menu-stutter", i => R(i) ? null : i.replace(
 /new\(window\[([\w$]+)\("0x0"\)\]\)\(\(?[\w$]+\)?=>\{[^{}]*\{[^{}]*>3e6[^{}]*\}\}\)\)\[\1\("0x5"\)\]\(document,\{childList:!0,subtree:!0\}\)/,
 "void 0"))
 }());
+(function() {
+let byId = new Map(),
+cur = null,
+mapAt = null,
+mapIdx = -1;
+function mapIndex(client) {
+try {
+let m = client.host && typeof client.host.map === "function" ? client.host.map() : null;
+if (m === mapAt) return mapIdx;
+mapAt = m;
+mapIdx = -1;
+let vd = window.vueApp && (window.vueApp.$data || window.vueApp) || {},
+maps = vd.maps;
+if (m && Array.isArray(maps)) {
+mapIdx = maps.indexOf(m);
+if (mapIdx < 0 && m.name) mapIdx = maps.findIndex(x => x && x.name === m.name);
+}
+} catch (e) {
+window.__ssbErr("rust.map", e)
+}
+return mapIdx
+}
+function tally(p, key, now) {
+let c = p.__ssbTally[key];
+if (typeof now === "number" && Number.isFinite(now)) {
+if (c.last === null) c.base = c.last = now;
+else {
+if (now > c.last) c.rose += now - c.last;
+c.last = now;
+}
+}
+return c.base + Math.max(c.rose, c.feed)
+}
+function newPlayer(r) {
+let p = {
+id: r.id,
+uid: r.uid,
+stats: {
+kills: 0,
+deaths: 0
+},
+gameData: {
+mapIdx: -1
+}
+};
+Object.defineProperty(p, "isDead", {
+value: function() {
+return !this.inPlay
+}
+});
+Object.defineProperty(p, "hp", {
+get: () => p.isMe && cur && cur.hud && typeof cur.hud.hp === "number" ? cur.hud.hp : p.inPlay ? 100 : 0
+});
+Object.defineProperty(p, "__ssbTally", {
+value: {
+k: {
+base: 0,
+last: null,
+rose: 0,
+feed: 0
+},
+d: {
+base: 0,
+last: null,
+rose: 0,
+feed: 0
+}
+}
+});
+return p
+}
+window.__ssbRoster = function(client) {
+try {
+let roster = client && client.slow && client.slow.roster;
+if (!Array.isArray(roster)) return;
+if (client !== cur) {
+cur = client;
+byId = new Map();
+}
+if (client.link && typeof client.link.inWorker === "boolean") window.__ssbEngineWorker = client.link.inWorker;
+let hud = client.hud,
+me = hud && typeof hud.me === "number" ? hud.me : null,
+mi = mapIndex(client),
+list = [],
+seen = new Set();
+for (let r of roster) {
+if (!r || typeof r.id !== "number" || r.id < 0 || r.id > 255) continue;
+let p = byId.get(r.id);
+if (!p || p.uid !== r.uid) byId.set(r.id, p = newPlayer(r));
+p.name = typeof r.name === "string" ? r.name : "";
+p.safeName = typeof r.safeName === "string" ? r.safeName : "";
+p.team = r.team | 0;
+p.charClass = r.charClass;
+p.points = r.points | 0;
+p.streak = r.streak | 0;
+p.inPlay = !!r.inPlay;
+p.stats.kills = tally(p, "k", r.kills);
+p.stats.deaths = tally(p, "d", r.deaths);
+p.totalKills = p.stats.kills;
+p.gameData.mapIdx = mi;
+p.isMe = r.id === me;
+seen.add(r.id);
+list[r.id] = p;
+}
+for (let id of Array.from(byId.keys()))
+if (!seen.has(id)) byId.delete(id);
+window.players = list;
+if (me !== null) {
+window.myPlayerIdx = me;
+let mp = byId.get(me);
+if (mp && !Object.getOwnPropertyDescriptor(mp, "chatLines")) Object.defineProperty(mp, "chatLines", {
+configurable: true,
+get: () => cur && +cur.chatLines || 0
+});
+}
+} catch (e) {
+window.__ssbErr("rust.roster", e)
+}
+};
+window.__ssbRosterKill = function(client, ev) {
+queueMicrotask(() => {
+try {
+if (!ev || client !== cur) return;
+let killer = byId.get(ev.killer),
+victim = byId.get(ev.killed);
+if (victim) {
+victim.__ssbTally.d.feed++;
+victim.stats.deaths = tally(victim, "d");
+}
+if (killer && killer !== victim) {
+killer.__ssbTally.k.feed++;
+killer.stats.kills = killer.totalKills = tally(killer, "k");
+}
+let t = window.__ssbDmgTypes,
+w = t && t[ev.victimDmgType] && t[ev.victimDmgType].name;
+if (victim && typeof window.__ssbKill === "function") window.__ssbKill(killer || null, victim, typeof w ===
+"string" ? w : undefined);
+} catch (e) {
+window.__ssbErr("rust.kill", e)
+}
+});
+};
+})();
+const _chGet = (k) => {
+try {
+return localStorage.getItem(k);
+} catch (e) {
+return null;
+}
+},
+_chBool = (k, def) => {
+const raw = _chGet(k);
+if (raw === null) return def;
+try {
+const v = JSON.parse(raw);
+return typeof v === "boolean" ? v : def;
+} catch (e) {
+return def;
+}
+},
+_chFloat = (k, def) => {
+const raw = _chGet(k);
+if (raw === null) return def;
+const n = parseFloat(raw);
+return Number.isFinite(n) ? n : def;
+},
+_chInt = (k, def) => {
+const raw = _chGet(k);
+if (raw === null) return def;
+const n = parseInt(raw, 10);
+return Number.isFinite(n) ? n : def;
+},
+_chStr = (k, def) => {
+const raw = _chGet(k);
+return raw === null ? def : raw.replace(/^"|"$/g, "") || def;
+};
 let A = {
-enabled: JSON.parse(localStorage.getItem("ch2-enabled") ?? "true"),
-hideCrosshair: JSON.parse(localStorage.getItem("ch2-hideCrosshair") ?? "false"),
-armColor: (localStorage.getItem("ch2-armColor") ?? "#ffffff").replace(/^"|"$/g, ""),
-armBorder: (localStorage.getItem("ch2-armBorder") ?? "#000000").replace(/^"|"$/g, ""),
-armLength: parseFloat(localStorage.getItem("ch2-armLength") ?? "0.75"),
-armWidth: parseFloat(localStorage.getItem("ch2-armWidth") ?? "0.3"),
-armOpacity: parseFloat(localStorage.getItem("ch2-armOpacity") ?? "1"),
-armRotation: parseInt(localStorage.getItem("ch2-armRotation") ?? "0"),
-armGap: parseInt(localStorage.getItem("ch2-armGap") ?? "0"),
-armScale: parseFloat(localStorage.getItem("ch2-armScale") ?? "1"),
-hideDot: JSON.parse(localStorage.getItem("ch2-hideDot") ?? "false"),
-hideDotShotgun: JSON.parse(localStorage.getItem("ch2-hideDotShotgun") ?? "false"),
-dotShape: (localStorage.getItem("ch2-dotShape") ?? "dot").replace(/^"|"$/g, ""),
-dotColor: (localStorage.getItem("ch2-dotColor") ?? "#ffffff").replace(/^"|"$/g, ""),
-dotBorder: (localStorage.getItem("ch2-dotBorder") ?? localStorage.getItem("ch2-armBorder") ?? "#000000")
-.replace(/^"|"$/g, ""),
-dotBorderWidth: parseFloat(localStorage.getItem("ch2-dotBorderWidth") ?? "0.05"),
-dotRound: JSON.parse(localStorage.getItem("ch2-dotRound") ?? "false"),
-dotOpacity: parseFloat(localStorage.getItem("ch2-dotOpacity") ?? "1"),
-dotPlusLen: parseInt(localStorage.getItem("ch2-dotPlusLen") ?? "8"),
-dotPlusWidth: parseInt(localStorage.getItem("ch2-dotPlusWidth") ?? "2"),
-dotScale: parseFloat(localStorage.getItem("ch2-dotScale") ?? "1"),
-plusScale: parseFloat(localStorage.getItem("ch2-plusScale") ?? "1"),
-staticColor: (localStorage.getItem("ch2-staticColor") ?? "#ffffff").replace(/^"|"$/g, ""),
-staticBorder: (localStorage.getItem("ch2-staticBorder") ?? "#000000").replace(/^"|"$/g, ""),
-staticOpacity: parseFloat(localStorage.getItem("ch2-staticOpacity") ?? "1"),
-staticLength: parseFloat(localStorage.getItem("ch2-staticLength") ?? "0.75"),
-staticWidth: parseFloat(localStorage.getItem("ch2-staticWidth") ?? "0.3"),
-staticGap: parseFloat(localStorage.getItem("ch2-staticGap") ?? "3"),
-staticOutlineEnabled: JSON.parse(localStorage.getItem("ch2-staticOutlineEnabled") ?? "true"),
-armOutlineEnabled: JSON.parse(localStorage.getItem("ch2-armOutlineEnabled") ?? "true"),
-dotOutlineEnabled: JSON.parse(localStorage.getItem("ch2-dotOutlineEnabled") ?? "true"),
-stillScale: parseFloat(localStorage.getItem("ch2-stillScale") ?? "1")
+enabled: _chBool("ch2-enabled", true),
+hideCrosshair: _chBool("ch2-hideCrosshair", false),
+armColor: _chStr("ch2-armColor", "#ffffff"),
+armBorder: _chStr("ch2-armBorder", "#000000"),
+armLength: _chFloat("ch2-armLength", 0.75),
+armWidth: _chFloat("ch2-armWidth", 0.3),
+armOpacity: _chFloat("ch2-armOpacity", 1),
+armRotation: _chInt("ch2-armRotation", 0),
+armGap: _chInt("ch2-armGap", 0),
+armScale: _chFloat("ch2-armScale", 1),
+hideDot: _chBool("ch2-hideDot", false),
+hideDotShotgun: _chBool("ch2-hideDotShotgun", false),
+dotShape: _chStr("ch2-dotShape", "dot"),
+dotColor: _chStr("ch2-dotColor", "#ffffff"),
+dotBorder: _chStr("ch2-dotBorder", _chStr("ch2-armBorder", "#000000")),
+dotBorderWidth: _chFloat("ch2-dotBorderWidth", 0.05),
+dotRound: _chBool("ch2-dotRound", false),
+dotOpacity: _chFloat("ch2-dotOpacity", 1),
+dotPlusLen: _chInt("ch2-dotPlusLen", 8),
+dotPlusWidth: _chInt("ch2-dotPlusWidth", 2),
+dotScale: _chFloat("ch2-dotScale", 1),
+plusScale: _chFloat("ch2-plusScale", 1),
+staticColor: _chStr("ch2-staticColor", "#ffffff"),
+staticBorder: _chStr("ch2-staticBorder", "#000000"),
+staticOpacity: _chFloat("ch2-staticOpacity", 1),
+staticLength: _chFloat("ch2-staticLength", 0.75),
+staticWidth: _chFloat("ch2-staticWidth", 0.3),
+staticGap: _chFloat("ch2-staticGap", 3),
+staticOutlineEnabled: _chBool("ch2-staticOutlineEnabled", true),
+armOutlineEnabled: _chBool("ch2-armOutlineEnabled", true),
+dotOutlineEnabled: _chBool("ch2-dotOutlineEnabled", true),
+stillScale: _chFloat("ch2-stillScale", 1)
 },
 B = {
 enabled: false,
@@ -5125,7 +5435,7 @@ let em = 0,
 eh =
 null;
 function _toRelock() {
-let c = es || document.getElementById("canvas") || document.querySelector("canvas");
+let c = es || document.getElementById("rustCanvas") || document.getElementById("canvas") || document.querySelector("canvas");
 if (!c || !c.requestPointerLock) return;
 let raw = false;
 try {
@@ -5815,6 +6125,7 @@ let _gcS = eb.gameCode || (eb._synth || (eb._synth = "local-" + (eb.matchStartMs
 if (_f || !document.pointerLockElement || _now - (eb._sessTs || 0) >= 1e4) {
 eb._sessTs = _now;
 eb._sessDue = 0;
+try {
 localStorage.setItem("tp-statsSession", JSON.stringify({
 code: _gcS,
 map: eb.map,
@@ -5829,7 +6140,10 @@ kotcScore: eb.kotcScore || {
 everSeenTeams: eb.everSeenTeams,
 mode: eb.mode,
 ts: _now
-}))
+}));
+} catch (se) {
+window.__ssbErr("stats.session", se);
+}
 } else eb._sessDue = 1;
 if (!_ready) return;
 let players = eb.snapshot.map(p => ({
@@ -6354,6 +6668,7 @@ for (const edit of edits) out = out.slice(0, edit.at) + edit.text + out.slice(ed
 return out;
 }
 window.__ssbPatches.add("stats:coop-time", src => {
+if (window.__ssbRustGame(src)) return _stCoop.compatible(false), null;
 const out = _stCoopPatch(src);
 _stCoop.compatible(out !== src);
 return out;
@@ -7686,8 +8001,13 @@ try {
 p = getComputedStyle(document.documentElement).getPropertyValue("--ssb-panel").trim().toLowerCase()
 } catch (e) {}
 ov.toggleAttribute("data-ssb-themed", !!p && p !== "#8ed9e8");
+ov.toggleAttribute("data-ssb-glass", typeof d === "object" && !!(d && d.stats && d.stats.glass));
 return ov;
 }
+window.__ssbStatsGlassSync = () => {
+const ov = document.getElementById("ssb-stats-overlay");
+if (ov) ov.toggleAttribute("data-ssb-glass", !!d.stats.glass);
+};
 function _stCss() {
 if (document.getElementById("ssb-stats-style")) return;
 let t = document.createElement("style");
@@ -7946,8 +8266,64 @@ applies and the sky-blue look stays exactly as it was. */
 /* The blue tick is drawn for the white box; on a theme's box the browser's own box in the theme's colour picks a tick that shows. */
 :where(#ssb-stats-overlay[data-ssb-themed]) #ssb-stats-panel :is(.ssb-hist-pick, .ssb-bulk input[type="checkbox"]) { -webkit-appearance:auto; appearance:auto; background:none; accent-color:var(--st-accent); }
 :where(#ssb-stats-overlay[data-ssb-themed]) #ssb-stats-panel :is(.ssb-hist-pick, .ssb-bulk input[type="checkbox"]):is(:checked, :indeterminate) { background-image:none; }
+/* Stats ▸ Glass Look (tp-statsGlass, off by default): frosted glass panel and controls across
+Match History, Progress and scoreboards. :where() keeps Blossom V4's own rules winning. */
+:where(#ssb-stats-overlay[data-ssb-glass]) {
+background:rgba(5,34,48,0.42);
+-webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px);
+}
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel {
+--st-bg:linear-gradient(155deg, rgba(24,158,202,0.74) 0%, rgba(74,180,216,0.66) 48%, rgba(132,210,236,0.72) 100%);
+--st-bg-solid:linear-gradient(#1192bc 0%, #3ea2c7 20%, #5bb2d2 42%, #75c3de 70%, #8dd3ea 100%);
+--st-border:rgba(255,255,255,0.62);
+--st-glass:linear-gradient(180deg, rgba(255,255,255,0.40), rgba(255,255,255,0.22));
+--st-glass-hi:linear-gradient(180deg, rgba(255,255,255,0.58), rgba(255,255,255,0.36));
+--st-edge:rgba(255,255,255,0.60);
+--st-field:linear-gradient(180deg, rgba(255,255,255,0.58), rgba(255,255,255,0.36));
+--st-field-hi:linear-gradient(180deg, rgba(255,255,255,0.78), rgba(255,255,255,0.56));
+--st-chip:linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.16));
+--st-hdr:linear-gradient(180deg, rgba(255,255,255,0.36), rgba(255,255,255,0.16));
+--st-pop:rgba(226,246,253,0.88); --st-solid:rgba(255,255,255,0.72);
+--st-sheen:rgba(255,255,255,0.75); --st-sheen-hi:rgba(255,255,255,0.90);
+--st-input-edge:rgba(255,255,255,0.62); --st-input-on:rgba(255,255,255,0.85); --st-input-hi:rgba(14,118,151,0.55);
+border:1.5px solid var(--st-border); border-radius:20px; background:var(--st-bg);
+-webkit-backdrop-filter:blur(22px) saturate(155%); backdrop-filter:blur(22px) saturate(155%);
+box-shadow:inset 0 1.5px 0 var(--st-sheen), inset 0 -1px 0 rgba(12,87,111,0.14), 0 24px 56px rgba(4,34,48,0.42), 0 0 0 1px rgba(12,87,111,0.28);
+}
+:where(#ssb-stats-overlay[data-ssb-glass][data-ssb-themed]) #ssb-stats-panel {
+--st-bg:linear-gradient(155deg, color-mix(in srgb, var(--ssb-head-bg) 82%, transparent) 0%, color-mix(in srgb, var(--ssb-panel) 74%, transparent) 100%);
+--st-bg-solid:var(--ssb-dialog-bg); --st-border:var(--ssb-glass-edge);
+--st-glass:linear-gradient(180deg, var(--ssb-glass-hi), var(--ssb-glass));
+--st-glass-hi:linear-gradient(180deg, var(--ssb-surface-tint), var(--ssb-glass-hi));
+--st-edge:var(--ssb-glass-edge);
+--st-field:linear-gradient(180deg, var(--ssb-surface-tint), var(--ssb-glass));
+--st-field-hi:linear-gradient(180deg, var(--ssb-surface-soft), var(--ssb-surface-tint));
+--st-chip:linear-gradient(180deg, var(--ssb-glass-hi), var(--ssb-glass));
+--st-hdr:linear-gradient(180deg, color-mix(in srgb, var(--ssb-surface) 38%, transparent), color-mix(in srgb, var(--ssb-surface) 18%, transparent));
+--st-pop:color-mix(in srgb, var(--ssb-surface) 88%, transparent); --st-solid:var(--ssb-surface-hi);
+--st-sheen:var(--ssb-glass-edge); --st-sheen-hi:var(--ssb-glass-edge);
+--st-input-edge:var(--ssb-glass-edge); --st-input-on:color-mix(in srgb, var(--ssb-ink) 45%, transparent); --st-input-hi:color-mix(in srgb, var(--ssb-ink) 55%, transparent);
+}
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-head { border-bottom-color:color-mix(in srgb, var(--st-edge) 60%, transparent); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-chip { border:1px solid var(--st-edge); box-shadow:inset 0 1px 0 var(--st-sheen); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-chip-strong { border:1px solid var(--st-input-on); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 2px 8px rgba(8,62,84,0.10); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-btn { border:1px solid var(--st-edge); border-radius:10px; box-shadow:inset 0 1px 0 var(--st-sheen), 0 3px 10px rgba(8,62,84,0.10); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-btn:hover { background:var(--st-field-hi); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 6px 16px rgba(8,62,84,0.14); transform:translateY(-1px); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-btn:active { transform:translateY(0); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-history-search, .ssb-dd-btn) { border:1.5px solid var(--st-input-edge); background:var(--st-field); box-shadow:inset 0 1px 0 var(--st-sheen), 0 3px 10px rgba(8,62,84,0.08); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-history-search:focus-visible, .ssb-dd.ssb-open .ssb-dd-btn) { border-color:var(--st-input-on); background:var(--st-field-hi); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 0 0 3px color-mix(in srgb, var(--st-edge) 50%, transparent); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-dd-list, .ssb-export-menu, .ssb-date-pop) { -webkit-backdrop-filter:blur(18px) saturate(150%); backdrop-filter:blur(18px) saturate(150%); border:1px solid var(--st-input-on); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 16px 34px rgba(4,34,48,0.28); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-hist-row, .ssb-records, .ssb-team) { border:1px solid var(--st-edge); box-shadow:inset 0 1px 0 var(--st-sheen), 0 4px 14px rgba(8,62,84,0.09); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-hist-row:is(:hover, :has(> .ssb-hr-open:focus-visible)) { border-color:var(--st-input-on); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 10px 24px rgba(8,62,84,0.14); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-kept-pill { border:1px solid var(--st-edge); box-shadow:inset 0 1px 0 var(--st-sheen); }
+:where(#ssb-stats-overlay[data-ssb-glass]:not([data-ssb-themed])) #ssb-stats-panel :is(.ssb-hist-pick, .ssb-bulk input[type="checkbox"]) { background-color:rgba(255,255,255,0.68); border:1px solid rgba(255,255,255,0.85); box-shadow:inset 0 1px 2px rgba(8,62,84,0.10); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-prog-metric, .ssb-date-modes) { border:1px solid color-mix(in srgb, var(--st-edge) 50%, transparent); box-shadow:inset 0 1px 2px rgba(8,62,84,0.10); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-prog-metric, .ssb-date-modes) button[aria-pressed="true"] { background:var(--st-field-hi); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 2px 6px rgba(8,62,84,0.12); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-ico[aria-pressed="true"], .ssb-date-active, .ssb-date[open] > summary) { border-color:var(--st-input-on); background:var(--st-field-hi); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 0 0 2px var(--st-input-hi); }
+@media (prefers-reduced-motion: reduce) { :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-btn:hover { transform:none; } }
 /* Copy Image / Download: only the title, the match card and the scoreboard. */
 #ssb-stats-panel.ssb-shot { height:auto !important; animation:none !important; box-shadow:none; }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel.ssb-shot { background:var(--st-bg-solid) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
 #ssb-stats-panel.ssb-shot .ssb-noimg { display:none !important; }
 #ssb-stats-panel.ssb-shot .ssb-body { overflow:visible !important; }
 #ssb-stats-panel.ssb-shot:is(.ssb-v-match, .ssb-v-live) { max-width:none !important; }
@@ -9378,7 +9754,13 @@ text: "Chile"
 ...e,
 ping: null
 })),
-eF = localStorage.getItem("selectedRegionId") || "singapore",
+eF = (() => {
+try {
+return localStorage.getItem("selectedRegionId") || "singapore";
+} catch (e) {
+return "singapore";
+}
+})(),
 e2 = null;
 let eBLive = null;
 function eBv() {
@@ -9389,7 +9771,11 @@ return (eB.find(e => e.value === eF)?.text || eF).toUpperCase()
 }
 function eH(e) {
 eF = e;
+try {
 localStorage.setItem("selectedRegionId", eF);
+} catch (se) {
+window.__ssbErr("region.save", se);
+}
 if (e2) e2.textContent = eT();
 let t = document.getElementById("regionSelect");
 if (t) {
@@ -11343,6 +11729,10 @@ value = JSON.stringify(v);
 const v = parse(value, null);
 if (typeof v !== "number" || !Number.isFinite(v) || v < 0 || v > 100) continue;
 value = JSON.stringify(Math.round(v));
+} else if (key === "tp-language") {
+const v = String(value || "").replace(/^"|"$/g, "");
+if (v !== "en" && v !== "zh-Hant") continue;
+value = v;
 } else if (key === "tp-statsHistView" || key === "tp-statsHistMetric" || key === "tp-statsHistRange") {
 const v = parse(value, null),
 ok = key === "tp-statsHistView" ? ["", "progress"] :
@@ -11757,7 +12147,28 @@ a(false)
 });
 }! function e() {
 let t = window.WebSocket;
-window.WebSocket = function(e, o) {
+if (!t || t._ssbWrapped) return;
+let _proxyUrl = "";
+window.__ssbGameSocket = function(sock, url) {
+_proxyUrl = String(url);
+let _isGame = _ssbNoteSocket(_proxyUrl);
+if (_isGame && typeof window.__ssbRejoinWatch === "function") try {
+window.__ssbRejoinWatch(sock)
+} catch (_we) {
+window.__ssbErr("net#4", _we)
+}
+};
+const W = function(e, o) {
+let _isGame = _ssbNoteSocket(e);
+let _ws = arguments.length > 1 ? new t(e, o) : new t(e);
+if (_isGame && String(e) !== _proxyUrl && typeof window.__ssbRejoinWatch === "function") try {
+window.__ssbRejoinWatch(_ws)
+} catch (_we) {
+window.__ssbErr("net#3", _we)
+}
+return _ws
+};
+function _ssbNoteSocket(e) {
 let _isGame = false;
 try {
 let n = new URL(e),
@@ -11802,16 +12213,26 @@ if (!l && /\/game\//.test(n.pathname || "")) console.log(
 } catch (d) {
 window.__ssbErr("net#2", d)
 }
-let _ws = new t(e, o);
-if (_isGame && typeof window.__ssbRejoinWatch === "function") try {
-window.__ssbRejoinWatch(_ws)
-} catch (_we) {
-window.__ssbErr("net#3", _we)
+return _isGame
 }
-return _ws
-};
-window.WebSocket.prototype = t.prototype;
-Object.assign(window.WebSocket, t);
+W.prototype = t.prototype;
+W._ssbWrapped = true;
+Object.assign(W, t);
+for (const k of ["CONNECTING", "OPEN", "CLOSING", "CLOSED"]) {
+if (typeof t[k] === "number" && typeof W[k] !== "number") {
+try {
+Object.defineProperty(W, k, {
+value: t[k],
+enumerable: true,
+writable: true,
+configurable: true
+});
+} catch (_) {
+W[k] = t[k];
+}
+}
+}
+window.WebSocket = W;
 }();
 let eq = null,
 ej = false,
@@ -11976,9 +12397,11 @@ let o = {
 "Pause-Menu Volume Slider": "Adds an extra master volume slider directly under the pause weapon selection.",
 "Show Changed Tab": "Shows the Changed tab in the MODS sidebar, listing settings that differ from their defaults with a Reset for each. Off by default.",
 "Advanced Settings": "Shows the Effects and Gameplay tabs in the MODS sidebar, and what each Manage button does under it. Off by default. The settings on the hidden tabs keep working, and searching still finds them.",
+"Language": "Choose the display language for Better HUD and the entire Shell Shockers game. English by default.",
 "King of the Coop Stats": "Adds each player's time on the coop, captures and takeovers to the King of the Coop scoreboard and match history. Needs Stats Tracker on.",
 "Show Guns": "Shows each player's gun by their name in the stats window, Match History and the pictures (Copy Image, Download, every Stats Style): the primary they got the most kills with. Pistol, grenade and melee kills don't count. Before their first kill with a primary, it's the primary they last held; a dash when that isn't known (matches saved by older versions).",
 "Hide Other Players' Names": "Copy Image, Copy as Text and Download (every Stats Style, and the picture When King of the Coop Ends makes) show the other players as Player 1, Player 2 and so on, in the order the scoreboard lists them. Your own name and the teams stay. The stats window and Match History keep the real names, and nothing saved changes. The eye button next to Download switches it too.",
+"Glass Look": "Gives Match History, Progress and scoreboards a frosted-glass look that blurs the game behind them. Copy Image and Download keep a solid background. Off by default.",
 "Stats Style":"How Copy Image and Download draw a match: Better HUD's own look, or a league's result card (Shell Strike, ShellStrike2, Shell Ranked, Shell Blitz, Shell Drill, OG Stats Mod, Nameless). The stats window itself stays the same. The numbers in brackets on the league cards and the coop columns need King of the Coop Stats on.",
 "Match Time": "Which duration the stats window, Match History and exports show. Time in Lobby (default) counts the whole time connected to the match, including waiting, respawns and menus. Time Spawned In counts time playing and pauses in menus. Both are saved for new matches; older matches keep their original recorded duration.",
 "When King of the Coop Ends": "When a team wins a King of the Coop game, copies the scoreboard picture to your clipboard or downloads it. It's the picture Copy Image and Download make in the stats window. Needs Stats Tracker on.",
@@ -12230,6 +12653,20 @@ font-size:22px; letter-spacing:0.5px; line-height:1.1;
 #mod-settings-section.ssb-paged .mod-header[data-section="gameplay"]::after { content:"Classic skins and sounds, keys, field of view and fixes for bugs in the game."; }
 #mod-settings-section.ssb-paged .mod-header[data-section="manage"]::after { content:"Back up, share or reset your MODS settings, or everything at once with a backup file."; }
 #mod-settings-section.ssb-paged .mod-header[data-section="changed"]::after { content:"Settings you've changed from their defaults. Reset puts one back."; }
+html[data-ssb-lang="zh-Hant"] #mod-settings-section.ssb-paged .mod-header[data-section="hud"]::after { content:"選擇遊戲畫面中要顯示或隱藏的介面元素。"; }
+html[data-ssb-lang="zh-Hant"] #mod-settings-section.ssb-paged .mod-header[data-section="chat"]::after { content:"隱藏聊天室、保留更多紀錄、顯示時間戳記、提及提示或點擊連結加入對戰。"; }
+html[data-ssb-lang="zh-Hant"] #mod-settings-section.ssb-paged .mod-header[data-section="effects"]::after { content:"關閉視覺特效以獲得更簡潔、更流暢的畫面。"; }
+html[data-ssb-lang="zh-Hant"] #mod-settings-section.ssb-paged .mod-header[data-section="fps"]::after { content:"提升幀率並設定 FPS 與延遲顯示。"; }
+html[data-ssb-lang="zh-Hant"] #mod-settings-section.ssb-paged .mod-header[data-section="menus"]::after { content:"主畫面、暫停選單與物品欄的實用擴充功能。"; }
+html[data-ssb-lang="zh-Hant"] #mod-settings-section.ssb-paged .mod-header[data-section="stats"]::after { content:"追蹤每場對戰的擊殺數、死亡數、KDR 與對戰紀錄。"; }
+html[data-ssb-lang="zh-Hant"] #mod-settings-section.ssb-paged .mod-header[data-section="gameplay"]::after { content:"經典外觀與音效、快捷鍵、視野比例與遊戲錯誤修復。"; }
+html[data-ssb-lang="zh-Hant"] #mod-settings-section.ssb-paged .mod-header[data-section="manage"]::after { content:"切換模組與遊戲語言，或備份、分享、重設你的設定與資料。"; }
+html[data-ssb-lang="zh-Hant"] #mod-settings-section.ssb-paged .mod-header[data-section="changed"]::after { content:"目前與預設值不同的設定，點擊「重設」可恢復單項。"; }
+html[data-ssb-lang="zh-Hant"] #mod-settings-section.ssb-paged .mod-header[data-section="others"]::after { content:"Virojet 製作的其他模組，皆為獨立使用者腳本，可與 Better HUD 同時使用。"; }
+html[data-ssb-lang="zh-Hant"] #popupInnards > #mod-crosshair-section .ch2-card-arms > .ch2-card-title::after { content:"設定四條準星線的顏色、大小與角度。"; }
+html[data-ssb-lang="zh-Hant"] #popupInnards > #mod-crosshair-section .ch2-card-dot > .ch2-card-title::after { content:"設定中央的圓點、十字或靜態準星。"; }
+html[data-ssb-lang="zh-Hant"] #popupInnards > #mod-crosshair-section .ch2-card-weapon > .ch2-card-title::after { content:"手持不同武器時自動套用已儲存的準星設定檔。"; }
+html[data-ssb-lang="zh-Hant"] #popupInnards > #mod-crosshair-section .ch2-card-enable .ch2-check-label::after { content:"以自訂設計取代遊戲內建準星。"; }
 #mod-settings-section.ssb-paged.mod-searching .mod-header::after { display:none; }
 #mod-settings-section.ssb-paged.mod-searching .mod-grid + .mod-header { margin-top:22px !important; }
 #mod-settings-section.ssb-paged .mod-grid { gap:10px 12px; margin-bottom:18px; }
@@ -12314,7 +12751,7 @@ grid-column:1 / -1; grid-row:2; zoom:var(--ssb-ui-scale, 1);
 display:flex !important; flex-wrap:nowrap; align-items:center; justify-content:flex-start !important; gap:12px !important;
 margin:0 !important; padding:9px 14px !important; min-width:0;
 border:1px solid var(--pm-edge) !important; border-radius:16px;
-background:var(--ssb-surface-soft,linear-gradient(180deg, rgba(232,249,254,0.72), rgba(210,241,251,0.82)));
+background:linear-gradient(180deg, var(--pm-glass-hi), var(--pm-glass));
 box-shadow:inset 0 1px 0 var(--pm-edge), 0 8px 22px rgba(8,62,84,0.12);
 }
 :is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])), #popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"]))) > #mod-settings-footer .mod-footer-version {
@@ -12758,8 +13195,12 @@ background:var(--pm-glass) !important; box-shadow:inset 0 1px 0 rgba(255,255,255
 /* Changed page: a "Reset" text link on each card there, styled like Clear. The word is CSS, so search doesn't read it. */
 #mod-settings-section .mod-reset-one { display:none; flex:none; margin:0; padding:2px 4px; border:none; background:none; color:var(--ssb-muted); font-family:"Nunito", system-ui, sans-serif; font-size:14px; font-weight:800; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 #mod-settings-section .mod-reset-one::before { content:"Reset"; }
+html[data-ssb-lang="zh-Hant"] #mod-settings-section .mod-reset-one::before { content:"重設"; }
 #mod-settings-section .mod-reset-one:hover { color:var(--ssb-ink); }
 #mod-settings-section .mod-item.ssb-covered { opacity:0.5; cursor:default; }
+/* Not available on Shell Shockers 1.1 (naCover in 13a): dimmed, and its controls take no pointer. */
+#mod-settings-section .mod-item.ssb-na { opacity:0.5; cursor:default; }
+#mod-settings-section .mod-item.ssb-na :is(input,select,button:not(.mod-reset-one)) { pointer-events:none; }
 #mod-settings-section.ssb-paged[data-page="changed"]:not(.mod-searching) .mod-reset-one { display:inline-block; }
 #mod-settings-section.ssb-paged[data-page="changed"]:not(.mod-searching) .mod-item { grid-template-columns:minmax(0,1fr) auto auto; grid-template-areas:"name reset box" "desc reset box"; }
 #mod-settings-section.ssb-paged .mod-item > .mod-reset-one { grid-area:reset; }
@@ -12832,11 +13273,13 @@ let kw = {
 "Pause-Menu Volume Slider": "show volume slider sound audio",
 "Show Changed Tab": "changed settings modified defaults reset sidebar tab optional",
 "Advanced Settings": "advanced extra effects gameplay game fixes sidebar tabs pages explanations manage show hide more options",
+"Language": "language locale translate chinese traditional zh hant 語言 繁體中文 中文 翻譯",
 "Stats Tracker": "enable stats kdr kills deaths",
 "Kill Bars": "scoreboard row fill kills team bar graph",
 "Highlight Your Name": "stats scoreboard own player me highlight row",
 "Show Guns": "stats weapon gun icon primary class kills league picture",
 "Hide Other Players' Names": "stats anonymous anonymise anonymize hide names streamer privacy player 1 copy image text download export league picture",
+"Glass Look": "stats match history progress scoreboard glass frosted blur translucent transparent theme style",
 "Pin Stats on Pause Menu": "keep stats pinned",
 "Stats Style": "league stats style format picture image copy download export shell strike shellstrike2 ranked blitz drill og stats mod nameless scoreboard card",
 "Match Time": "duration timer time lobby match connected waiting respawn menus spawned playing alive",
@@ -13841,7 +14284,7 @@ let on = !!d.perf.noParticles;
 let row = Ef.querySelector('[data-setting="' + k + '"]'),
 cb = row && row.querySelector("input[type=checkbox]"),
 r = _ssbCore.find(x => x[2] === k);
-if (!cb || !r) return;
+if (!cb || !r || row.__ssbNa) return;
 if (row.__ssbTip == null) row.__ssbTip = row.getAttribute("data-tooltip") || "";
 row.classList.toggle("ssb-covered", on);
 cb.setAttribute("aria-disabled",
@@ -14019,6 +14462,8 @@ s(St, "Highlight Your Name", d.stats, "highlightMe", "tp-statsHighlightMe");
 s(St, "Show Guns", d.stats, "showGuns", "tp-statsShowGuns");
 s(St, "Hide Other Players' Names", d.stats, "hideNames", "tp-statsHideNames", () => window
 .__ssbStatsHideSync && window.__ssbStatsHideSync());
+s(St, "Glass Look", d.stats, "glass", "tp-statsGlass", () => window
+.__ssbStatsGlassSync && window.__ssbStatsGlassSync());
 s(St, "Pin Stats on Pause Menu", d.stats, "pinned",
 "tp-statsPinned");
 St.appendChild(seg("When King of the Coop Ends", ["Off", "Copy", "Download"], _stEndMode(), v => {
@@ -14264,6 +14709,47 @@ window.__ssbPaintOthers = paintOthers
 window.__ssbSettings.mount(
 i
 );
+(function naCover() {
+if (!window.__ssbRustGame()) return;
+let fx = "Not available in Shell Shockers 1.1: the game's new engine draws its effects itself, out of Better HUD's reach.",
+na = {
+"tp-effects60FPS": fx,
+"tp-noExplosionFire": fx,
+"tp-noYolk": fx,
+"tp-noSplats": fx,
+"tp-noBulletSplats": fx,
+"tp-noShellBurst": fx,
+"tp-noBulletProjectiles": fx,
+"tp-noParticles": fx,
+"tp-hideScopeLines": "Not available in Shell Shockers 1.1: the game's new engine draws the scope itself.",
+"tp-smartDetail": "Not available in Shell Shockers 1.1: the game's new engine sets its own detail as your FPS changes.",
+"tp-renderScale": "Not available in Shell Shockers 1.1: the game's new engine sets its own resolution.",
+"tp-noAA": "Not available in Shell Shockers 1.1: the game's new engine smooths edges itself.",
+"tp-statsKotc": "Not available in Shell Shockers 1.1: the game no longer tells the page who stands on the coop, so time on it can't be counted.",
+"tp-spectateFix": "Not available in Shell Shockers 1.1: the spectate camera is inside the game's new engine.",
+"tp-legacySkins": "Not available in Shell Shockers 1.1: the game's new engine has no legacy gun models.",
+"tp-statsKotcEnd": "Not available in Shell Shockers 1.1: the game no longer tells the page when a King of the Coop round is won."
+};
+if (window.__ssbRustWorker()) ["tp-uncapFPS", "tp-uncapControlled", "tp-uncapTarget"].forEach(k => {
+na[k] = "Not available in Shell Shockers 1.1 in this browser: the game draws in a background worker, where Better HUD can't change its frame rate.";
+});
+Object.keys(na).forEach(k => i.querySelectorAll('[data-setting="' + k + '"]').forEach(row => {
+if (row.__ssbNa) return;
+row.__ssbNa = 1;
+row.classList.add("ssb-na");
+row.setAttribute("data-tooltip", na[k]);
+row.querySelectorAll("input,select,button:not(.mod-reset-one)").forEach(el => {
+el.setAttribute("aria-disabled", "true");
+el.tabIndex = -1;
+});
+row.addEventListener("click", ev => {
+if (ev.isTrusted && !ev.target.closest(".mod-reset-one")) {
+ev.preventDefault();
+ev.stopPropagation();
+}
+}, true);
+}));
+})();
 let _chH = document.createElement("div");
 _chH.className = "mod-header";
 _chH.id = "mod-sec-changed";
@@ -14575,6 +15061,7 @@ return on ?
 "Hide Explosion Smoke is ON." : "Hide Explosion Smoke is OFF.";
 }],
 [/^toggle skins$/i, () => {
+if (window.__ssbRustGame()) return "Skin Unlocker is not available in Shell Shockers 1.1.";
 let on = !d.gameplay.skinUnlocker;
 d.gameplay.skinUnlocker = on;
 window.__ssbSkinUnlocker = on;
@@ -14611,6 +15098,7 @@ localStorage.setItem("tp-hideScopeFrame", JSON.stringify(on));
 return on ? "Hide Scope Frame is ON." : "Hide Scope Frame is OFF."
 }],
 [/^toggle chat$/i, () => {
+if (window.__ssbRustGame()) return "Chat Filter Bypass is not available in Shell Shockers 1.1.";
 let on = !(JSON.parse(localStorage.getItem("tp-chatBypass") || "false") ===
 true);
 localStorage.setItem("tp-chatBypass", JSON.stringify(on));
@@ -15085,7 +15573,7 @@ type: "success"
 });
 _rebuild();
 });
-let _ssbOwnTp = new Set(("advancedSettings audioOptimized autoFullscreen autoPickBest autoPickHeld autoShow boxOpacity chatCountdown chatCrosshair chatHistoryCap chatJoin chatLinks chatMentionAtOnly chatMentionHighlightMe chatMentionHighlightOthers chatMentionPing chatMentionTitle chatMentionVol chatMentions chatNoDup chatTimes chatWhileDead cleanLeave coopIconSize earlyRespawnGuard earlySpectate effects60FPS enabled explosionColor favFirst favItems favOnly fixChickenWinner fovResizeAll fovStretch gameFixes guiScale hide hideAmmo hideBestStreak hideBox hideChallenges hideChat hideChickenWinner hideEggCount hideFPS hideGameStats hideGrenade hideHP hideHudKey hideKillFeed hideNametags hidePing hidePlayerList hideScopeLines hotkey infiniteChat instantChickenWinner inventoryCount legacySkins legacySounds max min miniEggSize miniEggs mode noAA noBulletProjectiles noBulletSplats noChatCooldown noExplosionFire noParticles noPostProcess noShadows noShellBurst noSplats noToasts noYolk perfPriority personalRecords pinned preconnect presets quickQuit random rejoinLast rejoinMatch renderScale schema sessionTimeFrom showChangedTab showFavIcon showMatchHistory showMs showServerList showSessionTime showVolumeSlider smartDetail smokeLogo smokeLogoImg spectateFix statsAutoShow statsDebug statsEnabled statsHideNames statsHighlightMe statsGameNo statsHistMetric statsHistRange statsHistView statsHistWarnedAt statsHistory statsHistoryLimit statsHotkey statsKillBars statsKotc statsKotcEnd statsLifetime statsPinned statsRecords statsSession statsStyle statsTimeMode statsShowFps statsShowGuns statsUnlimited tabOutKey ultraPerf uncap uncapControlled uncapFPS uncapTarget"
+let _ssbOwnTp = new Set(("advancedSettings audioOptimized autoFullscreen autoPickBest autoPickHeld autoShow boxOpacity chatCountdown chatCrosshair chatHistoryCap chatJoin chatLinks chatMentionAtOnly chatMentionHighlightMe chatMentionHighlightOthers chatMentionPing chatMentionTitle chatMentionVol chatMentions chatNoDup chatTimes chatWhileDead cleanLeave coopIconSize earlyRespawnGuard earlySpectate effects60FPS enabled explosionColor favFirst favItems favOnly fixChickenWinner fovResizeAll fovStretch gameFixes guiScale hide hideAmmo hideBestStreak hideBox hideChallenges hideChat hideChickenWinner hideEggCount hideFPS hideGameStats hideGrenade hideHP hideHudKey hideKillFeed hideNametags hidePing hidePlayerList hideScopeLines hotkey infiniteChat instantChickenWinner inventoryCount language legacySkins legacySounds max min miniEggSize miniEggs mode noAA noBulletProjectiles noBulletSplats noChatCooldown noExplosionFire noParticles noPostProcess noShadows noShellBurst noSplats noToasts noYolk perfPriority personalRecords pinned preconnect presets quickQuit random rejoinLast rejoinMatch renderScale schema sessionTimeFrom showChangedTab showFavIcon showMatchHistory showMs showServerList showSessionTime showVolumeSlider smartDetail smokeLogo smokeLogoImg spectateFix statsAutoShow statsDebug statsEnabled statsGlass statsHideNames statsHighlightMe statsGameNo statsHistMetric statsHistRange statsHistView statsHistWarnedAt statsHistory statsHistoryLimit statsHotkey statsKillBars statsKotc statsKotcEnd statsLifetime statsPinned statsRecords statsSession statsStyle statsTimeMode statsShowFps statsShowGuns statsUnlimited tabOutKey ultraPerf uncap uncapControlled uncapFPS uncapTarget"
 + " statsAdmin adBypass chatBypass chwAuto chwAutoDay chwAutoMax chwAutoWins hideScopeFrame hideScopeFrameMigrated lastSkinCache maxFPS maxPing minFPS minPing noExplosionSmoke randomFPS randomPing skinUnlocker"
 ).split(" ")),
 _ssbIsOwnTp = k => k.slice(0, 3) === "tp-" && _ssbOwnTp.has(k.slice(3)),
@@ -15238,9 +15726,11 @@ sc) / 100);
 let pr = window.__ssbPatchReport;
 if (pr) {
 let ap = (pr.applied || []).filter(n => !hide.test(n)),
-ms = (pr.missed || []).filter(n => !hide.test(n));
-lines.push("Game patches: " + (ap.length ? ap.join(", ") : "none") +
-" applied" + (ms.length ? "; not applied: " + ms.join(", ") : ""))
+ms = (pr.missed || []).filter(n => !hide.test(n)),
+sk = (pr.skipped || []).filter(n => !hide.test(n));
+lines.push("Game patches" + (pr.engine === "rust" ? " (Rust engine, 1.1+)" : "") + ": " +
+(ap.length ? ap.join(", ") : "none") + " applied" + (ms.length ? "; not applied: " + ms
+.join(", ") : "") + (sk.length ? "; not used on this game version: " + sk.join(", ") : ""))
 } else lines.push("Game patches: not run yet");
 let er = window.__ssbErrLog || [];
 lines.push(er.length ? "Errors:" : "Errors: none");
@@ -15301,11 +15791,12 @@ text: "Delete everything Better HUD saved in this browser: MODS settings, crossh
 ok: "Remove",
 danger: true
 }))) return;
+let was = Storage.prototype.setItem,
+restoreT = 0;
 try {
 let mine = _ssbOwnKey,
 drop = k => mine(k) && k !== "ssb-install-counted",
-gone = [],
-was = Storage.prototype.setItem;
+gone = [];
 for (let n = 0; n < localStorage.length; n++) {
 let k = localStorage.key(n);
 if (k && drop(k)) gone.push(k);
@@ -15314,11 +15805,13 @@ Storage.prototype.setItem = function(k, v) {
 if (this === localStorage && drop(String(k))) return;
 return was.apply(this, arguments)
 };
-setTimeout(() => {
+restoreT = setTimeout(() => {
 Storage.prototype.setItem = was
 }, 4e3);
 gone.forEach(k => localStorage.removeItem(k));
 } catch (o) {
+clearTimeout(restoreT);
+Storage.prototype.setItem = was;
 U.toast("Couldn't remove the data: " + o.message, {
 type: "error"
 });
@@ -15330,6 +15823,15 @@ type: "success"
 });
 setTimeout(() => location.reload(), 900);
 });
+const langList = window.__ssbLang ? window.__ssbLang.list : [{ id: "en", label: "English" }, { id: "zh-Hant", label: "繁體中文 (Traditional Chinese)" }],
+langCur = window.__ssbLang ? window.__ssbLang.get() : "en",
+langRow = choice("Language", langList.map(x => x.label), Math.max(0, langList.findIndex(x => x.id === langCur)), idx => {
+const picked = langList[idx] || langList[0];
+if (window.__ssbLang) window.__ssbLang.set(picked.id);
+else window.__ssbLSWrite("tp-language", picked.id, "i18n.lang");
+return langList.indexOf(picked);
+}, "tp-language");
+et.appendChild(langRow);
 et.appendChild(_ssbStorageCard(_ssbOwnKey));
 et.appendChild(ec_code);
 et.appendChild(ei_code);
@@ -16959,6 +17461,9 @@ if (t) t.remove();
 } catch (o) {
 console.error("injectServerSelector error:", o)
 }
+try {
+if (window.__ssbLang && window.__ssbLang.get() !== "en") window.__ssbLang.applyAll();
+} catch (o) {}
 }
 };
 function eG() {
@@ -17029,12 +17534,20 @@ return {settings, popup, z: parseInt(css.zIndex, 10) || 2002};
 }
 return null;
 }
-function _ssbSettingsShadeHookApp() {
-const v = window.vueApp, mark = Symbol.for("ssb.settings.shade");
-if (!v || typeof v.showSettingsPopup !== "function" || v.showSettingsPopup[mark]) return;
+const _ssbShowSettingsSym = Symbol.for("ssb.showSettingsPopup"),
+_ssbSettingsShadeSym = Symbol.for("ssb.settings.shade"),
+_ssbHookedSettingsApps = new WeakSet();
+function _ssbHookSettingsPopup() {
+const v = window.vueApp;
+if (!v || _ssbHookedSettingsApps.has(v) || typeof v.showSettingsPopup !== "function") return;
 const orig = v.showSettingsPopup;
+if (orig[_ssbShowSettingsSym] || orig[_ssbSettingsShadeSym]) {
+_ssbHookedSettingsApps.add(v);
+return;
+}
 const wrap = function() {
 const r = orig.apply(this, arguments);
+try {
 document.documentElement?.classList?.remove("ssb-cwauto-gone");
 Promise.resolve().then(_ssbSettingsShadeSync);
 if (!_ssbSettingsShadeState.raf) {
@@ -17043,13 +17556,32 @@ _ssbSettingsShadeState.raf = 0;
 _ssbSettingsShadeSync();
 });
 }
+if (!document.hidden && !document.pointerLockElement) {
+requestAnimationFrame(() => {
+_ssbModObsSync();
+eW();
+});
+setTimeout(() => {
+_ssbModObsSync();
+eW();
+}, 120);
+}
+} catch (err) {
+window.__ssbErr("ui.hookSettings", err);
+}
 return r;
 };
-wrap[mark] = true;
-try { v.showSettingsPopup = wrap; } catch (e) {}
+wrap[_ssbShowSettingsSym] = true;
+wrap[_ssbSettingsShadeSym] = true;
+try {
+v.showSettingsPopup = wrap;
+_ssbHookedSettingsApps.add(v);
+} catch (err) {
+window.__ssbErr("ui.hookSettings", err);
+}
 }
 function _ssbSettingsShadeSync() {
-_ssbSettingsShadeHookApp();
+_ssbHookSettingsPopup();
 const state = _ssbSettingsShadeState, current = _ssbSettingsSurface(),
 popup = current?.popup || document.getElementById("settings")?.closest(".popup_window");
 if (popup !== state.popup) {
@@ -17153,32 +17685,6 @@ setTimeout(eW, 100);
 return
 }
 });
-const _ssbShowSettingsSym = Symbol.for("ssb.showSettingsPopup");
-function _ssbHookSettingsPopup() {
-const app = window.vueApp;
-if (!app || typeof app.showSettingsPopup !== "function" || app.showSettingsPopup[_ssbShowSettingsSym]) return;
-const orig = app.showSettingsPopup;
-const wrapped = function() {
-const ret = orig.apply(this, arguments);
-if (!document.hidden && !document.pointerLockElement) {
-requestAnimationFrame(() => {
-_ssbModObsSync();
-eW();
-});
-setTimeout(() => {
-_ssbModObsSync();
-eW();
-}, 120);
-}
-return ret;
-};
-wrapped[_ssbShowSettingsSym] = true;
-try {
-app.showSettingsPopup = wrapped;
-} catch (err) {
-window.__ssbErr("ui.hookSettings", err);
-}
-}
 function _ssbModObsStop() {
 clearTimeout(_ssbModObsT);
 _ssbModObsT = 0;
@@ -17546,7 +18052,7 @@ function _installUncap() {
 if (window._ssbUncapInst) return;
 window._ssbUncapInst = 1;
 window.requestAnimationFrame = function(e) {
-if (d.hideFPS.uncap && !document.hidden && document.pointerLockElement) {
+if (d.hideFPS.uncap && !document.hidden && document.pointerLockElement && !window.__ssbRustWorker()) {
 let t = -1 - ++eY;
 eV.set(t, e);
 if (!_ucN) {
@@ -18702,8 +19208,8 @@ border-radius: 6px !important;
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = "6.9.5";
-const changelogVersion = "6.9.4";
+const displayVersion = "6.9.6";
+const changelogVersion = "6.9.6";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
 try {
@@ -18713,6 +19219,34 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v69Items = [{
+label: "Shell Shockers 1.1: Work in Progress",
+text: "Shell Shockers 1.1 replaced the game's engine, and updating Better HUD for it is still a work in progress. This version runs on 1.1: Stats, Match History, kill counting, the FPS readout options, Server Picker and Rejoin have been reworked for it, but not every part has been tested in real matches yet, so some things may not work right. Effect, detail, scope-line, King of the Coop stats, spectate and Legacy Skins options that relied on the old 3D engine are dimmed with a note on 1.1, as is Uncap FPS where the game draws in a background worker; your saved choices are kept. More fixes are coming. Please report anything that breaks on GitHub or Discord.",
+group: "v6.9.6"
+}, {
+label: "Language Selector (Traditional Chinese)",
+text: "Added a Language selector in MODS ▸ Manage (English by default) with Traditional Chinese (繁體中文) support. Switching to Traditional Chinese updates both Better HUD (menus, tooltips, Crosshair editor, Match History, and dialogs) and the entire Shell Shockers game UI live without reloading.",
+group: "v6.9.6"
+}, {
+label: "Reliability & Stability Fixes",
+text: "Fixed a v6.9.5 Settings opener hook leak that could stop Settings from opening, preserved WebSocket readyState constants (OPEN/CLOSED/etc.) and 1-argument construction, preserved pre-existing window.BAWK on late injection, hardened Crosshair and region storage boot against NaN/corrupt/full storage, kept session-snapshot quota errors from aborting Match History saves, and restored Storage.prototype.setItem immediately if Remove All Mod Data fails.",
+group: "v6.9.6"
+}, {
+label: "In-Play Chat 5-Message Limit",
+text: "Long Chat History now limits visible chat to the newest 5 messages while spawned in (matching the game's clean play view) while keeping the full 500–2,000 message history intact when paused or using Copy Chat.",
+group: "v6.9.6"
+}, {
+label: "Shell Domain Links Join Directly",
+text: "Links to any Shell Shockers domain with a room code (like https://shellshock.io/#mine-robe-near or mirror domains) are no longer treated as external links to open in a new tab — clicking them lets you join the match directly through Join From Chat.",
+group: "v6.9.6"
+}, {
+label: "Glass Look (MODS ▸ Stats)",
+text: "A new opt-in Glass Look toggle in MODS ▸ Stats (off by default) gives Match History, Progress and scoreboards a frosted-glass shell and controls while keeping Copy Image and Download solid.",
+group: "v6.9.6"
+}, {
+label: "Settings Footer & Rejoin Button Polish",
+text: "The MODS and Crosshair Settings bottom bar uses the same frosted-glass background as the sidebar and setting cards again instead of a solid white strip, and the home-screen Rejoin button now matches the height and alignment of the Play row with its dismiss × tucked onto the top-right corner.",
+group: "v6.9.6"
+}, {
 label: "Reliability & Fallback Mirrors",
 text: "Stats and FPS Check screenshots now share one SRI-verified image loader with a jsDelivr fallback and font-fetch timeouts, and the Update Checker and Mod Catalog use timeouts, status checks, and jsDelivr mirrors so slow or filtered networks never stall or lock out retries.",
 group: "v6.9.5"
@@ -20837,6 +21371,7 @@ return el;
 function applyCSS() {
 styleEl().textContent =
 ".game-screen #chatOut:not(.is-paused *){overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:none!important;-ms-overflow-style:none!important;}" +
+".game-screen #chatOut:not(.is-paused *) > .chat-item:not(.chat-pinned-item):nth-last-child(n+6){display:none!important;}" +
 ".game-screen #chatOut:not(.is-paused *)::-webkit-scrollbar{width:0!important;height:0!important;display:none!important;}" +
 ".game-screen #chatIn:not(.is-paused *){flex-shrink:0!important;}" +
 ".ssb-chat-latest{position:absolute;top:6px;right:16px;z-index:3;padding:6px 10px;border:2px solid var(--ssb-blue,#0E7697);border-radius:var(--ssb-radius,8px);background:var(--ssb-surface,#fff);color:var(--ssb-ink,#0C576F);font:700 13px system-ui;cursor:pointer;}" +
@@ -20875,10 +21410,10 @@ const wrap = document.querySelector(".chat-wrapper");
 const input = document.getElementById("chatIn");
 if (!wrap) return;
 const ih = rowPx(out);
-if (!ih) return;
-const avail = panelPx(wrap) - (input ? input.offsetHeight : 0);
-const rows = Math.max(3, Math.floor(avail / ih));
-const px = Math.round(rows * ih) + "px";
+const avail = Math.max(0, panelPx(wrap) - (input ? input.offsetHeight : 0));
+if (!avail) return;
+const rows = ih ? Math.min(GAME_KEEP, Math.max(3, Math.floor(avail / ih))) : GAME_KEEP;
+const px = Math.round(ih ? Math.min(avail, rows * ih * 1.6) : avail) + "px";
 if (out.style.maxHeight !== px) out.style.maxHeight = px;
 }
 const lines = out => out.getElementsByClassName("chat-item").length;
@@ -21826,6 +22361,7 @@ if (window.__ssbErr) window.__ssbErr("specfix#3", e);
 }
 };
 function patch(src) {
+if (window.__ssbRustGame(src)) return null;
 if (typeof src !== "string" || src.includes("__ssbSpecFix")) return src;
 const once = (text) => {
 const at = src.indexOf(text);
@@ -22935,7 +23471,29 @@ const KEY = "tp-chatJoin";
 const LKEY = "tp-chatLinks";
 const STYLE_ID = "ssb-chat-join-style";
 const CODE = /(?<![\w-])[a-z]{4}-[a-z]{4}-[a-z]{4}(?![\w-])/gi;
-const URL_RX = /(?<![\w/.:@-])(?:https?:\/\/|www\.|(?:discord\.gg|youtu\.be|youtube\.com|twitch\.tv|shellshock\.io|github\.com|greasyfork\.org)\/)[^\s<>"'`]+/gi;
+const URL_RX = /(?<![\w/.:@-])(?:https?:\/\/|www\.|(?:discord\.gg|youtu\.be|youtube\.com|twitch\.tv|github\.com|greasyfork\.org)\/)[^\s<>"'`]+/gi;
+const SHELL_LINK_RX = /(?<![\w/.:@-])(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s<>"'`#]*)?#\/?[a-z]{4}-[a-z]{4}-[a-z]{4}(?![\w-])/gi;
+const SHELL_HASH_CODE = /^#\/?([a-z]{4}-[a-z]{4}-[a-z]{4})$/i;
+const SHELL_DOMAINS = new Set("shellshock.io algebra.best algebra.vip biologyclass.club deadlyegg.com deathegg.world eggboy.club eggboy.xyz eggcombat.com egg.dance eggfacts.fun egghead.institute eggisthenewblack.com eggsarecool.com geometry.best geometry.monster geometry.pw geometry.report hardboiled.life hardshell.life humanorganising.org mathactivity.xyz mathactivity.club mathdrills.info mathdrills.life mathfun.rocks mathgames.world math.international mathlete.fun mathlete.pro overeasy.club risenegg.com scrambled.tech scrambled.today scrambled.us scrambled.world shellshockers.club shellshockers.life shellshockers.site shellshockers.us shellshockers.world shellshockers.xyz shellsocks.com softboiled.club urbanegger.com violentegg.club violentegg.fun yolk.best yolk.life yolk.rocks yolk.tech yolk.quest yolk.today zygote.cafe shellshockers.best eggboy.me algebra.monster combateggs.com deathegg.life eggbattle.com egggames.best eggshock.com eggshock.me eggshock.net eggshooter.best eggshooter.com eggwarfare.com eggwars.io scrambled.best shellgame.me shellplay.live shellshock.guru shellshockers.ca shellshockers.today shellshockers.website shellshockers.wiki yolk.monster".split(" "));
+try {
+const curHost = String(location.hostname || "").toLowerCase().replace(/^www\./, "").replace(/\.$/, "");
+if (curHost) SHELL_DOMAINS.add(curHost);
+} catch (e) {}
+function isShellHost(host) {
+let h = String(host || "").toLowerCase().replace(/\.$/, "");
+while (h) {
+if (SHELL_DOMAINS.has(h)) return true;
+const dot = h.indexOf(".");
+if (dot < 0) break;
+h = h.slice(dot + 1);
+}
+return false;
+}
+function shellJoinCode(u) {
+if (!u || !isShellHost(u.hostname)) return "";
+const hm = SHELL_HASH_CODE.exec(u.hash || "");
+return hm ? hm[1].toLowerCase() : "";
+}
 const XKEY = "tp-chatCrosshair",
 TIP_ID = "ssb-xh-tip",
 XH = [
@@ -22998,7 +23556,9 @@ const h = u.hostname;
 if (!h || h.indexOf(".") < 1 || h.startsWith(".") || h.endsWith(".") || !/\.(?:[a-z]{2,}|xn--[a-z0-9-]+)$/i.test(h)) return null;
 return {
 text: s,
-href: u.href
+href: u.href,
+shell: isShellHost(h),
+joinCode: shellJoinCode(u)
 };
 } catch (e) {
 return null;
@@ -23029,11 +23589,24 @@ return p;
 function found(s) {
 const out = [];
 let m;
+if (isOn() && s.indexOf("#") >= 0 && s.indexOf("-") >= 0) {
+SHELL_LINK_RX.lastIndex = 0;
+while ((m = SHELL_LINK_RX.exec(s))) {
+const u = cleanUrl(m[0]);
+if (u && u.joinCode) out.push({
+at: m.index,
+text: u.text,
+code: u.joinCode,
+wrapUrl: true
+});
+}
+}
 if (linkOn() && s.indexOf(".") >= 0) {
 URL_RX.lastIndex = 0;
 while ((m = URL_RX.exec(s))) {
 const u = cleanUrl(m[0]);
-if (u) out.push({
+if (!u || u.shell) continue;
+out.push({
 at: m.index,
 text: u.text,
 url: u.href
@@ -23044,7 +23617,8 @@ if (isOn()) {
 CODE.lastIndex = 0;
 while ((m = CODE.exec(s))) out.push({
 at: m.index,
-text: m[0]
+text: m[0],
+code: m[0].toLowerCase()
 });
 }
 if (xhOn())
@@ -23105,7 +23679,7 @@ let last = 0;
 for (const m of found(s)) {
 if (m.at > last) parts.push(document.createTextNode(s.slice(last, m.at)));
 const a = document.createElement("span");
-a.className = m.url ? "ssb-chat-code ssb-chat-url" : m.xh ? "ssb-chat-code ssb-chat-xh" : "ssb-chat-code";
+a.className = (m.url || m.wrapUrl) ? "ssb-chat-code ssb-chat-url" : m.xh ? "ssb-chat-code ssb-chat-xh" : "ssb-chat-code";
 a.textContent = m.text;
 a.setAttribute("role", m.url ? "link" : "button");
 a.tabIndex = 0;
@@ -23117,8 +23691,10 @@ a.setAttribute("aria-label", "Link " + m.url + ". Click to open in a new tab.");
 a.setAttribute("data-xh", m.text);
 a.setAttribute("aria-label", "Crosshair code " + m.text + ". Click to save it as a profile.");
 } else {
-a.setAttribute("data-code", m.text.toLowerCase());
-a.title = "Click to join " + m.text.toLowerCase();
+const code = m.code || m.text.toLowerCase();
+a.setAttribute("data-code", code);
+a.title = "Click to join " + code;
+a.setAttribute("aria-label", "Join game " + code + ".");
 }
 parts.push(a);
 last = m.at + m.text.length;
@@ -23283,6 +23859,11 @@ if ((u.protocol !== "https:" && u.protocol !== "http:") || u.username || u.passw
 } catch (e) {
 return;
 }
+if (isShellHost(u.hostname)) {
+const jc = shellJoinCode(u);
+if (jc && isOn()) return join(jc);
+return;
+}
 busyLink = true;
 try {
 const go = await ui.confirm({
@@ -23382,7 +23963,7 @@ after: "tp-infiniteChat",
 label: "Join From Chat",
 code: "Cj",
 def: true,
-tip: "Underlines a game code said in chat (like cask-zips-vent). Click it, confirm, and you leave the match and join that game. Chat can only be clicked while the mouse is free, so pause first.",
+tip: "Underlines a game code or Shell Shockers invite link said in chat (like cask-zips-vent or shellshock.io/#cask-zips-vent). Click it, confirm, and you leave the match and join that game. Chat can only be clicked while the mouse is free, so pause first.",
 keywords: "chat code join game private link click friend invite",
 get: isOn,
 set: (v) => {
@@ -23906,7 +24487,7 @@ waiting = [];
 if (window.__ssbUI) window.__ssbUI.toast((n === 1 ? "1 waiting chat message wasn't" : n + " waiting chat messages weren't") + " sent: " + why + ".");
 }
 function focusGame() {
-const c = document.getElementById("canvas");
+const c = document.getElementById("rustCanvas") || document.getElementById("canvas");
 try {
 if (c && c.focus) c.focus();
 } catch (e) {}
@@ -25242,13 +25823,34 @@ if (typeof close === "function") ws.close = function() {
 mine = true;
 return close.apply(this, arguments);
 };
-ws.addEventListener("close", () => {
+const closed = () => {
 if (ws !== latest) return;
 latest = null;
 if (isOn()) mark(mine ? "left" : "lost");
 if (mine) cur = "";
 paint();
+};
+if (typeof ws.addEventListener === "function") return void ws.addEventListener("close", closed);
+let handler = ws.onclose;
+try {
+Object.defineProperty(ws, "onclose", {
+configurable: true,
+enumerable: true,
+get: () => function() {
+try {
+closed();
+} catch (e) {
+window.__ssbErr("rejoin#close", e)
+}
+return typeof handler === "function" ? handler.apply(this, arguments) : undefined;
+},
+set: fn => {
+handler = fn;
+}
 });
+} catch (e) {
+window.__ssbErr("rejoin#watch", e)
+}
 };
 let lastBeat = 0;
 function beat(force) {
@@ -25279,12 +25881,14 @@ if (age < -6e4 || age > FRESH || (r.state === "live" && age < STALE)) return nul
 return r;
 }
 const CSS = [
-"#ssb-rejoin { position:absolute; left:100%; top:50%; transform:translateY(-50%); margin-left:0.8em; display:flex; align-items:center; gap:0.3em; z-index:2; white-space:nowrap; }",
-"#ssb-rejoin .ssb-rejoin-go { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; width:auto; min-width:6.5em; max-width:12em; height:auto; min-height:0; padding:0.3em 0.9em 0.45em; font-size:1em; line-height:1.1; text-align:left; }",
-"#ssb-rejoin .ssb-rejoin-t { font-size:1em; }",
-"#ssb-rejoin .ssb-rejoin-map { font-family:'Nunito', sans-serif; font-weight:800; font-size:0.8em; max-width:100%; overflow:hidden; text-overflow:ellipsis; text-transform:none; }",
-"#ssb-rejoin .ssb-rejoin-x { width:1.7em; height:1.7em; padding:0; border:0; border-radius:50%; cursor:pointer; font:800 1.1em/1 'Nunito', sans-serif; color:var(--ssb-ink, #0C576F); background:var(--ssb-card, rgba(255,255,255,0.85)); box-shadow:0 0.12em 0 var(--ssb-card-shadow, rgba(0,0,0,0.25)); }",
-"#ssb-rejoin .ssb-rejoin-x:hover { background:var(--ssb-card-hi, #fff); }",
+"#ssb-rejoin { position:absolute; left:100%; top:0; margin-left:0.6em; display:inline-flex; align-items:flex-start; z-index:2; white-space:nowrap; }",
+"#ssb-rejoin .ssb-rejoin-go { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:0.06em; width:auto; min-width:4.2em; max-width:6.8em; height:1.8em; min-height:1.8em; margin:0; padding:0 0.7em 0 0.5em; line-height:1; text-align:left; white-space:nowrap; }",
+"#ssb-rejoin .ssb-rejoin-t { font-size:0.52em; line-height:1.05; }",
+"#ssb-rejoin .ssb-rejoin-map { font-family:'Nunito', sans-serif; font-weight:800; font-size:0.38em; line-height:1.15; max-width:100%; overflow:hidden; text-overflow:ellipsis; text-transform:none; }",
+"#ssb-rejoin .ssb-rejoin-x { position:absolute; top:-0.42em; right:-0.42em; z-index:3; display:flex; align-items:center; justify-content:center; width:1.45em; min-width:0; height:1.45em; margin:0; padding:0; border:0.12em solid var(--ss-brown, #8a4b00); border-radius:50%; cursor:pointer; font:900 0.9em/1 'Nunito', sans-serif; color:var(--ssb-ink, #0C576F); background:var(--ssb-card, rgba(255,255,255,0.92)); box-shadow:0 0.12em 0 rgba(0,0,0,0.25); transition:transform 0.1s ease, background 0.12s ease; }",
+"#ssb-rejoin .ssb-rejoin-x:hover { background:var(--ssb-card-hi, #fff); transform:scale(1.08); }",
+"#ssb-rejoin .ssb-rejoin-x:active { transform:scale(0.95); }",
+"@media (prefers-reduced-motion: reduce) { #ssb-rejoin .ssb-rejoin-x { transition:none; } #ssb-rejoin .ssb-rejoin-x:hover, #ssb-rejoin .ssb-rejoin-x:active { transform:none; } }",
 "#ssb-rejoin button:focus-visible { outline:0.15em solid var(--ssb-focus, #fff); outline-offset:0.15em; }"
 ].join("\n");
 function build() {
@@ -25292,7 +25896,7 @@ const box = document.createElement("div");
 box.id = BOX_ID;
 const go = document.createElement("button");
 go.type = "button";
-go.className = "ss_button btn_medium btn_yolk bevel_yolk ssb-rejoin-go";
+go.className = "ss_button btn_big btn_yolk bevel_yolk ssb-rejoin-go";
 const t = document.createElement("span");
 t.className = "ssb-rejoin-t";
 t.textContent = "Rejoin";
@@ -25418,4 +26022,1083 @@ shown: !!document.getElementById(BOX_ID)
 };
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
 else boot();
+})();
+(function() {
+"use strict";
+const KEY = "tp-language";
+const LANGS = [{
+id: "en",
+label: "English"
+}, {
+id: "zh-Hant",
+label: "繁體中文 (Traditional Chinese)"
+}];
+const VALID = new Set(LANGS.map(x => x.id));
+const S2T_PHRASES = [
+["蛋壳冲击者", "蛋殼衝擊者"],
+["蛋壳大作战", "蛋殼大作戰"],
+["服务器", "伺服器"],
+["高分辨率", "高解析度"],
+["分辨率", "解析度"],
+["鼠标", "滑鼠"],
+["屏幕", "螢幕"],
+["默认", "預設"],
+["信息", "資訊"],
+["视频", "影片"],
+["网络", "網路"],
+["悉尼", "雪梨"],
+["登录", "登入"],
+["注销", "登出"],
+["账号", "帳號"],
+["帐号", "帳號"],
+["点击", "點擊"],
+["双击", "雙擊"],
+["主菜单", "主選單"],
+["菜单", "選單"],
+["按键设置", "按鍵設定"],
+["自动开火设置", "自動開火設定"],
+["设置", "設定"],
+["数据", "數據"],
+["重新加载", "重新裝填"],
+["加载", "載入"],
+["链接", "連結"],
+["复制", "複製"],
+["重复", "重複"],
+["回复", "回覆"],
+["恢复", "恢復"],
+["之后", "之後"],
+["以后", "以後"],
+["后面", "後面"],
+["最后", "最後"],
+["然后", "然後"],
+["背后", "背後"],
+["战斗", "戰鬥"],
+["决斗", "決鬥"],
+["格斗", "格鬥"],
+["斗士", "鬥士"],
+["里面", "裡面"],
+["这里", "這裡"],
+["那里", "那裡"],
+["哪里", "哪裡"],
+["家里", "家裡"],
+["手里", "手裡"],
+["心里", "心裡"],
+["占领", "佔領"],
+["占据", "佔據"],
+["占用", "佔用"],
+["游戏", "遊戲"],
+["游玩", "遊玩"],
+["游客", "遊客"],
+["头发", "頭髮"],
+["假发", "假髮"],
+["长发", "長髮"],
+["短发", "短髮"],
+["干净", "乾淨"],
+["干燥", "乾燥"],
+["饼干", "餅乾"],
+["主页", "主頁"],
+["档案", "個人檔案"],
+["物品栏", "物品欄"],
+["开玩", "開始遊玩"],
+["团队协作", "團隊模式"],
+["自由竞技", "自由對戰"],
+["锅铲争夺战", "鍋鏟爭奪戰"],
+["鸡舍之王", "據點佔領"],
+["与朋友一起玩", "與朋友一起玩"],
+["常见问题", "常見問題"],
+["联系", "聯繫"],
+["系统", "系統"],
+["自定义", "自訂"],
+["定制", "自訂"],
+["刷新", "重新整理"],
+["支持", "支援"],
+["内存", "記憶體"],
+["缓存", "快取"],
+["硬件", "硬體"],
+["软件", "軟體"],
+["程序", "程式"],
+["代码", "代碼"],
+["文件", "檔案"],
+["界面", "介面"],
+["社区", "社群"],
+["博客", "部落格"],
+["反馈", "意見回饋"],
+["实时", "即時"],
+["质量", "品質"],
+["画质", "畫質"],
+["静音", "靜音"],
+["切换", "切換"],
+["启用", "啟用"],
+["禁用", "停用"],
+["激活", "啟用"],
+["随机", "隨機"],
+["当前", "目前"],
+["隐藏", "隱藏"],
+["显示", "顯示"],
+["保存", "儲存"],
+["确认", "確認"],
+["确定", "確定"],
+["平台", "平台"],
+["控制台", "控制台"],
+["白云", "白雲"],
+["乌云", "烏雲"],
+["云朵", "雲朵"],
+["反冲", "反衝"],
+["冲击", "衝擊"],
+["冲刺", "衝刺"],
+["本地主机", "本機主機"],
+["重置为默认", "重設為預設"],
+["单干", "單幹"],
+["干掉", "幹掉"],
+["注册", "註冊"],
+["面包", "麵包"],
+["厨房里", "廚房裡"],
+["洞里", "洞裡"],
+["盒子里", "盒子裡"],
+["商店里", "商店裡"],
+["店里", "店裡"],
+["阴沟里", "陰溝裡"],
+["篮子里", "籃子裡"],
+["鸡舍里", "雞舍裡"],
+["游侠", "遊俠"],
+["游牧", "遊牧"],
+["轻轻松松", "輕輕鬆鬆"],
+["轻松", "輕鬆"],
+["这只猫", "這隻貓"],
+["这只蝴蝶", "這隻蝴蝶"],
+["范儿", "範兒"],
+["台球", "撞球"],
+["后台", "後台"],
+["窗口", "視窗"],
+["指针", "游標"],
+["单击", "點擊"],
+["账户", "帳戶"],
+["用户", "使用者"]
+];
+const S2T_SRC = "与专业丛东丝两个丰临为举义乐乔习买乱争亚产亿仅从们价众优会伟传伤伪体侠储儿兑兰关兴兹养兽内册写军农冲决况准减几击划则刚创删别刽剑剧办务动励劲势区华协单卫却厅厉厌厕厨参双发变台叶号叽吗听启员响哒哔哟唤喷噜团围国图圆场坏块坚坠垒堕墙壮声壳壶处备复够头夺奖婴学宝实宽宾对寻导将尔尘尝尽属岁币师帐带帧帮广庆库应庞开异张弥弹强当录忧怀态总恶惊惧懒戏战户扑执扩扫扰抛抢护报担拥拦拧择挡挣挥损捡换捣据掷搅携摆敌数断无旧时显暂术机杀杂权杆条来极构枪柠标栏样档梦检椭横欢毁毙气汉沟没洒浆测浏涡渐溃溅滚滞满滥灭灯灵点炼烦烫热焕爱状犹独狱猎猫玛环现电画畅疗症监盗盘着码确礼离种积称稳窝竖竞笼签简篮类紧红级纵纷纸纹线练组细织终经绑结给络绝统继绪续绿缓编缤缩缭网罗联肤肾胁胜胶脑脚节荐荣药获营蓝蕴虑虫虽补袜袭装见观规视览觉触誉计订认讨让议讯记许论设访证评识诉试诗诚话诞该详语误诱说请诸读课谁调谈谢谨贝责败账货质购贴贵费资赏赖赚赛赞赢赶跃车转轮软轴轻载较辐输边达过迈运还这进远连迟迹适选遗遥邮酝酱酿释针钓钙钟钩钮钱铁铃铲银铸链锁锅错锤键锻镜长门闪闭问闲间闹闻阅队阳阴阵际险随隐隶难静韩页顶项顺须顾预领频颗题颜额风飞饮饰饵饼饿馈马驰驱验骗骚髅鱼鲜鲨鸟鸡鸭鸵鹰黄齐齿龄龙丢严丧丽乌乡书亏亩亲仑仓仪伞伦佣侦侧侨侪侬俩俭债倾偿并么后云余昵僵于";
+const S2T_DST = "與專業叢東絲兩個豐臨為舉義樂喬習買亂爭亞產億僅從們價眾優會偉傳傷偽體俠儲兒兌蘭關興茲養獸內冊寫軍農衝決況準減幾擊劃則剛創刪別劊劍劇辦務動勵勁勢區華協單衛卻廳厲厭廁廚參雙發變台葉號嘰嗎聽啟員響噠嗶喲喚噴嚕團圍國圖圓場壞塊堅墜壘墮牆壯聲殼壺處備復夠頭奪獎嬰學寶實寬賓對尋導將爾塵嘗盡屬歲幣師帳帶幀幫廣慶庫應龐開異張彌彈強當錄憂懷態總惡驚懼懶戲戰戶撲執擴掃擾拋搶護報擔擁攔擰擇擋掙揮損撿換搗據擲攪攜擺敵數斷無舊時顯暫術機殺雜權桿條來極構槍檸標欄樣檔夢檢橢橫歡毀斃氣漢溝沒灑漿測瀏渦漸潰濺滾滯滿濫滅燈靈點煉煩燙熱煥愛狀猶獨獄獵貓瑪環現電畫暢療癥監盜盤著碼確禮離種積稱穩窩豎競籠簽簡籃類緊紅級縱紛紙紋線練組細織終經綁結給絡絕統繼緒續綠緩編繽縮繚網羅聯膚腎脅勝膠腦腳節薦榮藥獲營藍蘊慮蟲雖補襪襲裝見觀規視覽覺觸譽計訂認討讓議訊記許論設訪證評識訴試詩誠話誕該詳語誤誘說請諸讀課誰調談謝謹貝責敗帳貨質購貼貴費資賞賴賺賽讚贏趕躍車轉輪軟軸輕載較輻輸邊達過邁運還這進遠連遲跡適選遺遙郵醞醬釀釋針釣鈣鐘鉤鈕錢鐵鈴鏟銀鑄鏈鎖鍋錯錘鍵鍛鏡長門閃閉問閒間鬧聞閱隊陽陰陣際險隨隱隸難靜韓頁頂項順須顧預領頻顆題顏額風飛飲飾餌餅餓饋馬馳驅驗騙騷髏魚鮮鯊鳥雞鴨鴕鷹黃齊齒齡龍丟嚴喪麗烏鄉書虧畝親侖倉儀傘倫傭偵側僑儕儂倆儉債傾償並麼後雲餘暱殭於";
+let _s2tMap = null,
+_s2tPhrases = null;
+function s2t(str) {
+if (typeof str !== "string" || !str) return str;
+if (!/[\u4e00-\u9fff]/.test(str)) return str;
+if (!_s2tMap) {
+_s2tMap = new Map();
+for (let i = 0; i < S2T_SRC.length; i++) _s2tMap.set(S2T_SRC[i], S2T_DST[i]);
+_s2tPhrases = S2T_PHRASES.slice().sort((a, b) => b[0].length - a[0].length);
+}
+let s = str;
+for (let i = 0; i < _s2tPhrases.length; i++) {
+const [a, b] = _s2tPhrases[i];
+if (s.indexOf(a) >= 0) s = s.split(a).join(b);
+}
+let out = "";
+for (let i = 0; i < s.length; i++) {
+const c = s[i];
+out += _s2tMap.get(c) || c;
+}
+return out;
+}
+function convertLocTable(loc) {
+if (!loc || typeof loc !== "object") return loc;
+const out = Object.assign({}, loc);
+for (const k of Object.keys(out)) {
+if (typeof out[k] === "string") out[k] = s2t(out[k]);
+}
+if (out.locLang_zh === "中文") out.locLang_zh = "繁體中文";
+out.__ssbZhHant = true;
+return out;
+}
+const ZH_HANT = {
+exact: {
+"MODS": "模組",
+"CROSSHAIR": "準星",
+"HUD": "介面",
+"Chat": "聊天",
+"Effects": "特效",
+"FPS & Ping": "FPS 與延遲",
+"Menus": "選單",
+"Stats": "戰績",
+"Gameplay": "遊戲玩法",
+"Other Mods": "其他模組",
+"Manage": "管理",
+"Changed": "已變更",
+"Search settings...": "搜尋設定...",
+"Search settings…": "搜尋設定…",
+"Everything is at its default.": "所有設定皆為預設值。",
+"Hide HP": "隱藏血量",
+"Hide Ammo & Grenades": "隱藏彈藥與手榴彈",
+"Hide Egg Count": "隱藏金蛋數量",
+"Hide Best Streak": "隱藏最高連殺",
+"Hide Game Stats": "隱藏對戰狀態",
+"Hide Scoreboard": "隱藏計分板",
+"Hide Kill Feed": "隱藏擊殺通知",
+"Hide Challenges": "隱藏每日挑戰",
+"Hide Chick'n Winner": "隱藏幸運彩蛋",
+"Hide Scope Lines": "隱藏狙擊鏡十字線",
+"GUI Scale": "介面縮放",
+"Coop Icon Size": "據點圖示大小",
+"Hide HUD Key": "隱藏介面快捷鍵",
+"Hide Chat": "隱藏聊天室",
+"Long Chat History": "保留更多聊天紀錄",
+"Chat History Limit": "聊天紀錄上限",
+"Chat Timestamps": "聊天時間戳記",
+"Copy Chat": "複製聊天內容",
+"Chat Countdown": "聊天冷卻倒數",
+"Skip Duplicate Messages": "略過重複訊息",
+"Chat Mentions": "聊天室提及通知",
+"Mention Ping": "提及提示音",
+"Ping Volume": "提示音量",
+"Ping Only for @": "僅在 @ 提及時提示",
+"Show Mentions in Tab Title": "在分頁標題顯示提及",
+"Join From Chat": "從聊天室加入對戰",
+"Crosshair Codes in Chat": "聊天室準星代碼",
+"Clickable Links in Chat": "聊天室可點擊連結",
+"New messages — jump to latest": "有新訊息 — 跳至最新",
+"Hide Explosion Fire": "隱藏爆炸火焰",
+"Hide Yolk Burst": "隱藏蛋黃飛濺",
+"Hide Damage Splats": "隱藏受擊噴濺",
+"Hide Bullet Splats": "隱藏子彈彈孔",
+"Hide Shell Burst": "隱藏蛋殼碎片",
+"Hide Bullets": "隱藏子彈軌跡",
+"Disable All Particles": "停用所有粒子特效",
+"Effects FPS": "特效幀率",
+"Uncap FPS": "解除幀率上限",
+"Controlled Uncap": "控溫解除上限",
+"Target FPS": "目標 FPS",
+"Smart Auto Detail": "智慧自動畫質",
+"Render Scale": "渲染解析度",
+"Disable Anti-Aliasing": "停用反鋸齒",
+"Hide FPS": "隱藏 FPS",
+"Hide Ping": "隱藏延遲 (Ping)",
+"Show Frametime (ms)": "顯示幀時間 (ms)",
+"Show Session Time": "顯示遊玩時間",
+"Session Time Counts From": "遊玩時間起算方式",
+"Page Load": "頁面載入",
+"Match Start": "對戰開始",
+"Hide Box Background": "隱藏數值框背景",
+"FPS Check": "FPS 檢測",
+"Run Check": "開始檢測",
+"Controlled Uncap and Target FPS": "控溫解除上限與目標 FPS",
+"Graphics": "顯示卡",
+"Stutters": "卡頓",
+"Game view": "遊戲畫面",
+"Resolution changes": "解析度調整",
+"Anti-aliasing": "反鋸齒",
+"Power": "電源",
+"Server Picker": "伺服器選擇器",
+"Auto-pick Best Server": "自動選擇最佳伺服器",
+"Match History Button": "對戰紀錄按鈕",
+"Rejoin Button": "重新加入按鈕",
+"Inventory Count": "物品庫存統計",
+"Favorite Stars": "我的最愛星號",
+"Only Show Favorites": "僅顯示我的最愛",
+"Favorites First": "優先顯示我的最愛",
+"Pause-Menu Volume Slider": "暫停選單音量滑桿",
+"Disable Toasts": "停用彈出通知",
+"Show Changed Tab": "顯示「已變更」分頁",
+"Advanced Settings": "進階設定",
+"Stats Tracker": "戰績追蹤器",
+"King of the Coop Stats": "據點佔領戰績",
+"Kill Bars": "擊殺比例條",
+"Highlight Your Name": "醒目標示自己",
+"Show Guns": "顯示使用武器",
+"Hide Other Players' Names": "隱藏其他玩家名稱",
+"Glass Look": "玻璃外觀",
+"Pin Stats on Pause Menu": "在暫停選單釘選戰績",
+"When King of the Coop Ends": "據點戰結束時動作",
+"Off": "關閉",
+"Copy": "複製",
+"Download": "下載",
+"Match Time": "對戰時長計算",
+"Time in Lobby": "大廳連線總時間",
+"Time Spawned In": "實際上場時間",
+"Stats Style": "戰績卡片樣式",
+"Saved Match Limit": "保留對戰上限",
+"Stats Hotkey": "戰績快捷鍵",
+"Infinite Match History": "無限對戰紀錄",
+"Show Match FPS": "顯示對戰 FPS",
+"Personal Records": "個人最佳紀錄",
+"Unlimited": "無上限",
+"Legacy Skins": "經典武器外觀",
+"Legacy Sounds": "經典遊戲音效",
+"Auto Fullscreen": "自動全螢幕",
+"Tab Out Key": "跳出視窗快捷鍵",
+"FOV (Black Bars)": "視野比例（黑邊）",
+"Resize Everything": "同時縮放整個畫面",
+"Game Fixes": "遊戲錯誤修復",
+"Chick'n Winner Fix": "幸運彩蛋修復",
+"Early Respawn Guard": "重生防誤觸保護",
+"Spectate Camera Fix": "觀戰視角修復",
+"Chat While Dead": "陣亡時允許聊天",
+"Instant Chick'n Winner": "立即領取幸運彩蛋",
+"Blank Egg Fix": "空白蛋修復",
+"Quick Quit": "快速離開對戰",
+"Switch each game fix on or off on its own": "個別開啟或關閉各項遊戲錯誤修復",
+"Choose when the mention ping plays": "設定提及提示音的播放條件",
+"Gun Sounds": "槍聲模組 (Gun Sounds)",
+"Pick weapon, meme or your own sounds for shots, melee swings, reloads and the empty click.": "為射擊、近戰揮擊、裝彈與空彈點擊選擇武器音效、迷因音效或自訂音檔。",
+"Valorant Kill Sounds": "特戰英豪擊殺音效",
+"Valorant-style kill sounds and banners that climb with your streak, from fifteen packs or your own files.": "特戰英豪風格擊殺音效與連殺橫幅，內建 15 套音效包並支援自訂音檔。",
+"Valorant Sensitivity": "特戰英豪靈敏度轉換",
+"Use your Valorant sensitivity, typed in or read from Valorant's settings, from the hip and scoped.": "直接輸入或讀取特戰英豪設定，在腰射與開鏡時使用相同的靈敏度。",
+"Mod Menu": "模組管理選單 (Mod Menu)",
+"Switch your installed mods and themes on and off without reloading, or add any userscript.": "免重新整理即可開關已安裝的模組與主題，或新增任意使用者腳本。",
+"Smoke Logo": "爆炸煙霧自訂圖示",
+"Put your own picture on the smoke of grenade and rocket blasts. Only you see it.": "將自訂圖片套用到手榴彈與火箭爆炸煙霧上（僅自己可見）。",
+"Shellstrike Mod": "Shellstrike 爆炸特效",
+"Shellstrike logos on blast smoke, yolk bursts and shell fragments. Only you see them.": "在爆炸煙霧、蛋黃飛濺與蛋殼碎片上加上 Shellstrike 標誌（僅自己可見）。",
+"Stats Mod": "獨立戰績模組 (Stats Mod)",
+"Better HUD's Match History on its own. You already have it in Better HUD.": "Better HUD 對戰紀錄的獨立版本，Better HUD 內已完整包含。",
+"Crosshair Mod": "獨立準星模組 (Crosshair Mod)",
+"Better HUD's crosshair editor on its own. You already have it in Better HUD.": "Better HUD 自訂準星編輯器的獨立版本，Better HUD 內已完整包含。",
+"Blossom V4 Theme": "櫻花 V4 主題 (Blossom V4)",
+"Black and pink menus over cherry blossom art, a pink HUD and \"You blossomed\" kill messages.": "黑粉配色選單、櫻花背景、粉紅介面與專屬擊殺提示。",
+"Cherry Blossom Theme": "櫻花主題 (Cherry Blossom)",
+"Pink menus, a plum background and falling petals.": "粉紅選單、梅紫色背景與飄落花瓣特效。",
+"Built into Better HUD": "已內建於 Better HUD",
+"Installed": "已安裝",
+"Not installed": "未安裝",
+"Install": "安裝",
+"Update": "更新",
+"Language": "語言",
+"Local Storage": "本機儲存空間",
+"Refresh Usage": "重新整理用量",
+"Local storage is unavailable in this browser.": "此瀏覽器無法使用本機儲存空間。",
+"Copy Settings Code": "複製設定代碼",
+"Import Settings Code": "匯入設定代碼",
+"Presets": "預設設定檔",
+"Save Settings as Preset": "儲存為預設設定檔",
+"Save Backup File": "儲存備份檔案",
+"Load Backup File": "載入備份檔案",
+"Copy Support Info": "複製除錯資訊",
+"Welcome Guide": "新手導覽",
+"Reset All Mod Settings": "重設所有模組設定",
+"Remove All Mod Data": "清除所有模組資料",
+"Clear": "清除",
+"Reset": "重設",
+"Choose the display language for Better HUD and the entire Shell Shockers game. English by default.": "選擇 Better HUD 與整個 Shell Shockers 遊戲的顯示語言，預設為英文。",
+"Measures your frame rate and looks for common causes of low FPS, like the browser not using your graphics card or a battery saver holding it to 30 FPS. It tells you how to fix each one.": "量測幀率並檢查常見的低 FPS 原因（例如瀏覽器未啟用顯示卡或省電模式鎖在 30 FPS），並提供對應的改善建議。",
+"On while Disable All Particles is on.": "「停用所有粒子特效」開啟時會一併啟用。",
+"Not available in Shell Shockers 1.1: the game's new engine draws its effects itself, out of Better HUD's reach.": "Shell Shockers 1.1 無法使用：遊戲的新引擎自行繪製特效，Better HUD 無法調整。",
+"Not available in Shell Shockers 1.1: the game's new engine draws the scope itself.": "Shell Shockers 1.1 無法使用：遊戲的新引擎自行繪製狙擊鏡。",
+"Not available in Shell Shockers 1.1: the game's new engine sets its own detail as your FPS changes.": "Shell Shockers 1.1 無法使用：遊戲的新引擎會依你的 FPS 自行調整畫質細節。",
+"Not available in Shell Shockers 1.1: the game's new engine sets its own resolution.": "Shell Shockers 1.1 無法使用：遊戲的新引擎自行設定解析度。",
+"Not available in Shell Shockers 1.1: the game's new engine smooths edges itself.": "Shell Shockers 1.1 無法使用：遊戲的新引擎自行處理邊緣平滑（反鋸齒）。",
+"Not available in Shell Shockers 1.1: the game no longer tells the page who stands on the coop, so time on it can't be counted.": "Shell Shockers 1.1 無法使用：遊戲不再告知網頁誰站在雞舍上，因此無法計算佔點時間。",
+"Not available in Shell Shockers 1.1: the spectate camera is inside the game's new engine.": "Shell Shockers 1.1 無法使用：觀戰鏡頭已移入遊戲的新引擎。",
+"Not available in Shell Shockers 1.1: the game's new engine has no legacy gun models.": "Shell Shockers 1.1 無法使用：遊戲的新引擎沒有舊版槍枝模型。",
+"Not available in Shell Shockers 1.1: the game no longer tells the page when a King of the Coop round is won.": "Shell Shockers 1.1 無法使用：遊戲不再告知網頁據點戰回合何時獲勝。",
+"Not available in Shell Shockers 1.1 in this browser: the game draws in a background worker, where Better HUD can't change its frame rate.": "此瀏覽器上的 Shell Shockers 1.1 無法使用：遊戲在背景執行緒中繪製畫面，Better HUD 無法變更其幀率。",
+"Add to favorites": "加入我的最愛",
+"Remove from favorites": "從我的最愛移除",
+"Hides the green health bar at the bottom center.": "隱藏畫面下方中央的綠色血量條。",
+"Hides the bullet ammo counter and the grenade inventory.": "隱藏子彈數量顯示與手榴彈欄位。",
+"Hides your current egg count in the main account display.": "隱藏主畫面帳號資訊中的金蛋數量。",
+"Hides the shell streak notifications/counters.": "隱藏連殺通知與計數器。",
+"Hides match versus headers, team scores, and spatula/capture status widgets.": "隱藏對戰比分標題、隊伍分數以及鍋鏟／據點狀態。",
+"Hides the players list (scoreboard) in the top-left corner.": "隱藏左上角的玩家名單（計分板）。",
+"Hides the kill feed (who cracked who) in the top-right corner.": "隱藏右上角的擊殺通知。",
+"Hides the Chick'n Winner button in the bottom-left corner of the main menu and of the respawn screen during a match.": "隱藏主選單與重生畫面左下角的幸運彩蛋按鈕。",
+"Hides the Challenges list on the respawn screen, and the Challenge Complete pop-up and its sound during a match. The home screen keeps its Challenges tab, so you can still claim rewards there.": "隱藏重生畫面的挑戰清單與對戰中的挑戰完成提示；主畫面仍保留挑戰分頁可領取獎勵。",
+"Hides black overlay crosshair/lines when aiming down sniper scopes.": "隱藏使用狙擊鏡瞄準時的黑色十字線。",
+"Completely hides the in-game chat, including the chat box in the bottom-left corner.": "完全隱藏遊戲內聊天室（包含左下角聊天框）。",
+"Hides red/yellow flame sprite animations from grenade blasts.": "隱藏手榴彈爆炸時的紅黃火焰特效。",
+"Hides the yolk that bursts out when an egg is cracked.": "隱藏擊破蛋殼時飛濺出的蛋黃。",
+"Hides the yolk splats that spray when an egg is hit or cracked.": "隱藏蛋被擊中或擊破時噴濺的蛋黃水花。",
+"Hides the small puff when a bullet hits a wall. Grenade smoke, rocket trails and player-hit effects stay visible.": "隱藏子彈擊中牆壁時的微塵特效，手榴彈煙霧、火箭軌跡與命中特效仍會顯示。",
+"Hides the pieces of shell that fly out when an egg is cracked.": "隱藏蛋殼破裂時四散的碎片。",
+"Hides the physical bullet tracer meshes to improve focus and frame rate.": "隱藏子彈飛行軌跡模型，讓視野更清晰並提升幀率。",
+"Hides everything on this page at once. Smoke stays visible.": "一次停用此頁所有粒子特效（爆炸煙霧仍會顯示）。",
+"Controls particles, shell fragments, pickup spin, projectile visuals, and the loose spatula. Camera/view and shared player/weapon animation routines keep their normal rate. Gameplay timing is unchanged. The slider goes from Off (far left) to 240. Type any rate from 1 to 540 in the box, or clear it for Off. Rates above your rendered FPS add work without looking smoother.": "調整粒子、蛋殼碎片、道具旋轉與子彈特效的更新頻率（不影響視角與遊戲計時）。滑桿最左側為關閉，亦可輸入 1–540。",
+"Runs the game's frames back to back while you're spawned in, never on the home screen or in menus. May increase CPU/GPU usage. A higher FPS counter does not guarantee smoother displayed frames. The gear opens Controlled Uncap and Target FPS. If your mouse feels delayed, turn on Controlled Uncap there.": "在實際上場對戰時解除幀率上限（主畫面與選單不套用）。可能會增加 CPU／GPU 負載；若滑鼠感覺延遲，請點右側齒輪開啟「控溫解除上限」。",
+"With Uncap FPS on, runs extra frames only while your graphics card keeps up, and holds them back when your mouse would lag. Needs Uncap FPS on.": "在開啟解除幀率上限時，僅在顯示卡負載充裕時輸出額外幀數，避免滑鼠輸入延遲。",
+"With Uncap FPS on, caps the frame rate at this many frames per second while you're spawned in. The slider goes from Off (far left) to 1000. Type any rate from 30 to 1000 in the box, or clear it for Off. Off runs frames as fast as the game can go. Needs Uncap FPS on.": "在開啟解除幀率上限時將對戰幀率限制於指定數值（30–1000，關閉則不設上限）。",
+"Takes over from the game's Auto Detail, which needs to stay on. When your FPS drops under 40, it lowers the resolution, keeps it lower only if that helps, and raises it again when your FPS recovers. Changes wait until you die or pause, so the game doesn't stall mid-fight (unless you've been under 25 FPS for a whole minute). Nothing is saved: the next match starts where this one ended, and a reload starts sharp.": "接管遊戲內建的自動畫質：當 FPS 低於 40 時降低解析度，回升後自動恢復，並等待陣亡或暫停時切換以避免交戰卡頓。",
+"Turns off the game's edge smoothing. Edges look more jagged, but your graphics card does less work, which can raise your FPS. Requires a page reload (F5) to take effect.": "關閉遊戲邊緣平滑（反鋸齒）以減輕顯示卡負擔並提升 FPS，需按 F5 重新整理生效。",
+"Completely hides the FPS display from the in-game HUD.": "完全隱藏遊戲介面中的 FPS 顯示。",
+"Completely hides the ping display from the in-game HUD.": "完全隱藏遊戲介面中的延遲 (Ping) 顯示。",
+"Swaps standard FPS into milliseconds per frame (frametime) readout.": "將 FPS 切換為每幀耗時（毫秒）顯示。",
+"Displays a real-time count of how long you've been playing in this session.": "即時顯示本次遊戲的遊玩時間。",
+"Where Show Session Time's TIME counts from: when you loaded the page, or when the match you're in started. Outside a match it shows the time since the page loaded.": "決定遊玩時間的起算點：從載入頁面起算，或從目前對戰開始起算。",
+"Removes the dark backdrop behind the in-game FPS / ping box.": "移除遊戲內 FPS／延遲數值框後方的深色背景。",
+"Adds a server region picker with live ping readouts to the home screen, beside Game Mode.": "在主畫面「遊戲模式」旁新增伺服器地區選擇器與即時延遲顯示。",
+"When the region list shows ping times, waits for them all (up to 5 seconds) and switches to the lowest, if it beats your region by at least 15 ms or 20%, whichever is more. A region you pick yourself stays until you turn this off and on again.": "偵測各伺服器延遲後（最多等待 5 秒），若最低延遲明顯優於目前地區（低於 15 ms 或 20% 以上）則自動切換。",
+"Adds an extra master volume slider directly under the pause weapon selection.": "在暫停選單的武器選擇下方新增主音量滑桿。",
+"Hides Better HUD's pop-up messages at the top of the screen, such as \"Copied to clipboard.\" and error messages. A few warnings still show: a game update breaking part of Better HUD, two copies running at once, and Match History getting too big.": "隱藏畫面上方的 Better HUD 通知訊息（重大錯誤或空間警告仍會顯示）。",
+"Shows the Changed tab in the MODS sidebar, listing settings that differ from their defaults with a Reset for each. Off by default.": "在模組側邊欄顯示「已變更」分頁，列出與預設不同的項目並提供單獨重設。預設關閉。",
+"Shows the Effects and Gameplay tabs in the MODS sidebar, and what each Manage button does under it. Off by default. The settings on the hidden tabs keep working, and searching still finds them.": "顯示「特效」與「遊戲玩法」分頁及管理按鈕說明。預設關閉，隱藏分頁中的設定仍會正常運作且可被搜尋。",
+"Shows a Match History button beside the Server selector on the home screen, opening your saved match history.": "在主畫面伺服器選擇器旁顯示「對戰紀錄」按鈕，點擊可檢視保存的對戰紀錄。",
+"If a match ends without you leaving it (the connection dropped, the page reloaded or the browser closed), the home screen shows a Rejoin button for 5 minutes. Click it to join that game again by its code. With Stats Tracker on, the match's stats carry on.": "若對戰因斷線或重新整理而非主動離開，主畫面會在 5 分鐘內顯示「重新加入」按鈕，點擊即可透過代碼重返該場對戰。",
+"Adds a card under this switch with how many hats, stamps, guns, grenades and melee weapons you own, out of everything the game lists. It only reads your account and changes nothing.": "在此開關下方顯示帳號擁有的帽子、貼圖、槍枝、手榴彈與近戰武器統計數量。",
+"Show a star button on each inventory item so you can favorite it.": "在物品欄的每個物品上顯示星號按鈕，方便加入我的最愛。",
+"In the Inventory, show only the items you've starred.": "在物品欄中僅顯示已標記星號的我的最愛物品。",
+"In the Inventory, show the items you've starred first, before the rest.": "在物品欄中將已標記星號的物品排在最前面。",
+"Tracks kills, deaths, KDR and local match history.": "追蹤擊殺數、死亡數、KDR 並在本機保存對戰紀錄。",
+"Adds each player's time on the coop, captures and takeovers to the King of the Coop scoreboard and match history. Needs Stats Tracker on.": "在據點佔領計分板與對戰紀錄中加入每位玩家的佔領時間、奪取與搶奪次數。需開啟戰績追蹤器。",
+"Adds a team-colored bar behind each player in the stats window and its pictures. The team's top kill count fills the row; the other bars are proportional. Off by default.": "在戰績視窗與圖片中為每位玩家加上隊伍色擊殺比例條。預設關閉。",
+"Highlights your own row in live stats, saved matches and their pictures.": "在即時戰績、對戰紀錄與匯出圖片中醒目標示自己的欄位。",
+"Shows each player's gun by their name in the stats window, Match History and the pictures (Copy Image, Download, every Stats Style): the primary they got the most kills with. Pistol, grenade and melee kills don't count. Before their first kill with a primary, it's the primary they last held; a dash when that isn't known (matches saved by older versions).": "在戰績視窗、對戰紀錄與匯出圖片的玩家名稱旁顯示其最多擊殺的主武器圖示。",
+"Copy Image, Copy as Text and Download (every Stats Style, and the picture When King of the Coop Ends makes) show the other players as Player 1, Player 2 and so on, in the order the scoreboard lists them. Your own name and the teams stay. The stats window and Match History keep the real names, and nothing saved changes. The eye button next to Download switches it too.": "複製圖片、複製文字與下載時，將其他玩家匿名顯示為 Player 1、Player 2…（不影響自己與已保存紀錄）。",
+"Gives Match History, Progress and scoreboards a frosted-glass look that blurs the game behind them. Copy Image and Download keep a solid background. Off by default.": "為對戰紀錄、進度圖表與計分板套用毛玻璃外觀並模糊後方遊戲畫面；複製圖片與下載仍保持不透明背景。預設關閉。",
+"Shows a pinned compact kills/deaths/KDR overlay above the in-game pause menu's weapon select.": "在遊戲暫停選單的武器選擇上方固定顯示精簡版擊殺／死亡／KDR。",
+"When a team wins a King of the Coop game, copies the scoreboard picture to your clipboard or downloads it. It's the picture Copy Image and Download make in the stats window. Needs Stats Tracker on.": "當據點佔領對戰分出勝負時，自動將計分板圖片複製到剪貼簿或下載。需開啟戰績追蹤器。",
+"Which duration the stats window, Match History and exports show. Time in Lobby (default) counts the whole time connected to the match, including waiting, respawns and menus. Time Spawned In counts time playing and pauses in menus. Both are saved for new matches; older matches keep their original recorded duration.": "選擇戰績顯示的對戰時長：「大廳連線總時間」包含等待與選單；「實際上場時間」僅計算遊玩時間。",
+"How Copy Image and Download draw a match: Better HUD's own look, or a league's result card (Shell Strike, ShellStrike2, Shell Ranked, Shell Blitz, Shell Drill, OG Stats Mod, Nameless). The stats window itself stays the same. The numbers in brackets on the league cards and the coop columns need King of the Coop Stats on.": "選擇複製圖片與下載時使用的戰績卡片樣式（Better HUD 原版或各聯賽樣式）。",
+"The keyboard key that toggles the match stats panel. Clear removes the key.": "切換戰績視窗的快捷鍵，按「清除」可移除按鍵。",
+"Match History keeps every match instead of only the last 40. If your browser runs out of storage for the game, the oldest matches you haven't kept are removed to make room. Turning it off trims the history back to the last 40 (plus the ones you kept) after your next match.": "保留所有對戰紀錄而不受 40 場限制；當空間不足時會優先清除未釘選的最舊場次。",
+"Match History shows each match's average and lowest FPS, from what Smart Auto Detail measured while you played, and the CSV export gets those columns. Matches are measured either way, so turning it on shows earlier ones too.": "在對戰紀錄與 CSV 匯出中顯示每場比賽的平均與最低 FPS。",
+"Keeps your most kills and best KDR (with at least 10 kills) for each mode and map. Match History shows them, and when a match beats one, a message at the end says so. Needs Stats Tracker.": "為每種模式與地圖記錄單場最高擊殺與最佳 KDR（需至少 10 殺），破紀錄時於賽後通知。",
+"Keeps older chat messages instead of letting the game delete them after 5 lines, up to your chosen Chat History Limit (500, 1,000, or 2,000 lines). Pause or open chat and scroll up to read them back. Copy Chat, below, copies every retained line as text. Off, the chat keeps the game's newest 5 messages.": "保留最多 500–2,000 則歷史聊天訊息（上場時維持顯示最新 5 則，暫停時可向上捲動查看全部紀錄）。",
+"Maximum number of chat lines kept by Long Chat History (500, 1,000, or 2,000 lines). Older lines beyond this limit are dropped first.": "設定「保留更多聊天紀錄」最多可保存的訊息數量（500、1,000 或 2,000 則）。",
+"When you pause, each chat message shows the time it arrived. The chat you see while playing doesn't change. Messages from before you turned it on have no time.": "暫停時在每則聊天訊息旁顯示送達時間，不影響實際遊玩時的聊天畫面。",
+"Copies every chat message the game still has, oldest first, as plain text. With Long Chat History on that is up to your chosen line limit. Chat Timestamps adds the times.": "將目前保留的所有聊天訊息由舊到新複製為純文字。",
+"Underlines a game code or Shell Shockers invite link said in chat (like cask-zips-vent or shellshock.io/#cask-zips-vent). Click it, confirm, and you leave the match and join that game. Chat can only be clicked while the mouse is free, so pause first.": "將聊天室中的房間代碼或 Shell Shockers 邀請連結加上底線，點擊並確認即可直接加入該對戰。",
+"Underlines a crosshair code said in chat (one that starts with X- or SSB-, or a Valorant or CS2 code). Hover it to see the crosshair; click it to save it as a profile. Chat can only be clicked while the mouse is free, so pause first.": "將聊天室中的準星代碼（X-、SSB-、特戰英豪或 CS2）加上底線；滑鼠懸停可預覽，點擊可存為設定檔。",
+"Underlines web links said in chat (https://, http://, www., or common sites like discord.gg/...). Click a link, confirm the address, and it opens in a new tab. Chat can only be clicked while the mouse is free, so pause first.": "將聊天室中的外部網址加上底線，點擊並確認後會於新分頁開啟。",
+"When the game makes you wait before your next chat message, the chat box shows how many seconds are left. Press ENTER to type anyway: your message waits and sends itself as soon as the game allows it, up to 3 at a time. Backspace in an empty box takes back the last waiting message; Shift+Backspace drops all waiting lines.": "當聊天室處於冷卻時顯示剩餘秒數，並允許先輸入最多 3 則訊息排隊自動送出。",
+"Stops you from sending the same chat message twice in a row (or queueing it twice in a row in Chat Countdown), since the game filters out a repeated message anyway. A message you sent earlier can be sent again once you have said something else. Capital letters count, as in the game: \"r\" after \"R\" goes through.": "防止連續發送完全相同的聊天訊息（遊戲伺服器本來就會過濾重複訊息），大小寫視為不同。",
+"Type @ in chat to pick a player's name from a list that narrows as you type (Up and Down to choose, Tab or Enter to put it in). When another player says your name in chat, with or without @ and in any case, you hear a short ping. Your name without the numbers at the end counts too if 5 or more letters are left, so eggpro counts for eggpro64; a shorter one needs @. Click the gear to adjust the ping volume, @-only mode, and tab title badge.": "在聊天室輸入 @ 可快速挑選玩家名稱；當其他玩家提到你時會播放提示音，點右側齒輪可調整音量與條件。",
+"Plays a short ping when another player says your name in chat. Off: no sound; typing @ in chat still suggests player names. Needs Chat Mentions on.": "當其他玩家在聊天室提到你時播放短提示音（關閉後 @ 自動補全仍會運作）。",
+"Volume of the mention ping chime (0% to 100%, default 80%). Plays through the game's Sound Effects volume. Let go of the slider to hear a preview.": "調整提及提示音的音量（0%–100%，預設 80%），放開滑桿可試聽。",
+"Plays the ping only when another player writes @ before your name; your name without @ stays quiet. Needs Chat Mentions and Mention Ping on.": "僅在對方於你的名稱前加上 @ 時才播放提示音。",
+"When the game is in a background tab and another player mentions your name in chat, shows an unread count like (2) in front of the tab title. Resets when you switch back to the tab. Needs Chat Mentions on.": "當遊戲分頁在背景且有人提到你時，於分頁標題前顯示未讀數字，切回分頁後自動清除。",
+"Restores the classic/old gun models for the 7 default weapons (visual only). Toggles live without reload; in an active match your held gun updates on next equip/respawn.": "還原 7 把預設武器的經典舊版外觀模型（僅視覺效果），免重整即時切換。",
+"Restores the classic/old weapon & game sound effects (fire, reload, pickup, grenade, swap). Loads legacy audio on first enable, then toggles live without reload.": "還原經典舊版武器與遊戲音效（開火、裝彈、撿取、手榴彈、切槍），免重整即時切換。",
+"Goes fullscreen like F11 when you click into a match. In Chrome and Edge, Esc only pauses: hold Esc to leave fullscreen until the next match.": "進入對戰時自動切換全螢幕；在 Chrome 與 Edge 中按住 Esc 可離開全螢幕。",
+"The keyboard key that releases pointer lock so you can tab away without snapping the camera. Clear removes the key.": "釋放滑鼠鎖定以方便切換視窗且不甩動視角的快捷鍵，按「清除」可移除。",
+"In a match, press this key to hide the whole HUD at once for clips and screenshots; press it again to bring it back. Your crosshair and the scope stay. Leaving the match turns it off. No key by default; Clear removes the key.": "在對戰中一鍵隱藏全部介面方便錄影或截圖（保留準星與狙擊鏡），再按一次恢復。",
+"The resolution the game is drawn at. 1 is normal. Above 1 is a lower resolution for more FPS: 2 is half the width and height, and looks blurrier. Below 1 is a higher resolution for a sharper picture: 0.5 is twice the width and height, and costs a lot of FPS. Type any value from 0.25 to 4. Smart Auto Detail can still lower the resolution when your FPS drops.": "調整遊戲渲染解析度（1 為標準；大於 1 較模糊但提升 FPS；小於 1 較清晰但較吃效能，範圍 0.25–4）。",
+"Makes the game's HUD, menus, chat and scoreboard smaller or larger. 1 is the normal size and most of the range makes things smaller. The crosshair keeps its size. Applies when you let go of the slider.": "縮放遊戲介面、選單、聊天室與計分板大小（不影響準星尺寸），放開滑桿後套用。",
+"Makes the King of the Coop marker over the coop (its ring, crown and distance) smaller, so it covers less of the players on the coop. 1 is the game's size and 0.25 a quarter of it. Hide Game Stats still hides it completely.": "縮小據點上方的光環、皇冠與距離標記，減少遮擋視線（0.25–1）。",
+"Widens your view by adding black bars at the top and bottom. The HUD and menus keep their normal size unless Resize Everything is on. Only in matches; 1 turns it off.": "於畫面上下加入黑邊以拉寬視野比例（僅在對戰中生效，設為 1 即關閉）。",
+"With FOV (Black Bars) above 1, fits the HUD and menus between the bars too, like a shorter browser window. Off, they keep their normal size and only the game view goes between the bars.": "當視野比例黑邊大於 1 時，一併將介面與選單縮進黑邊內。",
+"Workarounds for bugs in the game itself: Chick'n Winner Fix, Early Respawn Guard, Blank Egg Fix, Spectate Camera Fix and Chat While Dead. Turns them all on or off together. Click the gear to switch each one on its own. Turn one off if the game fixes it.": "針對遊戲本身錯誤的修復總開關（幸運彩蛋、重生保護、空白蛋、觀戰視角、陣亡聊天），點右側齒輪可單獨切換。",
+"If clicking Chick'n Winner leaves it blank (or the menus hidden), brings it back on its own, so you don't have to reload.": "若點擊幸運彩蛋後畫面空白或選單消失，自動恢復顯示無須重新整理。",
+"Clicking Play before the respawn countdown is over no longer restarts it (the game could start it over at 5, mostly after you spectated or switched teams). The button just shakes.": "避免在重生倒數尚未結束前點擊「開始」導致倒數重新從 5 秒計算。",
+"First-person spectating (V) no longer freezes for good. Up/Down no longer drops the only player left alive, a view with nobody to follow (the player you watched left, say) moves to a live player, and pressing Play after spectating puts the camera back in your egg. While the player you watch is dead, the view waits for them, as in the game.": "修復第一人稱觀戰 (V) 卡死與觀戰對象離開後視角異常的問題。",
+"Pressing Enter right after you die opens chat without having to press Esc first. The game can leave your last shot or scope held during the death camera and ignore Enter until you pause.": "陣亡後直接按 Enter 即可開啟聊天室，無須先按 Esc 暫停。",
+"In the Chick'n Winner egg game, one click cracks the egg instead of six. The prize is the same: the game settles it before the eggs show.": "在幸運彩蛋中點一下即可直接破蛋領獎（原需點六下），獎品完全相同。",
+"If you press the confirm button on Leave Game twice, too fast, the egg on the home screen can go blank. This ignores the extra press and redraws the egg if it still comes back blank. It also stops a match you already left from letting Play through too early on the next one.": "避免連點兩次離開確認造成主畫面蛋模型空白，並修復下一場誤判可提早進入的問題。",
+"Quit in the pause menu leaves the match at once, without asking \"Leave game and return to the main menu?\" first.": "在暫停選單點擊離開時直接返回主選單，不再跳出確認視窗。",
+"Copy all your MODS settings as a short code you can share or keep as a backup.": "將所有模組設定複製為簡短代碼，方便分享或備份。",
+"Paste a settings code to load those MODS settings.": "貼上設定代碼以載入對應的模組設定。",
+"Load a ready set of settings (Performance, Clean HUD, Default) or one you saved. You see what it changes before anything does.": "載入內建（效能優先、簡潔介面、預設）或自存的預設設定檔，套用前會先預覽變更。",
+"Save your current MODS settings under a name, to load them again from Presets.": "將目前的模組設定命名儲存，之後可從「預設設定檔」快速載入。",
+"Download one file with your MODS settings, crosshairs, favorites and match history.": "下載包含模組設定、準星、我的最愛與對戰紀錄的完整備份檔。",
+"Restore a Better HUD backup file. You see what it changes first, then the page reloads.": "還原 Better HUD 備份檔；套用前會先顯示變更項目，確認後重新載入頁面。",
+"Copy what helps fix a problem: Better HUD version, browser, graphics card, and anything that failed to load. Paste it into your bug report.": "複製有助於排錯的資訊（Better HUD 版本、瀏覽器、顯示卡與載入錯誤），方便貼上回報。",
+"Open the three-step setup again: quick switches, a starter crosshair, and where everything is.": "重新開啟三步驟新手導覽：常用開關、入門準星與各項功能位置。",
+"Restore every MODS setting to its default, including Long Chat History, the Match History button and the favorites options. Your crosshairs aren't affected.": "將所有模組設定恢復為預設值（不影響自訂準星與對戰紀錄）。",
+"Delete everything Better HUD saved in this browser and start fresh. Save a backup file first to keep your crosshairs.": "刪除此瀏覽器中所有 Better HUD 資料並重新開始。建議先儲存備份檔。",
+"PREVIEW": "預覽",
+"Preview": "預覽",
+"PROFILES": "設定檔",
+"Profiles": "設定檔",
+"Saved Profiles": "已儲存的準星",
+"Gallery": "準星庫",
+"Back": "返回",
+"Enable Crosshair Customizer": "啟用自訂準星",
+"ARMS": "準星線條",
+"Arms": "準星線條",
+"CENTER DOT": "中心點",
+"Center Dot": "中心點",
+"Dot": "圓點",
+"Plus": "十字",
+"Still Cross": "靜態十字",
+"Background": "背景",
+"Sky background": "天空藍背景",
+"Grey background": "灰色背景",
+"Dark background": "深色背景",
+"White background": "白色背景",
+"Hide Arms": "隱藏線條",
+"Hide Center Dot": "隱藏中心點",
+"Hide Center Dot With Shotgun": "霰彈槍時隱藏中心點",
+"Color": "顏色",
+"Outline": "外框",
+"Outline Color": "外框顏色",
+"Outline Width": "外框寬度",
+"Length": "長度",
+"Width": "寬度",
+"Center Gap": "中心間距",
+"Rotation": "旋轉角度",
+"Opacity": "透明度",
+"Scale": "縮放",
+"Round": "圓形",
+"Shape": "形狀",
+"Per Weapon": "依武器設定",
+"Undo": "復原",
+"Redo": "重做",
+"Revert": "還原",
+"Reset Crosshair": "重設準星",
+"New Profile": "新增設定檔",
+"Save Profile": "儲存設定檔",
+"Save profile": "儲存設定檔",
+"Duplicate / Save As": "複製／另存新檔",
+"Export code to clipboard": "複製代碼到剪貼簿",
+"Import code": "匯入代碼",
+"Delete Profile": "刪除設定檔",
+"Delete profile": "刪除設定檔",
+"Copy this profile's code": "複製此設定檔代碼",
+"Create a new profile with default crosshair settings": "以預設準星設定建立新設定檔",
+"Profile name": "設定檔名稱",
+"My settings": "我的設定",
+"Drag to reorder": "拖曳以重新排序",
+"Turn it on": "立即啟用",
+"The Crosshair Customizer is off, so these settings are hidden.": "自訂準星目前已關閉，因此隱藏相關設定。",
+"Up to date": "已是最新版本",
+"Checking…": "檢查中…",
+"Couldn't check": "檢查失敗",
+"Update available": "有可用更新",
+"Reload to update": "重新載入以更新",
+"Check GitHub for a newer version of Better HUD right now.": "立即檢查 GitHub 上是否有新版 Better HUD。",
+"GitHub couldn't be reached. Try Check for updates again later.": "無法連線至 GitHub，請稍後再點選檢查更新。",
+"Created by Virojet": "由 Virojet 製作",
+"Open the Better HUD changelog.": "開啟 Better HUD 更新紀錄。",
+"Join the Better HUD Discord server: help, news and all the links.": "加入 Better HUD Discord 伺服器以取得協助與最新消息。",
+"Watch the official Better HUD YouTube channel.": "前往 Better HUD 官方 YouTube 頻道。",
+"View the Better HUD source code and releases on GitHub.": "在 GitHub 上檢視 Better HUD 原始碼與發佈版本。",
+"Rejoin": "重新加入",
+"Last game": "上一場對戰",
+"Hide": "隱藏",
+"Server": "伺服器",
+"Match History": "對戰紀錄",
+"Progress": "進度",
+"Search matches, players, maps…": "搜尋對戰、玩家、地圖…",
+"All modes": "所有模式",
+"All maps": "所有地圖",
+"Match": "對戰",
+"Played": "遊玩時間",
+"Kept": "已保留",
+"Keep": "保留",
+"Unkeep": "取消保留",
+"Rename": "重新命名",
+"Delete": "刪除",
+"Playing now": "進行中",
+"BLUE TEAM": "藍隊",
+"RED TEAM": "紅隊",
+"PLAYERS": "玩家",
+"PLAYER": "玩家",
+"BY MAP": "依地圖",
+"BY MODE": "依模式",
+"MAP": "地圖",
+"MODE": "模式",
+"GAMES": "場次",
+"AVG K": "平均擊殺",
+"KDR by match": "單場 KDR",
+"Kills by match": "單場擊殺數",
+"Kills": "擊殺",
+"All": "全部",
+"Copy Image": "複製圖片",
+"Copy as Text": "複製文字",
+"Clear History": "清除紀錄",
+"Export": "匯出",
+"Import": "匯入",
+"Select shown": "全選目前顯示",
+"Clear selection": "取消選取",
+"Back to Progress": "返回進度",
+"No saved matches fit these filters.": "沒有符合篩選條件的對戰紀錄。",
+"No games recorded yet. Finish a match and it shows up here.": "尚未記錄任何對戰，完成一場比賽後就會顯示在這裡。",
+"No saved matches with your stats fit these filters.": "沒有符合篩選條件且包含你戰績的對戰紀錄。",
+"None of these matches has 2 or more kills or 3 or more deaths.": "這些對戰皆未達 2 次以上擊殺或 3 次以上死亡。",
+"Dates": "日期篩選",
+"Range": "日期區間",
+"Day": "單日",
+"From": "開始",
+"To": "結束",
+"Date": "日期",
+"Today": "今天",
+"Last 7 days": "最近 7 天",
+"Last 30 days": "最近 30 天",
+"Apply": "套用",
+"Best KDR": "最佳 KDR",
+"Most Kills": "單場最多擊殺",
+"Best Streak": "最高連殺",
+"Close": "關閉",
+"Cancel": "取消",
+"Confirm": "確認",
+"Save": "儲存",
+"Save As": "另存新檔",
+"Save Current": "儲存目前設定",
+"Load": "載入",
+"OK": "確定",
+"Join": "加入",
+"Stay": "留下",
+"Open": "開啟",
+"Remove": "清除",
+"Join Game": "加入對戰",
+"Open Link": "開啟連結",
+"Save Crosshair": "儲存準星",
+"Save Preset": "儲存預設設定檔",
+"Delete Preset": "刪除預設設定檔",
+"Remove All Data": "清除所有資料",
+"Delete Selected Matches": "刪除選取的對戰",
+"Change History Limit": "變更對戰紀錄上限",
+"Export JSON": "匯出 JSON",
+"Apply Limit": "套用上限",
+"Review Changes": "檢視變更",
+"MODS Settings": "模組設定",
+"Current Crosshair": "目前準星",
+"Crosshair Profiles": "準星設定檔",
+"Favorites": "我的最愛",
+"Match History and Records": "對戰紀錄與個人紀錄",
+"Choose individual profiles below. Favorites and history merge with your saved data. Settings replace only the categories you select.": "請在下方勾選個別準星設定檔；我的最愛與對戰紀錄會與現有資料合併，設定則僅覆蓋勾選的分類。"
+},
+patterns: [
+[/^(\d+) matches$/, "$1 場對戰"],
+[/^(\d+) players?$/, "$1 位玩家"],
+[/^(\d+) maps?$/, "$1 張地圖"],
+[/^(\d+) modes?$/, "$1 種模式"],
+[/^(\d+) lines$/, "$1 則訊息"],
+[/^(\d+) games? · all saved$/, "$1 場對戰 · 全部保留"],
+[/^(\d+) games? · last (\d+) saved$/, "$1 場對戰 · 保留最近 $2 場"],
+[/^(\d+) games? · last (\d+) \+ (\d+) kept$/, "$1 場對戰 · 保留最近 $2 場 + $3 場釘選"],
+[/^(\d+) of (\d+) games$/, "已顯示 $1 / $2 場對戰"],
+[/^Show (\d+) more$/, "顯示更多 ($1)"],
+[/^(\d+) not shown$/, "尚有 $1 筆未顯示"],
+[/^(\d+) selected$/, "已選取 $1 筆"],
+[/^Installed · v(.+)$/, "已安裝 · v$1"],
+[/^Update available · v(.+)$/, "有可用更新 · v$1"],
+[/^Update to v(.+)$/, "更新至 v$1"],
+[/^v(.+) is the newest version\.$/, "v$1 已是最新版本。"],
+[/^You have v(.+)\. Opens the installer; your settings and crosshairs are kept\.$/, "目前版本為 v$1；點擊開啟安裝頁面（設定與準星皆會保留）。"],
+[/^After Tampermonkey installs v(.+), reload the game \(F5\) to start using it\.$/, "待 Tampermonkey 安裝完 v$1 後，按 F5 重新整理即可生效。"],
+[/^Open the gallery to see all (\d+) profiles$/, "開啟準星庫以檢視全部 $1 個設定檔"],
+[/^(.+)\. It joins by the game's code, the same as Join Game\.$/, "$1。會使用房間代碼重新加入，與「加入對戰」相同。"],
+[/^Better HUD: ([^·]+) · History: ([^·]+) · Crosshairs: ([^\n]+)\nThis site: ([^.]+)\. Approximate sizes; browser limits vary\. Save a backup before clearing data\.$/, "Better HUD：$1 · 對戰紀錄：$2 · 準星：$3\n此網站總計：$4（約略大小，各瀏覽器上限不同；清除資料前請先備份）。"],
+[/^Hide Other Players' Names: On$/, "隱藏其他玩家名稱：開啟"],
+[/^Hide Other Players' Names: Off$/, "隱藏其他玩家名稱：關閉"],
+[/^Click to join ([a-z0-9-]+)$/i, "點擊加入 $1"],
+[/^Click to open (.+)$/, "點擊開啟 $1"],
+[/^Leave this match and join ([a-z0-9-]+)\?$/i, "要離開目前對戰並加入 $1 嗎？"],
+[/^Join ([a-z0-9-]+)\?$/i, "要加入 $1 嗎？"],
+[/^Last 10: KDR ([\d.]+)$/, "最近 10 場：KDR $1"],
+[/^Last 10: ([\d.]+) kills a match$/, "最近 10 場：平均 $1 擊殺／場"],
+[/^Dots: each match with 2\+ kills or 3\+ deaths \(click one to open it\) · line: average of the last (\d+)$/, "圓點：2 擊殺或 3 死亡以上的對戰（點擊可檢視）· 粗線：最近 $1 場平均"]
+]
+};
+const DICTS = {
+"zh-Hant": ZH_HANT
+};
+function getLang() {
+try {
+const raw = localStorage.getItem(KEY);
+if (!raw) return "en";
+const cleaned = raw.replace(/^"|"$/g, "");
+return VALID.has(cleaned) ? cleaned : "en";
+} catch (e) {
+return "en";
+}
+}
+function translateText(src, lang) {
+if (lang === "en" || !src) return src;
+const dict = DICTS[lang];
+if (!dict) return src;
+const lead = src.match(/^\s*/)[0],
+trail = src.match(/\s*$/)[0],
+core = src.slice(lead.length, src.length - trail.length);
+if (!core) return src;
+if (Object.prototype.hasOwnProperty.call(dict.exact, core)) return lead + dict.exact[core] + trail;
+for (let i = 0; i < dict.patterns.length; i++) {
+const [rx, rep] = dict.patterns[i];
+if (rx.test(core)) return lead + core.replace(rx, rep) + trail;
+}
+return src;
+}
+const _setLocSym = Symbol.for("ssb.i18n.setLocData"),
+_getLangSym = Symbol.for("ssb.i18n.getLanguageData"),
+_hookedApps = new WeakSet(),
+_hookedExts = new WeakSet();
+let _cachedZhHantLoc = null,
+_gameLangSyncing = false,
+_gameLangApplied = false;
+function _applyConvertedLoc(conv) {
+const app = window.vueApp;
+if (app && typeof app.setLocData === "function") {
+try {
+app.setLocData("zh", conv);
+} catch (e) {}
+}
+if (window.vueData && window.vueData.loc !== conv) {
+try {
+window.vueData.loc = conv;
+} catch (e) {}
+}
+}
+function hookGameLoc() {
+const app = window.vueApp;
+if (app && !_hookedApps.has(app) && typeof app.setLocData === "function") {
+_hookedApps.add(app);
+const orig = app.setLocData;
+if (!orig[_setLocSym]) {
+const wrap = function(code, data) {
+let nextData = data;
+if (getLang() === "zh-Hant" && code === "zh" && data && typeof data === "object") {
+nextData = data.__ssbZhHant ? data : (_cachedZhHantLoc = convertLocTable(data));
+}
+const ret = orig.call(this, code, nextData);
+if (window.vueData && nextData && typeof nextData === "object" && window.vueData.loc !== nextData) {
+try {
+window.vueData.loc = nextData;
+} catch (e) {}
+}
+return ret;
+};
+wrap[_setLocSym] = true;
+try {
+app.setLocData = wrap;
+} catch (e) {}
+}
+}
+const ex = window.extern;
+if (ex && !_hookedExts.has(ex) && typeof ex.getLanguageData === "function") {
+_hookedExts.add(ex);
+const origGet = ex.getLanguageData;
+if (!origGet[_getLangSym]) {
+const wrapGet = function(code, cb) {
+if (getLang() === "zh-Hant" && code === "zh") {
+if (_cachedZhHantLoc) {
+_applyConvertedLoc(_cachedZhHantLoc);
+if (typeof cb === "function") {
+try {
+cb("zh", _cachedZhHantLoc);
+} catch (e) {}
+}
+return Promise.resolve(_cachedZhHantLoc);
+}
+const args = Array.from(arguments);
+if (typeof cb === "function") {
+args[1] = function(c, data) {
+const conv = (data && typeof data === "object") ? (data.__ssbZhHant ? data : (_cachedZhHantLoc = convertLocTable(data))) : data;
+return cb.call(this, c, conv);
+};
+}
+const res = origGet.apply(this, args);
+if (res && typeof res.then === "function") {
+return res.then(data => {
+if (data && typeof data === "object") {
+const conv = data.__ssbZhHant ? data : (_cachedZhHantLoc = convertLocTable(data));
+_applyConvertedLoc(conv);
+_gameLangApplied = true;
+return conv;
+}
+return data;
+});
+}
+return res;
+}
+return origGet.apply(this, arguments);
+};
+wrapGet[_getLangSym] = true;
+try {
+ex.getLanguageData = wrapGet;
+} catch (e) {}
+}
+}
+}
+function syncGameLanguage(lang, userInitiated) {
+hookGameLoc();
+const targetCode = lang === "zh-Hant" ? "zh" : "en";
+if (userInitiated || (lang === "zh-Hant" && !_gameLangApplied)) {
+try {
+if (localStorage.getItem("languageSelected") !== targetCode) {
+localStorage.setItem("languageSelected", targetCode);
+}
+} catch (e) {}
+}
+const app = window.vueApp;
+if (!app) return;
+if (userInitiated || (lang === "zh-Hant" && !_gameLangApplied)) {
+try {
+const st = app.$refs && app.$refs.settings;
+if (st && typeof st.originalLanguage === "string") {
+st.originalLanguage = targetCode;
+}
+} catch (e) {}
+}
+if (lang === "zh-Hant") {
+const locObj = app.loc || (window.vueData && window.vueData.loc);
+if (app.currentLanguageCode === "zh" && locObj && locObj.__ssbZhHant) {
+_gameLangApplied = true;
+return;
+}
+if (app.currentLanguageCode === "zh" && locObj && typeof locObj === "object" && !locObj.__ssbZhHant) {
+const conv = (_cachedZhHantLoc = convertLocTable(locObj));
+_applyConvertedLoc(conv);
+_gameLangApplied = true;
+return;
+}
+if (!userInitiated && _gameLangApplied) return;
+if (_cachedZhHantLoc && typeof app.setLocData === "function") {
+_applyConvertedLoc(_cachedZhHantLoc);
+_gameLangApplied = true;
+return;
+}
+if (!_gameLangSyncing && typeof app.changeLanguage === "function") {
+_gameLangSyncing = true;
+Promise.resolve(app.changeLanguage("zh")).catch(() => {}).finally(() => {
+_gameLangSyncing = false;
+});
+}
+} else if (userInitiated) {
+_gameLangApplied = false;
+if (app.currentLanguageCode !== "en" && typeof app.changeLanguage === "function") {
+_gameLangSyncing = true;
+Promise.resolve(app.changeLanguage("en")).catch(() => {}).finally(() => {
+_gameLangSyncing = false;
+});
+}
+}
+}
+const origText = new WeakMap();
+const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "CODE", "PRE", "SVG", "PATH", "G", "CIRCLE", "LINE"]);
+const SKIP_SEL = ".ssb-name, .ssb-hr-name, .ssb-match-name, [data-match-code], .ch2-profile-select, #ssb-select-tp-language";
+function applyNode(root, lang) {
+if (!root || root.nodeType !== 1) return;
+const isEn = lang === "en";
+const els = [root];
+if (root.querySelectorAll) {
+const all = root.querySelectorAll("*");
+for (let i = 0; i < all.length; i++) els.push(all[i]);
+}
+for (let i = 0; i < els.length; i++) {
+const el = els[i];
+if (el.id === "ssb-select-tp-language") continue;
+for (const [attr, store] of [
+["data-tooltip", "data-ssb-en-tip"],
+["placeholder", "data-ssb-en-ph"],
+["title", "data-ssb-en-title"]
+]) {
+const cur = el.getAttribute(attr);
+const saved = el.getAttribute(store);
+if (isEn) {
+if (saved !== null) {
+el.setAttribute(attr, saved);
+el.removeAttribute(store);
+}
+} else if (cur !== null) {
+const base = saved !== null ? saved : cur;
+const tr = translateText(base, lang);
+if (tr !== base) {
+if (saved === null) el.setAttribute(store, base);
+if (cur !== tr) el.setAttribute(attr, tr);
+}
+}
+}
+}
+if (!document.createTreeWalker) return;
+const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+const p = n.parentElement;
+if (!p || SKIP_TAGS.has(p.tagName) || (p.closest && p.closest(SKIP_SEL))) continue;
+if (isEn) {
+if (origText.has(n)) {
+const o = origText.get(n);
+if (n.nodeValue !== o) n.nodeValue = o;
+origText.delete(n);
+}
+} else {
+const base = origText.has(n) ? origText.get(n) : n.nodeValue;
+const tr = translateText(base, lang);
+if (tr !== base) {
+if (!origText.has(n)) {
+origText.set(n, base);
+const row = p.closest && p.closest("[data-setting], .mod-item, .mod-slider-container, .mod-grid[data-section='manage'] > button, .ssb-om-card");
+if (row) {
+const kw = row.getAttribute("data-keywords") || "";
+const low = base.trim().toLowerCase();
+if (low && kw.toLowerCase().indexOf(low) < 0) {
+row.setAttribute("data-keywords", (kw ? kw + " " : "") + low);
+}
+}
+}
+if (n.nodeValue !== tr) n.nodeValue = tr;
+}
+}
+}
+}
+const ROOT_SELECTORS = [
+"#mod-settings-tab",
+"#mod-crosshair-tab",
+"#mod-top-bar",
+"#mod-settings-section",
+"#mod-settings-footer",
+"#mod-crosshair-section",
+"#ssb-stats-overlay",
+"#ssb-dialog-overlay",
+"#ssb-changelog-overlay",
+"#ssb-intro-overlay",
+"#ssb-toast-wrap",
+"#ssb-tip",
+"#ssb-rejoin",
+"#ssb-history-btn",
+".mod-server-clone"
+];
+let applying = false;
+function applyAll() {
+if (applying) return;
+const lang = getLang();
+if (lang === "en") document.documentElement?.removeAttribute("data-ssb-lang");
+else document.documentElement?.setAttribute("data-ssb-lang", lang);
+applying = true;
+try {
+for (let i = 0; i < ROOT_SELECTORS.length; i++) {
+const el = document.querySelector(ROOT_SELECTORS[i]);
+if (el) applyNode(el, lang);
+}
+} finally {
+applying = false;
+}
+}
+let rootObs = null,
+bodyObs = null,
+watched = new Set(),
+rafId = 0;
+function queueApply() {
+if (rafId || getLang() === "en") return;
+rafId = requestAnimationFrame(() => {
+rafId = 0;
+applyAll();
+});
+}
+function stopObservers() {
+if (rafId) {
+cancelAnimationFrame(rafId);
+rafId = 0;
+}
+if (rootObs) {
+rootObs.disconnect();
+rootObs = null;
+}
+if (bodyObs) {
+bodyObs.disconnect();
+bodyObs = null;
+}
+watched.clear();
+}
+function syncObservers() {
+if (getLang() === "en" || document.hidden || document.pointerLockElement) {
+stopObservers();
+return;
+}
+if (!rootObs && typeof MutationObserver === "function") {
+rootObs = new MutationObserver(() => {
+if (!applying) queueApply();
+});
+}
+if (rootObs) {
+const want = new Set();
+for (let i = 0; i < ROOT_SELECTORS.length; i++) {
+const el = document.querySelector(ROOT_SELECTORS[i]);
+if (el) want.add(el);
+}
+const settings = document.getElementById("settings");
+if (settings) want.add(settings);
+let same = want.size === watched.size;
+if (same) {
+for (const el of want) {
+if (!watched.has(el)) {
+same = false;
+break;
+}
+}
+}
+if (!same) {
+rootObs.disconnect();
+watched.clear();
+for (const el of want) {
+rootObs.observe(el, {
+childList: true,
+subtree: true
+});
+watched.add(el);
+}
+}
+}
+if (!bodyObs && document.body && typeof MutationObserver === "function") {
+bodyObs = new MutationObserver(recs => {
+if (applying) return;
+for (const r of recs) {
+for (const n of r.addedNodes) {
+if (n.nodeType === 1 && typeof n.id === "string" && n.id.startsWith("ssb-")) {
+applyNode(n, getLang());
+syncObservers();
+return;
+}
+}
+}
+});
+bodyObs.observe(document.body, {
+childList: true
+});
+}
+}
+function setLang(id) {
+const next = VALID.has(id) ? id : "en";
+if (window.__ssbLSWrite) window.__ssbLSWrite(KEY, next, "i18n.lang");
+else {
+try {
+localStorage.setItem(KEY, next);
+} catch (e) {}
+}
+applyAll();
+syncGameLanguage(next, true);
+syncObservers();
+document.dispatchEvent(new CustomEvent("ssb:lang-change", {
+detail: {
+lang: next
+}
+}));
+return next;
+}
+window.__ssbLang = {
+list: LANGS,
+get: getLang,
+set: setLang,
+translate: (s, lang) => translateText(s, lang || getLang()),
+s2t,
+apply: (el) => applyNode(el, getLang()),
+applyAll
+};
+const initial = getLang();
+if (initial !== "en") {
+document.documentElement?.setAttribute("data-ssb-lang", initial);
+try {
+if (localStorage.getItem("languageSelected") !== "zh") localStorage.setItem("languageSelected", "zh");
+} catch (e) {}
+const start = () => {
+syncGameLanguage(initial, false);
+applyAll();
+syncObservers();
+setTimeout(() => { if (getLang() !== "en") { syncGameLanguage(getLang(), false); applyAll(); } }, 150);
+setTimeout(() => { if (getLang() !== "en") { syncGameLanguage(getLang(), false); applyAll(); } }, 450);
+};
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, {
+once: true
+});
+else start();
+}
+if (window.__ssbMenuPoll) window.__ssbMenuPoll(() => {
+if (getLang() !== "en") {
+syncGameLanguage(getLang(), false);
+syncObservers();
+applyAll();
+}
+}, 1000);
+document.addEventListener("pointerlockchange", () => {
+if (document.pointerLockElement) stopObservers();
+else if (getLang() !== "en") {
+syncGameLanguage(getLang(), false);
+syncObservers();
+applyAll();
+}
+});
+document.addEventListener("visibilitychange", () => {
+if (document.hidden) stopObservers();
+else if (getLang() !== "en" && !document.pointerLockElement) {
+syncGameLanguage(getLang(), false);
+syncObservers();
+applyAll();
+}
+});
 })();
