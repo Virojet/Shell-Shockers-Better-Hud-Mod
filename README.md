@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-6.9.6-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-6.9.7-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -298,7 +298,15 @@ Your settings, saved presets, crosshairs, personal records and match history sta
 
 ## Changelog
 
-#### v6.9.6 — current
+#### v6.9.7 — current
+
+- **Shell Shockers 1.1: Effect Options Are Back:** On Shell Shockers 1.1, **Hide Explosion Fire**, **Hide Yolk Burst**, **Hide Damage Splats**, **Hide Bullet Splats**, **Hide Shell Burst**, **Hide Bullets**, **Disable All Particles**, **Hide Scope Lines**, **Render Scale** and **Disable Anti-Aliasing** work again, and so does **Uncap FPS** (with Controlled Uncap and Target FPS) where the game draws in a background worker. Smoke always stays visible. Removed **Legacy Skins**, **Smart Auto Detail** and **Effects FPS** (not supported or handled natively by 1.1); Spectate Camera Fix remains dimmed on 1.1.
+- **King of the Coop Stats on 1.1:** **King of the Coop Stats** (time on the coop, captures and takeovers) and **When King of the Coop Ends** work on Shell Shockers 1.1 again. Better HUD finds the coops in the map and checks them against the game's capture icon: on a map where they don't match, time on the coop isn't counted rather than counted wrong.
+- **Friend Invites & Rejoin After Leaving:** Added **Friend Invites** in MODS ▸ HUD (`Show`, `Despawned` only, or `Hide` for the bottom-right friend invite and join-request pop-up) and **Rejoin After Leaving** in MODS ▸ Menus (off by default; keeps the Rejoin button available for 5 minutes even when you leave a match on purpose).
+- **Live Stats & 1.1 Reliability Fixes:** Fixed intermittent missing live stats in Shell Shockers 1.1 matches by adding a passive engine-worker fallback when the page loads the game script before userscript injection finishes and refreshing stats immediately when pressing the Stats Hotkey. Also fixed live stats resetting unexpectedly mid-match or carrying over across rooms.
+- **Glass Look, Backdrop & UI Polish:** **Glass Look** now styles toasts too, softens harsh white edges into subtle translucent borders, and improves header chip readability. Also sharpened stats toolbar and weapon icons, restyled the Chat Mentions pop-up using the game's native UI palette, fixed missing dark backdrops behind pop-ups like Create/Join Private Game, removed the reddish focus outline on sliders and controls, and fixed text overflow on segmented option buttons.
+
+#### v6.9.6
 
 - **Shell Shockers 1.1: Work in Progress:** Shell Shockers 1.1 replaced the game's engine (Rust/WebAssembly instead of Babylon.js), and updating Better HUD for it is **still a work in progress**. This version runs on 1.1: Stats, Match History, kill counting, the FPS readout options, Server Picker and Rejoin have been reworked for it, but not every part has been tested in real matches yet, so some things may not work right. Effect, detail, scope-line, King of the Coop stats, spectate and Legacy Skins options that relied on the old engine are dimmed with a note on 1.1, as is Uncap FPS where the game draws in a background worker; saved choices are kept. More fixes are coming: please [report anything that breaks](https://github.com/Virojet/Shell-Shockers-Better-Hud-Mod/issues).
 - **Language Selector (Traditional Chinese):** Added a **Language** selector in MODS ▸ Manage (English by default) with Traditional Chinese (`繁體中文`) support that switches both Better HUD (menus, tooltips, Crosshair editor, Match History, dialogs) and the entire Shell Shockers game UI live without reloading.

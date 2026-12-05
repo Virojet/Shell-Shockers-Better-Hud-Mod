@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      6.9.6
+// @version      6.9.7
 // @description  Better HUD for Shell Shockers: FPS and ping counter, Uncap FPS, a custom crosshair editor, match stats with KDR history, HUD and effect toggles, chat tools and a server picker, in MODS and CROSSHAIR tabs styled like the game.
 // @description:es     Better HUD para Shell Shockers: contador de FPS y ping, Uncap FPS, editor de mira (crosshair), estadísticas de partidas con historial de KDR, opciones de HUD y efectos, herramientas de chat y selector de servidor. Menús en inglés.
 // @description:pt-BR  Better HUD para Shell Shockers: contador de FPS e ping, Uncap FPS, editor de mira (crosshair), estatísticas das partidas com histórico de KDR, opções de HUD e efeitos, ferramentas de chat e seletor de servidor. Menus em inglês.

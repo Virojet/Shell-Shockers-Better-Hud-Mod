@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      6.9.6
+// @version      6.9.7
 // @description  Better HUD for Shell Shockers: FPS and ping counter, Uncap FPS, a custom crosshair editor, match stats with KDR history, HUD and effect toggles, chat tools and a server picker, in MODS and CROSSHAIR tabs styled like the game.
 // @description:es     Better HUD para Shell Shockers: contador de FPS y ping, Uncap FPS, editor de mira (crosshair), estadísticas de partidas con historial de KDR, opciones de HUD y efectos, herramientas de chat y selector de servidor. Menús en inglés.
 // @description:pt-BR  Better HUD para Shell Shockers: contador de FPS e ping, Uncap FPS, editor de mira (crosshair), estatísticas das partidas com histórico de KDR, opções de HUD e efeitos, ferramentas de chat e seletor de servidor. Menus em inglês.
@@ -137,7 +137,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.6";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.7";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -150,11 +150,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "6.9.6");
+.version) || "6.9.7");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.6",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.7",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -310,7 +310,9 @@ if (typeof window.__ssbEngineWorker === "boolean") return window.__ssbEngineWork
 return typeof Worker === "function" && typeof OffscreenCanvas === "function" && typeof HTMLCanvasElement !== "undefined" &&
 "transferControlToOffscreen" in HTMLCanvasElement.prototype;
 };
-window.__ssbPatches = window.__ssbPatches || (function() {
+window.__ssbPatches = (window.__ssbPatches && (window.__ssbPatches._v11 ||
+!(typeof Node !== "undefined" && Object.getOwnPropertyDescriptor(Node.prototype, "textContent")))) ?
+window.__ssbPatches : (function() {
 var patches = [];
 var originals = new WeakMap();
 var nodeText = Object.getOwnPropertyDescriptor(Node.prototype, "textContent");
@@ -474,6 +476,7 @@ configurable: true,
 enumerable: true
 });
 return {
+_v11: true,
 add: function(name, fn) {
 patches.push({
 name: name,
@@ -594,6 +597,9 @@ var CSS = `#ssb-dialog-overlay { position:fixed; inset:0; z-index:2147483647; di
 #ssb-toast-stack .ssb-toast-error { background:#ffe1e1; border-color:var(--ssb-red); color:#8a1414; }
 #ssb-toast-stack .ssb-toast-code { margin-top:6px; padding:5px 8px; border-radius:6px; background:var(--ssb-code-bg,rgba(255,255,255,0.75)); font-family:Consolas,"Courier New",monospace; font-size:13px; font-weight:700; white-space:normal; overflow-wrap:anywhere; user-select:text; cursor:text; }
 #ssb-toast-stack .ssb-toast-out { opacity:0; }
+:where(html[data-ssb-glass]) #ssb-toast-stack .ssb-toast { border:1px solid rgba(255,255,255,0.22); border-radius:14px; background:linear-gradient(155deg, color-mix(in srgb, var(--ssb-head-bg, #189eca) 78%, transparent), color-mix(in srgb, var(--ssb-panel, #84d2ec) 72%, transparent)); -webkit-backdrop-filter:blur(18px) saturate(155%); backdrop-filter:blur(18px) saturate(155%); box-shadow:inset 0 1px 0 rgba(255,255,255,0.24), inset 0 -1px 0 rgba(12,87,111,0.12), 0 12px 30px rgba(4,34,48,0.34), 0 0 0 1px rgba(12,87,111,0.20); }
+:where(html[data-ssb-glass]) #ssb-toast-stack .ssb-toast-error { border-color:rgba(196,32,32,0.45); background:linear-gradient(155deg, rgba(255,225,225,0.82), rgba(255,204,204,0.74)); color:#8a1414; }
+:where(html[data-ssb-glass]) #ssb-toast-stack .ssb-toast-code { border:1px solid rgba(12,87,111,0.16); background:rgba(255,255,255,0.36); }
 @keyframes ssb-pop-in { from { opacity:0; transform:scale(0.96); } to { opacity:1; transform:none; } }
 @keyframes ssb-toast-in { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:none; } }
 /* Reduced motion (the system setting): dialogs and toasts appear in place, and buttons don't move when pressed. */
@@ -604,6 +610,9 @@ var CSS = `#ssb-dialog-overlay { position:fixed; inset:0; z-index:2147483647; di
 `;
 var ownCss = null;
 function ensureCss() {
+try {
+if (document.documentElement) document.documentElement.toggleAttribute("data-ssb-glass", localStorage.getItem("tp-statsGlass") === "true");
+} catch (e) {}
 if (ownCss && ownCss.isConnected) return;
 ownCss = document.querySelector('style#ssb-ui-style[data-ssb-owner="better-hud"]');
 if (ownCss) return;
@@ -1326,8 +1335,6 @@ var FEATURE = {
 "trade-kills": "Match History",
 "scope-lines": "Hide Scope Lines",
 "ssb:bullet-splats": "Hide Bullet Splats",
-"auto-detail": "Smart Auto Detail",
-"effects60:decorative": "Effects FPS",
 "stats:coop-time": "King of the Coop Stats",
 "spectate-follow": "Spectate Camera Fix",
 "match-socket": "Rejoin Button"
@@ -1657,10 +1664,9 @@ return changed;
 return api;
 })();
 ! function() {
-var chatOn = false,
-adOn = false;
+var adOn = false;
 try {
-chatOn = JSON.parse(localStorage.getItem("tp-chatBypass") || "false") === true;
+if (localStorage.getItem("tp-chatBypass") === "true") localStorage.setItem("tp-chatBypass", "false");
 } catch (e) {
 window.__ssbErr("patches#1", e)
 }
@@ -1669,7 +1675,7 @@ adOn = JSON.parse(localStorage.getItem("tp-adBypass") || "false") === true;
 } catch (e) {
 window.__ssbErr("patches#2", e)
 }
-window.__ssbChatBypass = chatOn;
+window.__ssbChatBypass = false;
 var nativeReplaceAll = String.prototype.replaceAll;
 var esc = function(v) {
 return v.replace("$", "\\$");
@@ -1706,21 +1712,8 @@ if (before === this.js) console.log(TAG + " no-op: " + find);
 }
 };
 }
-window.__ssbPatches.add("chat", function(js) {
-if (window.__ssbRustGame(js)) return console.log(TAG + " chat: not ported to Shell Shockers 1.1"), null;
-var m = modifier(js);
-var fn = js.match(/this\.lastControlTeam=255\,.*?function ([A-z]+)\((.)\)/);
-if (!fn) {
-console.warn(TAG + " chat: filter function not found (game updated?)");
-return js;
-}
-var isBad = fn[1],
-arg = fn[2];
-m.mod("!" + esc(isBad) + "(" + esc(arg) + ")", "((!" + esc(isBad) + "(" + esc(arg) + "))||window.__ssbChatBypass===true)");
-var render = m.js.match(/\)\),([a-zA-Z$_]+)\.innerHTML=([a-zA-Z$_]+),/);
-if (render) m.mod(render[0], render[0] + "window.__ssbChatBypass===true&&" + esc(isBad) + "(" + render[2] + ')&&!arguments[3]&&(' +
-render[1] + '.style.color="red"),');
-return m.js;
+window.__ssbPatches.add("chat", function() {
+return null;
 });
 if (adOn) window.__ssbPatches.add("block-ads", function(js) {
 var m = modifier(js);
@@ -1821,405 +1814,6 @@ sync();
 }
 });
 }();
-(function() {
-"use strict";
-if (window.__ssbEffects60) return;
-const KEY = "tp-effects60FPS";
-let rate = 0,
-ownerSettings = null,
-running = false,
-memoryOnly = false,
-compatible = false,
-reason = "Game bundle not inspected yet";
-let scene = null,
-carry = 0,
-steps = 0,
-scoped = false,
-primed = false;
-let rockets = new WeakMap();
-const counts = {
-renderFrames: 0,
-effectSteps: 0,
-particlePasses: 0,
-rocketBursts: 0
-};
-function clean(value) {
-if (value === true) return 60;
-if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return 0;
-return Math.max(1, Math.min(540, Math.round(value)));
-}
-function read() {
-try {
-return clean(JSON.parse(localStorage.getItem(KEY) || "0"));
-} catch (_) {
-return 0;
-}
-}
-function reset() {
-carry = steps = 0;
-scoped = primed = false;
-rockets = new WeakMap();
-}
-function paint() {
-if (ownerSettings) ownerSettings.effectsFPS = rate;
-document.querySelectorAll('[data-setting="' + KEY + '"]').forEach(row => {
-const input = row.querySelector('input[type="range"]'),
-value = row.querySelector(".ssb-fx-rate-value");
-if (input) {
-input.value = String(rate ? Math.max(30, Math.min(240, rate)) : 29);
-input.setAttribute("aria-valuetext", rate ? rate + " frames per second" : "Off");
-}
-if (value && value !== document.activeElement) value.value = rate ? String(rate) : "";
-});
-}
-function unavailable() {
-if (rate && !compatible && window.__ssbUI) window.__ssbUI.toast(
-"Effects FPS is unavailable for this game build. Effects are unchanged.");
-}
-function click() {
-try {
-if (window.BAWK && window.BAWK.play) window.BAWK.play("ui_onchange");
-} catch (e) {
-window.__ssbErr("effects60.sound", e);
-}
-}
-function refresh() {
-if (memoryOnly) return;
-const next = read();
-if (next !== rate) {
-rate = next;
-reset();
-}
-paint();
-}
-function storage(e) {
-if (e.key === KEY || e.key === null) {
-memoryOnly = false;
-refresh();
-}
-}
-function visibility() {
-reset();
-}
-const api = window.__ssbEffects60 = {
-version: "6.9.6",
-clean,
-settings: () => ({
-enabled: rate > 0,
-targetHz: rate || 60
-}),
-set(value) {
-rate = clean(value);
-try {
-localStorage.setItem(KEY, JSON.stringify(rate));
-memoryOnly = false;
-} catch (e) {
-memoryOnly = true;
-window.__ssbErr("effects60.storage", e);
-}
-reset();
-paint();
-document.dispatchEvent(new Event("ssb:settings-change"));
-},
-connect(settings) {
-ownerSettings = settings;
-paint();
-},
-row(settings) {
-api.connect(settings);
-const row = document.createElement("div");
-row.className = "mod-slider-container";
-row.setAttribute("data-setting", KEY);
-row.setAttribute("data-keywords", "animation particles smoke grenade spin pickup effects fps rate custom");
-const label = document.createElement("div");
-label.className = "mod-slider-label";
-label.textContent = "Effects FPS";
-label.setAttribute("data-tooltip",
-"Controls particles, shell fragments, pickup spin, projectile visuals, and the loose spatula. Camera/view and shared player/weapon animation routines keep their normal rate. Gameplay timing is unchanged. The slider goes from Off (far left) to 240. Type any rate from 1 to 540 in the box, or clear it for Off. Rates above your rendered FPS add work without looking smoother."
-);
-const wrap = document.createElement("div");
-wrap.className = "mod-slider-inner-wrap";
-const input = document.createElement("input");
-Object.assign(input, {
-type: "range",
-className: "mod-slider",
-min: "29",
-max: "240",
-step: "1",
-value: String(rate ? Math.max(30, Math.min(240, rate)) : 29)
-});
-input.setAttribute("aria-label", "Effects FPS");
-input.setAttribute("aria-valuetext", rate ? rate + " frames per second" : "Off");
-input.addEventListener("input", () => api.set(+input.value === 29 ? 0 : +input.value));
-input.addEventListener("change", () => {
-click();
-unavailable();
-});
-const keys = e => {
-if (/^(Arrow|Home$|End$|PageUp$|PageDown$)/.test(e.key)) e.stopPropagation();
-};
-for (const event of ["keydown", "keyup"]) input.addEventListener(event, keys);
-for (const text of ["Off", "240"]) {
-const limit = document.createElement("span");
-limit.className = "mod-slider-limit";
-limit.textContent = text;
-if (text === "Off") wrap.appendChild(limit);
-else {
-wrap.appendChild(input);
-wrap.appendChild(limit);
-}
-}
-const value = document.createElement("input");
-Object.assign(value, {
-type: "number",
-className: "mod-num-input ssb-fx-rate-value",
-min: "1",
-max: "540",
-step: "1",
-placeholder: "Off",
-value: rate ? String(rate) : ""
-});
-value.setAttribute("aria-label", "Effects FPS, 1 to 540, empty for Off");
-const commit = () => {
-if (value.validity && value.validity.badInput) {
-value.value = rate ? String(rate) : "";
-return;
-}
-const text = value.value.trim(),
-n = text === "" ? 0 : Number(text);
-if (Number.isFinite(n) && clean(n) !== rate) {
-api.set(n);
-click();
-unavailable();
-}
-value.value = rate ? String(rate) : "";
-};
-value.addEventListener("change", commit);
-value.addEventListener("keydown", e => {
-if (e.key !== "Escape") e.stopPropagation();
-if (e.key === "Enter") {
-e.preventDefault();
-window.__ssbEatKeyUp(e.key);
-commit();
-value.blur();
-}
-});
-value.addEventListener("keyup", e => {
-if (e.key !== "Escape") e.stopPropagation();
-});
-row.__ssbSet = api.set;
-row.append(label, wrap, value);
-return row;
-},
-start() {
-if (running) return;
-running = true;
-if (!memoryOnly) rate = read();
-reset();
-paint();
-document.addEventListener("visibilitychange", visibility);
-document.addEventListener("pointerlockchange", visibility);
-document.addEventListener("ssb:settings-change", refresh);
-window.addEventListener("storage", storage);
-window.addEventListener("focus", refresh);
-},
-stop() {
-running = false;
-reset();
-scene = null;
-document.removeEventListener("visibilitychange", visibility);
-document.removeEventListener("pointerlockchange", visibility);
-document.removeEventListener("ssb:settings-change", refresh);
-window.removeEventListener("storage", storage);
-window.removeEventListener("focus", refresh);
-},
-status: () => ({
-version: api.version,
-enabled: rate > 0,
-running,
-compatible,
-reason,
-targetHz: rate || 60,
-active: scoped,
-steps,
-...counts
-}),
-begin(delta, owner) {
-counts.renderFrames++;
-if (owner !== scene) {
-reset();
-scene = owner;
-}
-scoped = running && rate > 0 && compatible && !document.hidden;
-steps = 0;
-if (!scoped) {
-carry = 0;
-primed = false;
-return;
-}
-if (!primed) {
-primed = true;
-return;
-}
-if (!Number.isFinite(delta) || delta < 0) {
-carry = 0;
-return;
-}
-carry += Math.min(delta, 8) * rate / 60;
-steps = Math.min(Math.ceil(8 * rate / 60), Math.floor(carry + 1e-9));
-carry = Math.max(0, carry - steps);
-counts.effectSteps += steps;
-},
-end() {
-scoped = false;
-},
-spin: () => scoped ? steps * 60 / rate : 1,
-delta: value => scoped ? steps * 60 / rate : value,
-floatScale: value => scoped ? value : 1,
-follow: () => scoped ? 1 - Math.pow(.5, steps * 60 / rate) : .5,
-resetRocket(actor) {
-rockets.delete(actor);
-},
-emits(actor, original) {
-if (!scoped) return original ? 1 : 0;
-const phase = (rockets.get(actor) || 0) + steps * 60 / rate;
-const n = Math.floor(phase / 2 + 1e-9);
-rockets.set(actor, Math.max(0, phase - n * 2));
-counts.rocketBursts += actor.armed ? n : 0;
-return n;
-},
-particles(update, delta, a, b, c, d, e, f) {
-const parts = scoped ? Math.ceil(7.5 / rate - 1e-9) : 1,
-n = scoped ? steps * parts : 1,
-tick = scoped ? 60 / rate / parts : delta;
-for (let i = 0; i < n; i++) {
-update(a, tick);
-update(b, tick);
-update(c, tick);
-update(d, tick);
-update(e, tick);
-update(f, tick);
-}
-counts.particlePasses += n;
-}
-};
-function patchGame(src) {
-const mark = "/*ssb-effects60*/";
-if (src.includes(mark)) {
-compatible = true;
-reason = "Decorative timing hooks already installed";
-return src;
-}
-const edits = [];
-const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const unique = (re, text, name) => {
-const all = Array.from(text.matchAll(re));
-if (all.length !== 1) throw new Error(name + ": expected 1 anchor, found " + all.length);
-return all[0];
-};
-function edit(old, replacement) {
-if (src.split(old).length !== 2) throw new Error("Ambiguous source segment");
-edits.push([old, replacement]);
-}
-try {
-const frame = unique(
-/([\w$]+)\.updateActors\(([\w$]+)\),([\w$]+)\.update\(\2\),([\w$]+)\(([\w$]+),\2\),\4\(([\w$]+),\2\),\4\(([\w$]+),\2\),\4\(([\w$]+),\2\),\4\(([\w$]+),\2\),\4\(([\w$]+),\2\)/g,
-src, "visual pass");
-const [all, actors, dt, pickups, update, ...pools] = frame;
-if (new Set(pools).size !== 6) throw new Error("Particle pools changed");
-const draws = unique(/([\w$]+)\.render\(\),([\w$]+)\.render\(\)/g,
-src.slice(frame.index + all.length, frame.index + all.length + 1200), "scene draws");
-const early = unique(/if\(([\w$]+)\)([\w$]+)\.[\w$]+\.update\(([\w$]+)\);else\{for/g, src,
-"actor pass boundary");
-if (early[3] !== dt || early.index >= frame.index || frame.index - early.index > 1400) throw new Error(
-"Actor pass changed");
-edit(early[0], mark + "!" + early[1] + "&&window.__ssbEffects60&&window.__ssbEffects60.begin(" + dt +
-"," + draws[1] + ");" + early[0]);
-const def = unique(new RegExp("function " + esc(update) + "\\(([\\w$]+),([\\w$]+)\\)\\{", "g"), src,
-"particle updater");
-const body = src.slice(def.index, def.index + 1400);
-if (!body.includes(".sprites") || !body.includes(".float") ||
-!new RegExp("\\.anim\\+=" + esc(def[2]) + "/").test(body)) throw new Error(
-"Particle timing changed");
-const drift = unique(new RegExp("([\\w$]+)\\.position\\.y\\+=\\1\\.dy\\*" + esc(def[2]) +
-"\\+\\1\\.float", "g"), body, "particle drift");
-edit(drift[0], drift[0] + "*(window.__ssbEffects60?window.__ssbEffects60.floatScale(" + def[2] +
-"):1)");
-const originalParticles = all.slice(all.indexOf(update + "("));
-edit(all, actors + ".updateActors(" + dt + ")," + pickups + ".update(" + dt + ")," +
-"(window.__ssbEffects60?window.__ssbEffects60.particles(" + [update, dt, ...pools].join(",") +
-"):(" + originalParticles + ")),window.__ssbEffects60&&window.__ssbEffects60.end()");
-unique(/"grenade_beep"/g, src, "grenade visual identity");
-const grenade = unique(
-/([\w$]+)\.prototype\.update=function\(([\w$]+)\)\{this\.grenade\.resting\|\|\(/g, src,
-"grenade visual");
-const end = src.indexOf("," + grenade[1] + ".prototype.remove=", grenade.index);
-if (end < 0 || end - grenade.index > 2000) throw new Error("Grenade visual boundary changed");
-const grenadeBody = src.slice(grenade.index, end);
-if (!grenadeBody.includes('"grenade_beep"')) throw new Error("Grenade visual identity changed");
-for (const axis of ["x", "y", "z"]) {
-const expr = "this.mesh.rotation." + axis + "+=this.r" + axis;
-if (grenadeBody.split(expr).length !== 2) throw new Error("Grenade rotation changed");
-edit(expr, expr + "*(window.__ssbEffects60?window.__ssbEffects60.spin():1)");
-}
-const pickup = unique(
-/([\w$]+)\.prototype\.update=function\(([\w$]+)\)\{this\.mesh\.rotation\.y\+=\.03\*\2\}/g, src,
-"pickup spin");
-const context = src.slice(Math.max(0, pickup.index - 1600), pickup.index);
-if (!context.includes('getMeshByName("grenadeItem")') ||
-!new RegExp(esc(pickup[1]) + "\\.call\\(this,").test(context)) throw new Error(
-"Pickup identity changed");
-edit(pickup[0], pickup[0].replace(".03*" + pickup[2],
-".03*(window.__ssbEffects60?window.__ssbEffects60.delta(" + pickup[2] + "):" + pickup[2] +
-")"));
-const sound = unique(/"gun_rpegg_rocket_fly"/g, src, "rocket emitter identity");
-const headers = Array.from(src.slice(Math.max(0, sound.index - 700), sound.index)
-.matchAll(/([\w$]+)\.prototype\.update=function\(\)\{/g));
-if (headers.length !== 1) throw new Error("Rocket visual boundary changed");
-const rocket = headers[0][1];
-const rocketStart = src.indexOf(rocket + ".prototype.update=function(){");
-const rocketEnd = src.indexOf("," + rocket + ".prototype.remove=", rocketStart);
-const rocketBody = src.slice(rocketStart, rocketEnd);
-const emit = unique(/if\(([^{}]+),this\.delayFrames%2==0\)\{/g, rocketBody,
-"rocket emission condition");
-if (rocketStart < 0 || rocketEnd < 0 || rocketBody.length > 2000 ||
-!rocketBody.includes("this.armed&&(")) {
-throw new Error("Rocket emitter changed");
-}
-edit(rocketBody, rocketBody.replace(emit[0],
-"for(var __ssbFxEmit=(" + emit[1] +
-",window.__ssbEffects60?window.__ssbEffects60.emits(this,this.delayFrames%2==0):(this.delayFrames%2==0?1:0));__ssbFxEmit>0;__ssbFxEmit--){"
-));
-const fire = rocket + ".prototype.fire=function(){";
-edit(fire, fire + "window.__ssbEffects60&&window.__ssbEffects60.resetRocket(this);");
-const follows = Array.from(src.matchAll(
-/this\.mesh\.position\.([xyz])\+=\.5\*\((this\.(bullet|rocket|grenade|spatula)\.\1(?:\+\.1)?)-this\.mesh\.position\.\1\)/g
-));
-if (follows.length !== 12 || ["bullet", "rocket", "grenade", "spatula"].some(k => follows.filter(m => m[
-3] === k).length !== 3)) throw new Error("Visual interpolation anchors changed");
-for (const m of follows) edit(m[0], m[0].replace("+=.5*",
-"+=(window.__ssbEffects60?window.__ssbEffects60.follow():.5)*"));
-const tracer = "this.mesh.scaling.z=Math.min(this.mesh.scaling.z+.03,3)";
-edit(tracer, tracer.replace("+.03", "+.03*(window.__ssbEffects60?window.__ssbEffects60.delta(1):1)"));
-const spatula = unique(/this\.mesh\.rotation\.y\+=\.1\*([\w$]+)/g, src, "spatula rotation");
-edit(spatula[0], "this.mesh.rotation.y+=.1*(window.__ssbEffects60?window.__ssbEffects60.delta(" +
-spatula[1] + "):" + spatula[1] + ")");
-let out = src;
-for (const [old, replacement] of edits) out = out.replace(old, () => replacement);
-compatible = true;
-reason = "All decorative timing anchors verified";
-return out;
-} catch (e) {
-compatible = false;
-reason = String(e && e.message || e);
-reset();
-window.__ssbErr("effects60.patch", e);
-return src;
-}
-}
-window.__ssbPatches.add("effects60:decorative", src => window.__ssbRustGame(src) ? null : patchGame(src));
-api.start();
-})();
 window.__ssbPatches.add("ssb:bullet-splats", function(src) {
 if (window.__ssbRustGame(src)) return null;
 const mark = "/*ssb-bullet-splats*/";
@@ -2274,11 +1868,7 @@ good = 0,
 upAt = -Infinity,
 toasted = false;
 function isOn() {
-try {
-return JSON.parse(localStorage.getItem(KEY) || "true") !== false;
-} catch (e) {
-return true;
-}
+return false;
 }
 function gameAutoDetail() {
 try {
@@ -2553,45 +2143,8 @@ if (fps < match.lowest) match.lowest = fps;
 if (active()) decide(n, t, played);
 }
 window.__ssbAutoDetailOwns = function() {
-return patched && isOn() && !!engine;
+return false;
 };
-window.__ssbPatches.add("auto-detail", function(src) {
-if (window.__ssbRustGame(src)) return null;
-var i = src.indexOf(".getFps()<");
-if (i < 0 || src.indexOf(".getFps()<", i + 1) >= 0) return src;
-var from = Math.max(0, i - 120),
-m = /[\w$]+\/[\w$]+<\d+&&[\w$.]+\.getFps\(\)<(\d+)&&/.exec(src.slice(from, i + 20));
-if (!m) return src;
-var at = from + m.index;
-low = +m[1] || 40;
-patched = true;
-return src.slice(0, at) + "!(window.__ssbAutoDetailOwns&&window.__ssbAutoDetailOwns())&&" + src.slice(
-at);
-});
-window.__ssbSettings.add({
-key: KEY,
-section: "fps",
-after: "tp-noAA",
-label: "Smart Auto Detail",
-code: "Fd",
-def: true,
-tip: "Takes over from the game's Auto Detail, which needs to stay on. When your FPS drops under 40, it lowers the resolution, keeps it lower only if that helps, and raises it again when your FPS recovers. Changes wait until you die or pause, so the game doesn't stall mid-fight (unless you've been under 25 FPS for a whole minute). Nothing is saved: the next match starts where this one ended, and a reload starts sharp.",
-keywords: "auto detail resolution quality lag low fps performance blurry high res render scale adaptive dynamic",
-get: isOn,
-set: function(v) {
-try {
-localStorage.setItem(KEY, JSON.stringify(!!v));
-} catch (e) {
-window.__ssbErr("detail#3", e)
-}
-step = 0;
-why = null;
-probe = null;
-plan = null;
-kept = 0;
-apply();
-}
-});
 window.__ssbMenuPoll(tick, 1000, {
 inMatch: true
 });
@@ -2831,35 +2384,16 @@ if (frame && frame.steady30 && onBattery) fixes.push({
 label: "Battery saver is holding you to 30 FPS",
 text: "Your laptop is on battery and the browser is drawing 30 frames a second. Battery savers like Chrome's Energy Saver do this. Plug in, or turn Energy Saver off in Chrome Settings ▸ Performance."
 });
-if (lvl / scale() > 1.99 && !(active() && shown === STEPS.length - 1)) {
+if (lvl / scale() > 1.99) {
 if (!ad) fixes.push({
 label: "The game is drawing at half resolution",
 text: "High Res is off, so the game draws a quarter of the pixels and looks blurry. If your FPS allows it, turn High Res on in the game's Settings, on the monitor tab."
 });
-else if (!on) fixes.push({
+else fixes.push({
 label: "The game is drawing at half resolution",
-text: "The game's Auto Detail halved it after a slow moment, and it stays that way. Turn on Smart Auto Detail above: it lowers the resolution in smaller steps, and only while that helps."
-});
-else if (!patched) fixes.push({
-label: "The game is drawing at half resolution",
-text: "The game's Auto Detail halved it after a slow moment. Smart Auto Detail can't take over in this version of the game, so check for a Better HUD update."
+text: "The game's Auto Detail lowered the resolution after a slow moment."
 });
 }
-if (slow && !on) tips.push({
-label: "Turn on Smart Auto Detail",
-text: "When your FPS drops, it lowers the resolution the next time you die or pause, and raises it again when your FPS recovers.",
-act: {
-label: "Turn it on",
-done: "Turned on",
-run: function() {
-return turnOn(KEY);
-}
-}
-});
-if (slow && on && !ad) tips.push({
-label: "Turn on the game's Auto Detail",
-text: "Smart Auto Detail only steps in while the game's Auto Detail is on (Settings, monitor tab)."
-});
 if (slow && scale() < 1) tips.push({
 label: "Set Render Scale back to 1",
 text: "It's above, in FPS & Ping, at " + scale() + ". Below 1 the game draws more pixels than your screen has, which costs a lot of FPS."
@@ -2913,12 +2447,6 @@ lvl) + "% resolution"
 if (scale() !== 1) facts.push({
 label: "Render Scale",
 text: String(scale())
-});
-facts.push({
-label: "Smart Auto Detail",
-text: !on ? "Off" : !patched ? "Not available in this game version" : !ad ?
-"Off until you turn on the game's Auto Detail" : active() ? "On, at " + Math.round(
-STEPS[shown] * 100) + "% now" : "On"
 });
 var steps = prev ? prev.steps : [];
 if (steps.length) facts.push({
@@ -3403,7 +2931,6 @@ const _ssbCore = [
 ["hideFPS", "uncap", "tp-uncapFPS", "Fu", false, "b", "Uncap FPS"],
 ["hideFPS", "uncapCtl", "tp-uncapControlled", "Fc", false, "b", "Controlled Uncap"],
 ["hideFPS", "uncapTarget", "tp-uncapTarget", "Fg", 0, "n1", "Target FPS"],
-["perf", "effectsFPS", "tp-effects60FPS", "Fv", 0, "n1", "Effects FPS"],
 ["ping", "hide", "tp-hidePing", "Ph", false, "b", "Hide Ping"],
 ["ping", "min", "tp-minPing", "Pi", 1, "n1"],
 ["ping", "max", "tp-maxPing", "Pa", 1, "n1"],
@@ -3414,6 +2941,7 @@ const _ssbCore = [
 ["ui", "hideKillFeed", "tp-hideKillFeed", "Uk", false, "b", "Hide Kill Feed"],
 ["ui", "hideChallenges", "tp-hideChallenges", "Ux", false, "b", "Hide Challenges"],
 ["ui", "hideChickenWinner", "tp-hideChickenWinner", "Uw", false, "b", "Hide Chick'n Winner"],
+["ui", "friendInvites", "tp-friendInvites", "Uj", 0, "n1", "Friend Invites"],
 ["ui", "autoFullscreen", "tp-autoFullscreen", "Uf", false, "b", "Auto Fullscreen"],
 ["ui", "hidePlayerList", "tp-hidePlayerList", "Up", false, "b", "Hide Scoreboard"],
 ["ui", "hideBestStreak", "tp-hideBestStreak", "Us", false, "b", "Hide Best Streak"],
@@ -3438,7 +2966,6 @@ const _ssbCore = [
 ["gameplay", "hideScopeLines", "tp-hideScopeLines", "Gl", false, "b", "Hide Scope Lines"],
 ["gameplay", "skinUnlocker", "tp-skinUnlocker", "Gu", false, "b"],
 ["gameplay", "fovStretch", "tp-fovStretch", "Gv", 1, "n", "FOV (Black Bars)"],
-["gameplay", "legacySkins", "tp-legacySkins", "Gk", false, "b", "Legacy Skins"],
 ["gameplay", "legacySounds", "tp-legacySounds", "Go", false, "b", "Legacy Sounds"],
 ["perf", "noBulletProjectiles", "tp-noBulletProjectiles", "Eb", false, "b", "Hide Bullets"],
 ["perf", "noParticles", "tp-noParticles", "Et", false, "b", "Disable All Particles"],
@@ -3556,57 +3083,21 @@ try {
 if (localStorage.getItem("tp-statsHistoryLimit") === null && localStorage.getItem("tp-statsUnlimited") === "true") d.stats.historyLimit = 0;
 } catch (_) {}
 d.stats.historyLimit = _ssbCleanHistoryLimit(d.stats.historyLimit);
+d.ui.friendInvites = d.ui.friendInvites === 1 || d.ui.friendInvites === 2 ? d.ui.friendInvites : 0;
 {
 let f = +d.gameplay.fovStretch;
 d.gameplay.fovStretch = Number.isFinite(f) && f > 0 ? Math.max(1, Math.min(1.8, Math.round(20 * f) / 20)) : 1
 }
-window.__ssbEffects60.connect(d.perf);
 window.__ssbHideBulletSplats = !!d.gameplay.noBulletSplats || !!d.perf.noParticles;
-window.__ssbSkinUnlocker = !!d.gameplay
-.skinUnlocker && !window.__ssbRustGame();
-! function() {
-let last = window.__ssbSkinUnlocker,
-hook = () => {
-let e = window.extern;
-if (!e || typeof e.isItemOwned != "function") return false;
-if (!e.__ssbSkinUnlockerRuntime) {
-let t = e.isItemOwned;
-e.isItemOwned = function() {
-return window.__ssbSkinUnlocker === true || t.apply(this, arguments)
-};
-e.__ssbSkinUnlockerRuntime = true;
-}
-return true
-};
+d.gameplay.skinUnlocker = false;
+window.__ssbSkinUnlocker = false;
+try {
+if (localStorage.getItem("tp-skinUnlocker") === "true") localStorage.setItem("tp-skinUnlocker", "false");
+} catch (e) {}
 document.addEventListener("ssb:settings-change", () => {
-window.__ssbSkinUnlocker = !!d.gameplay.skinUnlocker && !window.__ssbRustGame();
-if (window.__ssbSkinUnlocker === last) return;
-last = window.__ssbSkinUnlocker;
-try {
-let o = window.vueApp && window.vueApp.$refs && window.vueApp.$refs.equipScreen;
-if (o && o.equip) {
-if (typeof o.setupItemGridMain == "function") o.setupItemGridMain();
-else {
-if (undefined !== o
-.equip.selectedItemType) o.populateItemGridWithType(o.equip.selectedItemType);
-}
-if (o.equip
-.itemSearchTerm && typeof o.itemSearch == "function") o.itemSearch();
-}
-} catch (a) {
-window.__ssbErr("core#4", a)
-}
+d.gameplay.skinUnlocker = false;
+window.__ssbSkinUnlocker = false;
 });
-if (!hook()) {
-let stop = window.__ssbMenuPoll(function() {
-try {
-if (hook()) stop();
-} catch (r) {
-window.__ssbErr("core#5", r)
-}
-}, 500)
-}
-}();
 ! function e() {
 let t = String.prototype.replaceAll,
 o = "__ssbHideScopeLines";
@@ -3764,8 +3255,7 @@ let _LSFX = ["ammo", "grenade", "grenade_beep", "grenade_pin", "gun_cluck9mm_fir
 ],
 _LSFXBASE =
 "https://raw.githubusercontent.com/InfiniteSmasher/The-MegaMod/3e0a59fb6fec64f1a91e8a23adff38ccea7eac41/sfx/legacy/",
-_lsfxLoad = null,
-_LSKIN = [3000, 3100, 3400, 3600, 3800, 4000, 4200];
+_lsfxLoad = null;
 function _sfxReady() {
 let B = window.BAWK;
 if (!B || !B.sounds) return false;
@@ -3808,67 +3298,8 @@ inMatch: true
 })
 }
 }
-let _lskinWant = false,
-_lskinBusy = false,
-_lskinStop = null;
-function _lskinItems() {
-let ex = window.extern;
-return ex && ex.catalog && ex.catalog.findItemsByIds && ex.catalog.findItemsByIds(_LSKIN) || []
-}
-function _lskinReady() {
-let ex = window.extern,
-L = window.Loader;
-if (!ex || !ex.loadAllMeshesOnDemand) return false;
-if (ex.inGame) return true;
-return !!L && (L.isShowing === false || !!(L.container && L.container.style.opacity === "0"))
-}
-function _lskinRename(on) {
-let items = _lskinItems();
-if (!items.length) return false;
-items.forEach(it => {
-if (!it || !it.item_data) return;
-let mn = it.item_data.meshName || "";
-if (on) {
-if (!mn.includes("_Legacy")) it.item_data.meshName = mn + "_Legacy";
-} else it.item_data.meshName = mn.replace("_Legacy", "")
-});
-try {
-let ex = window.extern,
-v = window.vueApp;
-if (ex && !ex.inGame && ex.resetPaperDoll) ex.resetPaperDoll();
-if (v && v.$refs && v.$refs.equipScreen && v.$refs.equipScreen.poseEquippedItems) v.$refs.equipScreen
-.poseEquippedItems();
-} catch (e) {
-window.__ssbErr("core#10", e)
-}
-return true
-}
-function applyLegacySkins(on) {
-if (_lskinWant = on, !on || window.__ssbRustGame()) return _lskinRename(false);
-if (_lskinBusy) return true;
-if (!_lskinItems().length || !_lskinReady()) return false;
-_lskinBusy = true;
-Promise.resolve().then(() => window.extern.loadAllMeshesOnDemand()).then(ok => {
-_lskinBusy = false;
-if (ok && _lskinWant) _lskinRename(true);
-}, e => {
-_lskinBusy = false;
-window.__ssbErr("core#9", e);
-});
-return true
-}
-function setLegacySkins(on) {
-if (_lskinStop && (_lskinStop(), _lskinStop = null), applyLegacySkins(on)) return;
-_lskinStop = window.__ssbMenuPoll(() => {
-if (applyLegacySkins(on) && _lskinStop) {
-_lskinStop();
-_lskinStop = null;
-}
-}, 250, {
-inMatch: true
-})
-}(function() {
-if (d.gameplay.legacySkins && setLegacySkins(true), !d.gameplay.legacySounds) return;
+(function() {
+if (!d.gameplay.legacySounds) return;
 let stop = window.__ssbMenuPoll(() => {
 if (_sfxReady()) {
 stop();
@@ -4070,10 +3501,9 @@ k +
 ".__ssbSkippedKills=(" + k + ".__ssbSkippedKills|0)+1)," + i.slice(j, a + 9) + ")" + i
 .slice(a + 9) : i
 });
-W.add("inventory", i => {
-if (R(i)) return window.__ssbSkinUnlocker = false, console.log("[Better HUD] inventory: not ported to Shell Shockers 1.1"), null;
-return P.call(i, "if(this.inventory[t]&&this.inventory[t].id===e.id)return!0;return!1",
-"if(this.inventory[t]&&this.inventory[t].id===e.id)return!0;if(window.__ssbSkinUnlocker)return!0;return!1")
+W.add("inventory", () => {
+window.__ssbSkinUnlocker = false;
+return null;
 });
 W.add("loadout", i => {
 let m = /applyLoadoutObject\(([\w$]+)\)\{/.exec(i);
@@ -4170,10 +3600,16 @@ feed: 0
 });
 return p
 }
+window.__ssbRosterReset = function() {
+cur = null;
+byId = new Map();
+window.players = [];
+};
 window.__ssbRoster = function(client) {
 try {
 let roster = client && client.slow && client.slow.roster;
 if (!Array.isArray(roster)) return;
+if (client === cur && roster.length === 0 && byId.size > 0) return;
 if (client !== cur) {
 cur = client;
 byId = new Map();
@@ -4241,6 +3677,125 @@ window.__ssbErr("rust.kill", e)
 }
 });
 };
+if (typeof window.Worker === "function" && !window.Worker.__ssbWrapped) {
+const NativeWorker = window.Worker,
+WORKER_RX = /(?:^|\/)rust\/worker\.js(?:[?#]|$)/,
+hasPatch = name => !!(window.__ssbPatchReport && Array.isArray(window.__ssbPatchReport.applied) &&
+window.__ssbPatchReport.applied.indexOf(name) >= 0),
+SsbWorker = function(url, opts) {
+let href = String(url);
+const isRust = WORKER_RX.test(href);
+if (isRust) {
+window.__ssbEngine = "rust";
+window.__ssbEngineWorker = true;
+if (!hasPatch("engine-worker") && !href.startsWith("blob:") &&
+typeof window.__ssbEngineWorkerUrl === "function") {
+try {
+url = window.__ssbEngineWorkerUrl(href);
+} catch (e) {
+window.__ssbErr("rust.workerUrl", e);
+}
+}
+}
+const w = arguments.length > 1 ? new NativeWorker(url, opts) : new NativeWorker(url);
+if (!isRust) return w;
+try {
+const clients = new Map(),
+socks = new Map(),
+nativePost = w.postMessage.bind(w),
+getClient = id => {
+let c = clients.get(id);
+if (!c) clients.set(id, c = {
+slow: { roster: [] },
+hud: null,
+link: { inWorker: true },
+host: { map: () => c._map || null },
+chatLines: 0,
+_map: null
+});
+return c;
+};
+w.postMessage = function(msg) {
+try {
+if (Array.isArray(msg)) {
+const tag = msg[0];
+if (tag === "wsOpen" && !hasPatch("match-socket") && typeof msg[2] === "string") {
+const sid = msg[1],
+sock = { id: sid, close: () => {}, onclose: null };
+socks.set(sid, sock);
+if (typeof window.__ssbGameSocket === "function") window.__ssbGameSocket(sock, msg[2]);
+} else if (tag === "wsClose" && !hasPatch("match-socket")) {
+const sock = socks.get(msg[1]);
+if (sock && typeof sock.close === "function") sock.close();
+} else if (tag === "match" && !hasPatch("players")) {
+const c = getClient(msg[1]);
+let mName = "";
+if (typeof msg[3] === "string") {
+const m = /"name"\s*:\s*"([^"]+)"/.exec(msg[3]);
+if (m) mName = m[1];
+}
+c._map = mName || msg[4] ? { name: mName, filename: msg[4] || "" } : null;
+} else if (tag === "matchEnd") {
+clients.delete(msg[1]);
+}
+}
+} catch (e) {
+window.__ssbErr("rust.workerPost", e);
+}
+return nativePost.apply(w, arguments);
+};
+w.addEventListener("message", ev => {
+const msg = ev && ev.data;
+if (!Array.isArray(msg)) return;
+const tag = msg[0];
+if (tag === "ws" && msg[2] === "close" && !hasPatch("match-socket")) {
+const sock = socks.get(msg[1]);
+socks.delete(msg[1]);
+if (sock && typeof sock.onclose === "function") {
+try {
+sock.onclose({ code: msg[3], reason: msg[4], wasClean: msg[5] });
+} catch (e) {
+window.__ssbErr("rust.workerClose", e);
+}
+}
+return;
+}
+if (tag !== "frame") return;
+const needPlayers = !hasPatch("players"),
+needKills = !hasPatch("trade-kills");
+if (!needPlayers && !needKills) return;
+try {
+const c = getClient(msg[1]);
+if (needPlayers && typeof msg[5] === "string" && msg[5]) {
+c.slow = JSON.parse(msg[5]);
+if (typeof msg[4] === "string" && msg[4]) c.hud = JSON.parse(msg[4]);
+if (typeof window.__ssbRoster === "function") window.__ssbRoster(c);
+}
+if (needKills && typeof msg[3] === "string" && msg[3] !== "[]" && msg[3].indexOf('"killed"') >= 0) {
+const events = JSON.parse(msg[3]);
+if (Array.isArray(events)) {
+for (const e of events)
+if (e && e.t === "killed" && typeof window.__ssbRosterKill === "function")
+window.__ssbRosterKill(c, e);
+}
+}
+} catch (e) {
+window.__ssbErr("rust.workerFrame", e);
+}
+});
+} catch (e) {
+window.__ssbErr("rust.workerWrap", e);
+}
+return w;
+};
+SsbWorker.prototype = NativeWorker.prototype;
+SsbWorker.__ssbWrapped = true;
+try {
+window.Worker = SsbWorker;
+} catch (e) {
+window.__ssbErr("rust.workerSet", e);
+}
+}
 })();
 const _chGet = (k) => {
 try {
@@ -5108,7 +4663,7 @@ let Z, X, J = `
 			#mod-volDisplay { font-family:"Nunito", system-ui, sans-serif !important; font-size: 16px !important; font-weight:bold !important; color:var(--ss-blue5, #0C576F) !important; min-width:55px !important; }
 			.mod-vol-slider { -webkit-appearance:none !important; appearance:none !important; flex:1 !important; height:6px !important; border-radius:5px !important;
 			              background:var(--ssb-surface-hi, #ffffff) !important; border:1px solid color-mix(in srgb, var(--ssb-ink, #0C576F) 15%, transparent) !important; outline:0 !important; cursor:pointer !important; }
-		.mod-vol-slider:focus-visible { outline:2px solid var(--ssb-focus, #a34d00) !important; outline-offset:3px !important; }
+		.mod-vol-slider:focus, .mod-vol-slider:focus-visible { outline:none !important; }
 			.mod-vol-slider::-webkit-slider-thumb { -webkit-appearance:none !important; appearance:none !important; width:21px !important; height:21px !important; margin-top:-8px !important;
 				border-radius:50% !important; background:var(--ssb-yolk, var(--ss-yolk, #ff9800)) !important; border:4.5px solid #fff !important; box-sizing:border-box !important;
 				box-shadow:0 1px 4px rgba(0,0,0,.35) !important; cursor:pointer !important; }
@@ -5317,13 +4872,18 @@ r("ssb-hide-challenges",
 e.hideChallenges);
 r("ssb-hide-chw", "#chw-home, #chw-game-screen { display: none !important; }", e
 .hideChickenWinner);
+let _fi = e.friendInvites === 1 || e.friendInvites === 2 ? e.friendInvites : 0;
+r("ssb-hide-friend-invites", _fi === 2
+? ".friend-invite-toast { display: none !important; pointer-events: none !important; }"
+: ":not(.is-paused) > .friend-invite-toast { display: none !important; pointer-events: none !important; }",
+_fi > 0);
 _ssbChlg();
 }
 const _HH_CSS = "#healthContainer, #weaponBox, #grenadeThrowContainer, .account_eggs, #shellStreakContainer, " +
 "#teamScores, #captureContainer, #captureIconContainer, #spatulaPlayer, .match-vs, .team-vs, .team-score, " +
 ".gameStats, .game-stats, #playerList, #killTicker, .killTicker, [id*='killTicker'], #killLog, .kill-log, " +
 ".kill-feed, #killList, .killList, .player-kill-feed, #kill-death-box, #playerChallengeComplete, " +
-"#chw-game-screen, .chat-wrapper, .chat-container, #inGameUI, #ssb-toast-stack, #ssb-update-toast, " +
+"#chw-game-screen, .friend-invite-toast, .chat-wrapper, .chat-container, #inGameUI, #ssb-toast-stack, #ssb-update-toast, " +
 "#ssb-pinned-stats { display: none !important; }";
 let _hhOn = false,
 _hhStop = null;
@@ -5927,7 +5487,7 @@ after: "tp-statsPinned",
 label: "Show Match FPS",
 code: "Sf",
 def: false,
-tip: "Match History shows each match's average and lowest FPS, from what Smart Auto Detail measured while you played, and the CSV export gets those columns. Matches are measured either way, so turning it on shows earlier ones too.",
+tip: "Match History shows each match's average and lowest FPS measured while you played, and the CSV export gets those columns. Matches are measured either way, so turning it on shows earlier ones too.",
 keywords: "fps frame rate frames per second performance lag history match average lowest",
 get: window.__ssbStatsShowFps,
 set: v => {
@@ -6282,12 +5842,13 @@ return false
 setTimeout(_ssbFoldSession, 0);
 function _ssbRestoreStats(gc, mp) {
 try {
-if (eb._restoreDone) return false;
 let raw = localStorage.getItem("tp-statsSession");
 if (!raw) return false;
 let s = JSON.parse(raw);
 if (!s || s.code !== gc || !(Date.now() - (s.ts || 0) < 3e5)) return false;
 if (s.map && mp && s.map !== mp) return false;
+let rkey = s.code + ":" + (s.matchStartMs || 0);
+if (eb._restoredKey === rkey) return false;
 eb.byName = Object.assign(Object.create(null), s.byName && typeof s.byName === "object" && !Array.isArray(s
 .byName) ? s.byName : {});
 for (let _rk of Object.keys(eb.byName)) {
@@ -6308,7 +5869,7 @@ eb.mode = s.mode || "";
 eb._snapMap = Object.create(null);
 eb
 ._seen = [];
-eb._restoreDone = true;
+eb._restoredKey = rkey;
 return true
 } catch (e) {
 return false
@@ -6319,6 +5880,698 @@ KotC tracking is opt-in. Occupancy uses the existing native 30 Hz lookup;
 captures/takeovers use the native metagame state event, never render frames.
 A participant is credited once, while alive in that coop on the scoring team.
 Missing old history is left unavailable rather than reconstructed. */
+function _ehHooks(cfg, inWorker, channelName) {
+const G = globalThis,
+KNOWN = "503e3e2bf4f641be371ef1795805893aba547be10cc7ed07e3edc62f166fb014",
+ATLAS_BYTES = 495978,
+CELLS = new Set([0, 2, 3, 4, 5, 6, 7]),
+CELL = 128,
+COLS = 16,
+status = {
+atlas: "not loaded",
+atlasUploads: 0,
+hidden: "",
+bulletProgram: false,
+bulletDraws: 0,
+skippedDraws: 0,
+particles: "not seen",
+fireDraws: 0,
+scope: "not seen",
+scopeDraws: 0,
+scaled: false,
+uncapped: 0,
+aa: "game"
+};
+try {
+const W2 = G.WebGL2RenderingContext && G.WebGL2RenderingContext.prototype;
+if (!W2) return null;
+const clean = c => {
+c = c && typeof c === "object" ? c : {};
+const s = +c.scale,
+t = +c.target;
+return {
+hide: Array.isArray(c.hide) ? c.hide.filter(n => CELLS.has(n)) : [],
+bullets: !!c.bullets,
+fire: !!c.fire,
+puffs: !!c.puffs,
+scopeLines: !!c.scopeLines,
+scale: s >= .25 && s <= 4 ? s : 1,
+uncap: !!c.uncap,
+ctl: !!c.ctl,
+target: Number.isFinite(t) && t >= 30 && t <= 1e3 ? t : 0,
+noAA: !!c.noAA,
+locked: !!c.locked
+};
+};
+cfg = clean(cfg);
+let glMain = null;
+let bytes = null;
+const atlasBitmaps = new WeakSet(),
+atlases = [],
+decode = G.createImageBitmap;
+if (typeof decode === "function" && G.crypto?.subtle) G.createImageBitmap = function(blob) {
+const image = decode.apply(G, arguments);
+if (!(blob instanceof G.Blob) || blob.size !== ATLAS_BYTES || arguments.length > 2) return image;
+return image.then(async bitmap => {
+try {
+const data = await blob.arrayBuffer(),
+hash = await G.crypto.subtle.digest("SHA-256", data),
+hex = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, "0")).join("");
+if (hex === KNOWN && bitmap.width === 2048 && bitmap.height === 1024) {
+atlasBitmaps.add(bitmap);
+bytes = data;
+status.atlas = "known";
+}
+} catch (e) {}
+return bitmap;
+});
+};
+const withUnpack = (gl, fn) => {
+const keys = [gl.UNPACK_ALIGNMENT, gl.UNPACK_ROW_LENGTH, gl.UNPACK_SKIP_PIXELS, gl.UNPACK_SKIP_ROWS, gl
+.UNPACK_FLIP_Y_WEBGL, gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL
+],
+was = keys.map(k => gl.getParameter(k)),
+buf = gl.getParameter(gl.PIXEL_UNPACK_BUFFER_BINDING);
+if (buf) gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null);
+const def = [4, 0, 0, 0, false, false];
+keys.forEach((k, i) => {
+if (was[i] !== def[i]) gl.pixelStorei(k, def[i]);
+});
+try {
+fn(gl)
+} finally {
+keys.forEach((k, i) => {
+if (was[i] !== def[i]) gl.pixelStorei(k, was[i]);
+});
+if (buf) gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, buf);
+}
+};
+const withTex = (rec, fn) => {
+const gl = rec.gl,
+prev = gl.getParameter(gl.TEXTURE_BINDING_2D);
+gl.bindTexture(gl.TEXTURE_2D, rec.tex);
+try {
+withUnpack(gl, fn);
+if (rec.mips) gl.generateMipmap(gl.TEXTURE_2D);
+} finally {
+gl.bindTexture(gl.TEXTURE_2D, prev);
+}
+};
+const live = rec => {
+try {
+return !rec.gl.isContextLost() && rec.gl.isTexture(rec.tex)
+} catch (e) {
+return false
+}
+};
+function paint(rec, bound) {
+if (!bytes || rec.busy || !live(rec)) return;
+const want = cfg.hide.slice().sort((a, b) => a - b),
+key = want.join(",");
+if (key === rec.shown) return;
+const had = rec.shown ? rec.shown.split(",").map(Number) : [];
+if (had.some(c => !want.includes(c))) {
+rec.busy = true;
+decode.call(G, new Blob([bytes]), {
+premultiplyAlpha: "none"
+}).then(bmp => {
+rec.busy = false;
+try {
+if (live(rec)) {
+withTex(rec, gl => gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, rec.fmt, rec.type, bmp));
+rec.shown = "";
+status.hidden = "";
+}
+} finally {
+bmp.close();
+}
+paint(rec, false);
+}, () => {
+rec.busy = false
+});
+return;
+}
+const add = want.filter(c => !had.includes(c)),
+run = gl => {
+const zero = new Uint8Array(CELL * CELL * 4);
+for (const c of add) gl.texSubImage2D(gl.TEXTURE_2D, 0, c % COLS * CELL, Math.floor(c / COLS) *
+CELL, CELL, CELL, rec.fmt, rec.type, zero);
+};
+if (bound) withUnpack(rec.gl, run);
+else withTex(rec, run);
+rec.shown = key;
+status.hidden = key;
+}
+function paintAll() {
+for (const rec of atlases.slice())
+if (live(rec)) paint(rec, false);
+else atlases.splice(atlases.indexOf(rec), 1);
+}
+const tex0 = W2.texImage2D;
+W2.texImage2D = function(target, level, ifmt, fmt, type, source) {
+const r = tex0.apply(this, arguments);
+try {
+if (arguments.length === 6 && level === 0 && target === this.TEXTURE_2D && atlasBitmaps.has(source)) {
+const tex = this.getParameter(this.TEXTURE_BINDING_2D);
+if (tex && fmt === this.RGBA && type === this.UNSIGNED_BYTE) {
+let rec = atlases.find(x => x.tex === tex);
+if (!rec) atlases.push(rec = {
+gl: this,
+tex
+});
+Object.assign(rec, {
+fmt,
+type,
+shown: "",
+mips: false,
+busy: false
+});
+status.atlasUploads++;
+paint(rec, true);
+} else if (tex) status.atlas = "unexpected format: left as it is";
+}
+} catch (e) {}
+return r;
+};
+const mip0 = W2.generateMipmap;
+W2.generateMipmap = function(target) {
+try {
+if (atlases.length && target === this.TEXTURE_2D) {
+const t = this.getParameter(this.TEXTURE_BINDING_2D),
+rec = atlases.find(x => x.tex === t);
+if (rec) rec.mips = true;
+}
+} catch (e) {}
+return mip0.apply(this, arguments);
+};
+const sources = new WeakMap(),
+attached = new WeakMap(),
+glow = new WeakSet(),
+partShaders = new WeakSet(),
+partProgs = new WeakMap(),
+scopeShaders = new WeakSet(),
+scopeProgs = new WeakMap();
+let current = null,
+blending = false,
+blendDst = 0;
+const wrap = (name, fn) => {
+const f0 = W2[name];
+if (typeof f0 === "function") W2[name] = fn(f0);
+};
+const PART_CHECK = `
+uniform vec2 ssbHide;
+void main() {
+    ssbMain0();
+    float ssbW = posWidth.w;
+    if (abs(ssbW - 0.4) > 0.001) {
+        bool ssbOff = ssbHide.x > 0.5;
+        if (ssbHide.y > 0.5 && abs(heightAngleCell.z - 16.) < 0.5 && ssbW < 0.495) {
+            bool ssbLight = abs(color.r - color.g) < 0.003 && abs(color.g - color.b) < 0.003 && color.r > 0.697;
+            ssbOff = ssbOff || ssbLight;
+        }
+        if (ssbOff) gl_Position = vec4(0., 0., -2., 1.);
+    }
+}
+`;
+const partSource = text => {
+if (!/\bin\s+vec4\s+heightAngleCell\s*;/.test(text) || !/\bin\s+vec4\s+posWidth\s*;/.test(text) ||
+!/\bin\s+vec4\s+color\s*;/.test(text) || /\bssb[A-Z]/.test(text)) return null;
+const mains = text.match(/\bvoid\s+main\s*\(\s*\)/g);
+if (!mains || mains.length !== 1) return null;
+return text.replace(/\bvoid\s+main\s*\(\s*\)/, "void ssbMain0()") + PART_CHECK;
+};
+const SCOPE_CHECK = `
+uniform float ssbHideScope;
+void main() {
+    ssbMain0();
+    if (ssbHideScope > 0.5 && color.r + color.g + color.b < 0.01 && color.a > 0.99) {
+        float ssbLim = min(halfSize.x, halfSize.y) * 0.02;
+        if (abs(position.x) < ssbLim || abs(position.y) < ssbLim) gl_Position = vec4(0., 0., -2., 1.);
+    }
+}
+`;
+const scopeSource = text => {
+if (!/\bin\s+vec2\s+position\s*;/.test(text) || !/\bin\s+vec4\s+color\s*;/.test(text) ||
+!/\buniform\s+vec2\s+halfSize\s*;/.test(text) || /\bssb[A-Z]/.test(text)) return null;
+const mains = text.match(/\bvoid\s+main\s*\(\s*\)/g);
+if (!mains || mains.length !== 1) return null;
+return text.replace(/\bvoid\s+main\s*\(\s*\)/, "void ssbMain0()") + SCOPE_CHECK;
+};
+const trySideCompile = (gl, f0, changed) => {
+let ok = false;
+const test = gl.createShader(gl.VERTEX_SHADER);
+if (test) {
+f0.call(gl, test, changed);
+gl.compileShader(test);
+ok = !!gl.getShaderParameter(test, gl.COMPILE_STATUS);
+gl.deleteShader(test);
+}
+return ok;
+};
+wrap("shaderSource", f0 => function(sh, text) {
+try {
+const t = String(text);
+sources.set(sh, t);
+const changed = partSource(t);
+if (changed) {
+const ok = trySideCompile(this, f0, changed);
+status.particles = ok ? "hooked" : "game's shader (the check did not compile)";
+if (ok) {
+partShaders.add(sh);
+sources.set(sh, changed);
+return f0.call(this, sh, changed);
+}
+} else {
+const scChanged = scopeSource(t);
+if (scChanged) {
+const ok = trySideCompile(this, f0, scChanged);
+status.scope = ok ? "hooked" : "game's shader (the check did not compile)";
+if (ok) {
+scopeShaders.add(sh);
+sources.set(sh, scChanged);
+return f0.call(this, sh, scChanged);
+}
+}
+}
+} catch (e) {}
+return f0.apply(this, arguments);
+});
+wrap("attachShader", f0 => function(p, sh) {
+try {
+if (!attached.has(p)) attached.set(p, []);
+attached.get(p).push(sh);
+} catch (e) {}
+return f0.apply(this, arguments);
+});
+wrap("linkProgram", f0 => function(p) {
+let part = null,
+scope = null;
+try {
+const shaders = attached.get(p) || [],
+all = shaders.map(sh => sources.get(sh) || "").join("\n");
+if (/#define INSTANCED\b/.test(all) && /#define UNLIT\b/.test(all)) {
+glow.add(p);
+status.bulletProgram = true;
+}
+if (/\bheightAngleCell\b/.test(all)) part = shaders.some(sh => partShaders.has(sh));
+if (/\buniform\s+vec2\s+halfSize\s*;/.test(all) && /\bin\s+vec2\s+position\s*;/.test(all))
+scope = shaders.some(sh => scopeShaders.has(sh));
+} catch (e) {}
+const r = f0.apply(this, arguments);
+if (part !== null) try {
+if (status.particles === "not seen") status.particles = "game's shader (not the one expected)";
+partProgs.set(p, {
+gl: this,
+loc: part ? this.getUniformLocation(p, "ssbHide") : null,
+x: 0,
+y: 0
+});
+} catch (e) {}
+if (scope !== null) try {
+if (status.scope === "not seen") status.scope = "game's shader (not the one expected)";
+scopeProgs.set(p, {
+gl: this,
+loc: scope ? this.getUniformLocation(p, "ssbHideScope") : null,
+v: 0
+});
+} catch (e) {}
+return r;
+});
+wrap("useProgram", f0 => function(p) {
+current = p;
+return f0.apply(this, arguments);
+});
+wrap("enable", f0 => function(cap) {
+if (cap === 3042) blending = true;
+return f0.apply(this, arguments);
+});
+wrap("disable", f0 => function(cap) {
+if (cap === 3042) blending = false;
+return f0.apply(this, arguments);
+});
+wrap("blendFunc", f0 => function(src, dst) {
+blendDst = dst;
+return f0.apply(this, arguments);
+});
+wrap("blendFuncSeparate", f0 => function(srcRGB, dstRGB) {
+blendDst = dstRGB;
+return f0.apply(this, arguments);
+});
+wrap("drawArrays", f0 => function() {
+const sp = current && scopeProgs.get(current);
+if (sp && sp.gl === this) {
+status.scopeDraws++;
+if (sp.loc) {
+const v = cfg.scopeLines ? 1 : 0;
+if (sp.v !== v) try {
+this.uniform1f(sp.loc, v);
+sp.v = v;
+} catch (e) {}
+}
+}
+return f0.apply(this, arguments);
+});
+for (const name of ["drawElementsInstanced", "drawArraysInstanced"]) wrap(name, f0 => function() {
+if (blending && current && glow.has(current)) {
+status.bulletDraws++;
+if (cfg.bullets) {
+status.skippedDraws++;
+return;
+}
+}
+const pp = current && partProgs.get(current);
+if (pp && pp.gl === this) {
+const add = blending && blendDst === 1;
+if (add) status.fireDraws++;
+if (!pp.loc) {
+if (add && cfg.fire) return;
+} else {
+const x = add && cfg.fire ? 1 : 0,
+y = !add && cfg.puffs ? 1 : 0;
+if (pp.x !== x || pp.y !== y) try {
+this.uniform2f(pp.loc, x, y);
+pp.x = x;
+pp.y = y;
+} catch (e) {}
+}
+}
+return f0.apply(this, arguments);
+});
+wrap("renderbufferStorageMultisample", f0 => function(target, samples, fmt, w, h) {
+if (cfg.noAA && samples > 0) {
+status.aa = "off";
+return f0.call(this, target, 0, fmt, w, h);
+}
+return f0.apply(this, arguments);
+});
+const CP = inWorker ? G.OffscreenCanvas && G.OffscreenCanvas.prototype : G.HTMLCanvasElement && G
+.HTMLCanvasElement.prototype,
+asked = new WeakMap(),
+canvases = [];
+const sized = v => cfg.scale === 1 ? v : Math.max(1, Math.min(8192, Math.round(v / cfg.scale)));
+if (CP && typeof CP.getContext === "function") {
+const gc0 = CP.getContext;
+CP.getContext = function(type) {
+const c = gc0.apply(this, arguments);
+try {
+if (c && type === "webgl2" && (inWorker || this.id === "rustCanvas")) {
+glMain = c;
+if (!asked.has(this)) {
+asked.set(this, [this.width, this.height]);
+if (typeof G.WeakRef === "function") canvases.push(new G.WeakRef(this));
+}
+}
+} catch (e) {}
+return c;
+};
+["width", "height"].forEach((dim, i) => {
+const desc = Object.getOwnPropertyDescriptor(CP, dim);
+if (!desc || !desc.get || !desc.set || !desc.configurable) return;
+Object.defineProperty(CP, dim, {
+configurable: true,
+enumerable: desc.enumerable,
+get: desc.get,
+set(v) {
+const l = asked.get(this);
+if (!l) return desc.set.call(this, v);
+l[i] = v;
+const want = sized(+v);
+if (want === +v && cfg.scale === 1) return desc.set.call(this, v);
+status.scaled = true;
+if (desc.get.call(this) !== want) desc.set.call(this, want);
+}
+});
+});
+}
+const rescale = () => {
+for (const ref of canvases.slice()) {
+const c = ref.deref(),
+l = c && asked.get(c);
+if (!l) {
+canvases.splice(canvases.indexOf(ref), 1);
+continue;
+}
+c.width = l[0];
+c.height = l[1];
+}
+};
+let flushFrames = null;
+if (inWorker && typeof G.requestAnimationFrame === "function" && typeof G.MessageChannel === "function") {
+const raf0 = G.requestAnimationFrame.bind(G),
+caf0 = typeof G.cancelAnimationFrame === "function" ? G.cancelAnimationFrame.bind(G) : null,
+queue = new Map(),
+fences = [],
+mc = new G.MessageChannel();
+let ids = 0,
+posted = false,
+timer = 0,
+last = -1e9;
+const on = () => cfg.uncap && cfg.locked;
+const post = () => {
+if (!posted) {
+posted = true;
+mc.port2.postMessage(0);
+}
+};
+const later = ms => {
+if (!timer) timer = setTimeout(() => {
+timer = 0;
+post();
+}, ms);
+};
+const gpuFree = () => {
+const gl = glMain;
+try {
+if (!gl || gl.isContextLost() || typeof gl.fenceSync !== "function") return fences.length = 0, true;
+while (fences.length && gl.getSyncParameter(fences[0], gl.SYNC_STATUS) === gl.SIGNALED) gl.deleteSync(
+fences.shift());
+return fences.length < (cfg.ctl ? 1 : 2);
+} catch (e) {
+fences.length = 0;
+return true;
+}
+};
+const fence = () => {
+const gl = glMain;
+try {
+if (gl && !gl.isContextLost() && typeof gl.fenceSync === "function") {
+fences.push(gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0));
+gl.flush();
+}
+} catch (e) {}
+};
+flushFrames = () => {
+if (!queue.size) return;
+if (!on()) {
+const fns = Array.from(queue.values());
+queue.clear();
+fns.forEach(f => raf0(f));
+return;
+}
+const now = performance.now(),
+wait = cfg.target ? last + 1e3 / cfg.target - now : 0;
+if (wait > 2) return later(wait - 2);
+if (wait > 0) return post();
+if (!gpuFree()) return later(1);
+last = now;
+const fns = Array.from(queue.values());
+queue.clear();
+status.uncapped++;
+for (const fn of fns) try {
+fn(now)
+} catch (e) {
+setTimeout(() => {
+throw e
+})
+}
+fence();
+};
+mc.port1.onmessage = () => {
+posted = false;
+flushFrames();
+};
+G.requestAnimationFrame = function(cb) {
+if (on() && typeof cb === "function") {
+const id = -1 - ++ids;
+queue.set(id, cb);
+post();
+return id;
+}
+return raf0(cb);
+};
+if (caf0) G.cancelAnimationFrame = function(id) {
+if (id < 0) return void queue.delete(id);
+return caf0(id);
+};
+}
+const api = {
+set(c) {
+const was = cfg;
+cfg = clean(c);
+if (was.scale !== cfg.scale) rescale();
+paintAll();
+if (flushFrames) flushFrames();
+},
+status: () => Object.assign({}, status, {
+settings: cfg
+}),
+gl: () => glMain
+};
+if (inWorker && typeof G.BroadcastChannel === "function") {
+const ch = new G.BroadcastChannel(channelName);
+ch.onmessage = e => {
+const m = e.data;
+if (!m || typeof m !== "object") return;
+if (m.t === "cfg") api.set(m.cfg);
+else if (m.t === "ask") ch.postMessage({
+t: "status",
+status: api.status()
+});
+};
+}
+return api;
+} catch (e) {
+return null;
+}
+}
+(function() {
+let ch = null,
+channelName = null,
+sent = "",
+local = null,
+hooked = false,
+pendingStatus = null;
+function finishStatus(status) {
+if (!pendingStatus) return;
+const { resolve, timer } = pendingStatus;
+pendingStatus = null;
+clearTimeout(timer);
+resolve(status);
+}
+function engineStatus() {
+if (local) return Promise.resolve(local.status());
+if (!ch) return Promise.resolve(null);
+if (pendingStatus) return pendingStatus.promise;
+let resolve;
+const promise = new Promise(res => { resolve = res; });
+const timer = setTimeout(() => finishStatus(null), 1500);
+pendingStatus = { promise, resolve, timer };
+try {
+ch.postMessage({ t: "ask" });
+} catch (e) {
+finishStatus(null);
+}
+return promise;
+}
+function noAA() {
+try {
+return JSON.parse(localStorage.getItem("tp-noAA") || "false") === true
+} catch (e) {
+return false
+}
+}
+function cfg() {
+const all = !!d.perf.noParticles,
+hide = [];
+if (all || d.gameplay.noSplats) hide.push(0, 7);
+if (all || d.gameplay.noYolk) hide.push(2);
+if (all || d.gameplay.noShellBurst) hide.push(3, 4, 5, 6);
+const t = +d.hideFPS.uncapTarget;
+return {
+hide: hide.sort((a, b) => a - b),
+bullets: all || !!d.perf.noBulletProjectiles,
+fire: all || !!d.gameplay.noExplosionFire,
+puffs: all || !!d.gameplay.noBulletSplats,
+scopeLines: !!d.gameplay.hideScopeLines,
+scale: window.__ssbRenderScale(),
+uncap: !!d.hideFPS.uncap,
+ctl: !!d.hideFPS.uncapCtl,
+target: Number.isFinite(t) && t > 0 ? Math.max(30, Math.min(1e3, Math.round(t))) : 0,
+noAA: noAA(),
+locked: !!document.pointerLockElement && !document.hidden
+}
+}
+function send() {
+if (!hooked && !local) return;
+try {
+const c = cfg(),
+k = JSON.stringify(c);
+if (k === sent) return;
+sent = k;
+if (local) local.set(c);
+if (ch) ch.postMessage({
+t: "cfg",
+cfg: c
+});
+} catch (e) {
+window.__ssbErr("engine.cfg", e)
+}
+}
+window.__ssbEngineWorkerUrl = function(url) {
+try {
+if (typeof BroadcastChannel !== "function" || typeof URL.createObjectURL !== "function") return url;
+if (!ch) {
+channelName = "ssb-engine-" + crypto.getRandomValues(new Uint32Array(4)).join("-");
+ch = new BroadcastChannel(channelName);
+ch.onmessage = e => {
+if (e.data?.t === "status") finishStatus(e.data.status);
+};
+}
+const c = cfg(),
+js = "(" + _ehHooks.toString() + ")(" + JSON.stringify(c) + ",true," +
+JSON.stringify(channelName) + ");",
+hooks = URL.createObjectURL(new Blob([js], {
+type: "text/javascript"
+})),
+boot = URL.createObjectURL(new Blob(["import " + JSON.stringify(hooks) + ";import " + JSON.stringify(
+String(url)) + ";"], {
+type: "text/javascript"
+}));
+setTimeout(() => {
+URL.revokeObjectURL(boot);
+URL.revokeObjectURL(hooks);
+}, 6e4);
+sent = JSON.stringify(c);
+hooked = true;
+return boot;
+} catch (e) {
+window.__ssbErr("engine.worker", e);
+return url;
+}
+};
+window.__ssbEngineLocal = function() {
+try {
+if (!local) local = _ehHooks(cfg(), false);
+if (local) sent = JSON.stringify(cfg());
+} catch (e) {
+window.__ssbErr("engine.local", e)
+}
+};
+window.__ssbEngineHooks = {
+status: engineStatus,
+get hooked() {
+return hooked || !!local
+},
+gl: () => local ? local.gl() : null
+};
+document.addEventListener("ssb:settings-change", send);
+document.addEventListener("pointerlockchange", send);
+document.addEventListener("visibilitychange", send);
+})();
+window.__ssbPatches.add("engine-worker", src => {
+if (!window.__ssbRustGame(src)) return null;
+const re =
+/(startWorker\(\)\{const ([\w$]+)=new URL\(`rust\/worker\.js\?\$\{[\w$]+\}`,document\.baseURI\)\.href,[\w$]+=new Worker\()\2(,\{type:"module"\}\))/;
+const all = src.match(new RegExp(re.source, "g"));
+if (!all || all.length !== 1) return src;
+let out = src.replace(re, (m, head, v, tail) => head + "window.__ssbEngineWorkerUrl?window.__ssbEngineWorkerUrl(" + v +
+"):" + v + tail);
+const local = "startLocal(){";
+if (out.split(local).length === 2) out = out.replace(local, local +
+"try{window.__ssbEngineLocal&&window.__ssbEngineLocal()}catch(_ssbEngineErr){}");
+window.__ssbEnginePatched = true;
+return out;
+});
 const _stCoop = (() => {
 const states = new Map(),
 hooks = new WeakMap(),
@@ -6329,9 +6582,148 @@ compatible = false,
 checks = 0,
 transitions = 0,
 gameCode = null,
-hook = null;
+hook = null,
+rust = false;
 const now = () => performance.now();
 const valid = v => typeof v === "number" && Number.isFinite(v) && v >= 0;
+const meta = {
+activeZone: 0,
+state: 0,
+teams: 0,
+teamScore: [0, 0, 0],
+seen: false
+};
+let zones = null,
+centers = null,
+agree = 0,
+differ = 0,
+client = null,
+lastTick = 0,
+lastCheck = 0;
+const cellKey = (x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < 4096 && y < 4096 && z < 4096 ? (x * 4096 + y) *
+4096 + z : -1;
+function mapData(json) {
+zones = centers = null;
+agree = differ = 0;
+try {
+const list = json && json.data && json.data["DYNAMIC.capture-zone.none"];
+if (!Array.isArray(list)) return;
+const cells = new Map(),
+at = new Map(),
+sums = [];
+for (const c of list)
+if (c && Number.isInteger(c.x) && Number.isInteger(c.y) && Number.isInteger(c.z)) {
+const k = cellKey(c.x, c.y, c.z);
+if (k >= 0 && !cells.has(k)) cells.set(k, c);
+}
+let n = 0;
+for (const [k0, c0] of cells) {
+if (at.has(k0)) continue;
+at.set(k0, ++n);
+const sum = sums[n] = {
+x: 0,
+y: 0,
+z: 0,
+n: 0
+},
+todo = [c0];
+while (todo.length) {
+const c = todo.pop();
+sum.x += c.x;
+sum.y += c.y;
+sum.z += c.z;
+sum.n++;
+for (const [dx, dz] of [
+[-1, 0],
+[1, 0],
+[0, -1],
+[0, 1]
+]) {
+const k = cellKey(c.x + dx, c.y, c.z + dz),
+next = k >= 0 && !at.has(k) ? cells.get(k) : null;
+if (next) {
+at.set(k, n);
+todo.push(next);
+}
+}
+}
+}
+centers = sums.map(s => s && {
+x: s.x / s.n + .5,
+y: s.y / s.n + .6,
+z: s.z / s.n + .5
+});
+if (n) zones = at;
+} catch (e) {
+zones = centers = null;
+window.__ssbErr("stats.coopMap", e)
+}
+}
+function king(c, e) {
+try {
+if (!rust || !e || typeof e !== "object") return;
+if (c !== client) {
+client = c;
+meta.seen = false;
+unhook();
+}
+const s = Array.isArray(e.teamScore) ? e.teamScore : [];
+meta.activeZone = Number.isInteger(e.zone) && e.zone > 0 ? e.zone : 0;
+meta.state = e.state;
+meta.teams = e.teams;
+meta.teamScore = [0, +s[0] || 0, +s[1] || 0];
+meta.seen = true;
+if (hook?.live && hook.owner === meta) changed(hook);
+else syncRust();
+} catch (err) {
+window.__ssbErr("stats.kotcEvents", err)
+}
+}
+function cellZone(x, y, z) {
+const k = cellKey(Math.floor(x), Math.floor(y + .31), Math.floor(z));
+return k >= 0 && zones.get(k) || 0
+}
+function tick(c, hud) {
+try {
+if (!rust || !zones || !hud || !enabled()) return;
+const t = now();
+if (t - lastTick < STEP - 4) return;
+lastTick = t;
+const list = window.players,
+pos = hud.positions,
+me = hud.me;
+if (!Array.isArray(list) || !pos || typeof pos.length !== "number") return;
+let meSeen = false;
+for (let i = 0; i + 3 < pos.length; i += 4) {
+const p = list[pos[i]];
+if (!p || typeof p !== "object") continue;
+if (pos[i] === me) meSeen = true;
+zone(p, p.inPlay ? cellZone(pos[i + 1], pos[i + 2], pos[i + 3]) : 0);
+}
+const mp = typeof me === "number" ? list[me] : null,
+at = hud.pos;
+if (!meSeen && mp && Array.isArray(at)) zone(mp, mp.inPlay ? cellZone(at[0], at[1], at[2]) : 0);
+if (t - lastCheck >= 250 && mp && mp.inPlay && Array.isArray(at)) {
+lastCheck = t;
+check(hud.capIcon, at);
+}
+} catch (e) {
+window.__ssbErr("stats.coop", e)
+}
+}
+function check(icon, at) {
+const zoneId = timing(),
+c = zoneId && centers ? centers[zoneId] : null;
+if (!c || !icon || typeof icon.meters !== "number" || !Number.isFinite(icon.meters)) return;
+const d = Math.hypot(at[0] - c.x, at[1] - c.y, at[2] - c.z);
+if (Math.abs(Math.floor(2 * d) - icon.meters) <= 3 || Math.abs(Math.floor(d) - icon.meters) <= 2) agree++;
+else if (++differ >= 8 && differ > 2 * agree) {
+zones = null;
+sweep(window.players, false);
+console.warn("[Better HUD] King of the Coop Stats: this map's coops don't match the game's capture " +
+"icon, so time on the coop isn't counted on it.");
+}
+}
 function enabled() {
 return running && d.stats.enabled && d.stats.kotc
 }
@@ -6343,7 +6735,7 @@ return d.stats.enabled && _stEndMode() > 0 && window.extern?.inGame === true && 
 ?.gameType === 3
 }
 function timing() {
-const m = window.extern?.metaGame;
+const m = rust ? meta.seen && zones ? meta : null : window.extern?.metaGame;
 return active() && m && m.activeZone > 0 && m.state >= 3 && m.state <= 7 ? m.activeZone : 0;
 }
 function close(s, t) {
@@ -6486,13 +6878,29 @@ if (watching()) _stKotcEnd(next);
 function unhook() {
 if (!hook) return;
 hook.live = false;
-if (hook.owner.unPackState === hook.wrapper) {
+if (hook.wrapper && hook.owner.unPackState === hook.wrapper) {
 hook.owner.unPackState = hook.original;
 hook.restored = true;
 }
 hook = null;
 }
+function syncRust() {
+const want = (active() || watching()) && meta.seen;
+if (want && hook?.live && hook.owner === meta) return;
+unhook();
+if (!want) return;
+const h = {
+owner: meta,
+live: true
+};
+h.previous = snapshot(meta);
+h.takeover = null;
+h.holder = heldBy(h.previous);
+h.won = h.previous.state === 2;
+hook = h;
+}
 function sync() {
+if (rust) return syncRust();
 const owner = active() || watching() ? window.extern?.metaGame : null;
 if (hook?.owner === owner && hook.live) return;
 unhook();
@@ -6574,21 +6982,37 @@ hook.holder = heldBy(hook.previous);
 hook.won = hook.previous.state === 2
 }
 },
-compatible(v) {
-compatible = !!v
+compatible(v, onRust) {
+compatible = !!v;
+rust = compatible && !!onRust;
 },
+mapData,
+king,
+tick,
 status: () => ({
 running: !!enabled(),
 compatible,
+engine: rust ? "1.1" : "1.0",
 eventsHooked: !!hook?.live,
 endWatch: !!watching(),
 tracking: states.size,
 checks,
 transitions,
-simulationHz: 30
+simulationHz: 30,
+...(rust ? {
+coops: centers ? centers.length - 1 : 0,
+coopMap: zones ? "on" : centers ? "off: doesn't match the game's capture icon" : "none",
+iconChecks: {
+agree,
+differ
+}
+} : {})
 })
 };
 })();
+window.__ssbMapData = _stCoop.mapData;
+window.__ssbKing = _stCoop.king;
+window.__ssbKingTick = _stCoop.tick;
 function _stEndMode() {
 const m = d.stats.kotcEnd;
 return m === 1 || m === 2 ? m : 0
@@ -6667,10 +7091,36 @@ let out = src;
 for (const edit of edits) out = out.slice(0, edit.at) + edit.text + out.slice(edit.at + edit.length);
 return out;
 }
+function _stCoopRustPatch(src) {
+const marker = "/*ssb-coop-rust-v1*/";
+if (typeof src !== "string" || src.includes(marker)) return src;
+const one = re => {
+const all = src.match(new RegExp(re.source, "g"));
+return all && all.length === 1 ? re.exec(src) : null;
+};
+const map = one(/([\w$]+)=JSON\.parse\(([\w$]+)\);vueApp\.setGameDataUi\(\1\.name\)/),
+kingAt = one(/([^\w$.])onKing\(([\w$]+)\)\{/),
+tickAt = one(/([^\w$.])updateKing\(([\w$]+),([\w$]+)\)\{/);
+if (!map || !kingAt || !tickAt) return src;
+const call = (fn, args) => "try{window." + fn + "&&window." + fn + "(" + args + ")}catch(_ssbCoopErr){}";
+const edits = [{
+at: map.index + map[1].length + 1 + ("JSON.parse(" + map[2] + ");").length,
+text: marker + call("__ssbMapData", map[1]) + ";"
+}, {
+at: kingAt.index + kingAt[0].length,
+text: call("__ssbKing", "this," + kingAt[2]) + ";"
+}, {
+at: tickAt.index + tickAt[0].length,
+text: call("__ssbKingTick", "this," + tickAt[2]) + ";"
+}].sort((a, b) => b.at - a.at);
+let out = src;
+for (const edit of edits) out = out.slice(0, edit.at) + edit.text + out.slice(edit.at);
+return out;
+}
 window.__ssbPatches.add("stats:coop-time", src => {
-if (window.__ssbRustGame(src)) return _stCoop.compatible(false), null;
-const out = _stCoopPatch(src);
-_stCoop.compatible(out !== src);
+const onRust = window.__ssbRustGame(src),
+out = onRust ? _stCoopRustPatch(src) : _stCoopPatch(src);
+_stCoop.compatible(out !== src, onRust);
 return out;
 });
 const _lgTrack = (() => {
@@ -6977,15 +7427,19 @@ if (eb._prevHadPlayers && !o) {
 eb._readyForReset =
 true;
 if (!_pl && eb.matchStartMs) {
+eb._leftRoom = true;
+eb._restoredKey = "";
 eb.matchEndMs = Date.now();
 eb.inMatch = false;
 eb.hadLock = false;
 eb._prevHadPlayers = false;
 _stFlush();
 _ssbSaveStats(1);
+if (window.__ssbRustGame && window.__ssbRustGame() && window.__ssbRosterReset) window.__ssbRosterReset();
 return
 }
 }
+if (!_pl && window.__ssbRustGame && window.__ssbRustGame() && e && e.length && window.__ssbRosterReset) window.__ssbRosterReset();
 if (o) {
 if (!(document.pointerLockElement && eb.matchStartMs && eb.inMatch && !eb._readyForReset)) {
 let n = ex(),
@@ -6993,7 +7447,8 @@ i = ev(),
 gc = window.__ssbGameCode || "";
 if (!eb.matchStartMs || eb.gameCode !== gc || eb._readyForReset) {
 let _chg0 = eb.gameCode !== gc,
-_chg = _chg0 || (eb._readyForReset && eb.matchEndMs && Date.now() - eb.matchEndMs > 3e5) || (eb
+_same = !!(eb.gameCode && gc && eb.gameCode === gc && !eb._leftRoom),
+_chg = _chg0 || (!_same && eb._readyForReset && eb.matchEndMs && Date.now() - eb.matchEndMs > 3e5) || (!_same && eb
 ._readyForReset && (eb._lastEmptyN || 0) >= 2 && eb.map && n && eb.map !== n),
 _rst = _chg0 && gc && _ssbRestoreStats(gc, n);
 if (window.__ssbDlog) window.__ssbDlog("reset-branch chg0=" + _chg0 + " chg=" + _chg + " rst=" + !!
@@ -7031,6 +7486,7 @@ _stTimeTick();
 }
 }
 eb._readyForReset = false;
+eb._leftRoom = false;
 eb.gameCode = gc;
 eb.map = n;
 eb.server = i;
@@ -7573,7 +8029,7 @@ tn.nodeValue = v;
 }
 function _stHideBtn() {
 const on = !!d.stats.hideNames;
-return `<button type="button" class="ssb-btn ssb-ico" data-act="hidenames" aria-pressed="${on}" data-tooltip="Hide Other Players' Names: ${on ? "On" : "Off"}" aria-label="Hide Other Players' Names"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg></button>`
+return `<button type="button" class="ssb-btn ssb-ico" data-act="hidenames" aria-pressed="${on}" data-tooltip="Hide Other Players' Names: ${on ? "On" : "Off"}" aria-label="Hide Other Players' Names"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c5.5 0 9.2 4.3 10 7a11.8 11.8 0 0 1-2.4 3.6M6.6 6.6A11.8 11.8 0 0 0 2 12c.8 2.7 4.5 7 10 7 1.8 0 3.4-.5 4.9-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg></button>`
 }
 function _stHideSync() {
 const on = !!d.stats.hideNames;
@@ -8001,13 +8457,18 @@ try {
 p = getComputedStyle(document.documentElement).getPropertyValue("--ssb-panel").trim().toLowerCase()
 } catch (e) {}
 ov.toggleAttribute("data-ssb-themed", !!p && p !== "#8ed9e8");
-ov.toggleAttribute("data-ssb-glass", typeof d === "object" && !!(d && d.stats && d.stats.glass));
+const glass = typeof d === "object" && !!(d && d.stats && d.stats.glass);
+ov.toggleAttribute("data-ssb-glass", glass);
+if (document.documentElement?.toggleAttribute) document.documentElement.toggleAttribute("data-ssb-glass", glass);
 return ov;
 }
 window.__ssbStatsGlassSync = () => {
+const glass = !!d.stats.glass;
 const ov = document.getElementById("ssb-stats-overlay");
-if (ov) ov.toggleAttribute("data-ssb-glass", !!d.stats.glass);
+if (ov) ov.toggleAttribute("data-ssb-glass", glass);
+if (document.documentElement?.toggleAttribute) document.documentElement.toggleAttribute("data-ssb-glass", glass);
 };
+window.__ssbStatsGlassSync();
 function _stCss() {
 if (document.getElementById("ssb-stats-style")) return;
 let t = document.createElement("style");
@@ -8054,7 +8515,7 @@ if the screen is narrower, scroll just the chips and leave the actions in view. 
 #ssb-stats-panel .ssb-match-name { all:unset; font:inherit; color:inherit; cursor:text; max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #ssb-stats-panel .ssb-name-input { box-sizing:border-box; width:240px; max-width:100%; height:28px; border:1px solid var(--st-ink); border-radius:8px; padding:0 8px; background:var(--st-field); color:var(--st-ink); font:800 12px "Nunito",sans-serif; }
 #ssb-stats-panel .ssb-ico { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; }
-#ssb-stats-panel .ssb-ico svg { flex:none; width:16px !important; height:16px !important; font-size:16px !important; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+#ssb-stats-panel .ssb-ico svg { flex:none; width:18px !important; height:18px !important; font-size:18px !important; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; shape-rendering:geometricPrecision; }
 #ssb-stats-panel { padding-top:18px; }
 #ssb-stats-panel .ssb-head-name { margin-right:4px; font-size:16px !important; font-weight:900; color:var(--st-ink); white-space:nowrap; }
 #ssb-stats-panel .ssb-fx { display:flex; gap:6px; margin-left:auto; }
@@ -8109,7 +8570,7 @@ if the screen is narrower, scroll just the chips and leave the actions in view. 
 #ssb-stats-panel tbody tr:first-child td { border-top:none; }
 #ssb-stats-panel td.ssb-rank { font-size:13px; color:var(--st-sub); }
 #ssb-stats-panel td.ssb-name { font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-#ssb-stats-panel .ssb-gun { display:inline-block; width:1.3em; height:1.3em; margin-right:.4em; vertical-align:-.3em; opacity:.85; }
+#ssb-stats-panel .ssb-gun { display:inline-block; width:18px; height:18px; margin-right:6px; vertical-align:-4px; opacity:.92; shape-rendering:geometricPrecision; }
 #ssb-stats-panel .ssb-gun-none { height:auto; vertical-align:baseline; text-align:center; opacity:.5; }
 #ssb-stats-panel tr.ssb-kill-row { background:linear-gradient(90deg,var(--st-bar) var(--ssb-kill,0%),transparent var(--ssb-kill,0%)); }
 #ssb-stats-panel tr.ssb-me td { box-shadow:inset 0 0 0 999px var(--st-me); }
@@ -8275,51 +8736,51 @@ background:rgba(5,34,48,0.42);
 :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel {
 --st-bg:linear-gradient(155deg, rgba(24,158,202,0.74) 0%, rgba(74,180,216,0.66) 48%, rgba(132,210,236,0.72) 100%);
 --st-bg-solid:linear-gradient(#1192bc 0%, #3ea2c7 20%, #5bb2d2 42%, #75c3de 70%, #8dd3ea 100%);
---st-border:rgba(255,255,255,0.62);
---st-glass:linear-gradient(180deg, rgba(255,255,255,0.40), rgba(255,255,255,0.22));
---st-glass-hi:linear-gradient(180deg, rgba(255,255,255,0.58), rgba(255,255,255,0.36));
---st-edge:rgba(255,255,255,0.60);
---st-field:linear-gradient(180deg, rgba(255,255,255,0.58), rgba(255,255,255,0.36));
---st-field-hi:linear-gradient(180deg, rgba(255,255,255,0.78), rgba(255,255,255,0.56));
---st-chip:linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.16));
---st-hdr:linear-gradient(180deg, rgba(255,255,255,0.36), rgba(255,255,255,0.16));
---st-pop:rgba(226,246,253,0.88); --st-solid:rgba(255,255,255,0.72);
---st-sheen:rgba(255,255,255,0.75); --st-sheen-hi:rgba(255,255,255,0.90);
---st-input-edge:rgba(255,255,255,0.62); --st-input-on:rgba(255,255,255,0.85); --st-input-hi:rgba(14,118,151,0.55);
-border:1.5px solid var(--st-border); border-radius:20px; background:var(--st-bg);
+--st-border:rgba(255,255,255,0.20);
+--st-glass:linear-gradient(180deg, rgba(255,255,255,0.32), rgba(255,255,255,0.18));
+--st-glass-hi:linear-gradient(180deg, rgba(255,255,255,0.46), rgba(255,255,255,0.28));
+--st-edge:rgba(12,87,111,0.16);
+--st-field:linear-gradient(180deg, rgba(255,255,255,0.50), rgba(255,255,255,0.32));
+--st-field-hi:linear-gradient(180deg, rgba(255,255,255,0.68), rgba(255,255,255,0.48));
+--st-chip:linear-gradient(180deg, rgba(255,255,255,0.38), rgba(255,255,255,0.22));
+--st-hdr:linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0.12));
+--st-pop:rgba(226,246,253,0.90); --st-solid:rgba(255,255,255,0.62);
+--st-sheen:rgba(255,255,255,0.22); --st-sheen-hi:rgba(255,255,255,0.32);
+--st-input-edge:rgba(12,87,111,0.18); --st-input-on:rgba(12,87,111,0.32); --st-input-hi:rgba(14,118,151,0.42);
+border:1px solid var(--st-border); border-radius:20px; background:var(--st-bg);
 -webkit-backdrop-filter:blur(22px) saturate(155%); backdrop-filter:blur(22px) saturate(155%);
-box-shadow:inset 0 1.5px 0 var(--st-sheen), inset 0 -1px 0 rgba(12,87,111,0.14), 0 24px 56px rgba(4,34,48,0.42), 0 0 0 1px rgba(12,87,111,0.28);
+box-shadow:inset 0 1px 0 var(--st-sheen), inset 0 -1px 0 rgba(12,87,111,0.12), 0 24px 56px rgba(4,34,48,0.40), 0 0 0 1px rgba(12,87,111,0.22);
 }
 :where(#ssb-stats-overlay[data-ssb-glass][data-ssb-themed]) #ssb-stats-panel {
 --st-bg:linear-gradient(155deg, color-mix(in srgb, var(--ssb-head-bg) 82%, transparent) 0%, color-mix(in srgb, var(--ssb-panel) 74%, transparent) 100%);
---st-bg-solid:var(--ssb-dialog-bg); --st-border:var(--ssb-glass-edge);
+--st-bg-solid:var(--ssb-dialog-bg); --st-border:color-mix(in srgb, var(--ssb-glass-edge) 34%, transparent);
 --st-glass:linear-gradient(180deg, var(--ssb-glass-hi), var(--ssb-glass));
 --st-glass-hi:linear-gradient(180deg, var(--ssb-surface-tint), var(--ssb-glass-hi));
---st-edge:var(--ssb-glass-edge);
+--st-edge:color-mix(in srgb, var(--ssb-ink) 16%, transparent);
 --st-field:linear-gradient(180deg, var(--ssb-surface-tint), var(--ssb-glass));
 --st-field-hi:linear-gradient(180deg, var(--ssb-surface-soft), var(--ssb-surface-tint));
 --st-chip:linear-gradient(180deg, var(--ssb-glass-hi), var(--ssb-glass));
 --st-hdr:linear-gradient(180deg, color-mix(in srgb, var(--ssb-surface) 38%, transparent), color-mix(in srgb, var(--ssb-surface) 18%, transparent));
---st-pop:color-mix(in srgb, var(--ssb-surface) 88%, transparent); --st-solid:var(--ssb-surface-hi);
---st-sheen:var(--ssb-glass-edge); --st-sheen-hi:var(--ssb-glass-edge);
---st-input-edge:var(--ssb-glass-edge); --st-input-on:color-mix(in srgb, var(--ssb-ink) 45%, transparent); --st-input-hi:color-mix(in srgb, var(--ssb-ink) 55%, transparent);
+--st-pop:color-mix(in srgb, var(--ssb-surface) 90%, transparent); --st-solid:var(--ssb-surface-hi);
+--st-sheen:color-mix(in srgb, var(--ssb-glass-edge) 32%, transparent); --st-sheen-hi:color-mix(in srgb, var(--ssb-glass-edge) 44%, transparent);
+--st-input-edge:color-mix(in srgb, var(--ssb-ink) 18%, transparent); --st-input-on:color-mix(in srgb, var(--ssb-ink) 32%, transparent); --st-input-hi:color-mix(in srgb, var(--ssb-ink) 44%, transparent);
 }
-:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-head { border-bottom-color:color-mix(in srgb, var(--st-edge) 60%, transparent); }
-:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-chip { border:1px solid var(--st-edge); box-shadow:inset 0 1px 0 var(--st-sheen); }
-:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-chip-strong { border:1px solid var(--st-input-on); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 2px 8px rgba(8,62,84,0.10); }
-:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-btn { border:1px solid var(--st-edge); border-radius:10px; box-shadow:inset 0 1px 0 var(--st-sheen), 0 3px 10px rgba(8,62,84,0.10); }
-:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-btn:hover { background:var(--st-field-hi); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 6px 16px rgba(8,62,84,0.14); transform:translateY(-1px); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-head { border-bottom-color:color-mix(in srgb, var(--st-edge) 70%, transparent); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-chip { border:1px solid var(--st-edge); color:var(--st-ink); box-shadow:inset 0 1px 0 var(--st-sheen); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-chip-strong { border:1px solid var(--st-input-edge); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 2px 8px rgba(8,62,84,0.08); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-btn { border:1px solid var(--st-edge); border-radius:10px; box-shadow:inset 0 1px 0 var(--st-sheen), 0 3px 10px rgba(8,62,84,0.08); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-btn:hover { background:var(--st-field-hi); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 6px 16px rgba(8,62,84,0.12); transform:translateY(-1px); }
 :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-btn:active { transform:translateY(0); }
-:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-history-search, .ssb-dd-btn) { border:1.5px solid var(--st-input-edge); background:var(--st-field); box-shadow:inset 0 1px 0 var(--st-sheen), 0 3px 10px rgba(8,62,84,0.08); }
-:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-history-search:focus-visible, .ssb-dd.ssb-open .ssb-dd-btn) { border-color:var(--st-input-on); background:var(--st-field-hi); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 0 0 3px color-mix(in srgb, var(--st-edge) 50%, transparent); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-history-search, .ssb-dd-btn) { border:1px solid var(--st-input-edge); background:var(--st-field); box-shadow:inset 0 1px 0 var(--st-sheen), 0 3px 10px rgba(8,62,84,0.07); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-history-search:focus-visible, .ssb-dd.ssb-open .ssb-dd-btn) { border-color:var(--st-input-on); background:var(--st-field-hi); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 0 0 3px color-mix(in srgb, var(--st-input-edge) 50%, transparent); }
 :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-dd-list, .ssb-export-menu, .ssb-date-pop) { -webkit-backdrop-filter:blur(18px) saturate(150%); backdrop-filter:blur(18px) saturate(150%); border:1px solid var(--st-input-on); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 16px 34px rgba(4,34,48,0.28); }
-:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-hist-row, .ssb-records, .ssb-team) { border:1px solid var(--st-edge); box-shadow:inset 0 1px 0 var(--st-sheen), 0 4px 14px rgba(8,62,84,0.09); }
-:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-hist-row:is(:hover, :has(> .ssb-hr-open:focus-visible)) { border-color:var(--st-input-on); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 10px 24px rgba(8,62,84,0.14); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-hist-row, .ssb-records, .ssb-team) { border:1px solid var(--st-edge); box-shadow:inset 0 1px 0 var(--st-sheen), 0 4px 14px rgba(8,62,84,0.08); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-hist-row:is(:hover, :has(> .ssb-hr-open:focus-visible)) { border-color:var(--st-input-on); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 10px 24px rgba(8,62,84,0.13); }
 :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-kept-pill { border:1px solid var(--st-edge); box-shadow:inset 0 1px 0 var(--st-sheen); }
-:where(#ssb-stats-overlay[data-ssb-glass]:not([data-ssb-themed])) #ssb-stats-panel :is(.ssb-hist-pick, .ssb-bulk input[type="checkbox"]) { background-color:rgba(255,255,255,0.68); border:1px solid rgba(255,255,255,0.85); box-shadow:inset 0 1px 2px rgba(8,62,84,0.10); }
+:where(#ssb-stats-overlay[data-ssb-glass]:not([data-ssb-themed])) #ssb-stats-panel :is(.ssb-hist-pick, .ssb-bulk input[type="checkbox"]) { background-color:rgba(255,255,255,0.68); border:1px solid rgba(12,87,111,0.22); box-shadow:inset 0 1px 2px rgba(8,62,84,0.08); }
 :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-prog-metric, .ssb-date-modes) { border:1px solid color-mix(in srgb, var(--st-edge) 50%, transparent); box-shadow:inset 0 1px 2px rgba(8,62,84,0.10); }
 :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-prog-metric, .ssb-date-modes) button[aria-pressed="true"] { background:var(--st-field-hi); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 2px 6px rgba(8,62,84,0.12); }
-:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-ico[aria-pressed="true"], .ssb-date-active, .ssb-date[open] > summary) { border-color:var(--st-input-on); background:var(--st-field-hi); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 0 0 2px var(--st-input-hi); }
+:where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-ico[aria-pressed="true"], .ssb-date-active, .ssb-date[open] > summary) { border-color:var(--st-input-on); background:var(--st-field-hi); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 2px 8px rgba(8,62,84,0.12); }
 @media (prefers-reduced-motion: reduce) { :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-btn:hover { transform:none; } }
 /* Copy Image / Download: only the title, the match card and the scoreboard. */
 #ssb-stats-panel.ssb-shot { height:auto !important; animation:none !important; box-shadow:none; }
@@ -9707,6 +10168,7 @@ _stMarkClosed();
 } else {
 eb.userClosed = false;
 ef("ui_toggletab");
+ew();
 if (_stLive()) _stOpenLive();
 else eHIST();
 }
@@ -11450,6 +11912,7 @@ switch (key) {
 case "tp-effects60FPS":
 return window.__ssbEffects60 ? window.__ssbEffects60.clean(n) : (Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0);
 case "tp-statsKotcEnd":
+case "tp-friendInvites":
 return n === 1 || n === 2 ? n : 0;
 case "tp-statsHistoryLimit":
 return _ssbCleanHistoryLimit(n);
@@ -11886,7 +12349,7 @@ let t = document.createElement("style");
 t.id = "mod-server-style";
 t.textContent = `.btn_game_mode:not(.mod-server-clone) { position:relative !important; z-index:2 !important; }
 .mod-server-clone { position:relative !important; z-index:1 !important; margin-left:8px !important; }
-.mod-server-clone:focus-visible, .mod-server-clone li[role="option"]:focus { outline:3px solid var(--ssb-focus, #a34d00) !important; outline-offset:2px !important; }
+.mod-server-clone:focus, .mod-server-clone:focus-visible, .mod-server-clone li[role="option"]:focus { outline:none !important; }
 .mod-server-clone i, .mod-server-clone svg, .mod-server-clone img, .mod-server-clone [class*="caret"], .mod-server-clone [class*="arrow"], .mod-server-clone [class*="chevron"], .mod-server-clone::after, .mod-server-clone::before { transition: transform 0.2s ease !important; }
 .mod-server-clone.ssb-open i, .mod-server-clone.ssb-open svg, .mod-server-clone.ssb-open img, .mod-server-clone.ssb-open [class*="caret"], .mod-server-clone.ssb-open [class*="arrow"], .mod-server-clone.ssb-open [class*="chevron"], .mod-server-clone.ssb-open::after, .mod-server-clone.ssb-open::before { transform: rotate(180deg) !important; }
 .mod-server-clone:not(.ssb-open) i, .mod-server-clone:not(.ssb-open) svg, .mod-server-clone:not(.ssb-open) img, .mod-server-clone:not(.ssb-open) [class*="caret"], .mod-server-clone:not(.ssb-open) [class*="arrow"], .mod-server-clone:not(.ssb-open) [class*="chevron"], .mod-server-clone:not(.ssb-open)::after, .mod-server-clone:not(.ssb-open)::before { transform: rotate(0deg) !important; }
@@ -12177,8 +12640,11 @@ try {
 let _gm = /\/game\/([^/?#]+)/.exec(n.pathname || "");
 if (_gm) {
 _isGame = true;
-if (_gm[1] !== window.__ssbGameCode && !document.pointerLockElement) eb._readyForReset =
-true;
+if (_gm[1] !== window.__ssbGameCode && !document.pointerLockElement) {
+eb._readyForReset = true;
+eb._leftRoom = true;
+if (window.__ssbRustGame && window.__ssbRustGame() && window.__ssbRosterReset) window.__ssbRosterReset();
+}
 window.__ssbGameCode = _gm[1];
 window.__ssbGameHost = i;
 window.currentServerRegion = "";
@@ -12375,8 +12841,9 @@ let o = {
 "Hide Chick'n Winner": "Hides the Chick'n Winner button in the bottom-left corner of the main menu and of the respawn screen during a match.",
 "Hide Challenges": "Hides the Challenges list on the respawn screen, and the Challenge Complete pop-up and its sound during a match. The home screen keeps its Challenges tab, so you can still claim rewards there.",
 "Hide Scope Lines": "Hides black overlay crosshair/lines when aiming down sniper scopes.",
+"Friend Invites": "Controls the in-game friend invite and join-request pop-up in the bottom-right corner. Show leaves it as in the game, Despawned hides it while you're spawned in and shows it on the respawn/pause screen, and Hide hides it completely.",
 "Hide Chat": "Completely hides the in-game chat, including the chat box in the bottom-left corner.",
-"Hide Explosion Fire": "Hides red/yellow flame sprite animations from grenade blasts.",
+"Hide Explosion Fire": "Hides the flames of grenade and rocket blasts. The smoke and a rocket's trail stay visible.",
 "Hide Yolk Burst": "Hides the yolk that bursts out when an egg is cracked.",
 "Hide Damage Splats": "Hides the yolk splats that spray when an egg is hit or cracked.",
 "Hide Bullet Splats": "Hides the small puff when a bullet hits a wall. Grenade smoke, rocket trails and player-hit effects stay visible.",
@@ -12401,7 +12868,7 @@ let o = {
 "King of the Coop Stats": "Adds each player's time on the coop, captures and takeovers to the King of the Coop scoreboard and match history. Needs Stats Tracker on.",
 "Show Guns": "Shows each player's gun by their name in the stats window, Match History and the pictures (Copy Image, Download, every Stats Style): the primary they got the most kills with. Pistol, grenade and melee kills don't count. Before their first kill with a primary, it's the primary they last held; a dash when that isn't known (matches saved by older versions).",
 "Hide Other Players' Names": "Copy Image, Copy as Text and Download (every Stats Style, and the picture When King of the Coop Ends makes) show the other players as Player 1, Player 2 and so on, in the order the scoreboard lists them. Your own name and the teams stay. The stats window and Match History keep the real names, and nothing saved changes. The eye button next to Download switches it too.",
-"Glass Look": "Gives Match History, Progress and scoreboards a frosted-glass look that blurs the game behind them. Copy Image and Download keep a solid background. Off by default.",
+"Glass Look": "Gives Match History, Progress, scoreboards and toasts a frosted-glass look that blurs the game behind them. Copy Image and Download keep a solid background. Off by default.",
 "Stats Style":"How Copy Image and Download draw a match: Better HUD's own look, or a league's result card (Shell Strike, ShellStrike2, Shell Ranked, Shell Blitz, Shell Drill, OG Stats Mod, Nameless). The stats window itself stays the same. The numbers in brackets on the league cards and the coop columns need King of the Coop Stats on.",
 "Match Time": "Which duration the stats window, Match History and exports show. Time in Lobby (default) counts the whole time connected to the match, including waiting, respawns and menus. Time Spawned In counts time playing and pauses in menus. Both are saved for new matches; older matches keep their original recorded duration.",
 "When King of the Coop Ends": "When a team wins a King of the Coop game, copies the scoreboard picture to your clipboard or downloads it. It's the picture Copy Image and Download make in the stats window. Needs Stats Tracker on.",
@@ -12410,12 +12877,11 @@ let o = {
 "Highlight Your Name": "Highlights your own row in live stats, saved matches and their pictures.",
 "Pin Stats on Pause Menu": "Shows a pinned compact kills/deaths/KDR overlay above the in-game pause menu's weapon select.",
 "Stats Hotkey": "The keyboard key that toggles the match stats panel. Clear removes the key.",
-"Legacy Skins": "Restores the classic/old gun models for the 7 default weapons (visual only). Toggles live without reload; in an active match your held gun updates on next equip/respawn.",
 "Legacy Sounds": "Restores the classic/old weapon & game sound effects (fire, reload, pickup, grenade, swap). Loads legacy audio on first enable, then toggles live without reload.",
 "Auto Fullscreen": "Goes fullscreen like F11 when you click into a match. In Chrome and Edge, Esc only pauses: hold Esc to leave fullscreen until the next match.",
 "Tab Out Key": "The keyboard key that releases pointer lock so you can tab away without snapping the camera. Clear removes the key.",
 "Hide HUD Key": "In a match, press this key to hide the whole HUD at once for clips and screenshots; press it again to bring it back. Your crosshair and the scope stay. Leaving the match turns it off. No key by default; Clear removes the key.",
-"Render Scale": "The resolution the game is drawn at. 1 is normal. Above 1 is a lower resolution for more FPS: 2 is half the width and height, and looks blurrier. Below 1 is a higher resolution for a sharper picture: 0.5 is twice the width and height, and costs a lot of FPS. Type any value from 0.25 to 4. Smart Auto Detail can still lower the resolution when your FPS drops.",
+"Render Scale": "The resolution the game is drawn at. 1 is normal. Above 1 is a lower resolution for more FPS: 2 is half the width and height, and looks blurrier. Below 1 is a higher resolution for a sharper picture: 0.5 is twice the width and height, and costs a lot of FPS. Type any value from 0.25 to 4. The game's built-in Auto Detail can still lower the resolution when your FPS drops.",
 "GUI Scale": "Makes the game's HUD, menus, chat and scoreboard smaller or larger. 1 is the normal size and most of the range makes things smaller. The crosshair keeps its size. Applies when you let go of the slider.",
 "Coop Icon Size": "Makes the King of the Coop marker over the coop (its ring, crown and distance) smaller, so it covers less of the players on the coop. 1 is the game's size and 0.25 a quarter of it. Hide Game Stats still hides it completely.",
 "FOV (Black Bars)": "Widens your view by adding black bars at the top and bottom. The HUD and menus keep their normal size unless Resize Everything is on. Only in matches; 1 turns it off.",
@@ -13095,7 +13561,7 @@ background:var(--pm-glass) !important; box-shadow:inset 0 1px 0 rgba(255,255,255
 }
 #popupInnards > #mod-crosshair-section .ch2-gallery-card > .ch2-gallery-select { -webkit-appearance:none; appearance:none; position:absolute; inset:0; z-index:0; display:block; width:100%; height:100%; margin:0; padding:0; border:0; border-radius:inherit; background:transparent !important; box-shadow:none !important; pointer-events:none; }
 #popupInnards > #mod-crosshair-section .ch2-gallery-card:is(:hover, :has(> .ch2-gallery-select:focus-visible)) { background:var(--pm-glass-hi) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,0.6), 0 8px 18px rgba(8,62,84,0.14) !important; transform:translateY(-2px) !important; }
-#popupInnards > #mod-crosshair-section .ch2-gallery-card:has(> .ch2-gallery-select:focus-visible) { outline:3px solid var(--ssb-focus, #a34d00); outline-offset:2px; }
+#popupInnards > #mod-crosshair-section .ch2-gallery-card:has(> .ch2-gallery-select:focus-visible) { outline:none !important; }
 #popupInnards > #mod-crosshair-section .ch2-gallery-card:active { transform:none !important; }
 #popupInnards > #mod-crosshair-section .ch2-gallery-card.selected { border-color:rgba(255,152,31,0.9) !important; background:var(--pm-glass-hi) !important; box-shadow:0 0 0 2px #ff981f, 0 8px 18px rgba(247,147,30,0.22) !important; }
 #popupInnards > #mod-crosshair-section .ch2-gallery-card.selected .ch2-gallery-title { color:#c46a00 !important; }
@@ -13184,8 +13650,8 @@ background:var(--pm-glass) !important; box-shadow:inset 0 1px 0 rgba(255,255,255
 #mod-settings-section .mod-key-warn { flex:1 0 100%; margin:0; font-family:"Nunito", system-ui, sans-serif; font-size:13.5px; font-weight:800; line-height:1.3; color:#d11414; }
 #mod-settings-section .mod-key-warn[hidden] { display:none; }
 /* Off / Copy / Download (When King of the Coop Ends): the Crosshair tab's segmented control, without icons */
-#mod-settings-section .mod-seg { display:flex; gap:4px; padding:4px; border-radius:13px; background:rgba(12,87,111,0.1); box-shadow:inset 0 1px 3px rgba(8,62,84,0.14); }
-#mod-settings-section .mod-seg-btn { flex:1 1 0; min-width:84px; height:36px; margin:0; padding:0 12px; border:1px solid transparent; border-radius:10px; background:transparent; box-shadow:none; color:var(--ssb-ink); font-family:"Nunito", system-ui, sans-serif; font-size:14px; font-weight:800; letter-spacing:0.2px; line-height:1; text-transform:none; text-shadow:none; white-space:nowrap; cursor:pointer; transition:background 0.12s; }
+#mod-settings-section .mod-seg { display:inline-grid; grid-auto-flow:column; grid-auto-columns:minmax(max-content, 1fr); gap:4px; margin-left:auto; padding:4px; border-radius:13px; background:rgba(12,87,111,0.1); box-shadow:inset 0 1px 3px rgba(8,62,84,0.14); }
+#mod-settings-section .mod-seg-btn { min-width:84px; height:36px; box-sizing:border-box; margin:0; padding:0 14px; border:1px solid transparent; border-radius:10px; background:transparent; box-shadow:none; color:var(--ssb-ink); font-family:"Nunito", system-ui, sans-serif; font-size:14px; font-weight:800; letter-spacing:0.2px; line-height:1; text-transform:none; text-shadow:none; white-space:nowrap; cursor:pointer; transition:background 0.12s; }
 #mod-settings-section .mod-seg-btn:hover:not([aria-pressed="true"]) { background:var(--pm-glass-hi, rgba(255,255,255,0.42)); }
 #mod-settings-section .mod-seg-btn[aria-pressed="true"] { border-color:var(--pm-orange-edge, #cf700c); background:var(--pm-orange, #ff961d); color:#fff; text-shadow:0 1px 0 rgba(0,0,0,0.22); box-shadow:inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -2px 0 rgba(0,0,0,0.12), 0 4px 10px rgba(247,147,30,0.3); }
 /* One native selector surface, like Crosshair Profiles; the value itself opens the menu. */
@@ -13257,6 +13723,7 @@ let kw = {
 "Hide Best Streak": "shell streak",
 "Hide Game Stats": "team scores spatula capture",
 "Hide Scope Lines": "sniper",
+"Friend Invites": "friend invite join request popup toast notification decline despawned paused playing bottom right",
 "Hide Chat": "messages",
 "Hide Bullets": "tracers projectiles",
 "Hide Bullet Splats": "wall impact puff bullet hit smoke particles",
@@ -13287,7 +13754,6 @@ let kw = {
 "Stats Hotkey": "keybind",
 "Tab Out Key": "keybind pointer lock",
 "Hide HUD Key": "keybind hide everything whole hud clean screen screenshot clip recording video cinematic toggle",
-"Legacy Skins": "classic old guns",
 "Legacy Sounds": "classic old audio",
 "Auto Fullscreen": "full screen f11",
 "Render Scale": "resolution quality pixels hardware scaling blurry sharp lag low fps performance",
@@ -14127,6 +14593,14 @@ s(C, "Hide Scope Lines", d.gameplay,
 "hideScopeLines", "tp-hideScopeLines", () => {
 if (window.__ssbApplyScopeLines) window.__ssbApplyScopeLines();
 });
+C.appendChild(seg("Friend Invites", ["Show", "Despawned", "Hide"],
+d.ui.friendInvites === 1 || d.ui.friendInvites === 2 ? d.ui.friendInvites : 0, v => {
+d.ui.friendInvites = v === 1 || v === 2 ? v : 0;
+window.__ssbLSWrite("tp-friendInvites", JSON.stringify(d.ui.friendInvites), "ui.friendInvites");
+ei();
+document.dispatchEvent(new Event("ssb:settings-change"));
+return d.ui.friendInvites;
+}, "tp-friendInvites"));
 function _modSlider(cfg) {
 const row = document.createElement("div"),
 label = document.createElement("div"),
@@ -14256,7 +14730,6 @@ let Ch = a("Chat", "chat");
 s(Ch, "Hide Chat", d.ui, "hideChat", "tp-hideChat", ei);
 if (window.__ssbChatCopyRow) Ch.appendChild(window.__ssbChatCopyRow());
 let Ef = a("Effects", "effects");
-Ef.appendChild(window.__ssbEffects60.row(d.perf));
 s(Ef, "Hide Explosion Fire", d.gameplay, "noExplosionFire", "tp-noExplosionFire", g);
 s(Ef,
 "Hide Yolk Burst", d.gameplay, "noYolk", "tp-noYolk", g);
@@ -14510,8 +14983,6 @@ document.dispatchEvent(new Event("ssb:settings-change"));
 }, "tp-statsHotkey", () => d.stats.hotkey, v => _keyClash(v, "\\", d.gameplay.tabOutKey,
 "Tab Out Key") || _keyClash(v, "\\", d.ui.hideHudKey, "Hide HUD Key")));
 let L = a("Gameplay", "gameplay");
-s(L, "Legacy Skins", d.gameplay, "legacySkins", "tp-legacySkins", () => setLegacySkins(d
-.gameplay.legacySkins));
 s(L, "Legacy Sounds", d.gameplay, "legacySounds",
 "tp-legacySounds", () => setLegacySounds(d.gameplay.legacySounds));
 s(L,
@@ -14713,24 +15184,25 @@ i
 if (!window.__ssbRustGame()) return;
 let fx = "Not available in Shell Shockers 1.1: the game's new engine draws its effects itself, out of Better HUD's reach.",
 na = {
-"tp-effects60FPS": fx,
+"tp-spectateFix": "Not available in Shell Shockers 1.1: the spectate camera is inside the game's new engine."
+};
+if (!window.__ssbEnginePatched) Object.assign(na, {
 "tp-noExplosionFire": fx,
+"tp-noBulletSplats": fx,
 "tp-noYolk": fx,
 "tp-noSplats": fx,
-"tp-noBulletSplats": fx,
 "tp-noShellBurst": fx,
 "tp-noBulletProjectiles": fx,
 "tp-noParticles": fx,
 "tp-hideScopeLines": "Not available in Shell Shockers 1.1: the game's new engine draws the scope itself.",
-"tp-smartDetail": "Not available in Shell Shockers 1.1: the game's new engine sets its own detail as your FPS changes.",
 "tp-renderScale": "Not available in Shell Shockers 1.1: the game's new engine sets its own resolution.",
-"tp-noAA": "Not available in Shell Shockers 1.1: the game's new engine smooths edges itself.",
-"tp-statsKotc": "Not available in Shell Shockers 1.1: the game no longer tells the page who stands on the coop, so time on it can't be counted.",
-"tp-spectateFix": "Not available in Shell Shockers 1.1: the spectate camera is inside the game's new engine.",
-"tp-legacySkins": "Not available in Shell Shockers 1.1: the game's new engine has no legacy gun models.",
-"tp-statsKotcEnd": "Not available in Shell Shockers 1.1: the game no longer tells the page when a King of the Coop round is won."
-};
-if (window.__ssbRustWorker()) ["tp-uncapFPS", "tp-uncapControlled", "tp-uncapTarget"].forEach(k => {
+"tp-noAA": "Not available in Shell Shockers 1.1: the game's new engine smooths edges itself."
+});
+if (!(window.__ssbCoop && window.__ssbCoop.status().compatible)) {
+na["tp-statsKotc"] = "Not available on this version of Shell Shockers: Better HUD can't follow its King of the Coop rounds, so time on the coop can't be counted.";
+na["tp-statsKotcEnd"] = "Not available on this version of Shell Shockers: Better HUD can't follow its King of the Coop rounds, so it can't tell when one is won.";
+}
+if (window.__ssbRustWorker() && !window.__ssbEnginePatched) ["tp-uncapFPS", "tp-uncapControlled", "tp-uncapTarget"].forEach(k => {
 na[k] = "Not available in Shell Shockers 1.1 in this browser: the game draws in a background worker, where Better HUD can't change its frame rate.";
 });
 Object.keys(na).forEach(k => i.querySelectorAll('[data-setting="' + k + '"]').forEach(row => {
@@ -15049,6 +15521,7 @@ eS();
 return on ? "Local stats editing is ON. Click a K or D value in Better HUD stats; KDR updates automatically. Block Ads is ON (reload for ads). Chat filtering stays unchanged." : "Local stats editing is OFF.";
 }],
 [/^(hide|toggle) (explosion )?smoke$/i, () => {
+if (window.__ssbRustGame()) return "Hide Explosion Smoke is not available in Shell Shockers 1.1.";
 let on = !d.gameplay.noExplosionSmoke;
 d.gameplay.noExplosionSmoke = on;
 localStorage.setItem(
@@ -15061,16 +15534,12 @@ return on ?
 "Hide Explosion Smoke is ON." : "Hide Explosion Smoke is OFF.";
 }],
 [/^toggle skins$/i, () => {
-if (window.__ssbRustGame()) return "Skin Unlocker is not available in Shell Shockers 1.1.";
-let on = !d.gameplay.skinUnlocker;
-d.gameplay.skinUnlocker = on;
-window.__ssbSkinUnlocker = on;
-localStorage
-.setItem("tp-skinUnlocker", JSON.stringify(on));
-document.dispatchEvent(
-new Event("ssb:settings-change"));
-return on ? "Skin Unlocker is ON." :
-"Skin Unlocker is OFF.";
+d.gameplay.skinUnlocker = false;
+window.__ssbSkinUnlocker = false;
+try {
+localStorage.setItem("tp-skinUnlocker", "false");
+} catch (e) {}
+return "Skin Unlocker is disabled.";
 }],
 [/^autocw([123])$/i, mt => window.__ssbAutoCw ? window.__ssbAutoCw.toggle(+mt[1]) :
 "Not available."
@@ -15087,23 +15556,18 @@ return "Auto Chick'n Winner is OFF."
 return a.status()
 }],
 [/^hide scope frame$/i, () => {
-let on;
-if (typeof window.__ssbToggleScopeFrame === "function") on = window
-.__ssbToggleScopeFrame();
-else {
-on = !(JSON.parse(localStorage.getItem("tp-hideScopeFrame") || "false") ===
-true);
-localStorage.setItem("tp-hideScopeFrame", JSON.stringify(on));
-}
-return on ? "Hide Scope Frame is ON." : "Hide Scope Frame is OFF."
+if (typeof window.__ssbSetScopeFrame === "function") window.__ssbSetScopeFrame(false);
+else try {
+localStorage.setItem("tp-hideScopeFrame", "false");
+} catch (e) {}
+return "Hide Scope Frame is disabled.";
 }],
 [/^toggle chat$/i, () => {
-if (window.__ssbRustGame()) return "Chat Filter Bypass is not available in Shell Shockers 1.1.";
-let on = !(JSON.parse(localStorage.getItem("tp-chatBypass") || "false") ===
-true);
-localStorage.setItem("tp-chatBypass", JSON.stringify(on));
-window.__ssbChatBypass = on;
-return "Chat Filter Bypass is " + (on ? "ON" : "OFF") + ". It applies to new messages right away.";
+window.__ssbChatBypass = false;
+try {
+localStorage.setItem("tp-chatBypass", "false");
+} catch (e) {}
+return "Chat Filter Bypass is disabled.";
 }],
 [/^block ads$/i, () => {
 let on = !(JSON.parse(localStorage.getItem("tp-adBypass") || "false") === true);
@@ -15276,7 +15740,7 @@ type: "error"
 });
 const _PRESETS = [{
 name: "Performance",
-text: "Smart Auto Detail, Disable Anti-Aliasing, Disable All Particles (smoke stays visible), Hide Bullets, Hide Bullet Splats and Hide Explosion Fire.",
+text: "Disable Anti-Aliasing, Disable All Particles (smoke stays visible), Hide Bullets, Hide Bullet Splats and Hide Explosion Fire.",
 core: {
 "perf.noParticles": true,
 "perf.noBulletProjectiles": true,
@@ -15284,7 +15748,6 @@ core: {
 "gameplay.noExplosionFire": true
 },
 reg: {
-"tp-smartDetail": true,
 "tp-noAA": true
 }
 }, {
@@ -15573,7 +16036,7 @@ type: "success"
 });
 _rebuild();
 });
-let _ssbOwnTp = new Set(("advancedSettings audioOptimized autoFullscreen autoPickBest autoPickHeld autoShow boxOpacity chatCountdown chatCrosshair chatHistoryCap chatJoin chatLinks chatMentionAtOnly chatMentionHighlightMe chatMentionHighlightOthers chatMentionPing chatMentionTitle chatMentionVol chatMentions chatNoDup chatTimes chatWhileDead cleanLeave coopIconSize earlyRespawnGuard earlySpectate effects60FPS enabled explosionColor favFirst favItems favOnly fixChickenWinner fovResizeAll fovStretch gameFixes guiScale hide hideAmmo hideBestStreak hideBox hideChallenges hideChat hideChickenWinner hideEggCount hideFPS hideGameStats hideGrenade hideHP hideHudKey hideKillFeed hideNametags hidePing hidePlayerList hideScopeLines hotkey infiniteChat instantChickenWinner inventoryCount language legacySkins legacySounds max min miniEggSize miniEggs mode noAA noBulletProjectiles noBulletSplats noChatCooldown noExplosionFire noParticles noPostProcess noShadows noShellBurst noSplats noToasts noYolk perfPriority personalRecords pinned preconnect presets quickQuit random rejoinLast rejoinMatch renderScale schema sessionTimeFrom showChangedTab showFavIcon showMatchHistory showMs showServerList showSessionTime showVolumeSlider smartDetail smokeLogo smokeLogoImg spectateFix statsAutoShow statsDebug statsEnabled statsGlass statsHideNames statsHighlightMe statsGameNo statsHistMetric statsHistRange statsHistView statsHistWarnedAt statsHistory statsHistoryLimit statsHotkey statsKillBars statsKotc statsKotcEnd statsLifetime statsPinned statsRecords statsSession statsStyle statsTimeMode statsShowFps statsShowGuns statsUnlimited tabOutKey ultraPerf uncap uncapControlled uncapFPS uncapTarget"
+let _ssbOwnTp = new Set(("advancedSettings audioOptimized autoFullscreen autoPickBest autoPickHeld autoShow boxOpacity chatCountdown chatCrosshair chatHistoryCap chatJoin chatLinks chatMentionAtOnly chatMentionHighlightMe chatMentionHighlightOthers chatMentionPing chatMentionTitle chatMentionVol chatMentions chatNoDup chatTimes chatWhileDead cleanLeave coopIconSize earlyRespawnGuard earlySpectate effects60FPS enabled explosionColor favFirst favItems favOnly fixChickenWinner fovResizeAll fovStretch friendInvites gameFixes guiScale hide hideAmmo hideBestStreak hideBox hideChallenges hideChat hideChickenWinner hideEggCount hideFPS hideGameStats hideGrenade hideHP hideHudKey hideKillFeed hideNametags hidePing hidePlayerList hideScopeLines hotkey infiniteChat instantChickenWinner inventoryCount language legacySkins legacySounds max min miniEggSize miniEggs mode noAA noBulletProjectiles noBulletSplats noChatCooldown noExplosionFire noParticles noPostProcess noShadows noShellBurst noSplats noToasts noYolk perfPriority personalRecords pinned preconnect presets quickQuit random rejoinAfterLeave rejoinLast rejoinMatch renderScale schema sessionTimeFrom showChangedTab showFavIcon showMatchHistory showMs showServerList showSessionTime showVolumeSlider smartDetail smokeLogo smokeLogoImg spectateFix statsAutoShow statsDebug statsEnabled statsGlass statsHideNames statsHighlightMe statsGameNo statsHistMetric statsHistRange statsHistView statsHistWarnedAt statsHistory statsHistoryLimit statsHotkey statsKillBars statsKotc statsKotcEnd statsLifetime statsPinned statsRecords statsSession statsStyle statsTimeMode statsShowFps statsShowGuns statsUnlimited tabOutKey ultraPerf uncap uncapControlled uncapFPS uncapTarget"
 + " statsAdmin adBypass chatBypass chwAuto chwAutoDay chwAutoMax chwAutoWins hideScopeFrame hideScopeFrameMigrated lastSkinCache maxFPS maxPing minFPS minPing noExplosionSmoke randomFPS randomPing skinUnlocker"
 ).split(" ")),
 _ssbIsOwnTp = k => k.slice(0, 3) === "tp-" && _ssbOwnTp.has(k.slice(3)),
@@ -17519,6 +17982,13 @@ function _ssbSettingsEntering(popup) {
 const cn = popup.className;
 return typeof cn === "string" && cn.indexOf("-enter-") >= 0 && /-enter-(active|from|to)(?:\s|$)/.test(cn);
 }
+function _ssbPopupVisible(popup) {
+if (!popup || popup.style.display === "none" || popup.classList?.contains("hideme") || _ssbSettingsLeaving(popup)) return null;
+const css = getComputedStyle(popup), box = popup.getBoundingClientRect();
+if (!box.width || !box.height || css.display === "none" || css.visibility === "hidden") return null;
+if (Number(css.opacity) === 0 && !_ssbSettingsEntering(popup)) return null;
+return parseInt(css.zIndex, 10) || 2002;
+}
 function _ssbSettingsSurface() {
 if (document.hidden || document.pointerLockElement) return null;
 const first = document.getElementById("settings");
@@ -17526,13 +17996,55 @@ if (!first) return null;
 const list = document.querySelectorAll('[id="settings"]');
 for (let i = 0; i < list.length; i++) {
 const settings = list[i], popup = settings.closest(".popup_window");
-if (!popup || popup.style.display === "none" || _ssbSettingsLeaving(popup)) continue;
-const css = getComputedStyle(popup), box = popup.getBoundingClientRect();
-if (!box.width || !box.height || css.visibility === "hidden") continue;
-if (Number(css.opacity) === 0 && !_ssbSettingsEntering(popup)) continue;
-return {settings, popup, z: parseInt(css.zIndex, 10) || 2002};
+const z = _ssbPopupVisible(popup);
+if (z !== null) return {settings, popup, z};
 }
 return null;
+}
+function _ssbModalPopupSurface() {
+if (document.hidden || document.pointerLockElement) return null;
+const settings = _ssbSettingsSurface();
+if (settings) return settings;
+const html = document.documentElement;
+const cwHidden = !!(html && (html.classList.contains("ssb-cwauto-run") || html.classList.contains("ssb-cwauto-gone")));
+let best = null;
+const list = document.querySelectorAll(".popup_window");
+for (let i = 0; i < list.length; i++) {
+const popup = list[i], id = popup.id;
+if (id === "pausePopup" || id === "popupPause") continue;
+if (cwHidden && (id === "chicknWinner" || id === "chicknWinnerPopup")) continue;
+const z = _ssbPopupVisible(popup);
+if (z !== null && (!best || z >= best.z)) best = {settings: null, popup, z};
+}
+return best;
+}
+function _ssbQueueShadeSync() {
+Promise.resolve().then(_ssbSettingsShadeSync);
+if (!_ssbSettingsShadeState.raf && window.__ssbNativeFrame) {
+_ssbSettingsShadeState.raf = window.__ssbNativeFrame.request(() => {
+_ssbSettingsShadeState.raf = 0;
+_ssbSettingsShadeSync();
+});
+}
+}
+const _ssbDarkOverlaySym = Symbol.for("ssb.darkOverlay"),
+_ssbNotePopupSym = Symbol.for("ssb.notePopup"),
+_ssbHookedOverlayApps = new WeakSet();
+function _ssbHookOverlayMethods() {
+const v = window.vueApp;
+if (!v || _ssbHookedOverlayApps.has(v)) return;
+_ssbHookedOverlayApps.add(v);
+for (const [name, sym] of [["setDarkOverlay", _ssbDarkOverlaySym], ["notePopupVisibility", _ssbNotePopupSym]]) {
+const orig = v[name];
+if (typeof orig !== "function" || orig[sym]) continue;
+const wrap = function() {
+const r = orig.apply(this, arguments);
+try { _ssbQueueShadeSync(); } catch (err) { window.__ssbErr("ui.hookOverlay", err); }
+return r;
+};
+wrap[sym] = true;
+try { v[name] = wrap; } catch (err) { window.__ssbErr("ui.hookOverlay", err); }
+}
 }
 const _ssbShowSettingsSym = Symbol.for("ssb.showSettingsPopup"),
 _ssbSettingsShadeSym = Symbol.for("ssb.settings.shade"),
@@ -17582,7 +18094,8 @@ window.__ssbErr("ui.hookSettings", err);
 }
 function _ssbSettingsShadeSync() {
 _ssbHookSettingsPopup();
-const state = _ssbSettingsShadeState, current = _ssbSettingsSurface(),
+_ssbHookOverlayMethods();
+const state = _ssbSettingsShadeState, current = _ssbModalPopupSurface(),
 popup = current?.popup || document.getElementById("settings")?.closest(".popup_window");
 if (popup !== state.popup) {
 state.popupObserver?.disconnect();
@@ -17596,9 +18109,11 @@ if (!current) {
 state.shade?.remove(); state.nativeObserver?.disconnect(); state.native = null; state.down = null;
 return;
 }
+if (current.popup.id !== "chicknWinner" && current.popup.id !== "chicknWinnerPopup") {
 document.documentElement?.classList?.remove("ssb-cwauto-gone");
+}
 const native = document.elementsFromPoint(4, Math.round(innerHeight / 2)).find(el => {
-if (el === state.shade || el === current.popup || current.popup.contains(el)) return false;
+if (el === state.shade || el === current.popup || current.popup.contains(el) || _ssbSettingsLeaving(el)) return false;
 const css = getComputedStyle(el), z = parseInt(css.zIndex, 10), box = el.getBoundingClientRect(),
 color = css.backgroundColor.match(/[\d.]+/g), alpha = color?.length === 4 ? Number(color[3]) : color?.length === 3 ? 1 : 0;
 const effOp = _ssbSettingsEntering(el) ? 1 : Number(css.opacity);
@@ -17620,6 +18135,18 @@ state.shade = document.createElement("div");
 state.shade.id = "ssb-settings-backdrop";
 state.shade.setAttribute("aria-hidden", "true");
 state.shade.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.6);pointer-events:auto;";
+state.shade.addEventListener("click", ev => {
+if (ev.target !== state.shade || _ssbSettingsSurface()) return;
+const modal = _ssbModalPopupSurface();
+if (!modal || !_ssbSettingsCanDismiss(modal)) return;
+const close = [...modal.popup.querySelectorAll(".popup_close")].find(el => el.getBoundingClientRect().width > 0);
+if (close) {
+ev.preventDefault();
+ev.stopPropagation();
+close.click();
+_ssbQueueShadeSync();
+}
+});
 }
 state.shade.style.zIndex = String(current.z - 1);
 if (!state.shade.isConnected) document.body.appendChild(state.shade);
@@ -17947,7 +18474,7 @@ let _ucFence = () => {
 try {
 let sc = window.P && window.P.scene,
 en = sc && sc.getEngine && sc.getEngine(),
-gl = en && en._gl;
+gl = en && en._gl || (window.__ssbEngineHooks ? window.__ssbEngineHooks.gl() : null);
 if (gl !== _ucGl) {
 _ucQ = [];
 _ucGl = gl && gl.fenceSync ? gl : null;
@@ -18313,8 +18840,8 @@ hideDot: true
 enabled: true
 })]);
 const PICKS = [
-["tp-smartDetail", "Smart Auto Detail",
-"Lowers the resolution when your FPS drops under 40, and raises it again once it recovers."
+["tp-statsEnabled", "Stats Tracker",
+"Tracks your kills, deaths, KDR and Match History across games."
 ],
 ["tp-showServerList", "Server Picker",
 "Adds a server region picker with live ping to the home screen, beside Game Mode."
@@ -18489,7 +19016,7 @@ s.textContent = `#ssb-intro-overlay { position:fixed; inset:0; z-index:214748364
 #ssb-intro-panel .ssb-intro-switch::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 2px 5px rgba(0,0,0,0.25); transition:transform 0.2s cubic-bezier(0.3,1.4,0.6,1); }
 #ssb-intro-panel input:checked + .ssb-intro-switch { background:linear-gradient(180deg,#ffb23f 0%,#ff961d 100%); box-shadow:inset 0 1px 2px rgba(0,0,0,0.15), 0 0 0 1px #cf700c; }
 #ssb-intro-panel input:checked + .ssb-intro-switch::after { transform:translateX(20px); }
-#ssb-intro-panel input:focus-visible + .ssb-intro-switch { outline:3px solid var(--ssb-focus); outline-offset:2px; }
+#ssb-intro-panel input:focus-visible + .ssb-intro-switch { outline:none !important; filter:brightness(1.12); }
 #ssb-intro-panel .ssb-intro-btn { display:inline-flex; align-items:center; justify-content:center; height:36px; min-width:76px; margin:0; padding:0 14px; border:0; border-radius:10px; background:var(--ssb-surface,#fff); color:var(--ssb-ink); font-family:"Nunito",system-ui,sans-serif; font-size:15px; font-weight:800; line-height:1; text-decoration:none; text-transform:none; white-space:nowrap; cursor:pointer; box-shadow:inset 0 1px 3px rgba(8,62,84,0.16); transition:background 0.12s, box-shadow 0.12s; }
 #ssb-intro-panel .ssb-intro-btn:hover { background:var(--ssb-surface-hi,#F5FDFF); box-shadow:inset 0 1px 3px rgba(8,62,84,0.16), 0 0 0 2px rgba(14,118,151,0.35); }
 #ssb-intro-panel .ssb-intro-key { width:120px; font-weight:700; text-transform:capitalize; }
@@ -18512,7 +19039,7 @@ s.textContent = `#ssb-intro-overlay { position:fixed; inset:0; z-index:214748364
 #ssb-intro-panel .ssb-intro-nav button:hover { background:var(--ssb-surface-hi,#F5FDFF); }
 #ssb-intro-panel .ssb-intro-nav .ssb-intro-next { min-width:150px; background:var(--ssb-btn-primary,var(--ssb-blue)); color:#fff; text-shadow:0 1px 0 rgba(0,0,0,0.2); box-shadow:inset 0 -4px 0 rgba(0,0,0,0.16); }
 #ssb-intro-panel .ssb-intro-nav .ssb-intro-next:hover { background:var(--ssb-btn-primary,var(--ssb-blue)); filter:brightness(1.08); }
-#ssb-intro-panel :is(.ssb-intro-nav button, .ssb-intro-skip, .ssb-intro-btn, .ssb-intro-xh):focus-visible { outline:3px solid var(--ssb-focus); outline-offset:2px; }
+#ssb-intro-panel :is(.ssb-intro-nav button, .ssb-intro-skip, .ssb-intro-btn, .ssb-intro-xh):focus-visible { outline:none !important; filter:brightness(1.12); }
 @keyframes ssb-intro-in { from { opacity:0; transform:scale(0.97); } to { opacity:1; transform:none; } }
 @keyframes ssb-intro-step { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
 @media (max-width:560px) {
@@ -18946,7 +19473,7 @@ big at 1440p/100% as at 720p or 200% scaling. Only elements without their own fo
 #mod-crosshair-section .ch2-mini-tile.selected { border-color:#ffc900; box-shadow:0 2px 0 #d3a000; }
 #mod-crosshair-section .ch2-mini-more { background:var(--ssb-yolk); box-shadow:0 2px 0 var(--ssb-yolk-shadow); color:#fff; font-family:"Nunito",system-ui,sans-serif; font-size:14px; font-weight:900; text-shadow:0 1px 2px rgba(0,0,0,0.3); }
 #mod-crosshair-section .ch2-mini-more:hover { background:var(--ssb-yolk-hi); }
-#mod-crosshair-section .ch2-mini-tile:focus-visible, #mod-crosshair-section .ch2-mini-more:focus-visible { outline:3px solid var(--ssb-focus); outline-offset:2px; }
+#mod-crosshair-section .ch2-mini-tile:focus-visible, #mod-crosshair-section .ch2-mini-more:focus-visible { outline:none !important; filter:brightness(1.12); }
 
 /* Gallery Styles (no redundant !important; higher-specificity skin rules live in 12-settings-css) */
 .ch2-gallery-hint { margin-left:10px; font-family:"Nunito",system-ui,sans-serif; font-size:12px; font-weight:700; text-transform:none; color:var(--ssb-muted); }
@@ -19033,8 +19560,8 @@ opacity: 1;
 .ch2-gallery-actions { opacity: 1; }
 }
 .ch2-gallery-card:focus-visible, .ch2-gallery-new-card:focus-visible {
-outline: 3px solid var(--ssb-focus);
-outline-offset: 2px;
+outline: none !important;
+filter: brightness(1.1);
 }
 .ch2-gallery-abtn {
 width: 24px;
@@ -19208,7 +19735,7 @@ border-radius: 6px !important;
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = "6.9.6";
+const displayVersion = "6.9.7";
 const changelogVersion = "6.9.6";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
@@ -19219,6 +19746,26 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v69Items = [{
+label: "Shell Shockers 1.1: Effect Options Are Back",
+text: "On Shell Shockers 1.1, Hide Explosion Fire, Hide Yolk Burst, Hide Damage Splats, Hide Bullet Splats, Hide Shell Burst, Hide Bullets, Disable All Particles, Hide Scope Lines, Render Scale and Disable Anti-Aliasing work again, and so does Uncap FPS (with Controlled Uncap and Target FPS) where the game draws in a background worker. Smoke always stays visible. Removed Legacy Skins, Smart Auto Detail and Effects FPS (not supported or handled natively by 1.1); Spectate Camera Fix remains dimmed on 1.1.",
+group: "v6.9.7"
+}, {
+label: "King of the Coop Stats on 1.1",
+text: "King of the Coop Stats (time on the coop, captures and takeovers) and When King of the Coop Ends work on Shell Shockers 1.1 again. Better HUD finds the coops in the map and checks them against the game's capture icon: on a map where they don't match, time on the coop isn't counted rather than counted wrong.",
+group: "v6.9.7"
+}, {
+label: "Friend Invites & Rejoin After Leaving",
+text: "Added Friend Invites in MODS ▸ HUD (Show, Despawned only, or Hide for the bottom-right friend invite and join-request pop-up) and Rejoin After Leaving in MODS ▸ Menus (off by default; keeps the Rejoin button available for 5 minutes even when you leave a match on purpose).",
+group: "v6.9.7"
+}, {
+label: "Live Stats & 1.1 Reliability Fixes",
+text: "Fixed intermittent missing live stats in Shell Shockers 1.1 matches by adding a passive engine-worker fallback when the page loads the game script before userscript injection finishes and refreshing stats immediately when pressing the Stats Hotkey. Also fixed live stats resetting unexpectedly mid-match or carrying over across rooms.",
+group: "v6.9.7"
+}, {
+label: "Glass Look, Backdrop & UI Polish",
+text: "Glass Look now styles toasts too, softens harsh white edges into subtle translucent borders, and improves header chip readability. Also sharpened stats toolbar and weapon icons, restyled the Chat Mentions pop-up using the game's native UI palette, fixed missing dark backdrops behind pop-ups like Create/Join Private Game, removed the reddish focus outline on sliders and controls, and fixed text overflow on segmented option buttons.",
+group: "v6.9.7"
+}, {
 label: "Shell Shockers 1.1: Work in Progress",
 text: "Shell Shockers 1.1 replaced the game's engine, and updating Better HUD for it is still a work in progress. This version runs on 1.1: Stats, Match History, kill counting, the FPS readout options, Server Picker and Rejoin have been reworked for it, but not every part has been tested in real matches yet, so some things may not work right. Effect, detail, scope-line, King of the Coop stats, spectate and Legacy Skins options that relied on the old 3D engine are dimmed with a note on 1.1, as is Uncap FPS where the game draws in a background worker; your saved choices are kept. More fixes are coming. Please report anything that breaks on GitHub or Discord.",
 group: "v6.9.6"
@@ -19723,8 +20270,8 @@ text-underline-offset: 3px;
 color: var(--ssb-blue);
 }
 #mod-settings-footer .mod-footer-version:focus-visible {
-outline: 3px solid var(--ssb-focus);
-outline-offset: 2px;
+outline: none !important;
+filter: brightness(1.12);
 }
 `;
 (document.head || document.documentElement).appendChild(style);
@@ -19837,6 +20384,7 @@ const TOAST_CSS = `#ssb-update-toast { position:fixed; top:14px; right:14px; z-i
 #ssb-update-toast .ssb-upd-secondary:hover { background:var(--ssb-surface-hi,#f5fdff); }
 #ssb-update-toast .ssb-upd-link { margin-left:auto; color:var(--ssb-ink,#0C576F); font-size:13px; font-weight:800; text-decoration:underline; text-underline-offset:3px; }
 #ssb-update-toast .ssb-upd-note { margin:10px 0 0; padding-top:8px; border-top:1px solid rgba(12,87,111,0.18); font-size:12px; font-weight:700; line-height:1.3; opacity:0.85; }
+:where(html[data-ssb-glass]) #ssb-update-toast { border:1px solid rgba(255,255,255,0.22); border-radius:14px; background:linear-gradient(155deg, color-mix(in srgb, var(--ssb-head-bg, #189eca) 78%, transparent), color-mix(in srgb, var(--ssb-panel, #84d2ec) 72%, transparent)); -webkit-backdrop-filter:blur(18px) saturate(155%); backdrop-filter:blur(18px) saturate(155%); box-shadow:inset 0 1px 0 rgba(255,255,255,0.24), inset 0 -1px 0 rgba(12,87,111,0.12), 0 14px 34px rgba(4,34,48,0.36), 0 0 0 1px rgba(12,87,111,0.20); }
 @media (prefers-reduced-motion: reduce) { #ssb-update-toast { animation:none; } }
 `;
 let installed_clicked = "";
@@ -20104,115 +20652,18 @@ setTimeout(ask, 10000);
 "use strict";
 const KEY = "tp-hideScopeFrame";
 const STYLE_ID = "ssb-hide-scope-frame-style";
-let _on = false;
-const readOn = () => {
+const clear = () => {
 try {
-_on = JSON.parse(localStorage.getItem(KEY) || "false") === true;
-} catch (e) {
-_on = false;
-}
-return _on;
+if (localStorage.getItem(KEY) === "true") localStorage.setItem(KEY, "false");
+} catch (e) {}
+const el = document.getElementById(STYLE_ID);
+if (el) el.remove();
+return false;
 };
-const writeOn = (on) => {
-try {
-localStorage.setItem(KEY, JSON.stringify(!!on));
-} catch (e) {
-window.__ssbErr("view#1", e)
-}
-};
-function styleEl(id) {
-let el = document.getElementById(id);
-if (!el) {
-el = document.createElement("style");
-el.id = id;
-(document.head || document.documentElement).appendChild(el);
-}
-return el;
-}
-let _vpScene = null;
-function expandCamArr(arr) {
-if (!arr) return;
-for (let i = 0; i < arr.length; i++) {
-const v = arr[i] && arr[i].viewport;
-if (v && (v.x > 0.001 || v.y > 0.001 || v.width < 0.999 || v.height < 0.999)) {
-v.x = 0;
-v.y = 0;
-v.width = 1;
-v.height = 1;
-}
-}
-}
-function expandScopeViewports() {
-try {
-const s = window.P && window.P.scene;
-if (!s) return;
-expandCamArr(s.activeCameras);
-expandCamArr(s.cameras);
-} catch (e) {
-window.__ssbErr("view#2", e)
-}
-}
-function installViewportHook() {
-const s = window.P && window.P.scene;
-if (!s || !s.onBeforeRenderObservable || _vpScene === s) return;
-_vpScene = s;
-try {
-s.onBeforeRenderObservable.add(() => {
-if (_on) expandScopeViewports();
-});
-} catch (e) {
-window.__ssbErr("view#3", e)
-}
-}
-function applyScopeFrame() {
-installViewportHook();
-const on = _on;
-const css = on ?
-"#scopeBorder{background:transparent!important;border:0!important;box-shadow:none!important;pointer-events:none!important;}#scopeBorder *{visibility:hidden!important;opacity:0!important;background:transparent!important;border:0!important;box-shadow:none!important;}" :
-"";
-const style = styleEl(STYLE_ID);
-if (style.textContent !== css) style.textContent = css;
-if (on) expandScopeViewports();
-}
-function setScopeFrame(on) {
-writeOn(on);
-readOn();
-applyScopeFrame();
-return _on;
-}
-function toggleScopeFrame() {
-return setScopeFrame(!readOn());
-}
-window.__ssbSetScopeFrame = setScopeFrame;
-window.__ssbToggleScopeFrame = toggleScopeFrame;
-function boot() {
-try {
-if (!localStorage.getItem("tp-hideScopeFrameMigrated")) {
-localStorage.setItem(KEY, "false");
-localStorage.setItem("tp-hideScopeFrameMigrated", "1");
-}
-} catch (e) {
-window.__ssbErr("view#4", e)
-}
-readOn();
-applyScopeFrame();
-window.addEventListener("storage", e => {
-if (e.key === KEY || e.key === null) {
-readOn();
-applyScopeFrame();
-}
-});
-document.addEventListener("visibilitychange", () => {
-if (!document.hidden) {
-readOn();
-applyScopeFrame();
-}
-});
-window.__ssbMenuPoll(applyScopeFrame, 2000);
-document.addEventListener("pointerlockchange", () => setTimeout(applyScopeFrame, 0), true);
-}
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-else boot();
+window.__ssbSetScopeFrame = clear;
+window.__ssbToggleScopeFrame = clear;
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", clear);
+else clear();
 })();
 (function() {
 "use strict";
@@ -23224,7 +23675,9 @@ step: run.step
 };
 function unGone() {
 const ids = window.vueData && Array.isArray(window.vueData.openPopupIds) ? window.vueData.openPopupIds : null;
-const otherPopup = !!(ids && ids.some(id => id && id !== "chicknWinnerPopup" && id !== "chicknWinner"));
+const otherPopup = !!(ids && ids.some(id => id && id !== "chicknWinnerPopup" && id !== "chicknWinner")) ||
+Array.from(document.querySelectorAll(".popup_window")).some(el => el.id !== "chicknWinner" && el.id !== "chicknWinnerPopup" &&
+el.id !== "pausePopup" && el.id !== "popupPause" && !el.classList.contains("hideme") && rects(el));
 if (otherPopup || (!document.hidden && Date.now() - visAt > 1500)) document.documentElement.classList.remove(GONE);
 }
 function boot() {
@@ -25031,10 +25484,10 @@ if (document.getElementById(STYLE_ID)) return;
 const s = document.createElement("style");
 s.id = STYLE_ID;
 s.textContent =
-"#" + LIST_ID + "{position:fixed;z-index:2147482000;box-sizing:border-box;margin:0;padding:.25em 0;background:var(--ssb-mention-bg,var(--ssb-btn-primary,rgb(91,157,179)));border:var(--ss-common-border-width,.15em) solid var(--ss-blue5,#0C576F);color:var(--ss-white,#fff);text-shadow:rgba(0,0,0,.35) .05em .05em 0;overflow:hidden;pointer-events:auto;cursor:default;user-select:none;}" +
+"#" + LIST_ID + "{position:fixed;z-index:2147482000;box-sizing:border-box;margin:0;padding:.25em 0;background:var(--ssb-mention-bg,var(--ss-popupbackground,linear-gradient(to bottom,#1192bc,#3ea2c7,#5bb2d2,#75c3de,#8dd3ea)));border:var(--ss-common-border-width,.15em) solid var(--ss-blue5,#0C576F);border-radius:var(--ss-space-sm,.35em);color:var(--ss-white,#fff);text-shadow:.05em .05em 0 rgba(0,0,0,.35);box-shadow:0 6px 18px rgba(0,0,0,.32);overflow:hidden;pointer-events:auto;cursor:default;user-select:none;}" +
 "#" + LIST_ID + "[hidden]{display:none!important;}" +
-"#" + LIST_ID + " > div{font:inherit;letter-spacing:inherit;text-shadow:inherit;padding:.14em .6em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}" +
-"#" + LIST_ID + " > div[aria-selected=\"true\"]{background:var(--ssb-mention-sel,rgba(0,0,0,.32));color:rgb(255,241,0);}";
+"#" + LIST_ID + " > div{font:inherit;letter-spacing:inherit;text-shadow:inherit;padding:.18em .65em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}" +
+"#" + LIST_ID + " > div[aria-selected=\"true\"]{background:var(--ssb-mention-sel,var(--ss-yolk,#F79520));color:var(--ss-white,#fff);text-shadow:.05em .05em 0 rgba(0,0,0,.28);}";
 (document.head || document.documentElement).appendChild(s);
 }
 function build() {
@@ -25742,11 +26195,12 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 (function() {
 "use strict";
 const KEY = "tp-rejoinLast",
+AFTER_LEAVE_KEY = "tp-rejoinAfterLeave",
 REC = "tp-rejoinMatch",
 BOX_ID = "ssb-rejoin",
 STYLE_ID = "ssb-rejoin-css",
 CODE_RX = /^[a-z]{4}-[a-z]{4}-[a-z]{4}$/,
-STATES = /^(live|away|lost|gone|left)$/,
+STATES = /^(live|away|lost|gone|left|done)$/,
 FRESH = 3e5,
 STALE = 2e4,
 BEAT = 5e3;
@@ -25764,6 +26218,20 @@ localStorage.setItem(KEY, JSON.stringify(!!v));
 if (!v) localStorage.removeItem(REC);
 } catch (e) {
 if (window.__ssbErr) window.__ssbErr("rejoin#1", e);
+}
+};
+const afterLeaveOn = () => {
+try {
+return JSON.parse(localStorage.getItem(AFTER_LEAVE_KEY) || "false") === true;
+} catch (e) {
+return false;
+}
+};
+const setAfterLeave = (v) => {
+try {
+localStorage.setItem(AFTER_LEAVE_KEY, JSON.stringify(!!v));
+} catch (e) {
+if (window.__ssbErr) window.__ssbErr("rejoin#4", e);
 }
 };
 const read = () => {
@@ -25790,7 +26258,7 @@ if (window.__ssbErr) window.__ssbErr("rejoin#2", e);
 let cur = "";
 const mark = (state) => {
 const r = read();
-if (!cur || !r || r.code !== cur || r.state === "left") return;
+if (!cur || !r || r.code !== cur || r.state === "done" || r.state === "left") return;
 r.state = state;
 r.ts = Date.now();
 write(r);
@@ -25873,9 +26341,16 @@ function want() {
 const ex = window.extern,
 v = window.vueApp;
 if (!isOn() || !ex || !v || ex.inGame || !v.screens || v.showScreen !== v.screens.home) return null;
-const r = read();
-if (!r || r.state === "left" || r.state === "away") return null;
-if (r.state === "live" && r.code === cur) return null;
+let r = read();
+if (!r || r.state === "done" || r.state === "away") return null;
+if (r.state === "left" && !afterLeaveOn()) return null;
+if (r.state === "live" && r.code === cur) {
+if (!afterLeaveOn()) return null;
+mark("left");
+cur = "";
+r = read();
+if (!r) return null;
+}
 const age = Date.now() - r.ts;
 if (age < -6e4 || age > FRESH || (r.state === "live" && age < STALE)) return null;
 return r;
@@ -25889,7 +26364,7 @@ const CSS = [
 "#ssb-rejoin .ssb-rejoin-x:hover { background:var(--ssb-card-hi, #fff); transform:scale(1.08); }",
 "#ssb-rejoin .ssb-rejoin-x:active { transform:scale(0.95); }",
 "@media (prefers-reduced-motion: reduce) { #ssb-rejoin .ssb-rejoin-x { transition:none; } #ssb-rejoin .ssb-rejoin-x:hover, #ssb-rejoin .ssb-rejoin-x:active { transform:none; } }",
-"#ssb-rejoin button:focus-visible { outline:0.15em solid var(--ssb-focus, #fff); outline-offset:0.15em; }"
+"#ssb-rejoin button:focus, #ssb-rejoin button:focus-visible { outline:none !important; }"
 ].join("\n");
 function build() {
 const box = document.createElement("div");
@@ -25919,7 +26394,7 @@ e.preventDefault();
 e.stopPropagation();
 const r = read();
 if (r) {
-r.state = "left";
+r.state = "done";
 write(r);
 }
 paint();
@@ -25966,7 +26441,7 @@ write({
 code: r.code,
 map: r.map,
 ts: Date.now(),
-state: "left"
+state: "done"
 });
 paint();
 try {
@@ -25996,6 +26471,21 @@ setOn(v);
 paint();
 }
 });
+window.__ssbSettings.add({
+key: AFTER_LEAVE_KEY,
+section: "menus",
+after: KEY,
+label: "Rejoin After Leaving",
+code: "Rl",
+def: false,
+tip: "Also shows the Rejoin button for 5 minutes after you leave a match on purpose. Needs Rejoin Button on.",
+keywords: "rejoin leave left exit back last game 5 minutes voluntary manual code",
+get: afterLeaveOn,
+set: (v) => {
+setAfterLeave(v);
+paint();
+}
+});
 window.__ssbMenuPoll(paint, 1000);
 window.__ssbMenuPoll(beat, 2000, {
 inMatch: true
@@ -26015,6 +26505,7 @@ paint();
 window.__ssbRejoin = {
 status: () => ({
 on: isOn(),
+afterLeave: afterLeaveOn(),
 record: read(),
 current: cur,
 shown: !!document.getElementById(BOX_ID)
@@ -26236,6 +26727,9 @@ exact: {
 "Hide Challenges": "隱藏每日挑戰",
 "Hide Chick'n Winner": "隱藏幸運彩蛋",
 "Hide Scope Lines": "隱藏狙擊鏡十字線",
+"Friend Invites": "好友邀請通知",
+"Show": "顯示",
+"Despawned": "陣亡／暫停時",
 "GUI Scale": "介面縮放",
 "Coop Icon Size": "據點圖示大小",
 "Hide HUD Key": "隱藏介面快捷鍵",
@@ -26290,6 +26784,7 @@ exact: {
 "Auto-pick Best Server": "自動選擇最佳伺服器",
 "Match History Button": "對戰紀錄按鈕",
 "Rejoin Button": "重新加入按鈕",
+"Rejoin After Leaving": "離開後仍可重新加入",
 "Inventory Count": "物品庫存統計",
 "Favorite Stars": "我的最愛星號",
 "Only Show Favorites": "僅顯示我的最愛",
@@ -26385,10 +26880,10 @@ exact: {
 "Not available in Shell Shockers 1.1: the game's new engine sets its own detail as your FPS changes.": "Shell Shockers 1.1 無法使用：遊戲的新引擎會依你的 FPS 自行調整畫質細節。",
 "Not available in Shell Shockers 1.1: the game's new engine sets its own resolution.": "Shell Shockers 1.1 無法使用：遊戲的新引擎自行設定解析度。",
 "Not available in Shell Shockers 1.1: the game's new engine smooths edges itself.": "Shell Shockers 1.1 無法使用：遊戲的新引擎自行處理邊緣平滑（反鋸齒）。",
-"Not available in Shell Shockers 1.1: the game no longer tells the page who stands on the coop, so time on it can't be counted.": "Shell Shockers 1.1 無法使用：遊戲不再告知網頁誰站在雞舍上，因此無法計算佔點時間。",
+"Not available on this version of Shell Shockers: Better HUD can't follow its King of the Coop rounds, so time on the coop can't be counted.": "此版本的 Shell Shockers 無法使用：Better HUD 無法追蹤其據點戰回合，因此無法計算佔點時間。",
 "Not available in Shell Shockers 1.1: the spectate camera is inside the game's new engine.": "Shell Shockers 1.1 無法使用：觀戰鏡頭已移入遊戲的新引擎。",
 "Not available in Shell Shockers 1.1: the game's new engine has no legacy gun models.": "Shell Shockers 1.1 無法使用：遊戲的新引擎沒有舊版槍枝模型。",
-"Not available in Shell Shockers 1.1: the game no longer tells the page when a King of the Coop round is won.": "Shell Shockers 1.1 無法使用：遊戲不再告知網頁據點戰回合何時獲勝。",
+"Not available on this version of Shell Shockers: Better HUD can't follow its King of the Coop rounds, so it can't tell when one is won.": "此版本的 Shell Shockers 無法使用：Better HUD 無法追蹤其據點戰回合，因此無法得知回合何時獲勝。",
 "Not available in Shell Shockers 1.1 in this browser: the game draws in a background worker, where Better HUD can't change its frame rate.": "此瀏覽器上的 Shell Shockers 1.1 無法使用：遊戲在背景執行緒中繪製畫面，Better HUD 無法變更其幀率。",
 "Add to favorites": "加入我的最愛",
 "Remove from favorites": "從我的最愛移除",
@@ -26402,8 +26897,9 @@ exact: {
 "Hides the Chick'n Winner button in the bottom-left corner of the main menu and of the respawn screen during a match.": "隱藏主選單與重生畫面左下角的幸運彩蛋按鈕。",
 "Hides the Challenges list on the respawn screen, and the Challenge Complete pop-up and its sound during a match. The home screen keeps its Challenges tab, so you can still claim rewards there.": "隱藏重生畫面的挑戰清單與對戰中的挑戰完成提示；主畫面仍保留挑戰分頁可領取獎勵。",
 "Hides black overlay crosshair/lines when aiming down sniper scopes.": "隱藏使用狙擊鏡瞄準時的黑色十字線。",
+"Controls the in-game friend invite and join-request pop-up in the bottom-right corner. Show leaves it as in the game, Despawned hides it while you're spawned in and shows it on the respawn/pause screen, and Hide hides it completely.": "控制遊戲畫面右下角的好友邀請與加入請求通知：「顯示」維持原樣、「陣亡／暫停時」在上場遊玩時隱藏並於重生／暫停選單顯示、「隱藏」則完全隱藏。",
 "Completely hides the in-game chat, including the chat box in the bottom-left corner.": "完全隱藏遊戲內聊天室（包含左下角聊天框）。",
-"Hides red/yellow flame sprite animations from grenade blasts.": "隱藏手榴彈爆炸時的紅黃火焰特效。",
+"Hides the flames of grenade and rocket blasts. The smoke and a rocket's trail stay visible.": "隱藏手榴彈與火箭爆炸時的火焰，煙霧與火箭軌跡仍會顯示。",
 "Hides the yolk that bursts out when an egg is cracked.": "隱藏擊破蛋殼時飛濺出的蛋黃。",
 "Hides the yolk splats that spray when an egg is hit or cracked.": "隱藏蛋被擊中或擊破時噴濺的蛋黃水花。",
 "Hides the small puff when a bullet hits a wall. Grenade smoke, rocket trails and player-hit effects stay visible.": "隱藏子彈擊中牆壁時的微塵特效，手榴彈煙霧、火箭軌跡與命中特效仍會顯示。",
@@ -26430,6 +26926,7 @@ exact: {
 "Shows the Effects and Gameplay tabs in the MODS sidebar, and what each Manage button does under it. Off by default. The settings on the hidden tabs keep working, and searching still finds them.": "顯示「特效」與「遊戲玩法」分頁及管理按鈕說明。預設關閉，隱藏分頁中的設定仍會正常運作且可被搜尋。",
 "Shows a Match History button beside the Server selector on the home screen, opening your saved match history.": "在主畫面伺服器選擇器旁顯示「對戰紀錄」按鈕，點擊可檢視保存的對戰紀錄。",
 "If a match ends without you leaving it (the connection dropped, the page reloaded or the browser closed), the home screen shows a Rejoin button for 5 minutes. Click it to join that game again by its code. With Stats Tracker on, the match's stats carry on.": "若對戰因斷線或重新整理而非主動離開，主畫面會在 5 分鐘內顯示「重新加入」按鈕，點擊即可透過代碼重返該場對戰。",
+"Also shows the Rejoin button for 5 minutes after you leave a match on purpose. Needs Rejoin Button on.": "主動離開對戰後也在主畫面顯示「重新加入」按鈕 5 分鐘。需開啟「重新加入按鈕」。",
 "Adds a card under this switch with how many hats, stamps, guns, grenades and melee weapons you own, out of everything the game lists. It only reads your account and changes nothing.": "在此開關下方顯示帳號擁有的帽子、貼圖、槍枝、手榴彈與近戰武器統計數量。",
 "Show a star button on each inventory item so you can favorite it.": "在物品欄的每個物品上顯示星號按鈕，方便加入我的最愛。",
 "In the Inventory, show only the items you've starred.": "在物品欄中僅顯示已標記星號的我的最愛物品。",
@@ -26440,14 +26937,14 @@ exact: {
 "Highlights your own row in live stats, saved matches and their pictures.": "在即時戰績、對戰紀錄與匯出圖片中醒目標示自己的欄位。",
 "Shows each player's gun by their name in the stats window, Match History and the pictures (Copy Image, Download, every Stats Style): the primary they got the most kills with. Pistol, grenade and melee kills don't count. Before their first kill with a primary, it's the primary they last held; a dash when that isn't known (matches saved by older versions).": "在戰績視窗、對戰紀錄與匯出圖片的玩家名稱旁顯示其最多擊殺的主武器圖示。",
 "Copy Image, Copy as Text and Download (every Stats Style, and the picture When King of the Coop Ends makes) show the other players as Player 1, Player 2 and so on, in the order the scoreboard lists them. Your own name and the teams stay. The stats window and Match History keep the real names, and nothing saved changes. The eye button next to Download switches it too.": "複製圖片、複製文字與下載時，將其他玩家匿名顯示為 Player 1、Player 2…（不影響自己與已保存紀錄）。",
-"Gives Match History, Progress and scoreboards a frosted-glass look that blurs the game behind them. Copy Image and Download keep a solid background. Off by default.": "為對戰紀錄、進度圖表與計分板套用毛玻璃外觀並模糊後方遊戲畫面；複製圖片與下載仍保持不透明背景。預設關閉。",
+"Gives Match History, Progress, scoreboards and toasts a frosted-glass look that blurs the game behind them. Copy Image and Download keep a solid background. Off by default.": "為對戰紀錄、進度圖表、計分板與提示訊息套用毛玻璃外觀並模糊後方遊戲畫面；複製圖片與下載仍保持不透明背景。預設關閉。",
 "Shows a pinned compact kills/deaths/KDR overlay above the in-game pause menu's weapon select.": "在遊戲暫停選單的武器選擇上方固定顯示精簡版擊殺／死亡／KDR。",
 "When a team wins a King of the Coop game, copies the scoreboard picture to your clipboard or downloads it. It's the picture Copy Image and Download make in the stats window. Needs Stats Tracker on.": "當據點佔領對戰分出勝負時，自動將計分板圖片複製到剪貼簿或下載。需開啟戰績追蹤器。",
 "Which duration the stats window, Match History and exports show. Time in Lobby (default) counts the whole time connected to the match, including waiting, respawns and menus. Time Spawned In counts time playing and pauses in menus. Both are saved for new matches; older matches keep their original recorded duration.": "選擇戰績顯示的對戰時長：「大廳連線總時間」包含等待與選單；「實際上場時間」僅計算遊玩時間。",
 "How Copy Image and Download draw a match: Better HUD's own look, or a league's result card (Shell Strike, ShellStrike2, Shell Ranked, Shell Blitz, Shell Drill, OG Stats Mod, Nameless). The stats window itself stays the same. The numbers in brackets on the league cards and the coop columns need King of the Coop Stats on.": "選擇複製圖片與下載時使用的戰績卡片樣式（Better HUD 原版或各聯賽樣式）。",
 "The keyboard key that toggles the match stats panel. Clear removes the key.": "切換戰績視窗的快捷鍵，按「清除」可移除按鍵。",
 "Match History keeps every match instead of only the last 40. If your browser runs out of storage for the game, the oldest matches you haven't kept are removed to make room. Turning it off trims the history back to the last 40 (plus the ones you kept) after your next match.": "保留所有對戰紀錄而不受 40 場限制；當空間不足時會優先清除未釘選的最舊場次。",
-"Match History shows each match's average and lowest FPS, from what Smart Auto Detail measured while you played, and the CSV export gets those columns. Matches are measured either way, so turning it on shows earlier ones too.": "在對戰紀錄與 CSV 匯出中顯示每場比賽的平均與最低 FPS。",
+"Match History shows each match's average and lowest FPS measured while you played, and the CSV export gets those columns. Matches are measured either way, so turning it on shows earlier ones too.": "在對戰紀錄與 CSV 匯出中顯示每場比賽的平均與最低 FPS。",
 "Keeps your most kills and best KDR (with at least 10 kills) for each mode and map. Match History shows them, and when a match beats one, a message at the end says so. Needs Stats Tracker.": "為每種模式與地圖記錄單場最高擊殺與最佳 KDR（需至少 10 殺），破紀錄時於賽後通知。",
 "Keeps older chat messages instead of letting the game delete them after 5 lines, up to your chosen Chat History Limit (500, 1,000, or 2,000 lines). Pause or open chat and scroll up to read them back. Copy Chat, below, copies every retained line as text. Off, the chat keeps the game's newest 5 messages.": "保留最多 500–2,000 則歷史聊天訊息（上場時維持顯示最新 5 則，暫停時可向上捲動查看全部紀錄）。",
 "Maximum number of chat lines kept by Long Chat History (500, 1,000, or 2,000 lines). Older lines beyond this limit are dropped first.": "設定「保留更多聊天紀錄」最多可保存的訊息數量（500、1,000 或 2,000 則）。",
@@ -26468,7 +26965,7 @@ exact: {
 "Goes fullscreen like F11 when you click into a match. In Chrome and Edge, Esc only pauses: hold Esc to leave fullscreen until the next match.": "進入對戰時自動切換全螢幕；在 Chrome 與 Edge 中按住 Esc 可離開全螢幕。",
 "The keyboard key that releases pointer lock so you can tab away without snapping the camera. Clear removes the key.": "釋放滑鼠鎖定以方便切換視窗且不甩動視角的快捷鍵，按「清除」可移除。",
 "In a match, press this key to hide the whole HUD at once for clips and screenshots; press it again to bring it back. Your crosshair and the scope stay. Leaving the match turns it off. No key by default; Clear removes the key.": "在對戰中一鍵隱藏全部介面方便錄影或截圖（保留準星與狙擊鏡），再按一次恢復。",
-"The resolution the game is drawn at. 1 is normal. Above 1 is a lower resolution for more FPS: 2 is half the width and height, and looks blurrier. Below 1 is a higher resolution for a sharper picture: 0.5 is twice the width and height, and costs a lot of FPS. Type any value from 0.25 to 4. Smart Auto Detail can still lower the resolution when your FPS drops.": "調整遊戲渲染解析度（1 為標準；大於 1 較模糊但提升 FPS；小於 1 較清晰但較吃效能，範圍 0.25–4）。",
+"The resolution the game is drawn at. 1 is normal. Above 1 is a lower resolution for more FPS: 2 is half the width and height, and looks blurrier. Below 1 is a higher resolution for a sharper picture: 0.5 is twice the width and height, and costs a lot of FPS. Type any value from 0.25 to 4. The game's built-in Auto Detail can still lower the resolution when your FPS drops.": "調整遊戲渲染解析度（1 為標準；大於 1 較模糊但提升 FPS；小於 1 較清晰但較吃效能，範圍 0.25–4）。",
 "Makes the game's HUD, menus, chat and scoreboard smaller or larger. 1 is the normal size and most of the range makes things smaller. The crosshair keeps its size. Applies when you let go of the slider.": "縮放遊戲介面、選單、聊天室與計分板大小（不影響準星尺寸），放開滑桿後套用。",
 "Makes the King of the Coop marker over the coop (its ring, crown and distance) smaller, so it covers less of the players on the coop. 1 is the game's size and 0.25 a quarter of it. Hide Game Stats still hides it completely.": "縮小據點上方的光環、皇冠與距離標記，減少遮擋視線（0.25–1）。",
 "Widens your view by adding black bars at the top and bottom. The HUD and menus keep their normal size unless Resize Everything is on. Only in matches; 1 turns it off.": "於畫面上下加入黑邊以拉寬視野比例（僅在對戰中生效，設為 1 即關閉）。",
