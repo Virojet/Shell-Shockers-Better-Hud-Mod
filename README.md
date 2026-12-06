@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-6.9.8-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-6.9.9-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -94,7 +94,7 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 |---|---|
 | **Crosshair editor** | Build any crosshair with a live preview, save it as a profile, share it as a code (or bring one in from Valorant or CS2), and switch in one click |
 | **HUD controls** | FPS / ping display, hide any HUD element or all of it with one key, long chat history, @ mentions in chat, volume slider, tab-out key |
-| **Effects & FPS** | Uncap FPS, Smart Auto Detail, Render Scale, FPS Check, disable anti-aliasing, hide bullets / explosions / splats / particles, wider FOV with black bars |
+| **Effects & FPS** | Uncap FPS, Uncap Menu FPS, Smart Auto Detail, Render Scale, FPS Check, disable anti-aliasing, hide bullets / explosions / splats / particles, wider FOV with black bars |
 | **Server picker** | Choose your region from the home screen, with live ping |
 | **Stats tracker** | Live scoreboards, session K / D / KDR, optional King of the Coop time, captures and takeovers, an end-of-match overlay, league-style pictures, and a match history you can search, filter, chart and export |
 | **Inventory favorites** | Star inventory items, list them first, keep them in your backup file and count how many you own |
@@ -113,6 +113,7 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - **Join From Chat**: click a game code said in chat to leave the match and join that game
 - **Crosshair Codes in Chat**: a crosshair code said in chat is underlined; hover it to see the crosshair, click it to save it as a profile. On by default
 - **Clickable Links in Chat**: web links said in chat (`https://`, `http://`, `www.`, or `discord.gg/...`) are underlined; click to confirm the exact address and open in a new tab. On by default
+- **Friend Codes in Chat**: a friend code said in chat (like `ABC-123-DEF`) is underlined; click it and confirm to send that player a friend request. On by default
 - **Chat Mentions**: type @ in chat to pick a player's name from a list. When someone says your name, you hear a ping (with adjustable **Ping Volume**) and get an unread `(N) ` tab-title badge while in another tab. The gear toggles ping, `@`-only mode, volume, and tab-title badge. On by default
 - **Chat Countdown**: shows how long the game makes you wait before your next chat message, and lets you type ahead: up to 3 lines wait and send themselves as soon as the game allows. Backspace in an empty box takes the last waiting line back; **Shift+Backspace** drops them all. Off by default
 - **Skip Duplicate Messages**: stops a chat message that repeats the one you sent right before it, since the game filters repeats out. Capital letters count, as in the game. On by default
@@ -120,6 +121,7 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - **Rejoin Last Game**: lost your connection, got kicked or closed the tab in the middle of a match? A **Rejoin** button next to Play takes you back into that game for 5 minutes. Leaving on purpose never shows it. On by default (**MODS ▸ Menus ▸ Rejoin Button**)
 - **Instant Chick'n Winner**: one click cracks the egg in the Chick'n Winner egg game instead of six. Off by default (**MODS ▸ Menus**)
 - **Quick Quit**: Quit in the pause menu leaves at once, without the confirm pop-up. Off by default (**MODS ▸ Menus**)
+- **Quick Team Switch**: switching teams on the pause screen changes teams at once, without the confirm pop-up. Your score still resets and the game's team-balance rules still apply. Off by default (**MODS ▸ Menus**)
 - **Disable Toasts**: hides Better HUD's pop-up messages at the top of the screen, such as "Copied to clipboard." A few warnings still show: a game update breaking part of Better HUD, two copies running at once, and Match History getting too big. Off by default (**MODS ▸ Menus**)
 - **Coop Icon Size**: a slider in **MODS ▸ HUD** that makes the King of the Coop marker over the coop smaller, so it covers less of the players on it
 - **Hide HUD Key**: a key in **MODS ▸ HUD**, none set by default. In a match it hides the whole HUD at once, for clips and screenshots; press it again to bring it back. The crosshair and the scope stay, and leaving the match turns it off
@@ -148,6 +150,7 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - **Render Scale**: the resolution the game is drawn at, from 0.25 to 4 (type any value). 1 is normal; above 1 is a lower resolution for more FPS, below 1 a higher resolution for a sharper picture. Smart Auto Detail can still step down from it
 - **FPS Check**: measures your frame rate, finds common causes of low FPS (the graphics card not in use, a battery saver, the game stuck at half resolution) and says how to fix each one. **Copy** puts a picture of the report on your clipboard
 - **Disable Anti-Aliasing**: turns off edge smoothing, which can raise FPS on a weak graphics card (press **F5** after changing it)
+- **Uncap Menu FPS** (off by default): the game holds itself to about 30 FPS on the death screen and in the pause menu; this keeps your display's frame rate there too (press **F5** after changing it)
 - Hide bullet projectile meshes, explosion fire, yolk burst, damage splats or shell-casing burst, or all of them at once with **Disable All Particles** (smoke stays visible)
 - Audio thread optimization (reduces GC sweeps and audio-thread stutter)
 - **FOV (Black Bars)**: wider horizontal field of view via in-game letterboxing, no distortion. The HUD and menus keep their normal size; **Resize Everything** fits them between the bars too, like in a shorter browser window
@@ -298,7 +301,17 @@ Your settings, saved presets, crosshairs, personal records and match history sta
 
 ## Changelog
 
-#### v6.9.8 — current
+#### v6.9.9 — current
+
+- **Fixed Missing Features After Some Reloads:** Fixed Better HUD sometimes showing the newest version while **King of the Coop Stats**, the **FPS display** options and the effect options stayed dimmed or missing. It happened when your script manager started Better HUD a moment after the game began loading, so its game patches were skipped. Better HUD now catches the game's code in time and applies them. If the game has already fully started, a pop-up offers a reload (that usually starts Better HUD in time), the affected options say they're off until the page reloads, and **Copy Support Info** notes the late start.
+- **Glass Look Removed:** Removed **Glass Look** (MODS ▸ Stats). Match History, Progress, scoreboards, toasts and the changelog keep Better HUD's normal look.
+- **Pinned Stats Matches the Pause Menu:** **Pinned Stats** on the pause screen has its blue title bar back, so the Match Stats box matches the Change Your Weapon box under it. Themes keep their own colors.
+- **Uncap Menu FPS:** New in **MODS ▸ FPS & Ping** (off by default): the game holds itself to about 30 FPS whenever your mouse isn't locked, like on the death screen and in the pause menu. Turn this on and reload (**F5**), and it keeps your display's frame rate there too.
+- **Friend Codes in Chat:** New in **MODS ▸ Chat** (on by default): a friend code said in chat (like `ABC-123-DEF`) is underlined. Click it and confirm, and a friend request goes to that player, the same as the game's **Add a Friend** box. Chat can only be clicked while the mouse is free, so pause first.
+- **Quick Team Switch:** New in **MODS ▸ Menus** (off by default): clicking the team-switch button on the pause screen changes teams at once, without the confirmation pop-up first. Your score still resets, and the game's team-balance rules still apply.
+- **Server Picker, UI Polish & Reliability Fixes:** **Server Picker** now appears immediately on load without popping in late, closes the Game Mode menu when clicked, matches its arrow animation speed, and fixes missing checkmarks on Shell Shockers 1.1. Also updated the Stats window's **Hide Other Players' Names** eye icon (open when off, crossed when on), shifted the MODS search text left so it stays clear on focus, and fixed reliability bugs across Session Time, Match History backup restore and deletion, direct room switches, Skip Duplicate Messages (including IME input), CS2 crosshair codes in chat, Settings clicks with Mod Menu and toasts, disabled slider rows, and Rejoin.
+
+#### v6.9.8
 
 - **Glass Look Across the Game UI:** Expanded opt-in **Glass Look** (MODS ▸ Stats, off by default) beyond the Stats window to style native game pop-ups, Play-with-Friends panels, home-screen tabs, profile pages, dropdown menus, pause panels, paused chat, in-game HUD overlays, spectator badges, and Better HUD dialogs/changelogs/mentions. Special artwork pop-ups stay untouched, zero glass styles mount when off, and third-party themes keep their own colors and borders.
 - **Shell Shockers 1.1 Reliability & Bug Fixes:** Fixed **Early Respawn Guard** (`disableRespawn`), **Chat While Dead** spectator detection (`spectatingPlayerName` and `#spectate`), **Tab Out** and engine-hook recovery after WebGL2 context loss/recreation, **FOV (Black Bars)** King of the Coop capture-icon vertical alignment, passive late-injection engine-worker fallback (Chat Countdown decay and initial HUD sync), mirror-domain server region detection (`?up=`), **Rejoin** map-name fallback, and un-dimming 1.1 settings rows when late injection attaches worker hooks.

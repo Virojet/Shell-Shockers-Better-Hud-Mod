@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      6.9.8
+// @version      6.9.9
 // @description  Better HUD for Shell Shockers: FPS and ping counter, Uncap FPS, a custom crosshair editor, match stats with KDR history, HUD and effect toggles, chat tools and a server picker, in MODS and CROSSHAIR tabs styled like the game.
 // @description:es     Better HUD para Shell Shockers: contador de FPS y ping, Uncap FPS, editor de mira (crosshair), estadísticas de partidas con historial de KDR, opciones de HUD y efectos, herramientas de chat y selector de servidor. Menús en inglés.
 // @description:pt-BR  Better HUD para Shell Shockers: contador de FPS e ping, Uncap FPS, editor de mira (crosshair), estatísticas das partidas com histórico de KDR, opções de HUD e efeitos, ferramentas de chat e seletor de servidor. Menus em inglês.
@@ -116,7 +116,7 @@ style.textContent = "#respawn-menu > .display-grid > .player-challenges-aside{al
 "#pausePopupWrap #respawn-group:not(:has(#respawn-ad-one .display-ad-container:not([style*=\"display: none\"]))) > #respawn-ad-one{display:none}" +
 "#pausePopupWrap > .pause-container:not(:has(.display-ad-container:not([style*=\"display: none\"]))){top:50%;transform:translate(-50%,-50%)}" +
 "#ssb-pinned-stats{min-width:0!important;padding:0!important;border-color:var(--ssb-pinned-border,var(--ss-blue5,var(--ss-blue4,#1b6e82)))!important;background:var(--ssb-pinned-bg,var(--ss-lightoverlay,linear-gradient(rgb(75,166,197),rgb(110,190,215),rgb(171,227,246),rgb(171,227,246)))) center/cover no-repeat;background-clip:padding-box!important;outline:none!important;box-shadow:none!important}" +
-"#ssb-pinned-stats > .title{font-family:'Sigmar One',cursive!important;font-size:24px!important;font-weight:400!important;line-height:1.2!important;letter-spacing:0!important;color:var(--ssb-pinned-title-ink,var(--ss-white,#fff));background:var(--ssb-pinned-title-bg,transparent)!important;background-color:var(--ssb-pinned-title-bg,transparent)!important;border-bottom:var(--ssb-pinned-title-border,0)}" +
+"#ssb-pinned-stats > .title{font-family:'Sigmar One',cursive!important;font-size:24px!important;font-weight:400!important;line-height:1.2!important;letter-spacing:0!important;color:var(--ssb-pinned-title-ink,var(--ss-white,#fff));background:var(--ssb-pinned-title-bg,var(--ss-blue3,#0B93BD))!important;background-color:var(--ssb-pinned-title-bg,var(--ss-blue3,#0B93BD))!important;border-bottom:var(--ssb-pinned-title-border,0)}" +
 "#ssb-pinned-stats-content{background:var(--ssb-pinned-body-bg,transparent)}" +
 "#ssb-pinned-stats-content > div > span:first-child{font-family:'Nunito',sans-serif!important;font-size:16px!important;font-weight:900!important;line-height:1.2!important;color:var(--ssb-pinned-label,var(--ss-blue4,#1b6e82))!important}" +
 "#ssb-pinned-stats-content > div > span:last-child{font-family:'Nunito',sans-serif!important;font-size:28px!important;font-weight:600!important;line-height:1.2!important;color:var(--ssb-pinned-val,#fff)!important;text-shadow:var(--ssb-pinned-val-shadow,none)!important}" +
@@ -130,7 +130,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.8";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.9";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -143,11 +143,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "6.9.8");
+.version) || "6.9.9");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.8",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.9",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -294,8 +294,8 @@ s.textContent = ":root{" +
 "--ssb-scroll:rgba(12,87,111,0.28);--ssb-scroll-hi:rgba(12,87,111,0.5);" +
 "--ssb-slider-track:var(--ssb-surface,#ffffff);--ssb-slider-edge:rgba(12,87,111,0.15);--ssb-slider-thumb-ring:#ffffff;" +
 "--ssb-danger-ink:#b42318;--ssb-danger-hover:rgba(216,39,39,0.1);--ssb-success-bg:rgba(40,150,80,0.15);--ssb-success-ink:#17703b;" +
-"--ssb-err-bg:#ffe1e1;--ssb-err-ink:#8a1414;--ssb-err-glass-bg:linear-gradient(155deg,rgba(255,225,225,0.82),rgba(255,204,204,0.74));" +
-"--ssb-backdrop:rgba(7,39,52,0.58);--ssb-backdrop-glass:rgba(5,34,48,0.42);--ssb-dlg-btn-shadow:rgba(11,147,189,0.5);" +
+"--ssb-err-bg:#ffe1e1;--ssb-err-ink:#8a1414;" +
+"--ssb-backdrop:rgba(7,39,52,0.58);--ssb-dlg-btn-shadow:rgba(11,147,189,0.5);" +
 "--ssb-dlg-green:#13ba65;--ssb-dlg-green-b:#046306;--ssb-dlg-green-i1:#0e8c4c;--ssb-dlg-green-i2:#87ddbb;--ssb-dlg-green-ink:#ffffff;--ssb-dlg-green-shadow:rgba(0,0,0,0.3) 2px 2px 0;" +
 "--ssb-dlg-red:#e81616;--ssb-dlg-red-b:#881a1a;--ssb-dlg-red-i1:#d11414;--ssb-dlg-red-i2:#e29092;" +
 "--ssb-dlg-yolk:#f79520;--ssb-dlg-yolk-b:#924e0c;--ssb-dlg-yolk-i1:#d97611;--ssb-dlg-yolk-i2:#f1c59a;--ssb-dlg-yolk-ink:#ffffff;--ssb-dlg-yolk-shadow:rgba(0,0,0,0.3) 2px 2px 0;" +
@@ -320,8 +320,8 @@ cb + "{" +
 "--ssb-tint-hover:rgba(125,51,99,0.12);--ssb-tint-active:rgba(125,51,99,0.2);--ssb-disabled-ink:rgba(125,51,99,0.38);" +
 "--ssb-scroll:rgba(90,44,79,0.32);--ssb-scroll-hi:rgba(90,44,79,0.55);--ssb-slider-track:rgba(255,244,249,0.92);--ssb-slider-edge:rgba(125,51,99,0.22);" +
 "--ssb-danger-ink:#a31845;--ssb-danger-hover:rgba(216,39,91,0.14);--ssb-success-bg:rgba(40,140,85,0.16);--ssb-success-ink:#166538;" +
-"--ssb-err-bg:#ffd6e5;--ssb-err-ink:#7e1334;--ssb-err-glass-bg:linear-gradient(155deg,rgba(255,214,229,0.88),rgba(248,186,210,0.80));" +
-"--ssb-backdrop:rgba(37,27,45,0.58);--ssb-backdrop-glass:rgba(37,27,45,0.44);--ssb-dlg-btn-shadow:rgba(90,44,79,0.45);" +
+"--ssb-err-bg:#ffd6e5;--ssb-err-ink:#7e1334;" +
+"--ssb-backdrop:rgba(37,27,45,0.58);--ssb-dlg-btn-shadow:rgba(90,44,79,0.45);" +
 "--ssb-dlg-red:#d8275b;--ssb-dlg-red-b:#7e1334;--ssb-dlg-red-i1:#a61844;--ssb-dlg-red-i2:#f48eae;" +
 "--ssb-dlg-yolk:#e85d9a;--ssb-dlg-yolk-b:#852855;--ssb-dlg-yolk-i1:#b83a73;--ssb-dlg-yolk-i2:#ffb3d4;--ssb-dlg-yolk-ink:#ffffff;" +
 "--ssb-tile-bg:#7d3363;--ssb-tile-hi:#a24d80;--ssb-tile-ink:#ffffff;--ssb-tile-shadow:#4a2442;" +
@@ -331,7 +331,6 @@ cb + "{" +
 "--ssb-link-accent:#7d3363;--ssb-link-accent-hi:#5a2c4f;--ssb-opt-bg:#fff7fb;--ssb-opt-ink:#5a2c4f;--ssb-xh-tile-bg:#7d4a6b;" +
 "--ssb-mention-bg:linear-gradient(#a8508a,#c97fab,#e7a6c6);--ssb-mention-border:#5a2c4f;--ssb-mention-ink:#ffffff;--ssb-mention-sel:#713b63;--ssb-mention-sel-ink:#ffffff;" +
 "--ssb-pinned-bg:linear-gradient(-124deg,#c86a9f,#85406c);--ssb-pinned-border:#5a2c4f;--ssb-pinned-title-bg:rgba(90,44,79,0.38);--ssb-pinned-title-border:1px solid rgba(255,228,240,0.35);--ssb-pinned-body-bg:transparent;--ssb-pinned-label:#ffe0f0;--ssb-pinned-val:#ffffff;--ssb-pinned-deaths:#ffd1e0;--ssb-pinned-kdr:#ffe5a3;--ssb-pinned-val-shadow:0 2px 3px rgba(90,44,79,0.45);" +
-"--ssb-glass-toast-bg:linear-gradient(155deg,rgba(168,80,138,0.82),rgba(231,166,198,0.78));--ssb-glass-toast-edge:rgba(255,228,240,0.55);--ssb-glass-toast-ring:rgba(90,44,79,0.22);--ssb-glass-code-bg:rgba(255,244,249,0.55);" +
 "--ssb-rejoin-x-border:#5a2c4f;--ssb-tab-active-ink:#ffffff;--ssb-tab-active-shadow:0 1px 2px rgba(90,44,79,0.4);}" +
 cb + " :is(#mod-settings-tab,#mod-crosshair-tab):not(.mod-tab-is-active){background:#713b63!important;border-color:#5a2c4f!important;color:#fff!important}" +
 cb + " :is(#mod-settings-tab,#mod-crosshair-tab):not(.mod-tab-is-active):hover{background:#92547f!important}" +
@@ -352,8 +351,8 @@ bv + "{" +
 "--ssb-tint-hover:rgba(249,181,181,0.18);--ssb-tint-active:rgba(249,181,181,0.28);--ssb-disabled-ink:rgba(249,181,181,0.34);" +
 "--ssb-scroll:rgba(249,181,181,0.36);--ssb-scroll-hi:rgba(249,181,181,0.64);--ssb-slider-track:rgba(255,215,228,0.26);--ssb-slider-edge:rgba(249,181,181,0.32);" +
 "--ssb-danger-ink:#ff8aa4;--ssb-danger-hover:rgba(224,54,95,0.22);--ssb-success-bg:rgba(143,227,176,0.18);--ssb-success-ink:#9ff0bf;" +
-"--ssb-err-bg:#470d1f;--ssb-err-ink:#ffd6e0;--ssb-err-glass-bg:linear-gradient(155deg,rgba(71,13,31,0.88),rgba(45,8,20,0.82));" +
-"--ssb-backdrop:rgba(18,4,10,0.68);--ssb-backdrop-glass:rgba(18,4,10,0.52);--ssb-dlg-btn-shadow:rgba(0,0,0,0.45);" +
+"--ssb-err-bg:#470d1f;--ssb-err-ink:#ffd6e0;" +
+"--ssb-backdrop:rgba(18,4,10,0.68);--ssb-dlg-btn-shadow:rgba(0,0,0,0.45);" +
 "--ssb-dlg-green:#2c7a5b;--ssb-dlg-green-b:#164734;--ssb-dlg-green-i1:#1e5740;--ssb-dlg-green-i2:#6fc4a0;" +
 "--ssb-dlg-red:#d62d57;--ssb-dlg-red-b:#7a1530;--ssb-dlg-red-i1:#9e173a;--ssb-dlg-red-i2:#f57a99;" +
 "--ssb-dlg-yolk:#ee5e91;--ssb-dlg-yolk-b:#9b224d;--ssb-dlg-yolk-i1:#b53463;--ssb-dlg-yolk-i2:#ffa6c7;--ssb-dlg-yolk-ink:#ffffff;" +
@@ -365,9 +364,9 @@ bv + "{" +
 "--ssb-team-blue:#68c8ff;--ssb-team-blue-bar:rgba(104,200,255,0.22);--ssb-team-red:#ff6b7b;--ssb-team-red-bar:rgba(255,107,123,0.22);" +
 "--ssb-mention-bg:rgba(24,6,14,0.95);--ssb-mention-border:#f9b5b5;--ssb-mention-ink:#fff4f7;--ssb-mention-sel:#ee5e91;--ssb-mention-sel-ink:#ffffff;" +
 "--ssb-pinned-bg:var(--bv-art-dim,linear-gradient(#5b1730,#2b0b18));--ssb-pinned-border:#ffffff;--ssb-pinned-title-bg:rgba(16,4,10,0.56);--ssb-pinned-title-border:1.5px solid rgba(249,181,181,0.35);--ssb-pinned-body-bg:rgba(24,6,14,0.28);--ssb-pinned-label:#f9b5b5;--ssb-pinned-val:#ffffff;--ssb-pinned-deaths:#ff7b99;--ssb-pinned-kdr:#fec5e5;--ssb-pinned-val-shadow:var(--ss-text-shadow-1,0 2px 4px rgba(0,0,0,0.65));" +
-"--ssb-glass-toast-bg:linear-gradient(155deg,rgba(46,12,26,0.84),rgba(24,6,14,0.80));--ssb-glass-toast-edge:rgba(249,181,181,0.38);--ssb-glass-toast-ring:rgba(249,181,181,0.22);--ssb-glass-code-bg:rgba(0,0,0,0.42);" +
 "--ssb-hist-ico-shadow:none;--ssb-tab-active-ink:#5b1730;--ssb-tab-active-shadow:none;}" +
 bv + " #mod-top-bar .mod-search-wrap::before{display:none!important}" +
+bv + " #mod-top-bar .mod-search{padding-left:12px!important}" +
 fk + "{" +
 "--ssb-scheme:dark;--ssb-surface:#151920;--ssb-surface-hi:#222832;--ssb-surface-soft:rgba(22,26,33,0.92);--ssb-surface-tint:rgba(20,24,30,0.82);" +
 "--ssb-glass:rgba(18,22,28,0.68);--ssb-glass-hi:rgba(34,40,50,0.80);--ssb-glass-edge:rgba(201,206,212,0.26);" +
@@ -382,8 +381,8 @@ fk + "{" +
 "--ssb-tint-hover:rgba(143,184,224,0.18);--ssb-tint-active:rgba(143,184,224,0.28);--ssb-disabled-ink:rgba(182,188,195,0.34);" +
 "--ssb-scroll:rgba(143,184,224,0.36);--ssb-scroll-hi:rgba(143,184,224,0.64);--ssb-slider-track:rgba(201,206,212,0.24);--ssb-slider-edge:rgba(143,184,224,0.30);--ssb-slider-thumb-ring:#eef3f8;" +
 "--ssb-danger-ink:#f08975;--ssb-danger-hover:rgba(200,85,61,0.22);--ssb-success-bg:rgba(143,227,176,0.18);--ssb-success-ink:#9ff0bf;" +
-"--ssb-err-bg:#3b1714;--ssb-err-ink:#ffd7d0;--ssb-err-glass-bg:linear-gradient(155deg,rgba(64,24,20,0.88),rgba(38,14,12,0.82));" +
-"--ssb-backdrop:rgba(8,10,14,0.70);--ssb-backdrop-glass:rgba(8,10,14,0.52);--ssb-dlg-btn-shadow:rgba(0,0,0,0.52);" +
+"--ssb-err-bg:#3b1714;--ssb-err-ink:#ffd7d0;" +
+"--ssb-backdrop:rgba(8,10,14,0.70);--ssb-dlg-btn-shadow:rgba(0,0,0,0.52);" +
 "--ssb-dlg-green:#2f7d64;--ssb-dlg-green-b:#164234;--ssb-dlg-green-i1:#215b48;--ssb-dlg-green-i2:#78c8ae;" +
 "--ssb-dlg-red:#c8553d;--ssb-dlg-red-b:#5e2417;--ssb-dlg-red-i1:#963b28;--ssb-dlg-red-i2:#e69583;" +
 "--ssb-dlg-yolk:#4f84bd;--ssb-dlg-yolk-b:#2a4b70;--ssb-dlg-yolk-i1:#366191;--ssb-dlg-yolk-i2:#9bc3ea;--ssb-dlg-yolk-ink:#ffffff;" +
@@ -395,7 +394,6 @@ fk + "{" +
 "--ssb-team-blue:#7ac4ff;--ssb-team-blue-bar:rgba(122,196,255,0.22);--ssb-team-red:#ff7a70;--ssb-team-red-bar:rgba(255,122,112,0.20);" +
 "--ssb-mention-bg:rgba(16,19,23,0.95);--ssb-mention-border:#8fb8e0;--ssb-mention-ink:#eef3f8;--ssb-mention-sel:#4f84bd;--ssb-mention-sel-ink:#ffffff;" +
 "--ssb-pinned-bg:var(--fk-art-dim,linear-gradient(#1c222b,#101317));--ssb-pinned-border:#eef3f8;--ssb-pinned-title-bg:rgba(16,19,23,0.62);--ssb-pinned-title-border:1px solid rgba(143,184,224,0.34);--ssb-pinned-body-bg:rgba(16,19,23,0.46);--ssb-pinned-label:#8fb8e0;--ssb-pinned-val:#eef3f8;--ssb-pinned-deaths:#f08975;--ssb-pinned-kdr:#bcd7f2;--ssb-pinned-val-shadow:var(--ss-text-shadow-1,0 2px 4px rgba(0,0,0,0.65));" +
-"--ssb-glass-toast-bg:linear-gradient(155deg,rgba(32,42,56,0.86),rgba(16,19,23,0.82));--ssb-glass-toast-edge:rgba(143,184,224,0.36);--ssb-glass-toast-ring:rgba(143,184,224,0.22);--ssb-glass-code-bg:rgba(0,0,0,0.42);" +
 "--ssb-hist-ico-shadow:none;--ssb-tab-active-ink:#141a21;--ssb-tab-active-shadow:none;}" +
 fd + "{" +
 "--ssb-scheme:dark;--ssb-surface:#172222;--ssb-surface-hi:#24332d;--ssb-surface-soft:rgba(23,34,34,0.92);--ssb-surface-tint:rgba(23,34,34,0.82);" +
@@ -411,8 +409,8 @@ fd + "{" +
 "--ssb-tint-hover:color-mix(in srgb,var(--fd-accent,#ddb47f) 18%,transparent);--ssb-tint-active:color-mix(in srgb,var(--fd-accent,#ddb47f) 28%,transparent);--ssb-disabled-ink:rgba(180,193,187,0.34);" +
 "--ssb-scroll:rgba(235,232,218,0.30);--ssb-scroll-hi:color-mix(in srgb,var(--fd-accent,#ddb47f) 60%,transparent);--ssb-slider-track:#486050;--ssb-slider-edge:transparent;--ssb-slider-thumb-ring:#24332b;" +
 "--ssb-danger-ink:#f09c8c;--ssb-danger-hover:rgba(176,80,63,0.22);--ssb-success-bg:rgba(143,227,176,0.16);--ssb-success-ink:#b8e3c5;" +
-"--ssb-err-bg:#3b1c18;--ssb-err-ink:#ffe0d9;--ssb-err-glass-bg:linear-gradient(155deg,rgba(64,28,24,0.88),rgba(38,17,15,0.82));" +
-"--ssb-backdrop:rgba(10,18,18,0.68);--ssb-backdrop-glass:rgba(10,18,18,0.50);--ssb-dlg-btn-shadow:rgba(8,14,13,0.52);" +
+"--ssb-err-bg:#3b1c18;--ssb-err-ink:#ffe0d9;" +
+"--ssb-backdrop:rgba(10,18,18,0.68);--ssb-dlg-btn-shadow:rgba(8,14,13,0.52);" +
 "--ssb-dlg-green:#467862;--ssb-dlg-green-b:#203d31;--ssb-dlg-green-i1:#2f5746;--ssb-dlg-green-i2:#87bfa6;" +
 "--ssb-dlg-red:#b0503f;--ssb-dlg-red-b:#4a1d17;--ssb-dlg-red-i1:#7d3326;--ssb-dlg-red-i2:#d98c7c;" +
 "--ssb-dlg-yolk:var(--fd-accent,#ddb47f);--ssb-dlg-yolk-b:var(--fd-amber-deep,#7a582b);--ssb-dlg-yolk-i1:var(--fd-accent-lo,#a88352);--ssb-dlg-yolk-i2:var(--fd-accent-hi,#f2d9b4);--ssb-dlg-yolk-ink:var(--fd-ink,#172222);--ssb-dlg-yolk-shadow:none;" +
@@ -424,9 +422,9 @@ fd + "{" +
 "--ssb-team-blue:#7cc9e8;--ssb-team-blue-bar:rgba(124,201,232,0.20);--ssb-team-red:#eb7d73;--ssb-team-red-bar:rgba(235,125,115,0.20);" +
 "--ssb-mention-bg:rgba(18,28,27,0.96);--ssb-mention-border:var(--fd-accent,#ddb47f);--ssb-mention-ink:var(--fd-text,#f4f0e7);--ssb-mention-sel:var(--fd-accent,#ddb47f);--ssb-mention-sel-ink:var(--fd-ink,#172222);" +
 "--ssb-pinned-bg:var(--fd-art-dim,linear-gradient(#243430,#172222));--ssb-pinned-border:var(--fd-text,#f4f0e7);--ssb-pinned-title-bg:rgba(17,27,26,0.64);--ssb-pinned-title-border:1px solid var(--fd-border,rgba(235,232,218,0.22));--ssb-pinned-body-bg:rgba(17,27,26,0.44);--ssb-pinned-label:var(--fd-muted,#b4c1bb);--ssb-pinned-val:var(--fd-text,#f4f0e7);--ssb-pinned-deaths:#f09c8c;--ssb-pinned-kdr:var(--fd-accent-hi,#f2d9b4);--ssb-pinned-val-shadow:var(--ss-text-shadow-1,0 2px 4px rgba(0,0,0,0.65));" +
-"--ssb-glass-toast-bg:linear-gradient(155deg,rgba(36,52,48,0.86),rgba(20,31,29,0.82));--ssb-glass-toast-edge:var(--fd-border,rgba(235,232,218,0.24));--ssb-glass-toast-ring:color-mix(in srgb,var(--fd-accent,#ddb47f) 28%,transparent);--ssb-glass-code-bg:rgba(0,0,0,0.38);" +
 "--ssb-hist-ico-shadow:none;--ssb-tab-active-ink:var(--fd-ink,#172222);--ssb-tab-active-shadow:none;}" +
 fd + " #mod-top-bar .mod-search-wrap::before{display:none!important}" +
+fd + " #mod-top-bar .mod-search{padding-left:12px!important}" +
 gj + "{" +
 "--ssb-scheme:dark;--ssb-surface:#101117;--ssb-surface-hi:#1e202a;--ssb-surface-soft:rgba(18,19,26,0.92);--ssb-surface-tint:rgba(16,17,24,0.84);" +
 "--ssb-glass:rgba(14,15,21,0.70);--ssb-glass-hi:rgba(34,36,46,0.82);--ssb-glass-edge:rgba(205,208,222,0.26);" +
@@ -441,8 +439,8 @@ gj + "{" +
 "--ssb-tint-hover:rgba(247,248,255,0.15);--ssb-tint-active:rgba(247,248,255,0.24);--ssb-disabled-ink:rgba(155,158,177,0.36);" +
 "--ssb-scroll:rgba(205,208,222,0.34);--ssb-scroll-hi:rgba(247,248,255,0.62);--ssb-slider-track:rgba(205,208,222,0.24);--ssb-slider-edge:rgba(205,208,222,0.28);--ssb-slider-thumb-ring:#f7f8ff;" +
 "--ssb-danger-ink:#f4b6ae;--ssb-danger-hover:rgba(244,182,174,0.16);--ssb-success-bg:rgba(247,248,255,0.14);--ssb-success-ink:#e9ebf5;" +
-"--ssb-err-bg:#1e1419;--ssb-err-ink:#f4b6ae;--ssb-err-glass-bg:linear-gradient(155deg,rgba(36,22,26,0.90),rgba(18,11,14,0.86));" +
-"--ssb-backdrop:rgba(4,5,9,0.72);--ssb-backdrop-glass:rgba(4,5,9,0.54);--ssb-dlg-btn-shadow:rgba(0,0,0,0.58);" +
+"--ssb-err-bg:#1e1419;--ssb-err-ink:#f4b6ae;" +
+"--ssb-backdrop:rgba(4,5,9,0.72);--ssb-dlg-btn-shadow:rgba(0,0,0,0.58);" +
 "--ssb-dlg-green:#e9ebf5;--ssb-dlg-green-b:#0c0c11;--ssb-dlg-green-i1:#b5b9cc;--ssb-dlg-green-i2:#ffffff;--ssb-dlg-green-ink:#0c0c11;--ssb-dlg-green-shadow:none;" +
 "--ssb-dlg-red:#12131a;--ssb-dlg-red-b:#e9ebf5;--ssb-dlg-red-i1:#000000;--ssb-dlg-red-i2:#5b5e72;" +
 "--ssb-dlg-yolk:#45485b;--ssb-dlg-yolk-b:#cdd0de;--ssb-dlg-yolk-i1:#262835;--ssb-dlg-yolk-i2:#7a7e96;--ssb-dlg-yolk-ink:#f7f8ff;" +
@@ -454,7 +452,6 @@ gj + "{" +
 "--ssb-team-blue:#7cc4ff;--ssb-team-blue-bar:rgba(124,196,255,0.20);--ssb-team-red:#ff7b82;--ssb-team-red-bar:rgba(255,123,130,0.20);" +
 "--ssb-mention-bg:rgba(10,11,16,0.96);--ssb-mention-border:#e9ebf5;--ssb-mention-ink:#e9ebf5;--ssb-mention-sel:#f7f8ff;--ssb-mention-sel-ink:#0c0c11;" +
 "--ssb-pinned-bg:var(--gj-art-dim,linear-gradient(#171820,#08090d));--ssb-pinned-border:#e9ebf5;--ssb-pinned-title-bg:rgba(8,9,13,0.64);--ssb-pinned-title-border:1px solid rgba(205,208,222,0.26);--ssb-pinned-body-bg:rgba(8,9,13,0.48);--ssb-pinned-label:#bfc3d6;--ssb-pinned-val:#f7f8ff;--ssb-pinned-deaths:#cdd0de;--ssb-pinned-kdr:#ffffff;--ssb-pinned-val-shadow:var(--ss-text-shadow-1,0 2px 4px rgba(0,0,0,0.75));" +
-"--ssb-glass-toast-bg:linear-gradient(155deg,rgba(28,30,40,0.86),rgba(10,11,16,0.82));--ssb-glass-toast-edge:rgba(205,208,222,0.34);--ssb-glass-toast-ring:rgba(247,248,255,0.18);--ssb-glass-code-bg:rgba(0,0,0,0.46);" +
 "--ssb-hist-ico-shadow:none;--ssb-tab-active-ink:#0c0c11;--ssb-tab-active-shadow:none;}" +
 dp + "{" +
 "--ssb-scheme:dark;--ssb-surface:#1b0e28;--ssb-surface-hi:#2a183d;--ssb-surface-soft:rgba(26,14,38,0.92);--ssb-surface-tint:rgba(23,12,34,0.84);" +
@@ -470,8 +467,8 @@ dp + "{" +
 "--ssb-tint-hover:rgba(156,120,216,0.20);--ssb-tint-active:rgba(156,120,216,0.32);--ssb-disabled-ink:rgba(185,164,216,0.34);" +
 "--ssb-scroll:rgba(199,176,238,0.36);--ssb-scroll-hi:rgba(227,210,255,0.64);--ssb-slider-track:rgba(199,176,238,0.24);--ssb-slider-edge:rgba(199,176,238,0.30);--ssb-slider-thumb-ring:#f1e9fc;" +
 "--ssb-danger-ink:#ff9cb8;--ssb-danger-hover:rgba(224,72,118,0.22);--ssb-success-bg:rgba(143,227,176,0.18);--ssb-success-ink:#9ff0bf;" +
-"--ssb-err-bg:#3b1025;--ssb-err-ink:#ffd4e3;--ssb-err-glass-bg:linear-gradient(155deg,rgba(64,18,40,0.88),rgba(38,10,24,0.84));" +
-"--ssb-backdrop:rgba(8,3,14,0.70);--ssb-backdrop-glass:rgba(8,3,14,0.52);--ssb-dlg-btn-shadow:rgba(0,0,0,0.55);" +
+"--ssb-err-bg:#3b1025;--ssb-err-ink:#ffd4e3;" +
+"--ssb-backdrop:rgba(8,3,14,0.70);--ssb-dlg-btn-shadow:rgba(0,0,0,0.55);" +
 "--ssb-dlg-green:#2c8a65;--ssb-dlg-green-b:#134a34;--ssb-dlg-green-i1:#1e6347;--ssb-dlg-green-i2:#75d1ab;" +
 "--ssb-dlg-red:#c93260;--ssb-dlg-red-b:#68132d;--ssb-dlg-red-i1:#961e44;--ssb-dlg-red-i2:#ed82a3;" +
 "--ssb-dlg-yolk:#6b3aa3;--ssb-dlg-yolk-b:#3f1269;--ssb-dlg-yolk-i1:#4f2580;--ssb-dlg-yolk-i2:#b48be6;--ssb-dlg-yolk-ink:#ffffff;" +
@@ -483,12 +480,18 @@ dp + "{" +
 "--ssb-team-blue:#7ac4ff;--ssb-team-blue-bar:rgba(122,196,255,0.22);--ssb-team-red:#ff758f;--ssb-team-red-bar:rgba(255,117,143,0.22);" +
 "--ssb-mention-bg:rgba(20,10,31,0.96);--ssb-mention-border:#9c78d8;--ssb-mention-ink:#f1e9fc;--ssb-mention-sel:#6b3aa3;--ssb-mention-sel-ink:#ffffff;" +
 "--ssb-pinned-bg:linear-gradient(#2b1742,#170c22);--ssb-pinned-border:#9c78d8;--ssb-pinned-title-bg:rgba(12,6,18,0.55);--ssb-pinned-title-border:1px solid rgba(199,176,238,0.32);--ssb-pinned-body-bg:rgba(18,9,28,0.45);--ssb-pinned-label:#c7b0ee;--ssb-pinned-val:#f1e9fc;--ssb-pinned-deaths:#ff9cb8;--ssb-pinned-kdr:#e3d2ff;--ssb-pinned-val-shadow:0 2px 4px rgba(0,0,0,0.65);" +
-"--ssb-glass-toast-bg:linear-gradient(155deg,rgba(48,24,74,0.86),rgba(20,10,31,0.82));--ssb-glass-toast-edge:rgba(199,176,238,0.36);--ssb-glass-toast-ring:rgba(140,79,214,0.28);--ssb-glass-code-bg:rgba(0,0,0,0.44);" +
 "--ssb-rejoin-x-border:#9c78d8;--ssb-tab-active-ink:#ffffff;--ssb-tab-active-shadow:0 1px 2px rgba(0,0,0,0.4);}" +
 dp + " #settingsPopup:has(#popupInnards.mod-tab-active){border-color:#9c78d8!important}" +
 dp + " :is(#mod-settings-tab,#mod-crosshair-tab):not(.mod-tab-is-active){background:#170c22!important;border-color:#9c78d8!important;color:#f1e9fc!important}" +
 dp + " :is(#mod-settings-tab,#mod-crosshair-tab).mod-tab-is-active{background:linear-gradient(180deg,#8c4fd6,#5b2896)!important;border-color:#e3d2ff!important;color:#fff!important}";
-(document.head || document.documentElement).appendChild(s);
+var _mount = function() {
+if (s.isConnected) return true;
+var p = document.head || document.documentElement;
+if (!p) return false;
+p.appendChild(s);
+return true;
+};
+if (!_mount()) document.addEventListener("DOMContentLoaded", _mount, { once: true });
 }();
 ! function() {
 try {
@@ -899,9 +902,6 @@ var CSS = `#ssb-dialog-overlay { position:fixed; inset:0; z-index:2147483647; di
 #ssb-toast-stack .ssb-toast-error { background:var(--ssb-err-bg,#ffe1e1); border-color:var(--ssb-red); color:var(--ssb-err-ink,#8a1414); }
 #ssb-toast-stack .ssb-toast-code { margin-top:6px; padding:5px 8px; border-radius:6px; background:var(--ssb-code-bg,rgba(255,255,255,0.75)); font-family:Consolas,"Courier New",monospace; font-size:13px; font-weight:700; white-space:normal; overflow-wrap:anywhere; user-select:text; cursor:text; }
 #ssb-toast-stack .ssb-toast-out { opacity:0; }
-:where(html[data-ssb-glass]) #ssb-toast-stack .ssb-toast { border:1px solid var(--ssb-glass-toast-edge,rgba(255,255,255,0.22)); border-radius:14px; background:var(--ssb-glass-toast-bg,linear-gradient(155deg, color-mix(in srgb, var(--ssb-head-bg, #189eca) 78%, transparent), color-mix(in srgb, var(--ssb-panel, #84d2ec) 72%, transparent))); -webkit-backdrop-filter:blur(18px) saturate(155%); backdrop-filter:blur(18px) saturate(155%); box-shadow:inset 0 1px 0 var(--ssb-sheen,rgba(255,255,255,0.24)), inset 0 -1px 0 var(--ssb-hairline,rgba(12,87,111,0.12)), 0 12px 30px rgba(0,0,0,0.34), 0 0 0 1px var(--ssb-glass-toast-ring,rgba(12,87,111,0.20)); }
-:where(html[data-ssb-glass]) #ssb-toast-stack .ssb-toast-error { border-color:color-mix(in srgb,var(--ssb-red,#c42020) 55%,transparent); background:var(--ssb-err-glass-bg,linear-gradient(155deg, rgba(255,225,225,0.82), rgba(255,204,204,0.74))); color:var(--ssb-err-ink,#8a1414); }
-:where(html[data-ssb-glass]) #ssb-toast-stack .ssb-toast-code { border:1px solid var(--ssb-hairline,rgba(12,87,111,0.16)); background:var(--ssb-glass-code-bg,rgba(255,255,255,0.36)); }
 @keyframes ssb-pop-in { from { opacity:0; transform:scale(0.96); } to { opacity:1; transform:none; } }
 @keyframes ssb-toast-in { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:none; } }
 /* Reduced motion (the system setting): dialogs and toasts appear in place, and buttons don't move when pressed. */
@@ -912,17 +912,16 @@ var CSS = `#ssb-dialog-overlay { position:fixed; inset:0; z-index:2147483647; di
 `;
 var ownCss = null;
 function ensureCss() {
-try {
-if (document.documentElement) document.documentElement.toggleAttribute("data-ssb-glass", localStorage.getItem("tp-statsGlass") === "true");
-} catch (e) {}
 if (ownCss && ownCss.isConnected) return;
 ownCss = document.querySelector('style#ssb-ui-style[data-ssb-owner="better-hud"]');
 if (ownCss) return;
+var p = document.head || document.documentElement;
+if (!p) return;
 var s = ownCss = document.createElement("style");
 s.id = "ssb-ui-style";
 s.setAttribute("data-ssb-owner", "better-hud");
 s.textContent = CSS;
-(document.head || document.documentElement).appendChild(s);
+p.appendChild(s);
 }
 function sound(name) {
 try {
@@ -2035,7 +2034,12 @@ var hideHouseAdCSS = document.createElement("style");
 hideHouseAdCSS.id = "ssb-hide-house-ad";
 hideHouseAdCSS.textContent =
 ".house-ad-wrapper,#chickenBadge{display:none!important}#respawn-group>.display-ad-header,#respawn-ad-one,#respawn-ad-two{display:none}#pausePopupWrap #respawn-group{grid-template-columns:auto;min-width:0}#app:not(.is-vip):not(.playing-crazy-games) #pausePopupWrap>.pause-container{top:50%;transform:translate(-50%,-50%)}";
-(document.head || document.documentElement).appendChild(hideHouseAdCSS);
+var _hap = document.head || document.documentElement;
+if (_hap) _hap.appendChild(hideHouseAdCSS);
+else document.addEventListener("DOMContentLoaded", function() {
+var p = document.head || document.documentElement;
+if (p && !hideHouseAdCSS.isConnected) p.appendChild(hideHouseAdCSS);
+}, { once: true });
 } catch (e) {
 window.__ssbErr("patches#3", e)
 }
@@ -2122,10 +2126,15 @@ var s = document.getElementById("ssb-toasts-off");
 if (!isOn()) {
 if (s) s.remove();
 } else if (!s) {
+var p = document.head || document.documentElement;
+if (!p) {
+document.addEventListener("DOMContentLoaded", sync, { once: true });
+return;
+}
 s = document.createElement("style");
 s.id = "ssb-toasts-off";
 s.textContent = "#ssb-toast-stack .ssb-toast:not(.ssb-toast-allowed) { display:none !important; }";
-(document.head || document.documentElement).appendChild(s);
+p.appendChild(s);
 }
 }
 sync();
@@ -3012,9 +3021,15 @@ if (!next && !box) return;
 box = next;
 all = mode;
 if (box && !st) {
+var _lp = document.head || document.documentElement;
+if (!_lp) {
+box = null;
+document.addEventListener("DOMContentLoaded", function() { apply(want); }, { once: true });
+return;
+}
 st = document.createElement("style");
 st.id = STYLE_ID;
-(document.head || document.documentElement).appendChild(st);
+_lp.appendChild(st);
 }
 if (box && all) {
 fixAll();
@@ -3247,17 +3262,6 @@ enumerable: true
 } catch (err) {
 if (window.__ssbErr) window.__ssbErr("audio.define", err);
 }
-let _ssbGetYawPitch = undefined;
-Object.defineProperty(window, "get_yaw_pitch", {
-get() {
-return _ssbGetYawPitch
-},
-set(val) {
-_ssbGetYawPitch = val
-},
-configurable: true,
-enumerable: true
-});
 const _ssbCore = [
 ["hideFPS", "hideBox", "tp-hideBox", "Fb", true, "b", "Hide Box Background"],
 ["hideFPS", "showMs", "tp-showMs", "Fm", false, "b", "Show Frametime (ms)"],
@@ -3315,7 +3319,6 @@ const _ssbCore = [
 ["stats", "highlightMe", "tp-statsHighlightMe", "Sn", true, "b", "Highlight Your Name"],
 ["stats", "showGuns", "tp-statsShowGuns", "Sg", false, "b", "Show Guns"],
 ["stats", "hideNames", "tp-statsHideNames", "Sa", false, "b", "Hide Other Players' Names"],
-["stats", "glass", "tp-statsGlass", "Sl", false, "b", "Glass Look"],
 ["stats", "kotcEnd", "tp-statsKotcEnd", "Sm", 0, "n1", "When King of the Coop Ends"],
 ["stats", "style", "tp-statsStyle", "Sy", 0, "n1", "Stats Style"],
 ["stats", "timeMode", "tp-statsTimeMode", "St", 0, "n1", "Match Time"],
@@ -3384,19 +3387,23 @@ t.delete(e);
 }
 }
 function s(e, t) {
+try {
 let o = localStorage.getItem(e);
 if (o === null) return t;
-try {
 return JSON.parse(o) === true
 } catch (n) {
 return t
 }
 }
 function l(e, t) {
+try {
 let o = localStorage.getItem(e);
 if (o === null) return t;
 let n = parseFloat(o);
 return Number.isFinite(n) ? n : t
+} catch (n) {
+return t
+}
 }
 let d = {
 hideFPS: {},
@@ -3413,7 +3420,11 @@ stats: {}
 _ssbCore.forEach(([sec, prop, key, , def, type]) => {
 let v;
 if (type === "key") {
+try {
 v = localStorage.getItem(key);
+} catch (n) {
+v = null;
+}
 v = v === null ? def : v === " " ? v : v.trim()
 } else v = type === "b" ? s(key, def) : l(key, def);
 d[sec][prop] = v
@@ -3470,8 +3481,12 @@ window.__ssbErr("core#6", i)
 let c = new Set;
 function p(e) {
 if (!d.ping.preconnect || c.has(e)) return;
-c.add(e);
 let t = document.head || document.documentElement;
+if (!t) {
+document.addEventListener("DOMContentLoaded", () => p(e), { once: true });
+return;
+}
+c.add(e);
 [
 ["dns-prefetch", "//" + e],
 ["preconnect", "https://" + e]
@@ -3943,6 +3958,7 @@ window.__ssbRosterReset = function() {
 cur = null;
 byId = new Map();
 window.players = [];
+window.myPlayerIdx = null;
 };
 window.__ssbRoster = function(client) {
 try {
@@ -4023,7 +4039,7 @@ hasPatch = name => !!(window.__ssbPatchReport && Array.isArray(window.__ssbPatch
 window.__ssbPatchReport.applied.indexOf(name) >= 0),
 SsbWorker = function(url, opts) {
 let href = String(url);
-const isRust = WORKER_RX.test(href);
+const isRust = WORKER_RX.test(href) || (href !== "" && href === window.__ssbEngineWorkerBlobUrl);
 if (isRust) {
 window.__ssbEngine = "rust";
 window.__ssbEngineWorker = true;
@@ -5047,7 +5063,7 @@ _ssbVolShow = function(force) {
 if (!X || !Z || !X.isConnected) return;
 if (!force && (document.activeElement === X || X._ssbDrag)) return;
 let v = _ssbVolNow();
-if (v === null || Math.abs(parseFloat(X.value) - v) < 0.001) return;
+if (v === null || (!force && Math.abs(parseFloat(X.value) - v) < 0.001 && Z.innerText)) return;
 X.value = v;
 Z.innerText = Math.round(100 * v) + "%";
 },
@@ -5128,7 +5144,7 @@ if (l) _sd(l, d.hideFPS.hide && d.ping.hide && !d.hideFPS.showSessionTime ? "non
 );
 let _bx = o("inGameUI");
 if (_bx) _sd(_bx, d.hideFPS.hide && d.ping.hide && !d.hideFPS.showSessionTime ? "none" : "");
-let c = l || e;
+let c = l;
 if (c) {
 let p = o("ssb-session-time-label"),
 m = o("ssb-session-time");
@@ -5723,13 +5739,14 @@ if (_histMem && _histMem.length) localStorage.setItem("tp-statsHistory", encoded
 else localStorage.removeItem("tp-statsHistory");
 return
 } catch (e) {
-if (tries < 40 && _histMem && _histMem.length > _HIST_MAX && _ssbHistDropOldest(25)) {
+const isQuota = !!(e && (e.name === "QuotaExceededError" || e.code === 22 || e.code === 1014 || /quota/i.test(String(e.message || ""))));
+if (isQuota && tries < 40 && _histMem && _histMem.length > _HIST_MAX && _ssbHistDropOldest(25)) {
 if (!tries && window.__ssbUI) window.__ssbUI.toast("Your browser's storage is full: the oldest matches in Match History were removed to save the newest one.", {
 keep: true
 });
 continue
 }
-if (!tries && !document.pointerLockElement && window.__ssbUI) window.__ssbUI.toast("Your browser's storage is full: Match History couldn't be saved. Export it or lower Saved Match Limit in MODS ▸ Stats.", {
+if (!document.pointerLockElement && window.__ssbUI) window.__ssbUI.toast(isQuota ? "Your browser's storage is full: Match History couldn't be saved. Export it or lower Saved Match Limit in MODS ▸ Stats." : "Match History couldn't be saved (browser storage unavailable).", {
 keep: true
 });
 window.__ssbErr("stats.histWrite", e);
@@ -5745,6 +5762,15 @@ _histMem.splice(i, 1);
 gone++
 }
 return gone > 0
+}
+function _ssbDropSession(gone) {
+try {
+if (!gone) { localStorage.removeItem("tp-statsSession"); return; }
+let raw = localStorage.getItem("tp-statsSession");
+if (!raw) return;
+let s = JSON.parse(raw), st = +s?.matchStartMs;
+if (gone.some(h => h && h.code === s.code && Math.abs((h.startMs || 0) - st) < 15e3)) localStorage.removeItem("tp-statsSession");
+} catch (_) {}
 }
 function _ssbHistSet(h) {
 _histMem = Array.isArray(h) ? h : [];
@@ -6117,6 +6143,7 @@ window.__ssbErr("stats.save", e)
 }
 }
 function _ssbFoldSession() {
+if (!d.stats.enabled) return false;
 try {
 let raw = localStorage.getItem("tp-statsSession");
 if (!raw) return false;
@@ -6273,10 +6300,12 @@ uncap: !!c.uncap,
 ctl: !!c.ctl,
 target: Number.isFinite(t) && t >= 30 && t <= 1e3 ? t : 0,
 noAA: !!c.noAA,
-locked: !!c.locked
+locked: !!c.locked,
+menu: !!c.menu
 };
 };
 cfg = clean(cfg);
+G.__ssbMenuFrameMs = cfg.menu ? 0 : void 0;
 let glMain = null;
 let bytes = null;
 const atlasBitmaps = new WeakSet(),
@@ -6722,8 +6751,11 @@ fences.length = 0;
 fenceGl = gl;
 }
 if (gl && !gl.isContextLost() && typeof gl.fenceSync === "function") {
-fences.push(gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0));
+const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+if (sync) {
+fences.push(sync);
 gl.flush();
+}
 }
 } catch (e) {}
 };
@@ -6775,11 +6807,13 @@ const api = {
 set(c) {
 const was = cfg;
 cfg = clean(c);
+G.__ssbMenuFrameMs = cfg.menu ? 0 : void 0;
 if (was.scale !== cfg.scale) rescale();
 paintAll();
 if (flushFrames) flushFrames();
 },
 status: () => Object.assign({}, status, {
+menu: cfg.menu ? G.__ssbMenuGate || "not changed yet" : "off",
 settings: cfg
 }),
 gl: () => glMain
@@ -6807,7 +6841,8 @@ channelName = null,
 sent = "",
 local = null,
 hooked = false,
-pendingStatus = null;
+pendingStatus = null,
+menuState = "";
 function finishStatus(status) {
 if (!pendingStatus) return;
 const { resolve, timer } = pendingStatus;
@@ -6837,6 +6872,13 @@ return JSON.parse(localStorage.getItem("tp-noAA") || "false") === true
 return false
 }
 }
+const menuAtLoad = (() => {
+try {
+return JSON.parse(localStorage.getItem("tp-uncapMenu") || "false") === true
+} catch (e) {
+return false
+}
+})();
 function cfg() {
 const all = !!d.perf.noParticles,
 hide = [];
@@ -6855,7 +6897,8 @@ uncap: !!d.hideFPS.uncap,
 ctl: !!d.hideFPS.uncapCtl,
 target: Number.isFinite(t) && t > 0 ? Math.max(30, Math.min(1e3, Math.round(t))) : 0,
 noAA: noAA(),
-locked: !!document.pointerLockElement && !document.hidden
+locked: !!document.pointerLockElement && !document.hidden,
+menu: menuAtLoad
 }
 }
 function send() {
@@ -6882,6 +6925,7 @@ channelName = "ssb-engine-" + crypto.getRandomValues(new Uint32Array(4)).join("-
 ch = new BroadcastChannel(channelName);
 ch.onmessage = e => {
 if (e.data?.t === "status") finishStatus(e.data.status);
+else if (e.data?.t === "menu" && typeof e.data.state === "string") menuState = e.data.state;
 };
 }
 const c = cfg(),
@@ -6890,8 +6934,11 @@ JSON.stringify(channelName) + ");",
 hooks = URL.createObjectURL(new Blob([js], {
 type: "text/javascript"
 })),
-boot = URL.createObjectURL(new Blob(["import " + JSON.stringify(hooks) + ";import " + JSON.stringify(
-String(url)) + ";"], {
+gate = _ehMenuGate(),
+run = c.menu ? "await (" + _ehMenuBoot.toString() + ")(" + [String(url), gate[0].source, gate[1],
+channelName
+].map(v => JSON.stringify(v)).join(",") + ");" : "import " + JSON.stringify(String(url)) + ";",
+boot = URL.createObjectURL(new Blob(["import " + JSON.stringify(hooks) + ";" + run], {
 type: "text/javascript"
 }));
 setTimeout(() => {
@@ -6899,6 +6946,7 @@ URL.revokeObjectURL(boot);
 URL.revokeObjectURL(hooks);
 }, 6e4);
 sent = JSON.stringify(c);
+window.__ssbEngineWorkerBlobUrl = boot;
 if (!hooked) {
 hooked = true;
 document.dispatchEvent(new Event("ssb:engine-worker-ready"));
@@ -6922,7 +6970,9 @@ status: engineStatus,
 get hooked() {
 return hooked || !!local
 },
-gl: () => local ? local.gl() : null
+gl: () => local ? local.gl() : null,
+menu: () => !menuAtLoad ? "off until the page reloads" : local ? local.status().menu : hooked ? menuState ||
+"starting" : "the game's engine hasn't started"
 };
 document.addEventListener("ssb:settings-change", send);
 document.addEventListener("pointerlockchange", send);
@@ -6941,6 +6991,99 @@ if (out.split(local).length === 2) out = out.replace(local, local +
 "try{window.__ssbEngineLocal&&window.__ssbEngineLocal()}catch(_ssbEngineErr){}");
 window.__ssbEnginePatched = true;
 return out;
+});
+function _ehMenuGate() {
+return [/(\.game\.pointer_locked\(\)&&[\w$]+-[\w$]+\.lastFrameAt<)([\w$]+)(?=\|\|)/g,
+"$1(globalThis.__ssbMenuFrameMs??$2)"
+];
+}
+async function _ehMenuBoot(url, gateSource, to, channelName) {
+const G = globalThis,
+gate = new RegExp(gateSource, "g"),
+held = [],
+hold = e => {
+e.stopImmediatePropagation();
+held.push(e);
+};
+G.addEventListener("message", hold);
+let blob = "",
+state = "on";
+try {
+const r = await fetch(url),
+text = r.ok ? await r.text() : "",
+n = (text.match(gate) || []).length;
+if (n === 1) blob = URL.createObjectURL(new Blob([text.replace(gate, to)], {
+type: "text/javascript"
+}));
+else state = text ? "off: the game changed (its menu frame limit was found " + n + " times)" :
+"off: the game's worker script didn't load (" + r.status + ")";
+} catch (e) {
+state = "off: the game's worker script didn't load";
+}
+try {
+try {
+if (!blob) throw 0;
+await import(blob);
+} catch (e) {
+if (blob) state = "off: the changed worker script didn't run";
+await import(url);
+}
+} catch (e) {
+state = "off: the game's worker script didn't run";
+setTimeout(() => {
+throw e;
+});
+} finally {
+if (blob) URL.revokeObjectURL(blob);
+G.removeEventListener("message", hold);
+for (const e of held) G.dispatchEvent(new MessageEvent("message", {
+data: e.data,
+ports: Array.from(e.ports || [])
+}));
+G.__ssbMenuGate = state;
+try {
+const ch = new BroadcastChannel(channelName);
+ch.postMessage({
+t: "menu",
+state
+});
+ch.close();
+} catch (e) {}
+}
+}
+window.__ssbPatches.add("engine-menu-fps", src => {
+if (!window.__ssbRustGame(src)) return null;
+const gate = _ehMenuGate(),
+n = (src.match(gate[0]) || []).length;
+if (n !== 1) return src;
+window.__ssbMenuGate = "on";
+return src.replace(gate[0], gate[1]);
+});
+window.__ssbSettings.add({
+key: "tp-uncapMenu",
+section: "fps",
+after: "tp-uncapTarget",
+label: "Uncap Menu FPS",
+code: "Fn",
+def: false,
+requiresReload: true,
+tip: "The game holds itself to about 30 FPS whenever your mouse isn't locked, like on the death screen and in the pause menu. On, it keeps your display's frame rate there too. Requires a page reload (F5) to take effect.",
+keywords: "uncap menu fps 30 frame rate limit cap death respawn screen pause unlocked smooth",
+get: () => {
+try {
+return JSON.parse(localStorage.getItem("tp-uncapMenu") || "false") === true
+} catch (e) {
+return false
+}
+},
+set: v => {
+try {
+localStorage.setItem("tp-uncapMenu", JSON.stringify(!!v))
+} catch (e) {
+window.__ssbErr("menuFps#1", e)
+}
+},
+onToggle: v => window.__ssbUI.toast("Uncap Menu FPS is " + (v ? "on" : "off") + ". Press F5 to apply it.")
 });
 const _stCoop = (() => {
 const states = new Map(),
@@ -6975,6 +7118,11 @@ const cellKey = (x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < 4096 && y < 4096 
 function mapData(json) {
 zones = centers = null;
 agree = differ = 0;
+meta.seen = false;
+meta.activeZone = 0;
+meta.state = 0;
+meta.teams = 0;
+meta.teamScore = [0, 0, 0];
 try {
 const list = json && json.data && json.data["DYNAMIC.capture-zone.none"];
 if (!Array.isArray(list)) return;
@@ -7190,7 +7338,7 @@ function credit(key, zoneId, team) {
 if (!(zoneId > 0) || team !== 1 && team !== 2) return;
 const t = now();
 for (const [p, s] of states) {
-if (s.zone === zoneId && p.team === team && t - s.last <= GAP) {
+if (s.zone === zoneId && p.team === team && p.inPlay !== false && t - s.last <= GAP) {
 s[key]++;
 if (s.rec) count(s.rec, p, t);
 }
@@ -7494,7 +7642,7 @@ _stCoop.compatible(out !== src, onRust);
 return out;
 });
 const _lgTrack = (() => {
-const pend = new WeakMap();
+let pend = new WeakMap();
 let live = false;
 const get = p => {
 let s = pend.get(p);
@@ -7584,7 +7732,8 @@ window.__ssbKill = kill;
 return {
 count,
 reset() {
-gen++
+gen++;
+pend = new WeakMap();
 }
 }
 })();
@@ -7737,6 +7886,7 @@ return s;
 })
 }
 function _stLastSave() {
+if (window.__ssbRestoringReload) return;
 _stFlush();
 _ssbSaveStats(1);
 }
@@ -7760,31 +7910,10 @@ return true
 function ew() {
 _stTimeTick();
 if (!d.stats.enabled || document.hidden) return;
-(function() {
 if (!eb.kotcScore) eb.kotcScore = {
 1: 0,
 2: 0
 };
-let rd = t => {
-let ids = t === 1 ? ["captureScoreBlue", "teamScoreNum1"] : ["captureScoreRed",
-"teamScoreNum2"
-];
-for (let id of ids) {
-let n = document.getElementById(id);
-if (n) {
-let v = parseInt((n.textContent || "").trim(), 10);
-if (Number.isFinite(v)) return v
-}
-}
-return 0
-};
-let b = rd(1),
-r = rd(2);
-if (b + r > 0) {
-eb.kotcScore[1] = b;
-eb.kotcScore[2] = r;
-}
-})();
 let e = window.players,
 t = !!document.pointerLockElement,
 _pl = _stInGame(),
@@ -7828,6 +7957,12 @@ eb.inMatch = true;
 eb.hadLock = false;
 eb.userClosed = false;
 if (_chg && !_rst) {
+if (eb.matchStartMs && Object.keys(eb.byName || {}).length) {
+eb.matchEndMs = Date.now();
+_stFlush();
+_ssbSaveStats(1);
+eb.matchEndMs = 0;
+}
 eb
 .matchStartMs = Date.now();
 eb.byName = Object.create(null);
@@ -7863,6 +7998,25 @@ eb.server = i;
 eb.mode = e0();
 }
 }
+(function() {
+let found = false;
+let rd = tm => {
+let ids = tm === 1 ? ["captureScoreBlue", "teamScoreNum1"] : ["captureScoreRed", "teamScoreNum2"];
+for (let id of ids) {
+let el = document.getElementById(id);
+if (el && (!el.checkVisibility || el.checkVisibility())) {
+let v = parseInt((el.textContent || "").trim(), 10);
+if (Number.isFinite(v)) { found = true; return v; }
+}
+}
+return 0;
+};
+let b = rd(1), r = rd(2);
+if (found) {
+eb.kotcScore[1] = b;
+eb.kotcScore[2] = r;
+}
+})();
 if (t) {
 eb.inMatch = true;
 eb.hadLock = true;
@@ -8397,15 +8551,21 @@ return () => was.forEach(([tn, v]) => {
 tn.nodeValue = v;
 });
 }
+function _stHideSvg(on) {
+return on
+? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c5.5 0 9.2 4.3 10 7a11.8 11.8 0 0 1-2.4 3.6M6.6 6.6A11.8 11.8 0 0 0 2 12c.8 2.7 4.5 7 10 7 1.8 0 3.4-.5 4.9-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>'
+: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+}
 function _stHideBtn() {
 const on = !!d.stats.hideNames;
-return `<button type="button" class="ssb-btn ssb-ico" data-act="hidenames" aria-pressed="${on}" data-tooltip="Hide Other Players' Names: ${on ? "On" : "Off"}" aria-label="Hide Other Players' Names"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c5.5 0 9.2 4.3 10 7a11.8 11.8 0 0 1-2.4 3.6M6.6 6.6A11.8 11.8 0 0 0 2 12c.8 2.7 4.5 7 10 7 1.8 0 3.4-.5 4.9-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg></button>`
+return `<button type="button" class="ssb-btn ssb-ico" data-act="hidenames" aria-pressed="${on}" data-tooltip="Hide Other Players' Names: ${on ? "On" : "Off"}" aria-label="Hide Other Players' Names">${_stHideSvg(on)}</button>`
 }
 function _stHideSync() {
 const on = !!d.stats.hideNames;
 document.querySelectorAll('#ssb-stats-overlay [data-act="hidenames"]').forEach(b => {
 b.setAttribute("aria-pressed", String(on));
 b.setAttribute("data-tooltip", "Hide Other Players' Names: " + (on ? "On" : "Off"));
+b.innerHTML = _stHideSvg(on);
 });
 document.dispatchEvent(new Event("ssb:settings-change"));
 }
@@ -8715,7 +8875,7 @@ return
 }
 if (!eb.matchStartMs) return;
 const live = overlay.querySelector(".ssb-v-live");
-if (live) {
+if (live && !_stShotPanels.has(live)) {
 _stFlush();
 const signature = _stLiveSignature();
 if (signature !== eb._liveSig && !live.querySelector(".ssb-editing")) {
@@ -8828,179 +8988,10 @@ p = getComputedStyle(document.documentElement).getPropertyValue("--ssb-panel").t
 } catch (e) {}
 const themed = !!p && p !== "#8ed9e8";
 ov.toggleAttribute("data-ssb-themed", themed);
-const glass = typeof d === "object" && !!(d && d.stats && d.stats.glass);
-ov.toggleAttribute("data-ssb-glass", glass);
 if (document.documentElement?.toggleAttribute) {
 document.documentElement.toggleAttribute("data-ssb-themed", themed);
-document.documentElement.toggleAttribute("data-ssb-glass", glass);
 }
 return ov;
-}
-const _ssbGameGlassCss = `/* Glass Look (tp-statsGlass, off by default): frosted glass across native Shell Shockers 1.1 popups,
-panels, dropdowns, pause UI and Better HUD dialogs. Default-theme rules scope to :not([data-ssb-themed])
-so they override style.min.css cleanly while third-party themes keep full priority over artwork/colors. */
-html[data-ssb-glass]:not([data-ssb-themed]) .popup_window:where(:not(#pausePopup, #goldChickenPopup, #popupEggStoreSingle, #subStorePopup, #joinPrivateGamePopup, #notificationPopup, #welcomeBundlePopup, [id$="Video"], #bundlePopup, .vip, .gift-link-popup--christmas, .gifts-popup--christmas)),
-html[data-ssb-glass]:not([data-ssb-themed]) .play-panel-panels,
-html[data-ssb-glass]:not([data-ssb-themed]) .front_panel {
-border:1px solid rgba(255,255,255,0.22);
-border-radius:18px;
-background-color:transparent;
-background-image:linear-gradient(155deg, rgba(24,158,202,0.74) 0%, rgba(74,180,216,0.66) 48%, rgba(132,210,236,0.72) 100%);
--webkit-backdrop-filter:blur(22px) saturate(155%); backdrop-filter:blur(22px) saturate(155%);
-box-shadow:inset 0 1px 0 rgba(255,255,255,0.24), inset 0 -1px 0 rgba(12,87,111,0.12), 0 24px 56px rgba(4,34,48,0.40), 0 0 0 1px rgba(12,87,111,0.22);
-}
-html[data-ssb-glass]:not([data-ssb-themed]) .front_panel { border-radius:14px; }
-html[data-ssb-glass] :is(.overlay_dark, #lightOverlay + div, #ssb-dialog-overlay, #ssb-changelog-overlay, #ssb-intro-overlay) {
-background-color:rgba(5,34,48,0.44);
--webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px);
-}
-html[data-ssb-glass] #ssb-settings-backdrop {
-background:rgba(5,34,48,0.44) !important;
--webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px);
-}
-html[data-ssb-glass]:not([data-ssb-themed]) :is(.media-tabs-wrapper, .profile-page-content) {
-border:1px solid rgba(255,255,255,0.24); border-radius:14px;
-background-color:transparent !important;
-background-image:linear-gradient(155deg, rgba(24,158,202,0.66) 0%, rgba(132,210,236,0.58) 100%);
--webkit-backdrop-filter:blur(18px) saturate(150%); backdrop-filter:blur(18px) saturate(150%);
-box-shadow:inset 0 1px 0 rgba(255,255,255,0.24), inset 0 -1px 0 rgba(12,87,111,0.12), 0 14px 32px rgba(4,34,48,0.28), 0 0 0 1px rgba(12,87,111,0.22);
-}
-html[data-ssb-glass]:not([data-ssb-themed]) .media-tabs-wrapper .media-tab-container {
-background-color:rgba(11,147,189,0.44) !important;
-border-bottom:1px solid rgba(255,255,255,0.18);
-}
-html[data-ssb-glass]:not([data-ssb-themed]) .media-tabs-wrapper .tab-content .media-item:nth-child(2n) {
-background:rgba(255,255,255,0.16);
-}
-html[data-ssb-glass]:not([data-ssb-themed]) .media-tabs-wrapper .media-item-border {
-border-bottom-color:rgba(12,87,111,0.18);
-}
-html[data-ssb-glass]:not([data-ssb-themed]) .media-tabs-wrapper .player-challenges-container {
-background:linear-gradient(-124deg, rgba(0,192,255,0.42), rgba(17,146,188,0.48));
-}
-html[data-ssb-glass]:not([data-ssb-themed]) .option-box {
-border:1px solid rgba(255,255,255,0.24); border-radius:12px;
-background-color:transparent !important;
-background-image:linear-gradient(155deg, rgba(24,158,202,0.82) 0%, rgba(132,210,236,0.78) 100%);
--webkit-backdrop-filter:blur(18px) saturate(155%); backdrop-filter:blur(18px) saturate(155%);
-box-shadow:inset 0 1px 0 rgba(255,255,255,0.24), 0 14px 30px rgba(4,34,48,0.34), 0 0 0 1px rgba(12,87,111,0.22);
-}
-html[data-ssb-glass]:not([data-ssb-themed]) .option-box li:hover {
-background:rgba(255,255,255,0.24);
-}
-html[data-ssb-glass]:not([data-ssb-themed]) .pause-bg:not(#ssb-pinned-stats) {
-border:1px solid rgba(255,255,255,0.22);
-border-radius:16px;
-background:linear-gradient(155deg, rgba(24,158,202,0.72) 0%, rgba(132,210,236,0.64) 100%);
--webkit-backdrop-filter:blur(20px) saturate(155%); backdrop-filter:blur(20px) saturate(155%);
-box-shadow:inset 0 1px 0 rgba(255,255,255,0.24), inset 0 -1px 0 rgba(12,87,111,0.12), 0 20px 48px rgba(4,34,48,0.38), 0 0 0 1px rgba(12,87,111,0.22);
-}
-html[data-ssb-glass]:not([data-ssb-themed]) .is-paused .chat-wrapper.pause-ui-element {
-border:1px solid rgba(255,255,255,0.22);
-border-radius:14px;
-background-color:rgba(24,158,202,0.56);
--webkit-backdrop-filter:blur(18px) saturate(150%); backdrop-filter:blur(18px) saturate(150%);
-box-shadow:inset 0 1px 0 rgba(255,255,255,0.22), 0 14px 32px rgba(4,34,48,0.34), 0 0 0 1px rgba(12,87,111,0.22);
-}
-html[data-ssb-glass]:not([data-ssb-themed]) .is-paused .chat-item:first-child.chat-pinned-item {
-background-color:rgba(12,87,111,0.58);
-}
-html[data-ssb-glass]:not([data-ssb-themed]) .friend-invite-toast {
-border:1px solid rgba(255,255,255,0.22); border-radius:14px;
-background:linear-gradient(155deg, rgba(12,87,111,0.80), rgba(24,158,202,0.72));
--webkit-backdrop-filter:blur(18px) saturate(155%); backdrop-filter:blur(18px) saturate(155%);
-box-shadow:inset 0 1px 0 rgba(255,255,255,0.22), 0 14px 34px rgba(4,34,48,0.38), 0 0 0 1px rgba(12,87,111,0.24);
-}
-html[data-ssb-glass]:not([data-ssb-themed]) #inGameUI:where(:not(.pause-ui-element)) {
-border:1px solid rgba(255,255,255,0.22); border-radius:14px;
-background-color:rgba(12,87,111,0.42);
-box-shadow:inset 0 1px 0 rgba(255,255,255,0.20), 0 8px 22px rgba(4,34,48,0.28), 0 0 0 1px rgba(12,87,111,0.24);
-}
-html[data-ssb-glass]:not([data-ssb-themed]) .is-paused #inGameUI:where(:not(.pause-ui-element)) {
--webkit-backdrop-filter:blur(12px) saturate(145%); backdrop-filter:blur(12px) saturate(145%);
-}
-html[data-ssb-glass]:not([data-ssb-themed]) #spectate {
-border:1px solid rgba(255,255,255,0.20); border-radius:12px;
-background:rgba(8,36,50,0.42);
--webkit-backdrop-filter:blur(12px) saturate(140%); backdrop-filter:blur(12px) saturate(140%);
-box-shadow:inset 0 1px 0 rgba(255,255,255,0.18), 0 8px 24px rgba(4,34,48,0.32);
-}
-:where(html[data-ssb-glass][data-ssb-themed]) .popup_window:where(:not(#pausePopup, #goldChickenPopup, #popupEggStoreSingle, #subStorePopup, #joinPrivateGamePopup, #notificationPopup, #welcomeBundlePopup, [id$="Video"], #bundlePopup, .vip, .gift-link-popup--christmas, .gifts-popup--christmas)),
-:where(html[data-ssb-glass][data-ssb-themed]) :is(.play-panel-panels, .front_panel, .pause-bg) {
--webkit-backdrop-filter:blur(20px) saturate(145%); backdrop-filter:blur(20px) saturate(145%);
-}
-:where(html[data-ssb-glass][data-ssb-themed]) :is(.media-tabs-wrapper, .profile-page-content, .option-box, .is-paused .chat-wrapper.pause-ui-element, .friend-invite-toast) {
--webkit-backdrop-filter:blur(18px) saturate(145%); backdrop-filter:blur(18px) saturate(145%);
-}
-:where(html[data-ssb-glass]) #ssb-dialog-panel,
-:where(html[data-ssb-glass]) #ssb-changelog-panel,
-:where(html[data-ssb-glass]) #ssb-intro-panel {
-border:1px solid color-mix(in srgb, var(--ssb-glass-edge, rgba(255,255,255,0.65)) 42%, transparent);
-border-radius:18px;
-background:linear-gradient(155deg, color-mix(in srgb, var(--ssb-head-bg, #189eca) 78%, transparent) 0%, color-mix(in srgb, var(--ssb-panel, #84d2ec) 72%, transparent) 100%);
--webkit-backdrop-filter:blur(22px) saturate(155%); backdrop-filter:blur(22px) saturate(155%);
-box-shadow:inset 0 1px 0 rgba(255,255,255,0.24), inset 0 -1px 0 rgba(12,87,111,0.12), 0 24px 56px rgba(4,34,48,0.42), 0 0 0 1px rgba(12,87,111,0.22);
-}
-:where(html[data-ssb-glass]) :is(#ssb-changelog-panel .ssb-changelog-head, #ssb-intro-panel .ssb-intro-head) {
-background:color-mix(in srgb, var(--ssb-head-bg, #1196B8) 62%, transparent);
-border-bottom:1px solid color-mix(in srgb, var(--ssb-glass-edge, rgba(255,255,255,0.5)) 36%, transparent);
-}
-:where(html[data-ssb-glass]) :is(#ssb-changelog-panel .ssb-changelog-foot, #ssb-intro-panel .ssb-intro-foot) {
-background:color-mix(in srgb, var(--ssb-panel, #84d2ec) 24%, transparent);
-border-top:1px solid color-mix(in srgb, var(--ssb-ink, #0C576F) 14%, transparent);
-}
-:where(html[data-ssb-glass]) #ssb-mention-list {
-border:1px solid color-mix(in srgb, var(--ssb-glass-edge, rgba(255,255,255,0.65)) 42%, transparent);
-border-radius:10px;
-background:linear-gradient(155deg, color-mix(in srgb, var(--ssb-head-bg, #189eca) 82%, transparent), color-mix(in srgb, var(--ssb-panel, #84d2ec) 74%, transparent));
--webkit-backdrop-filter:blur(18px) saturate(155%); backdrop-filter:blur(18px) saturate(155%);
-box-shadow:inset 0 1px 0 rgba(255,255,255,0.22), 0 12px 28px rgba(4,34,48,0.36), 0 0 0 1px rgba(12,87,111,0.22);
-}
-html[data-ssb-glass]:not([data-ssb-themed]) #ssb-pinned-stats {
-border:1px solid rgba(255,255,255,0.24); border-radius:14px;
-background:linear-gradient(155deg, rgba(24,158,202,0.70), rgba(132,210,236,0.62));
--webkit-backdrop-filter:blur(18px) saturate(150%); backdrop-filter:blur(18px) saturate(150%);
-box-shadow:inset 0 1px 0 rgba(255,255,255,0.22), 0 14px 32px rgba(4,34,48,0.32), 0 0 0 1px rgba(12,87,111,0.22) !important;
-}
-`;
-window.__ssbStatsGlassSync = () => {
-const glass = !!(typeof d === "object" && d && d.stats && d.stats.glass);
-let themed = false;
-try {
-const p = getComputedStyle(document.documentElement).getPropertyValue("--ssb-panel").trim().toLowerCase();
-themed = !!p && p !== "#8ed9e8";
-} catch (e) {}
-const ov = document.getElementById("ssb-stats-overlay");
-if (ov) {
-ov.toggleAttribute("data-ssb-glass", glass);
-ov.toggleAttribute("data-ssb-themed", themed);
-}
-if (document.documentElement?.toggleAttribute) {
-document.documentElement.toggleAttribute("data-ssb-glass", glass);
-document.documentElement.toggleAttribute("data-ssb-themed", themed);
-}
-let st = document.querySelector('style#ssb-glass-game-style[data-ssb-owner="better-hud"]');
-if (glass) {
-const host = document.head || document.documentElement;
-if (!st) {
-st = document.createElement("style");
-st.id = "ssb-glass-game-style";
-st.setAttribute("data-ssb-owner", "better-hud");
-st.textContent = _ssbGameGlassCss;
-}
-if (host && (st.parentNode !== host || st !== host.lastElementChild)) host.appendChild(st);
-} else if (st) {
-st.remove();
-}
-};
-window.__ssbStatsGlassSync();
-if (document.readyState === "loading") {
-document.addEventListener("DOMContentLoaded", () => {
-window.__ssbStatsGlassSync();
-setTimeout(() => window.__ssbStatsGlassSync(), 1000);
-}, { once: true });
-} else {
-setTimeout(() => window.__ssbStatsGlassSync(), 1000);
 }
 function _stCss() {
 if (document.getElementById("ssb-stats-style")) return;
@@ -9008,7 +8999,6 @@ let t = document.createElement("style");
 t.id = "ssb-stats-style";
 const _anyTh = "html:has(#ss-sakura-style:not([media='not all']),#blossom-v4-style:not([media='not all']),#fuji-dark-style:not([media='not all']),#fuji-dusk-style:not([media='not all']),#gojo-theme-style:not([media='not all']),#ss-darkpurple-style:not([media='not all']))";
 const _thOv = `#ssb-stats-overlay[data-ssb-themed], ${_anyTh} #ssb-stats-overlay`;
-const _gthOv = `#ssb-stats-overlay[data-ssb-glass][data-ssb-themed], ${_anyTh} #ssb-stats-overlay[data-ssb-glass]`;
 t.textContent = `
             #ssb-stats-overlay { position:fixed; inset:0; z-index:2147483646; display:none; align-items:center; justify-content:center; padding:12px; box-sizing:border-box; background:var(--ssb-backdrop,rgba(7,39,52,0.55)); font-family:"Nunito",system-ui,sans-serif; }
             #ssb-stats-overlay.open { display:flex; }
@@ -9266,64 +9256,8 @@ t.textContent = `
             /* The blue tick is drawn for the white box; on a theme's box the browser's own box in the theme's colour picks a tick that shows. */
             :where(${_thOv}) #ssb-stats-panel :is(.ssb-hist-pick, .ssb-bulk input[type="checkbox"]) { -webkit-appearance:auto; appearance:auto; background:none; accent-color:var(--st-accent); }
             :where(${_thOv}) #ssb-stats-panel :is(.ssb-hist-pick, .ssb-bulk input[type="checkbox"]):is(:checked, :indeterminate) { background-image:none; }
-            /* Stats ▸ Glass Look (tp-statsGlass, off by default): frosted glass panel and controls across
-               Match History, Progress and scoreboards. :where() keeps Blossom V4's own rules winning. */
-            :where(#ssb-stats-overlay[data-ssb-glass]) {
-                background:var(--ssb-backdrop-glass,rgba(5,34,48,0.42));
-                -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px);
-            }
-            :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel {
-                --st-bg:linear-gradient(155deg, rgba(24,158,202,0.74) 0%, rgba(74,180,216,0.66) 48%, rgba(132,210,236,0.72) 100%);
-                --st-bg-solid:linear-gradient(#1192bc 0%, #3ea2c7 20%, #5bb2d2 42%, #75c3de 70%, #8dd3ea 100%);
-                --st-border:rgba(255,255,255,0.20);
-                --st-glass:linear-gradient(180deg, rgba(255,255,255,0.32), rgba(255,255,255,0.18));
-                --st-glass-hi:linear-gradient(180deg, rgba(255,255,255,0.46), rgba(255,255,255,0.28));
-                --st-edge:rgba(12,87,111,0.16);
-                --st-field:linear-gradient(180deg, rgba(255,255,255,0.50), rgba(255,255,255,0.32));
-                --st-field-hi:linear-gradient(180deg, rgba(255,255,255,0.68), rgba(255,255,255,0.48));
-                --st-chip:linear-gradient(180deg, rgba(255,255,255,0.38), rgba(255,255,255,0.22));
-                --st-hdr:linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0.12));
-                --st-pop:rgba(226,246,253,0.90); --st-solid:rgba(255,255,255,0.62);
-                --st-sheen:rgba(255,255,255,0.22); --st-sheen-hi:rgba(255,255,255,0.32);
-                --st-input-edge:rgba(12,87,111,0.18); --st-input-on:rgba(12,87,111,0.32); --st-input-hi:rgba(14,118,151,0.42);
-                border:1px solid var(--st-border); border-radius:20px; background:var(--st-bg);
-                -webkit-backdrop-filter:blur(22px) saturate(155%); backdrop-filter:blur(22px) saturate(155%);
-                box-shadow:inset 0 1px 0 var(--st-sheen), inset 0 -1px 0 var(--st-line), 0 24px 56px rgba(0,0,0,0.40), 0 0 0 1px var(--st-input-edge);
-            }
-            :where(${_gthOv}) #ssb-stats-panel {
-                --st-bg:linear-gradient(155deg, color-mix(in srgb, var(--ssb-head-bg) 82%, transparent) 0%, color-mix(in srgb, var(--ssb-panel) 74%, transparent) 100%);
-                --st-bg-solid:var(--ssb-dialog-bg); --st-border:color-mix(in srgb, var(--ssb-glass-edge) 55%, transparent);
-                --st-glass:linear-gradient(180deg, var(--ssb-glass-hi), var(--ssb-glass));
-                --st-glass-hi:linear-gradient(180deg, var(--ssb-surface-tint), var(--ssb-glass-hi));
-                --st-edge:color-mix(in srgb, var(--ssb-ink) 18%, transparent);
-                --st-field:linear-gradient(180deg, var(--ssb-surface-tint), var(--ssb-glass));
-                --st-field-hi:linear-gradient(180deg, var(--ssb-surface-soft), var(--ssb-surface-tint));
-                --st-chip:linear-gradient(180deg, var(--ssb-glass-hi), var(--ssb-glass));
-                --st-hdr:linear-gradient(180deg, color-mix(in srgb, var(--ssb-surface) 44%, transparent), color-mix(in srgb, var(--ssb-surface) 22%, transparent));
-                --st-pop:color-mix(in srgb, var(--ssb-surface) 94%, transparent); --st-solid:var(--ssb-surface-hi);
-                --st-sheen:var(--ssb-sheen); --st-sheen-hi:var(--ssb-sheen-hi);
-                --st-input-edge:color-mix(in srgb, var(--ssb-ink) 22%, transparent); --st-input-on:color-mix(in srgb, var(--ssb-ink) 36%, transparent); --st-input-hi:color-mix(in srgb, var(--ssb-ink) 48%, transparent);
-            }
-            :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-head { border-bottom-color:color-mix(in srgb, var(--st-edge) 70%, transparent); }
-            :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-chip { border:1px solid var(--st-edge); color:var(--st-ink); box-shadow:inset 0 1px 0 var(--st-sheen); }
-            :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-chip-strong { border:1px solid var(--st-input-edge); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 2px 8px var(--ssb-shadow-sm,rgba(8,62,84,0.08)); }
-            :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-btn { border:1px solid var(--st-edge); border-radius:10px; box-shadow:inset 0 1px 0 var(--st-sheen), 0 3px 10px var(--ssb-shadow-sm,rgba(8,62,84,0.08)); }
-            :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-btn:hover { background:var(--st-field-hi); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 6px 16px var(--ssb-shadow-md,rgba(8,62,84,0.12)); transform:translateY(-1px); }
-            :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-btn:active { transform:translateY(0); }
-            :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-history-search, .ssb-dd-btn) { border:1px solid var(--st-input-edge); background:var(--st-field); box-shadow:inset 0 1px 0 var(--st-sheen), 0 3px 10px var(--ssb-shadow-sm,rgba(8,62,84,0.07)); }
-            :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-history-search:focus-visible, .ssb-dd.ssb-open .ssb-dd-btn) { border-color:var(--st-input-on); background:var(--st-field-hi); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 0 0 3px color-mix(in srgb, var(--st-input-edge) 50%, transparent); }
-            :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-dd-list, .ssb-export-menu, .ssb-date-pop) { -webkit-backdrop-filter:blur(18px) saturate(150%); backdrop-filter:blur(18px) saturate(150%); border:1px solid var(--st-input-on); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 16px 34px rgba(0,0,0,0.28); }
-            :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-hist-row, .ssb-records, .ssb-team) { border:1px solid var(--st-edge); box-shadow:inset 0 1px 0 var(--st-sheen), 0 4px 14px var(--ssb-shadow-sm,rgba(8,62,84,0.08)); }
-            :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-hist-row:is(:hover, :has(> .ssb-hr-open:focus-visible)) { border-color:var(--st-input-on); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 10px 24px var(--ssb-shadow-md,rgba(8,62,84,0.13)); }
-            :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-kept-pill { border:1px solid var(--st-edge); box-shadow:inset 0 1px 0 var(--st-sheen); }
-            :where(#ssb-stats-overlay[data-ssb-glass]:not([data-ssb-themed])) #ssb-stats-panel :is(.ssb-hist-pick, .ssb-bulk input[type="checkbox"]) { background-color:rgba(255,255,255,0.68); border:1px solid rgba(12,87,111,0.22); box-shadow:inset 0 1px 2px rgba(8,62,84,0.08); }
-            :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-prog-metric, .ssb-date-modes) { border:1px solid color-mix(in srgb, var(--st-edge) 50%, transparent); box-shadow:inset 0 1px 2px var(--ssb-inset-shadow,rgba(8,62,84,0.10)); }
-            :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-prog-metric, .ssb-date-modes) button[aria-pressed="true"] { background:var(--st-field-hi); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 2px 6px var(--ssb-shadow-sm,rgba(8,62,84,0.12)); }
-            :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel :is(.ssb-ico[aria-pressed="true"], .ssb-date-active, .ssb-date[open] > summary) { border-color:var(--st-input-on); background:var(--st-field-hi); box-shadow:inset 0 1px 0 var(--st-sheen-hi), 0 2px 8px var(--ssb-shadow-sm,rgba(8,62,84,0.12)); }
-            @media (prefers-reduced-motion: reduce) { :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel .ssb-btn:hover { transform:none; } }
             /* Copy Image / Download: only the title, the match card and the scoreboard. */
             #ssb-stats-panel.ssb-shot { height:auto !important; animation:none !important; box-shadow:none; }
-            :where(#ssb-stats-overlay[data-ssb-glass]) #ssb-stats-panel.ssb-shot { background:var(--st-bg-solid) !important; background-size:cover !important; background-position:center !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
             #ssb-stats-panel.ssb-shot .ssb-noimg { display:none !important; }
             #ssb-stats-panel.ssb-shot .ssb-body { overflow:visible !important; }
             #ssb-stats-panel.ssb-shot:is(.ssb-v-match, .ssb-v-live) { max-width:none !important; }
@@ -10060,6 +9994,7 @@ text: keptN ? "Delete every match you haven't kept? The " + (keptN === 1 ? "kept
 ok: "Clear",
 danger: true
 }))) {
+_ssbDropSession(_ssbHist().filter(h => h && !h.kept));
 _ssbHistSet(_ssbHist().filter(h => h && h.kept));
 eHIST();
 }
@@ -10174,7 +10109,8 @@ let t = keep();
 H = _ssbHist();
 let i = H.findIndex(same(b));
 if (i >= 0) {
-H.splice(i, 1);
+const [removed] = H.splice(i, 1);
+_ssbDropSession([removed]);
 _ssbHistSet(H);
 }
 eHIST(null, t);
@@ -10508,9 +10444,10 @@ window.__ssbErr("stats#9", _he)
 }
 };
 let e8 = null;
+const _stShotPanels = new WeakSet();
 function _stPicture(e, panel) {
 let t = panel || document.querySelector("#ssb-stats-overlay #ssb-stats-panel");
-if (!t) return Promise.resolve(null);
+if (!t || _stShotPanels.has(t)) return Promise.resolve(null);
 _stPaintTime(t, panel ? null : eb._lgView);
 if (_lgStyle()) return _lgShot(e, panel ? null : eb._lgView);
 return (window.__ssbUI && window.__ssbUI.loadImageLib ? window.__ssbUI.loadImageLib() : Promise.reject(new Error("html-to-image didn't load"))).catch(() => null).then(lib => {
@@ -10520,6 +10457,8 @@ type: "error"
 });
 return null
 }
+if (_stShotPanels.has(t)) return null;
+_stShotPanels.add(t);
 let _css = t.style.cssText;
 t.classList.add("ssb-shot");
 t.style.setProperty("zoom", "1", "important");
@@ -10531,6 +10470,7 @@ let _restore = () => {
 t.classList.remove("ssb-shot");
 t.style.cssText = _css;
 if (_names) _names();
+_stShotPanels.delete(t);
 };
 return (window.__ssbUI && window.__ssbUI.fontCSS ? window.__ssbUI.fontCSS() : Promise.resolve("")).then(fc => lib.toBlob(t, {
 backgroundColor: null,
@@ -10755,6 +10695,13 @@ text: "Chile"
 ...e,
 ping: null
 })),
+_eFSaved = (() => {
+try {
+return !!localStorage.getItem("selectedRegionId");
+} catch (e) {
+return false;
+}
+})(),
 eF = (() => {
 try {
 return localStorage.getItem("selectedRegionId") || "singapore";
@@ -10772,6 +10719,7 @@ return (eB.find(e => e.value === eF)?.text || eF).toUpperCase()
 }
 function eH(e) {
 eF = e;
+_eFSaved = true;
 try {
 localStorage.setItem("selectedRegionId", eF);
 } catch (se) {
@@ -12509,6 +12457,7 @@ if (!matches.length) return;
 if (action === "delete") {
 if (!await window.__ssbUI.confirm({title: "Delete Selected Matches", text: "Delete " + matches.length +
 " selected matches, including any kept matches? This cannot be undone.", ok: "Delete", danger: true})) return;
+_ssbDropSession(matches);
 history = _ssbHist().filter(h => !h || !selected.has(_stHistoryId(h)));
 selected.clear();
 } else if (action === "keep") {
@@ -12591,7 +12540,7 @@ else if (typeof def === "number") {
 const min = key === "armGap" ? -100 : 0;
 if (!Number.isFinite(v) || v < min || v > 1000) return null;
 }
-else if (/Color|Border$/.test(key)) { if (typeof v !== "string" || !/^#[0-9a-f]{6}$/i.test(v)) return null; }
+else if (/Color|Border$/.test(key)) { if (typeof v !== "string" || !/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(v)) return null; }
 else if (key === "dotShape") { if (!["dot", "plus", "still"].includes(v)) return null; }
 else if (typeof v !== typeof def) return null;
 out[key] = v;
@@ -12659,7 +12608,7 @@ if (!has(src, "tp-statsHistoryLimit") && has(src, "tp-statsUnlimited") && allowe
 src["tp-statsHistoryLimit"] = parse(src["tp-statsUnlimited"], false) === true ? "0" : "40";
 const rawProfiles = parse(src["ch2-profiles"], {}), profiles = Object.create(null);
 if (obj(rawProfiles)) for (const name of Object.keys(rawProfiles).slice(0, 1000)) {
-if (!name.trim() || name.length > 120 || /[\u0000-\u001f]/.test(name)) continue;
+if (!name.trim() || name.length > 120 || _BAD_REC_KEY.has(name) || /[\u0000-\u001f]/.test(name)) continue;
 const clean = _ssbBackupProfile(rawProfiles[name]);
 if (clean) profiles[name] = clean;
 }
@@ -12759,9 +12708,9 @@ value = typeof v === "string" ? v : JSON.stringify(v);
 else if (field === "perWeaponMap") {
 const map = parse(value, null);
 if (!obj(map) || Object.values(map).some(v => typeof v !== "string" || v.length > 120)) continue;
-} else if (field === "previewBg") { if (!/^#[0-9a-f]{6}$/i.test(value)) continue; }
+} else if (field === "previewBg") { if (!/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value)) continue; }
 else continue;
-}
+} else continue;
 if (localStorage.getItem(key) !== value) { plan.set(key, value); count++; }
 }
 if (count) summary.push(group.label + ": " + count + " changed");
@@ -12875,6 +12824,8 @@ let restored = true;
 for (const key of written.reverse()) try { const old = before.get(key); if (old === null) localStorage.removeItem(key); else localStorage.setItem(key, old); } catch (_) { restored = false; }
 throw Error("Storage is full or unavailable. " + (restored ? "Existing data was restored." : "Some changes could not be rolled back.") + " Export history or free some space before loading.");
 }
+window.__ssbRestoringReload = true;
+d.stats.historyLimit = proposedLimit;
 if (newHistory) _ssbHistSet(newHistory);
 ef("ui_equip"); U.toast("Selected backup data loaded. Reloading…", {type: "success"});
 setTimeout(() => location.reload(), 900);
@@ -12888,8 +12839,9 @@ let t = document.createElement("style");
 t.id = "mod-server-style";
 t.textContent = `.btn_game_mode:not(.mod-server-clone) { position:relative !important; z-index:2 !important; }
 .mod-server-clone { position:relative !important; z-index:1 !important; margin-left:8px !important; }
+.mod-server-clone.ssb-open { z-index:3 !important; }
 .mod-server-clone:focus, .mod-server-clone:focus-visible, .mod-server-clone li[role="option"]:focus { outline:none !important; }
-.mod-server-clone i, .mod-server-clone svg, .mod-server-clone img, .mod-server-clone [class*="caret"], .mod-server-clone [class*="arrow"], .mod-server-clone [class*="chevron"], .mod-server-clone::after, .mod-server-clone::before { transition: transform 0.2s ease !important; }
+.mod-server-clone i, .mod-server-clone svg, .mod-server-clone img, .mod-server-clone [class*="caret"], .mod-server-clone [class*="arrow"], .mod-server-clone [class*="chevron"], .mod-server-clone::after, .mod-server-clone::before { transition: transform 0.3s ease-in-out !important; }
 .mod-server-clone.ssb-open i, .mod-server-clone.ssb-open svg, .mod-server-clone.ssb-open img, .mod-server-clone.ssb-open [class*="caret"], .mod-server-clone.ssb-open [class*="arrow"], .mod-server-clone.ssb-open [class*="chevron"], .mod-server-clone.ssb-open::after, .mod-server-clone.ssb-open::before { transform: rotate(180deg) !important; }
 .mod-server-clone:not(.ssb-open) i, .mod-server-clone:not(.ssb-open) svg, .mod-server-clone:not(.ssb-open) img, .mod-server-clone:not(.ssb-open) [class*="caret"], .mod-server-clone:not(.ssb-open) [class*="arrow"], .mod-server-clone:not(.ssb-open) [class*="chevron"], .mod-server-clone:not(.ssb-open)::after, .mod-server-clone:not(.ssb-open)::before { transform: rotate(0deg) !important; }
 .mod-server-clone.ssb-open ul i, .mod-server-clone.ssb-open ul svg, .mod-server-clone.ssb-open ul img, .mod-server-clone.ssb-open ul [class*="caret"], .mod-server-clone.ssb-open ul [class*="arrow"], .mod-server-clone.ssb-open ul [class*="chevron"] { transform: none !important; }
@@ -12897,15 +12849,19 @@ t.textContent = `.btn_game_mode:not(.mod-server-clone) { position:relative !impo
 .mod-server-clone i, .mod-server-clone svg, .mod-server-clone img, .mod-server-clone [class*="caret"], .mod-server-clone [class*="arrow"], .mod-server-clone [class*="chevron"], .mod-server-clone::after, .mod-server-clone::before { transition: none !important; }
 }
 `;
-(document.head || document.documentElement).appendChild(t);
+let _p = document.head || document.documentElement;
+if (_p) _p.appendChild(t);
 }
 ();
 let _c0 = document.querySelector(".mod-server-clone"),
 _p0 = _c0 && _c0.previousElementSibling;
 if (!_force && _p0 && _p0.classList.contains("btn_game_mode") && !_p0.classList.contains("mod-server-clone") &&
-!_p0.closest('.photo-booth-map-section, [class*="phb-"]') && (!_p0.checkVisibility || _p0.checkVisibility())
+!_p0.closest('.photo-booth-map-section, [class*="phb-"]') && (_p0.closest(".play-panel-btn-group") || !_p0.checkVisibility || _p0.checkVisibility()) &&
+(_c0.querySelector('li[role="option"]') || !_p0.querySelector("ul li"))
 ) return;
 let e = function e() {
+let pb = document.querySelector(".play-panel-btn-group .btn_game_mode:not(.mod-server-clone)");
+if (pb && !pb.closest('.photo-booth-map-section, [class*="phb-"]')) return { el: pb };
 let t = document.querySelectorAll(".btn_game_mode");
 for (let o of t) {
 if (o.closest('.photo-booth-map-section, [class*="phb-"]')) continue;
@@ -12920,16 +12876,20 @@ return null
 }();
 if (!e) return;
 let t = document.querySelector(".mod-server-clone");
-if (!_force && t && t.previousElementSibling === e.el) return;
+if (!_force && t && t.previousElementSibling === e.el && (t.querySelector('li[role="option"]') || !e.el.querySelector("ul li"))) return;
 if (t) {
 if (window._ssbServerOpenEl === t) window._ssbServerOpenEl = null;
 t.remove();
 }
 let o = e.el,
+_origId = o.id || "",
 n = o.cloneNode(true);
 n.classList.add("mod-server-clone");
+n.classList.remove("ssb-open", "fa-rotate-180");
+if (_origId) n.classList.remove(_origId);
 n.removeAttribute("id");
-if (n.tagName !== "BUTTON") {
+if (n.tagName === "BUTTON") n.type = "button";
+else {
 n.setAttribute("role", "button");
 n.tabIndex = 0;
 }
@@ -12946,14 +12906,16 @@ if (!(i === "h3" || i === "p" || i === "ul" || n.classList.contains("box_absolut
 }
 return null
 }(n);
-function a(open) {
+function a(open, instant) {
 if (i) {
-i.style.setProperty("transition", _spReduced() ? "none" : "transform 0.2s ease", "important");
+i.style.setProperty("transition", (instant || _spReduced()) ? "none" : "transform 0.3s ease-in-out", "important");
 i.style.setProperty(
 "transform", open ? "rotate(180deg)" : "rotate(0deg)", "important");
 }
 }
 n.querySelectorAll("*").forEach(e => {
+if (_origId) e.classList.remove(_origId);
+e.classList.remove("fa-rotate-180");
 for (let t of (e.removeAttribute("onclick"), e.removeAttribute("id"), [...e.attributes])) {
 if ((t.name
 .startsWith("v-") || t.name.startsWith("@") || t.name.startsWith("data-v-"))) e
@@ -13039,6 +13001,9 @@ let i = t.querySelector(".f_row");
 if (i) {
 i.style.display = "";
 i.style.visibility = o ? "visible" : "hidden";
+i.querySelectorAll(".option-box-checkmark, svg").forEach(el => {
+el.style.display = "";
+});
 }
 let r = eR(t);
 if (r) r.textContent = " " + e.text;
@@ -13078,11 +13043,20 @@ c.style.setProperty("white-space", "nowrap", "important");
 }
 if (p) d.style.setProperty(
 "display", "none", "important");
+function _spCloseGameMode() {
+const gm = n.previousElementSibling;
+if (gm && gm.classList.contains("btn_game_mode") && !gm.classList.contains("mod-server-clone")) {
+const box = gm.querySelector(".option-box");
+if (box && box.style.display !== "none" && n.parentElement) {
+n.parentElement.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+}
+}
+}
 n.addEventListener("click", e => {
-if (c && c.contains(e.target) || p && d.contains(e.target) || (e.stopPropagation(), e
-.preventDefault(), !c && !p)) return;
+if (c && c.contains(e.target) || p && d.contains(e.target) || !c && !p) return;
+e.preventDefault();
 _spSetOpen(!_spIsOpen());
-}, true);
+});
 n.addEventListener("keydown", ev => {
 const open = _spIsOpen(),
 list = _spOptions();
@@ -13090,10 +13064,12 @@ if (!open) {
 if (ev.key === "Enter" || ev.key === " " || ev.key === "ArrowDown") {
 ev.preventDefault();
 ev.stopPropagation();
+_spCloseGameMode();
 _spSetOpen(true, { focusOption: "selected" });
 } else if (ev.key === "ArrowUp") {
 ev.preventDefault();
 ev.stopPropagation();
+_spCloseGameMode();
 _spSetOpen(true, { focusOption: "last" });
 }
 return;
@@ -13142,12 +13118,39 @@ else window._ssbServerOpenEl = null;
 };
 document.addEventListener("click", window._ssbServerOutsideClick);
 }
-o.parentElement.insertBefore(n, o
-.nextSibling);
+a(false, true);
+o.parentElement.insertBefore(n, o.nextSibling);
+if (typeof window.__ssbHistoryInject === "function") try { window.__ssbHistoryInject(); } catch (_) {}
 requestAnimationFrame(() => {
-a(false)
+a(false);
 });
-}! function e() {
+}
+(function _ssbWatchServerMount() {
+if (!d.ui.showServerList) return;
+let obs = null, timer = 0;
+const stop = () => {
+if (obs) { obs.disconnect(); obs = null; }
+if (timer) { clearTimeout(timer); timer = 0; }
+};
+const tryPlace = () => {
+if (!d.ui.showServerList || document.pointerLockElement) return false;
+const placed = document.querySelector(".play-panel-btn-group .mod-server-clone");
+if (placed && placed.querySelector('li[role="option"]')) { stop(); return true; }
+if (!document.querySelector(".play-panel-btn-group .btn_game_mode:not(.mod-server-clone)")) return false;
+try { _ssbServerPicker(); } catch (_) {}
+const now = document.querySelector(".play-panel-btn-group .mod-server-clone");
+if (now && now.querySelector('li[role="option"]')) { stop(); return true; }
+return false;
+};
+const start = () => {
+if (tryPlace()) return;
+obs = new MutationObserver(() => { tryPlace(); });
+obs.observe(document, { childList: true, subtree: true });
+timer = setTimeout(stop, 30000);
+};
+start();
+})();
+! function e() {
 let t = window.WebSocket;
 if (!t || t._ssbWrapped) return;
 let _proxyUrl = "";
@@ -13279,17 +13282,18 @@ ping: null
 });
 });
 eBLive = _lv;
-if (_lv.length && !_lv.includes(eF) && e.value && _lv.includes(e.value)) {
+if (_lv.length && (!_eFSaved || !_lv.includes(eF)) && e.value && _lv.includes(e.value)) {
 eF = e.value;
+_eFSaved = true;
 try {
 localStorage.setItem("selectedRegionId", eF);
 } catch (se) {
 window.__ssbErr("net.region", se);
 }
-if (e2) e2.textContent = eT();
+if (e2) e2.textContent = " " + eT();
 }
 let _pn = document.querySelectorAll(".mod-server-clone .mod-server-ping");
-if (_pn.length && _pn.length !== eBv().length) {
+if (_pn.length && _pn.length !== eBv().length && !window._ssbServerOpenEl) {
 try {
 _ssbServerPicker(true)
 } catch (_e5) {
@@ -13301,25 +13305,32 @@ if (_cl) _cl.remove();
 window.__ssbErr("net#3", _rse)
 }
 }
-if (e && (eq !== e && (eq = e, e.value = eF, (() => {
-try {
-if (e.options.length > 0) e.dispatchEvent(new Event("change", {
-bubbles: true
-}));
-} catch (_re) {
-window.__ssbErr("net#4", _re)
-}
-})(), e.addEventListener("change", e => {
-eF = e.target.value;
+if (e && e.options.length > 0) {
+if (eq !== e) {
+eq = e;
+if (!e.__ssbRegionBound) {
+e.__ssbRegionBound = 1;
+e.addEventListener("change", ev => {
+eF = ev.target.value;
+_eFSaved = true;
 try {
 localStorage.setItem("selectedRegionId", eF);
 } catch (se) {
 window.__ssbErr("net.region", se);
 }
-if (e2) e2
-.textContent = eT();
-if (e.isTrusted) _apHold(eF);
-})), e.options.length > 0)) {
+if (e2) e2.textContent = " " + eT();
+if (ev.isTrusted) _apHold(eF);
+});
+}
+if (_eFSaved && e.value !== eF && Array.from(e.options).some(op => op.value === eF)) {
+e.value = eF;
+try {
+e.dispatchEvent(new Event("change", { bubbles: true }));
+} catch (_re) {
+window.__ssbErr("net#4", _re);
+}
+}
+}
 let t = false;
 if (Array.from(e.options).forEach(e => {
 let o = function e(t) {
@@ -13408,7 +13419,6 @@ let o = {
 "King of the Coop Stats": "Adds each player's time on the coop, captures and takeovers to the King of the Coop scoreboard and match history. Needs Stats Tracker on.",
 "Show Guns": "Shows each player's gun by their name in the stats window, Match History and the pictures (Copy Image, Download, every Stats Style): the primary they got the most kills with. Pistol, grenade and melee kills don't count. Before their first kill with a primary, it's the primary they last held; a dash when that isn't known (matches saved by older versions).",
 "Hide Other Players' Names": "Copy Image, Copy as Text and Download (every Stats Style, and the picture When King of the Coop Ends makes) show the other players as Player 1, Player 2 and so on, in the order the scoreboard lists them. Your own name and the teams stay. The stats window and Match History keep the real names, and nothing saved changes. The eye button next to Download switches it too.",
-"Glass Look": "Gives game popups, menus, pause panels, Match History, Progress, scoreboards, dialogs and toasts a frosted-glass look that blurs the game behind them. Copy Image and Download keep a solid background. Off by default.",
 "Stats Style":"How Copy Image and Download draw a match: Better HUD's own look, or a league's result card (Shell Strike, ShellStrike2, Shell Ranked, Shell Blitz, Shell Drill, OG Stats Mod, Nameless). The stats window itself stays the same. The numbers in brackets on the league cards and the coop columns need King of the Coop Stats on.",
 "Match Time": "Which duration the stats window, Match History and exports show. Time in Lobby (default) counts the whole time connected to the match, including waiting, respawns and menus. Time Spawned In counts time playing and pauses in menus. Both are saved for new matches; older matches keep their original recorded duration.",
 "When King of the Coop Ends": "When a team wins a King of the Coop game, copies the scoreboard picture to your clipboard or downloads it. It's the picture Copy Image and Download make in the stats window. Needs Stats Tracker on.",
@@ -13561,8 +13571,9 @@ wider-than-tall screens; all five tabs share the strip equally and may shrink be
 #mod-top-bar { display:flex; flex:none; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0; padding:10px 10px 8px; box-sizing:border-box; }
 #mod-top-bar:has(+ #mod-settings-section[style*="display: none"]), #mod-top-bar:not(:has(+ #mod-settings-section)) { display:none !important; }
 #mod-top-bar .mod-search-wrap { position:relative; flex:1 1 200px; min-width:170px; }
-#mod-top-bar .mod-search-wrap::before { content:""; position:absolute; left:11px; top:50%; transform:translateY(-50%); width:16px; height:16px; pointer-events:none; background:var(--ssb-blue); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") center / contain no-repeat; }
-#mod-top-bar .mod-search { display:block; width:100%; height:38px; box-sizing:border-box; margin:0; padding:0 34px 0 36px; border:3px solid var(--ssb-blue) !important; border-radius:8px; background:var(--ssb-surface,#fff) !important; color:var(--ssb-ink) !important; font-family:"Nunito",system-ui,sans-serif !important; font-size:16px; font-weight:700; text-align:left; outline:none; }
+#mod-top-bar .mod-search-wrap::before { content:""; position:absolute; z-index:1; left:8px; top:50%; transform:translateY(-50%); width:13px; height:13px; pointer-events:none; background:var(--ssb-blue); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") center / contain no-repeat; }
+#mod-top-bar .mod-search { display:block; width:100%; height:38px; box-sizing:border-box; margin:0; padding:0 26px 0 25px; border:3px solid var(--ssb-blue) !important; border-radius:8px; background:var(--ssb-surface,#fff) !important; color:var(--ssb-ink) !important; font-family:"Nunito",system-ui,sans-serif !important; font-size:16px; font-weight:700; text-align:left; outline:none; }
+#mod-top-bar .mod-search:placeholder-shown { padding-right:8px; }
 #mod-top-bar .mod-search::placeholder { color:var(--ssb-muted,#5d98a8); }
 #mod-top-bar .mod-search:focus, #mod-top-bar .mod-search:focus-visible { outline:none !important; } /* the shared keyboard focus ring (--ssb-focus) is left off the search box, which is focused on opening */
 #mod-top-bar .mod-search-clear { position:absolute; right:7px; top:50%; transform:translateY(-50%); width:22px; height:22px; margin:0; padding:0; border:none; border-radius:50%; background:var(--ssb-tile-bg,var(--ssb-blue)); color:var(--ssb-tile-ink,#fff); font-family:"Nunito",system-ui,sans-serif; font-size:16px; font-weight:900; line-height:22px; text-align:center; cursor:pointer; visibility:hidden; }
@@ -14210,8 +14221,8 @@ html[data-ssb-lang="zh-Hant"] #mod-settings-section .mod-reset-one::before { con
 #mod-settings-section .mod-reset-one:hover { color:var(--ssb-ink); }
 #mod-settings-section .mod-item.ssb-covered { opacity:0.5; cursor:default; }
 /* Not available on Shell Shockers 1.1 (naCover in 13a): dimmed, and its controls take no pointer. */
-#mod-settings-section .mod-item.ssb-na { opacity:0.5; cursor:default; }
-#mod-settings-section .mod-item.ssb-na :is(input,select,button:not(.mod-reset-one)) { pointer-events:none; }
+#mod-settings-section :is(.mod-item, .mod-slider-container).ssb-na { opacity:0.5; cursor:default; }
+#mod-settings-section :is(.mod-item, .mod-slider-container).ssb-na :is(input,select,button:not(.mod-reset-one)) { pointer-events:none; }
 #mod-settings-section.ssb-paged[data-page="changed"]:not(.mod-searching) .mod-reset-one { display:inline-block; }
 #mod-settings-section.ssb-paged[data-page="changed"]:not(.mod-searching) .mod-item { grid-template-columns:minmax(0,1fr) auto auto; grid-template-areas:"name reset box" "desc reset box"; }
 #mod-settings-section.ssb-paged .mod-item > .mod-reset-one { grid-area:reset; }
@@ -14290,7 +14301,6 @@ let kw = {
 "Highlight Your Name": "stats scoreboard own player me highlight row",
 "Show Guns": "stats weapon gun icon primary class kills league picture",
 "Hide Other Players' Names": "stats anonymous anonymise anonymize hide names streamer privacy player 1 copy image text download export league picture",
-"Glass Look": "stats match history progress scoreboard popups menus pause dialogs toasts glass frosted blur translucent transparent theme style ui",
 "Pin Stats on Pause Menu": "keep stats pinned",
 "Stats Style": "league stats style format picture image copy download export shell strike shellstrike2 ranked blitz drill og stats mod nameless scoreboard card",
 "Match Time": "duration timer time lobby match connected waiting respawn menus spawned playing alive",
@@ -15479,8 +15489,6 @@ s(St, "Highlight Your Name", d.stats, "highlightMe", "tp-statsHighlightMe");
 s(St, "Show Guns", d.stats, "showGuns", "tp-statsShowGuns");
 s(St, "Hide Other Players' Names", d.stats, "hideNames", "tp-statsHideNames", () => window
 .__ssbStatsHideSync && window.__ssbStatsHideSync());
-s(St, "Glass Look", d.stats, "glass", "tp-statsGlass", () => window
-.__ssbStatsGlassSync && window.__ssbStatsGlassSync());
 s(St, "Pin Stats on Pause Menu", d.stats, "pinned",
 "tp-statsPinned");
 St.appendChild(seg("When King of the Coop Ends", ["Off", "Copy", "Download"], _stEndMode(), v => {
@@ -15749,9 +15757,11 @@ if (!(window.__ssbCoop && window.__ssbCoop.status().compatible)) {
 na["tp-statsKotc"] = late || "Not available on this version of Shell Shockers: Better HUD can't follow its King of the Coop rounds, so time on the coop can't be counted.";
 na["tp-statsKotcEnd"] = late || "Not available on this version of Shell Shockers: Better HUD can't follow its King of the Coop rounds, so it can't tell when one is won.";
 }
-if (window.__ssbRustWorker() && !engineReady) ["tp-uncapFPS", "tp-uncapControlled", "tp-uncapTarget"].forEach(k => {
+if (window.__ssbRustWorker() && !engineReady) ["tp-uncapFPS", "tp-uncapControlled", "tp-uncapTarget", "tp-uncapMenu"].forEach(k => {
 engineNa[k] = late || "Not available in Shell Shockers 1.1 in this browser: the game draws in a background worker, where Better HUD can't change its frame rate.";
 });
+const patched = n => !!(window.__ssbPatchReport && (window.__ssbPatchReport.applied || []).indexOf(n) >= 0);
+if (!window.__ssbRustWorker() && !patched("engine-menu-fps")) na["tp-uncapMenu"] = late || "Not available on this version of Shell Shockers: Better HUD can't find the game's menu frame limit.";
 const restore = [];
 Object.entries({ ...na, ...engineNa }).forEach(([k, tooltip]) => i.querySelectorAll('[data-setting="' + k + '"]').forEach(row => {
 if (row.__ssbNa) return;
@@ -15760,17 +15770,27 @@ const oldTooltip = engineSetting ? row.getAttribute("data-tooltip") : null;
 row.__ssbNa = 1;
 row.classList.add("ssb-na");
 row.setAttribute("data-tooltip", tooltip);
+row.querySelectorAll(".mod-slider-label[data-tooltip]").forEach(lbl => {
+const oldLblTip = lbl.getAttribute("data-tooltip");
+lbl.setAttribute("data-tooltip", tooltip);
+if (engineSetting) restore.push(() => {
+if (oldLblTip === null) lbl.removeAttribute("data-tooltip");
+else lbl.setAttribute("data-tooltip", oldLblTip);
+});
+});
 row.querySelectorAll("input,select,button:not(.mod-reset-one)").forEach(el => {
 if (engineSetting) {
-const aria = el.getAttribute("aria-disabled"), tab = el.getAttribute("tabindex");
+const aria = el.getAttribute("aria-disabled"), tab = el.getAttribute("tabindex"), wasDis = !!el.disabled;
 restore.push(() => {
 if (aria === null) el.removeAttribute("aria-disabled");
 else el.setAttribute("aria-disabled", aria);
 if (tab === null) el.removeAttribute("tabindex");
 else el.setAttribute("tabindex", tab);
+el.disabled = wasDis;
 });
 }
 el.setAttribute("aria-disabled", "true");
+el.disabled = true;
 el.tabIndex = -1;
 });
 const blockClick = ev => {
@@ -15927,10 +15947,17 @@ _ssbCore.forEach(([sec, prop, , , def]) => {
 dDefaults[sec][prop] = def;
 });
 function _ssbPersistD() {
+let ok = true;
 _ssbCore.forEach(([sec, prop, key, , , type]) => {
 const v = d[sec][prop];
+try {
 localStorage.setItem(key, type === "key" ? String(v) : JSON.stringify(v));
+} catch (err) {
+ok = false;
+if (window.__ssbErr) window.__ssbErr("settings.persist", err);
+}
 });
+return ok;
 }
 const CODE_KEYS = {};
 _ssbCore.forEach(([sec, prop, , code, , type]) => {
@@ -16141,7 +16168,9 @@ localStorage.setItem("tp-chatBypass", "false");
 return "Chat Filter Bypass is disabled.";
 }],
 [/^block ads$/i, () => {
-let on = !(JSON.parse(localStorage.getItem("tp-adBypass") || "false") === true);
+let cur = false;
+try { cur = JSON.parse(localStorage.getItem("tp-adBypass") || "false") === true; } catch (_) {}
+let on = !cur;
 localStorage.setItem("tp-adBypass", JSON.stringify(on));
 return "Block Ads is " + (on ? "ON" : "OFF") +
 ".\nReload the page (F5) for this to take effect: leaving and rejoining a match is not enough.";
@@ -16249,11 +16278,17 @@ return;
 for (let [re, run] of cmds) {
 let mt = re.exec(code);
 if (mt) {
+try {
 let msg = run(mt);
 ef("ui_equip");
 U.toast(msg, {
 type: "success"
 });
+} catch (err) {
+U.toast("Couldn't run that command: " + err.message, {
+type: "error"
+});
+}
 return
 }
 }
@@ -16597,7 +16632,8 @@ danger: true
 }))) return;
 let D = JSON.parse(JSON.stringify(dDefaults));
 Object.keys(D).forEach(k => Object.assign(d[k], D[k]));
-_ssbPersistD();
+const savedOk = _ssbPersistD();
+if (!savedOk) U.toast("Browser storage is full or unavailable: some defaults may not persist after reload.", { type: "error" });
 let ch = window.__ssbSettings.reset(),
 rx = _ssbSecretsOff();
 ef("ui_click");
@@ -16607,7 +16643,7 @@ type: "success"
 });
 _rebuild();
 });
-let _ssbOwnTp = new Set(("advancedSettings audioOptimized autoFullscreen autoPickBest autoPickHeld autoShow boxOpacity chatCountdown chatCrosshair chatHistoryCap chatJoin chatLinks chatMentionAtOnly chatMentionHighlightMe chatMentionHighlightOthers chatMentionPing chatMentionTitle chatMentionVol chatMentions chatNoDup chatTimes chatWhileDead cleanLeave coopIconSize earlyRespawnGuard earlySpectate effects60FPS enabled explosionColor favFirst favItems favOnly fixChickenWinner fovResizeAll fovStretch friendInvites gameFixes guiScale hide hideAmmo hideBestStreak hideBox hideChallenges hideChat hideChickenWinner hideEggCount hideFPS hideGameStats hideGrenade hideHP hideHudKey hideKillFeed hideNametags hidePing hidePlayerList hideScopeLines hotkey infiniteChat instantChickenWinner inventoryCount language legacySkins legacySounds max min miniEggSize miniEggs mode noAA noBulletProjectiles noBulletSplats noChatCooldown noExplosionFire noParticles noPostProcess noShadows noShellBurst noSplats noToasts noYolk perfPriority personalRecords pinned preconnect presets quickQuit random rejoinAfterLeave rejoinLast rejoinMatch renderScale schema sessionTimeFrom showChangedTab showFavIcon showMatchHistory showMs showServerList showSessionTime showVolumeSlider smartDetail smokeLogo smokeLogoImg spectateFix statsAutoShow statsDebug statsEnabled statsGlass statsHideNames statsHighlightMe statsGameNo statsHistMetric statsHistRange statsHistView statsHistWarnedAt statsHistory statsHistoryLimit statsHotkey statsKillBars statsKotc statsKotcEnd statsLifetime statsPinned statsRecords statsSession statsStyle statsTimeMode statsShowFps statsShowGuns statsUnlimited tabOutKey ultraPerf uncap uncapControlled uncapFPS uncapTarget"
+let _ssbOwnTp = new Set(("advancedSettings audioOptimized autoFullscreen autoPickBest autoPickHeld autoShow boxOpacity chatCountdown chatCrosshair chatFriends chatHistoryCap chatJoin chatLinks chatMentionAtOnly chatMentionHighlightMe chatMentionHighlightOthers chatMentionPing chatMentionTitle chatMentionVol chatMentions chatNoDup chatTimes chatWhileDead cleanLeave coopIconSize earlyRespawnGuard earlySpectate effects60FPS enabled explosionColor favFirst favItems favOnly fixChickenWinner fovResizeAll fovStretch friendInvites gameFixes guiScale hide hideAmmo hideBestStreak hideBox hideChallenges hideChat hideChickenWinner hideEggCount hideFPS hideGameStats hideGrenade hideHP hideHudKey hideKillFeed hideNametags hidePing hidePlayerList hideScopeLines hotkey infiniteChat instantChickenWinner inventoryCount language legacySkins legacySounds max min miniEggSize miniEggs mode noAA noBulletProjectiles noBulletSplats noChatCooldown noExplosionFire noParticles noPostProcess noScopeShake noShadows noShellBurst noSplats noToasts noYolk perfPriority personalRecords pinned preconnect presets quickQuit quickTeamSwitch random rejoinAfterLeave rejoinLast rejoinMatch renderScale schema sessionTimeFrom showChangedTab showFavIcon showMatchHistory showMs showServerList showSessionTime showVolumeSlider smartDetail smokeLogo smokeLogoImg spectateFix statsAutoShow statsDebug statsEnabled statsGlass statsHideNames statsHighlightMe statsGameNo statsHistMetric statsHistRange statsHistView statsHistWarnedAt statsHistory statsHistoryLimit statsHotkey statsKillBars statsKotc statsKotcEnd statsLifetime statsPinned statsRecords statsSession statsStyle statsTimeMode statsShowFps statsShowGuns statsUnlimited tabOutKey ultraPerf uncap uncapControlled uncapFPS uncapMenu uncapTarget"
 + " statsAdmin adBypass chatBypass chwAuto chwAutoDay chwAutoMax chwAutoWins hideScopeFrame hideScopeFrameMigrated lastSkinCache maxFPS maxPing minFPS minPing noExplosionSmoke randomFPS randomPing skinUnlocker"
 ).split(" ")),
 _ssbIsOwnTp = k => k.slice(0, 3) === "tp-" && _ssbOwnTp.has(k.slice(3)),
@@ -16685,11 +16721,15 @@ bk_load.setAttribute("data-tooltip",
 );
 bk_load.style.cssText = "width: 100%; cursor: pointer; box-sizing: border-box;";
 bk_load.addEventListener("click", () => {
+const prev = document.getElementById("ssb-bk-file");
+if (prev) prev.remove();
 let inp = document.createElement("input");
+inp.id = "ssb-bk-file";
 inp.type = "file";
 inp.accept = ".json,application/json";
 inp.style.display =
 "none";
+inp.addEventListener("cancel", () => inp.remove(), { once: true });
 inp.addEventListener("change", async () => {
 let file = inp.files && inp.files[0];
 inp.remove();
@@ -16769,6 +16809,12 @@ lines.push("Game patches" + (pr.engine === "rust" ? " (Rust engine, 1.1+)" : "")
 "Game patches: none (Better HUD started after the game's code had run; a reload applies them)" :
 "Game patches: not run yet");
 if (window.__ssbLateStart === "taken") lines.push("Started late: the game's script was taken over and patched");
+try {
+if (JSON.parse(localStorage.getItem("tp-uncapMenu") || "false") === true && window.__ssbEngineHooks?.menu)
+lines.push("Uncap Menu FPS: " + window.__ssbEngineHooks.menu());
+} catch (x) {
+window.__ssbErr("support#2", x)
+}
 let er = window.__ssbErrLog || [];
 lines.push(er.length ? "Errors:" : "Errors: none");
 er.forEach(x => lines.push(
@@ -18535,6 +18581,8 @@ if (active && (active.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(acti
 const settings = document.getElementById("settings");
 if (!settings?.getClientRects().length || settings.querySelector(".mod-key-listening")) return;
 if (document.querySelector("#ssb-dialog-overlay,#ssb-intro-overlay,#ssb-changelog-overlay,#ssb-stats-overlay.open")) return;
+const ssmm = document.getElementById("ssmm-root");
+if (ssmm && ssmm.getClientRects().length) return;
 const mods = document.getElementById("mod-settings-tab"), search = document.querySelector("#mod-top-bar .mod-search");
 if (!mods || !search) return;
 if (!search.getClientRects().length) mods.click();
@@ -18730,6 +18778,8 @@ if (!state.shade.isConnected) document.body.appendChild(state.shade);
 }
 function _ssbSettingsCanDismiss(current) {
 if (document.querySelector("#ssb-dialog-overlay,#ssb-intro-overlay,#ssb-changelog-overlay,#ssb-stats-overlay.open")) return false;
+const ssmm = document.getElementById("ssmm-root");
+if (ssmm && ssmm.getClientRects().length) return false;
 return ![...document.querySelectorAll(".popup_window")].some(el => el !== current.popup && !_ssbSettingsLeaving(el) && el.getBoundingClientRect().width &&
 getComputedStyle(el).visibility !== "hidden" && Number(getComputedStyle(el).opacity) > 0 && (parseInt(getComputedStyle(el).zIndex, 10) || 0) > current.z);
 }
@@ -18737,6 +18787,7 @@ document.addEventListener("pointerdown", event => {
 const state = _ssbSettingsShadeState;
 state.down = null;
 if (event.button !== 0) return;
+if (event.target?.closest?.("#ssb-toast-stack,#ssmm-root")) return;
 _ssbSettingsShadeSync();
 const current = _ssbSettingsSurface();
 if (!current || current.popup.contains(event.target) || !_ssbSettingsCanDismiss(current)) return;
@@ -18751,6 +18802,7 @@ document.addEventListener("click", event => {
 const state = _ssbSettingsShadeState, down = state.down;
 state.down = null;
 if (!down || event.button !== 0) return;
+if (event.target?.closest?.("#ssb-toast-stack,#ssmm-root")) return;
 const current = _ssbSettingsSurface();
 if (!current || down !== current.popup || current.popup.contains(event.target) || !_ssbSettingsCanDismiss(current)) return;
 event.preventDefault(); event.stopImmediatePropagation();
@@ -18869,7 +18921,7 @@ _ssbServerPicker()
 } catch (i) {
 console.error("server inject error", i)
 }
-let a = e || i(".mod-server-clone");
+let a = i(".mod-server-clone");
 if (a) {
 let r = a.querySelector("h3");
 if (r && r.textContent !== "Server") r.textContent = "Server";
@@ -20307,12 +20359,19 @@ border-radius: 6px !important;
 #mod-crosshair-section .ch2-num { width: 60px !important; }
 #mod-crosshair-section .ch2-hex { width: 80px !important; }
 `;
-(document.head || document.documentElement).appendChild(style);
+const mount = () => {
+if (style.isConnected) return true;
+const p = document.head || document.documentElement;
+if (!p) return false;
+p.appendChild(style);
+return true;
+};
+if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true });
 }
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = "6.9.8";
+const displayVersion = "6.9.9";
 const changelogVersion = "6.9.6";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
@@ -20323,6 +20382,34 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v69Items = [{
+label: "Fixed Missing Features After Some Reloads",
+text: "Fixed Better HUD sometimes showing the newest version while King of the Coop Stats, the FPS display options and the effect options stayed dimmed or missing. It happened when your script manager started Better HUD a moment after the game began loading, so its game patches were skipped. Better HUD now catches the game's code in time and applies them. If the game has already fully started, a pop-up offers a reload (that usually starts Better HUD in time), the affected options say they're off until the page reloads, and Copy Support Info notes the late start.",
+group: "v6.9.9"
+}, {
+label: "Glass Look Removed",
+text: "Removed Glass Look (MODS ▸ Stats). Match History, Progress, scoreboards, toasts and the changelog keep Better HUD's normal look.",
+group: "v6.9.9"
+}, {
+label: "Pinned Stats Matches the Pause Menu",
+text: "Pinned Stats on the pause screen has its blue title bar back, so the Match Stats box matches the Change Your Weapon box under it. Themes keep their own colors.",
+group: "v6.9.9"
+}, {
+label: "Uncap Menu FPS",
+text: "New in MODS ▸ FPS & Ping (off by default): the game holds itself to about 30 FPS whenever your mouse isn't locked, like on the death screen and in the pause menu. Turn this on and reload, and it keeps your display's frame rate there too.",
+group: "v6.9.9"
+}, {
+label: "Friend Codes in Chat",
+text: "New in MODS ▸ Chat (on by default): a friend code said in chat (like ABC-123-DEF) is underlined. Click it and confirm, and a friend request goes to that player, the same as the game's Add a Friend box. Chat can only be clicked while the mouse is free, so pause first.",
+group: "v6.9.9"
+}, {
+label: "Quick Team Switch",
+text: "New in MODS ▸ Menus (off by default): clicking the team-switch button on the pause screen changes teams at once, without the confirmation pop-up first. Your score still resets, and the game's team-balance rules still apply.",
+group: "v6.9.9"
+}, {
+label: "Server Picker, UI Polish & Reliability Fixes",
+text: "Server Picker now appears immediately on load without popping in late, closes the Game Mode menu when clicked, matches its arrow animation speed, and fixes missing checkmarks on Shell Shockers 1.1. Also updated the Stats window's Hide Other Players' Names eye icon (open when off, crossed when on), shifted the MODS search text left so it stays clear on focus, and fixed reliability bugs across Session Time, Match History backup restore and deletion, direct room switches, Skip Duplicate Messages (including IME input), CS2 crosshair codes in chat, Settings clicks with Mod Menu and toasts, disabled slider rows, and Rejoin.",
+group: "v6.9.9"
+}, {
 label: "Glass Look Across the Game UI",
 text: "Expanded opt-in Glass Look (MODS ▸ Stats, off by default) beyond the Stats window to style native game pop-ups, Play-with-Friends panels, home-screen tabs, profile pages, dropdown menus, pause panels, paused chat, in-game HUD overlays, spectator badges, and Better HUD dialogs/changelogs/mentions. Special artwork pop-ups stay untouched, zero glass styles mount when off, and third-party themes keep their own colors and borders.",
 group: "v6.9.8"
@@ -20863,7 +20950,12 @@ outline: none !important;
 filter: brightness(1.12);
 }
 `;
-(document.head || document.documentElement).appendChild(style);
+const _cp = document.head || document.documentElement;
+if (_cp) _cp.appendChild(style);
+else document.addEventListener("DOMContentLoaded", () => {
+const p = document.head || document.documentElement;
+if (p && !style.isConnected) p.appendChild(style);
+}, { once: true });
 }
 const footerVersion = target => target && target.closest ? target.closest(
 "#mod-settings-footer .mod-footer-version") : null;
@@ -20973,7 +21065,6 @@ const TOAST_CSS = `#ssb-update-toast { position:fixed; top:14px; right:14px; z-i
 #ssb-update-toast .ssb-upd-secondary:hover { background:var(--ssb-surface-hi,#f5fdff); }
 #ssb-update-toast .ssb-upd-link { margin-left:auto; color:var(--ssb-ink,#0C576F); font-size:13px; font-weight:800; text-decoration:underline; text-underline-offset:3px; }
 #ssb-update-toast .ssb-upd-note { margin:10px 0 0; padding-top:8px; border-top:1px solid rgba(12,87,111,0.18); font-size:12px; font-weight:700; line-height:1.3; opacity:0.85; }
-:where(html[data-ssb-glass]) #ssb-update-toast { border:1px solid rgba(255,255,255,0.22); border-radius:14px; background:linear-gradient(155deg, color-mix(in srgb, var(--ssb-head-bg, #189eca) 78%, transparent), color-mix(in srgb, var(--ssb-panel, #84d2ec) 72%, transparent)); -webkit-backdrop-filter:blur(18px) saturate(155%); backdrop-filter:blur(18px) saturate(155%); box-shadow:inset 0 1px 0 rgba(255,255,255,0.24), inset 0 -1px 0 rgba(12,87,111,0.12), 0 14px 34px rgba(4,34,48,0.36), 0 0 0 1px rgba(12,87,111,0.20); }
 @media (prefers-reduced-motion: reduce) { #ssb-update-toast { animation:none; } }
 `;
 let installed_clicked = "";
@@ -21906,9 +21997,14 @@ if (root) root.style.removeProperty(GUI_VAR);
 return;
 }
 if (!el) {
+const p = document.head || root;
+if (!p) {
+document.addEventListener("DOMContentLoaded", () => _guNowSet(_guiNow), { once: true });
+return;
+}
 el = document.createElement("style");
 el.id = GUI_STYLE_ID;
-(document.head || root).appendChild(el);
+p.appendChild(el);
 }
 el.textContent =
 "html, html *:where(:not(#reticleContainer):not(#reticleContainer *):not(#reticleDot):not(#reticleDot *)) { font-size: calc(1.95 * var(--ssb-vh, 1vh) * var(" +
@@ -21936,10 +22032,15 @@ const ROOTS = [
 function ensureStyle() {
 let el = document.querySelector("style#" + STYLE_ID + '[data-ssb-owner="better-hud"]');
 if (!el) {
+const p = document.head || document.documentElement;
+if (!p) {
+document.addEventListener("DOMContentLoaded", ensureStyle, { once: true });
+return;
+}
 el = document.createElement("style");
 el.id = STYLE_ID;
 el.setAttribute("data-ssb-owner", "better-hud");
-(document.head || document.documentElement).appendChild(el);
+p.appendChild(el);
 el.textContent = ROOTS.join(", ") + " { zoom: var(" + VAR_NAME + ", 1); }\n" +
 ".vol-wrap, #ssb-pinned-stats { zoom: calc(var(" + VAR_NAME + ", 1) * 0.85); }\n" +
 "#ssb-stats-panel { min-width: min(640px, calc(96vw / var(" + VAR_NAME +
@@ -21965,7 +22066,7 @@ el.textContent += `
                 #mod-settings-section input:focus-visible ~ .mod-box, #mod-crosshair-section input:focus-visible ~ .ch2-check-box {
                     outline:none !important; filter:brightness(1.15);
                 }
-                :is(#mod-top-bar,#mod-settings-section,#mod-crosshair-section,#ssb-dialog-panel) :is(button,input,select):focus-visible,
+                :is(#mod-top-bar,#mod-settings-section,#mod-crosshair-section,#ssb-dialog-panel) :is(button,input:not(.mod-search),select):focus-visible,
                 :is(#mod-settings-tab,#mod-crosshair-tab,.ssb-star):focus-visible { outline:none!important; filter:brightness(1.12); }
                 #mod-top-bar { min-width:0; }
                 #ssb-pinned-stats .ssb-admin-cell { cursor:text; text-decoration:underline dotted; text-underline-offset:4px; }
@@ -23050,12 +23151,28 @@ if (misplaced) grp.insertBefore(btn, a ? a.nextSibling : null);
 _sig = rowSig(grp);
 }
 let _rz = 0;
-function boot() {
+window.__ssbHistoryInject = () => {
 if (!document.getElementById("ssb-hist-round-css")) {
+const p = document.head || document.documentElement;
+if (p) {
 const st = document.createElement("style");
 st.id = "ssb-hist-round-css";
 st.textContent = CSS;
-(document.head || document.documentElement).appendChild(st);
+p.appendChild(st);
+}
+}
+inject();
+watch();
+};
+function boot() {
+if (!document.getElementById("ssb-hist-round-css")) {
+const p = document.head || document.documentElement;
+if (p) {
+const st = document.createElement("style");
+st.id = "ssb-hist-round-css";
+st.textContent = CSS;
+p.appendChild(st);
+}
 }
 window.__ssbSettings.add({
 key: KEY,
@@ -24447,13 +24564,24 @@ localStorage.setItem(KEY, JSON.stringify(!!v));
 if (window.__ssbErr) window.__ssbErr("quickquit#1", e);
 }
 };
+const MARK = Symbol.for("ssb.quickQuit");
 let hooked = null;
-function findPopup(vm, depth) {
-if (!vm || depth > 8) return null;
-const p = vm.$refs && vm.$refs.leaveGameConfirmPopup;
+function findPopup(vm, depth, seen) {
+if (!vm || typeof vm !== "object" || depth > 8) return null;
+if (!seen) seen = new Set();
+if (seen.has(vm)) return null;
+seen.add(vm);
+const refs = vm.$refs;
+const p = refs && refs.leaveGameConfirmPopup;
 if (p && typeof p.show === "function") return p;
+if (refs) {
+for (const c of Object.values(refs)) {
+const r = findPopup(c, depth + 1, seen);
+if (r) return r;
+}
+}
 for (const c of vm.$children || []) {
-const r = findPopup(c, depth + 1);
+const r = findPopup(c, depth + 1, seen);
 if (r) return r;
 }
 return null;
@@ -24462,10 +24590,13 @@ function install() {
 const v = window.vueApp,
 p = v && findPopup(v, 0);
 if (!p) return false;
-if (p === hooked) return true;
+if (p === hooked || (p.show && p.show[MARK])) {
+hooked = p;
+return true;
+}
 hooked = p;
 const show = p.show;
-p.show = function() {
+const wrapped = function() {
 const x = window.extern;
 if (isOn() && x && x.inGame && typeof v.onLeaveGameConfirm === "function") {
 try {
@@ -24477,6 +24608,8 @@ if (window.__ssbErr) window.__ssbErr("quickquit#2", e);
 }
 return show.apply(this, arguments);
 };
+wrapped[MARK] = true;
+p.show = wrapped;
 return true;
 }
 function boot() {
@@ -24503,6 +24636,120 @@ if (install()) stop();
 } catch (e) {
 stop();
 if (window.__ssbErr) window.__ssbErr("quickquit#3", e);
+}
+}, 500);
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+else boot();
+})();
+(function() {
+"use strict";
+const KEY = "tp-quickTeamSwitch",
+MARK = Symbol.for("ssb.quickTeamSwitch");
+const isOn = () => {
+try {
+return JSON.parse(localStorage.getItem(KEY)) === true;
+} catch (e) {
+return false;
+}
+};
+const setOn = (v) => {
+try {
+localStorage.setItem(KEY, JSON.stringify(!!v));
+} catch (e) {
+if (window.__ssbErr) window.__ssbErr("quickteam#1", e);
+}
+if (v) try {
+install();
+} catch (e) {}
+};
+let hooked = null;
+function findPopup(v) {
+const gs = v && v.$refs && v.$refs.gameScreen;
+const direct = gs && gs.$refs && gs.$refs.switchTeamPopup;
+if (direct && typeof direct.show === "function") return {
+gs,
+p: direct
+};
+const seen = new Set();
+const walk = (vm, depth) => {
+if (!vm || depth > 6 || seen.has(vm)) return null;
+seen.add(vm);
+const p = vm.$refs && vm.$refs.switchTeamPopup;
+if (p && typeof p.show === "function") return {
+gs: vm,
+p
+};
+for (const c of Object.values(vm.$refs || {})) {
+if (c && typeof c === "object") {
+const r = walk(c, depth + 1);
+if (r) return r;
+}
+}
+for (const c of vm.$children || []) {
+const r = walk(c, depth + 1);
+if (r) return r;
+}
+return null;
+};
+return walk(v, 0);
+}
+function install() {
+const v = window.vueApp,
+hit = v && findPopup(v);
+if (!hit) return false;
+const {
+gs,
+p
+} = hit;
+if (p === hooked || (p.show && p.show[MARK])) return true;
+hooked = p;
+const show = p.show;
+const wrap = function() {
+const x = window.extern;
+if (isOn() && x && x.inGame) {
+const go = typeof gs.onSwitchTeamConfirm === "function" ? () => gs.onSwitchTeamConfirm() :
+typeof x.switchTeam === "function" ? () => x.switchTeam() : null;
+if (go) {
+try {
+go();
+return;
+} catch (e) {
+if (window.__ssbErr) window.__ssbErr("quickteam#2", e);
+}
+}
+}
+return show.apply(this, arguments);
+};
+wrap[MARK] = true;
+p.show = wrap;
+return true;
+}
+function boot() {
+window.__ssbSettings.add({
+key: KEY,
+section: "menus",
+after: "tp-quickQuit",
+label: "Quick Team Switch",
+code: "Ms",
+def: false,
+tip: "Switching teams on the pause screen changes teams at once, without the confirmation pop-up first. Your score still resets, and the game's team-balance rules still apply.",
+keywords: "switch change swap team teams blue red fast quick instant confirm confirmation popup yes no skip",
+get: isOn,
+set: setOn
+});
+document.addEventListener("pointerlockchange", () => {
+if (!document.pointerLockElement) try {
+install();
+} catch (e) {}
+});
+if (install()) return;
+const stop = window.__ssbMenuPoll(() => {
+try {
+if (install()) stop();
+} catch (e) {
+stop();
+if (window.__ssbErr) window.__ssbErr("quickteam#3", e);
 }
 }, 500);
 }
@@ -24538,6 +24785,8 @@ if (!u || !isShellHost(u.hostname)) return "";
 const hm = SHELL_HASH_CODE.exec(u.hash || "");
 return hm ? hm[1].toLowerCase() : "";
 }
+const FKEY = "tp-chatFriends",
+FRIEND = /(?<![\w-])[A-Za-z0-9]{3}-[A-Za-z0-9]{3}-[A-Za-z0-9]{3}(?![\w-])/g;
 const XKEY = "tp-chatCrosshair",
 TIP_ID = "ssb-xh-tip",
 XH = [
@@ -24567,7 +24816,9 @@ setOn = save(KEY, "chatjoin#1"),
 xhOn = flag(XKEY),
 setXh = save(XKEY, "chatxh#1"),
 linkOn = flag(LKEY),
-setLink = save(LKEY, "chatlink#1");
+setLink = save(LKEY, "chatlink#1"),
+friendOn = flag(FKEY),
+setFriend = save(FKEY, "chatfriend#1");
 function cleanUrl(raw) {
 let s = raw;
 while (s.length) {
@@ -24611,7 +24862,8 @@ return null;
 function hasCandidate(s) {
 if (linkOn() && s.indexOf(".") >= 0) return true;
 if (isOn() && s.indexOf("-") >= 0) return true;
-if (xhOn() && (s.indexOf("-") >= 0 || s.indexOf(";") >= 0)) return true;
+if (xhOn() && (s.indexOf("-") >= 0 || s.indexOf(";") >= 0 || s.indexOf("CS") >= 0)) return true;
+if (friendOn() && s.indexOf("-") >= 0) return true;
 return false;
 }
 const xhSeen = new Map();
@@ -24665,6 +24917,15 @@ text: m[0],
 code: m[0].toLowerCase()
 });
 }
+if (friendOn() && s.indexOf("-") >= 0) {
+FRIEND.lastIndex = 0;
+while ((m = FRIEND.exec(s)))
+if (m[0] === m[0].toUpperCase() || /[0-9]/.test(m[0])) out.push({
+at: m.index,
+text: m[0],
+friend: m[0].toUpperCase()
+});
+}
 if (xhOn())
 for (const rx of XH) {
 rx.lastIndex = 0;
@@ -24694,9 +24955,11 @@ return "";
 function applyCSS() {
 let el = document.getElementById(STYLE_ID);
 if (!el) {
+const p = document.head || document.documentElement;
+if (!p) return;
 el = document.createElement("style");
 el.id = STYLE_ID;
-(document.head || document.documentElement).appendChild(el);
+p.appendChild(el);
 }
 el.textContent =
 ".ssb-chat-code{white-space:nowrap;text-decoration:underline!important;text-decoration-thickness:.08em;text-underline-offset:.14em;cursor:pointer;pointer-events:auto!important;}" +
@@ -24723,7 +24986,8 @@ let last = 0;
 for (const m of found(s)) {
 if (m.at > last) parts.push(document.createTextNode(s.slice(last, m.at)));
 const a = document.createElement("span");
-a.className = (m.url || m.wrapUrl) ? "ssb-chat-code ssb-chat-url" : m.xh ? "ssb-chat-code ssb-chat-xh" : "ssb-chat-code";
+a.className = (m.url || m.wrapUrl) ? "ssb-chat-code ssb-chat-url" : m.xh ? "ssb-chat-code ssb-chat-xh" : m.friend ?
+"ssb-chat-code ssb-chat-friend" : "ssb-chat-code";
 a.textContent = m.text;
 a.setAttribute("role", m.url ? "link" : "button");
 a.tabIndex = 0;
@@ -24734,6 +24998,10 @@ a.setAttribute("aria-label", "Link " + m.url + ". Click to open in a new tab.");
 } else if (m.xh) {
 a.setAttribute("data-xh", m.text);
 a.setAttribute("aria-label", "Crosshair code " + m.text + ". Click to save it as a profile.");
+} else if (m.friend) {
+a.setAttribute("data-friend", m.friend);
+a.title = "Click to send a friend request to " + m.friend;
+a.setAttribute("aria-label", "Friend code " + m.friend + ". Click to send a friend request.");
 } else {
 const code = m.code || m.text.toLowerCase();
 a.setAttribute("data-code", code);
@@ -24778,7 +25046,7 @@ ok: "Join",
 cancelLabel: "Stay"
 });
 if (!go) return;
-if (inGame) {
+if (ex.inGame) {
 v.onLeaveGameConfirm();
 for (let t = 0; t < 80 && (ex.inGame || v.showScreen !== v.screens.home); t++) await sleep(100);
 if (ex.inGame || v.showScreen !== v.screens.home) throw new Error(
@@ -24928,8 +25196,64 @@ type: "error"
 busyLink = false;
 }
 }
+let busyFriend = false;
+async function addFriend(code) {
+const ui = window.__ssbUI,
+fr = window.extern && window.extern.friends;
+if (busyFriend || !ui || !code) return;
+const say = (k) => {
+try {
+const t = window.vueApp && window.vueApp.loc && window.vueApp.loc[k];
+return typeof t === "string" && t.trim() ? t : "";
+} catch (e) {
+return "";
+}
+};
+const failed = "Couldn't send a friend request to " + code + ".";
+if (!fr || typeof fr.sendRequest !== "function") {
+ui.toast("Friend requests aren't available here. Use Add a Friend in the game's Friends window.", {
+type: "error"
+});
+return;
+}
+busyFriend = true;
+try {
+const go = await ui.confirm({
+title: "Add Friend",
+text: "Send a friend request to " + code + "?",
+ok: "Send",
+cancelLabel: "Cancel"
+});
+if (!go) return;
+let status;
+try {
+status = await fr.sendRequest(code);
+} catch (e) {
+ui.toast(e && e.message === "cooldown" ? say("friends_error_rate_limited") || "Slow down a moment, then try again." :
+say("friends_error_failed") || failed, {
+type: "error"
+});
+return;
+}
+const ok = status === "ok";
+ui.toast(say("friends_status_" + status) || (ok ? "Friend request sent to " + code + "." : say("friends_error_failed") || failed),
+ok ? {
+type: "success"
+} : status === "already_friends" || status === "self" ? undefined : {
+type: "error"
+});
+} catch (e) {
+if (window.__ssbErr) window.__ssbErr("chatfriend#2", e);
+ui.toast(failed, {
+type: "error"
+});
+} finally {
+busyFriend = false;
+}
+}
 const codeEl = (e) => e.target && e.target.closest ? e.target.closest(".ssb-chat-code") : null;
-const act = (a) => a.hasAttribute("data-url") ? openUrl(a.getAttribute("data-url")) : a.hasAttribute("data-xh") ? saveXh(a.getAttribute("data-xh")) : join(a.getAttribute("data-code"));
+const act = (a) => a.hasAttribute("data-url") ? openUrl(a.getAttribute("data-url")) : a.hasAttribute("data-xh") ? saveXh(a.getAttribute("data-xh")) :
+a.hasAttribute("data-friend") ? addFriend(a.getAttribute("data-friend")) : join(a.getAttribute("data-code"));
 function onClick(e) {
 const a = codeEl(e);
 if (!a || e.button) return;
@@ -24996,7 +25320,7 @@ if (el) el.remove();
 }
 function sync() {
 disable();
-if (isOn() || xhOn() || linkOn()) enable();
+if (isOn() || xhOn() || linkOn() || friendOn()) enable();
 }
 function boot() {
 sync();
@@ -25042,6 +25366,21 @@ keywords: "chat link links url urls web click open external browser discord yout
 get: linkOn,
 set: (v) => {
 setLink(v);
+sync();
+}
+});
+window.__ssbSettings.add({
+key: FKEY,
+section: "chat",
+after: LKEY,
+label: "Friend Codes in Chat",
+code: "Cf",
+def: true,
+tip: "Underlines a friend code said in chat (like ABC-123-DEF). Click it, confirm, and a friend request goes to that player, the same as the game's Add a Friend box. Chat can only be clicked while the mouse is free, so pause first.",
+keywords: "chat friend friends code add request invite click social",
+get: friendOn,
+set: (v) => {
+setFriend(v);
 sync();
 }
 });
@@ -25352,22 +25691,26 @@ return !!(me && (typeof me.isDead === "function" ? me.isDead() : me.hp <= 0));
 return false;
 }
 }
+let lastGameCode = "";
 function syncMatchChat() {
 const x = window.extern;
 if (!x || !x.inGame) {
 sentLines.clear();
 lastChatOut = null;
 lastChatCount = 0;
+lastGameCode = "";
 wasDead = false;
 return;
 }
 const out = document.getElementById("chatOut");
 const n = out ? out.children.length : 0;
-if (out !== lastChatOut || (lastChatCount > 0 && n === 0)) {
+const gc = window.__ssbGameCode || "";
+if (out !== lastChatOut || (lastChatCount > 0 && n === 0) || (gc && lastGameCode && gc !== lastGameCode)) {
 sentLines.clear();
 }
 lastChatOut = out;
 lastChatCount = n;
+if (gc) lastGameCode = gc;
 }
 function remember(nm) {
 sentLines.clear();
@@ -25402,6 +25745,8 @@ return !(ae && ae !== field && editable(ae));
 }
 function ensureStyle() {
 if (document.getElementById(STYLE_ID)) return;
+const p = document.head || document.documentElement;
+if (!p) return;
 const s = document.createElement("style");
 s.id = STYLE_ID;
 s.textContent =
@@ -25422,7 +25767,7 @@ s.textContent =
 ".ssb-cw-bar{position:absolute;left:0;right:0;bottom:0;height:max(2px,.12em);background:currentColor;opacity:.85;transform-origin:left center;transform:scaleX(0);pointer-events:none;}" +
 ".ssb-cw-typing .ssb-cw-msg,.ssb-cw:not(.ssb-cw-typing) .ssb-cw-in{display:none;}" +
 ".ssb-cw-cover > #chatIn:not(:focus){opacity:0!important;}";
-(document.head || document.documentElement).appendChild(s);
+p.appendChild(s);
 }
 function build() {
 ensureStyle();
@@ -25605,7 +25950,7 @@ update();
 }
 }
 function onKey(e) {
-if ((!on && !noDup) || e.key !== "Enter" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+if ((!on && !noDup) || e.isComposing || e.key !== "Enter" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
 if (window.__ssbMentionsOpen && window.__ssbMentionsOpen()) return;
 const t = e.target;
 if (t && t.id === "chatIn") {
@@ -26511,7 +26856,10 @@ r.addEventListener(evType, (e) => {
 if (/^(Arrow|Home$|End$|PageUp$|PageDown$)/.test(e.key)) e.stopPropagation();
 });
 }
-num.addEventListener("change", () => setVol(num.value, true));
+num.addEventListener("change", () => {
+if ((num.validity && num.validity.badInput) || String(num.value).trim() === "") { syncVolUi(); return; }
+setVol(num.value, true);
+});
 num.addEventListener("keydown", (e) => {
 if (e.key !== "Escape") e.stopPropagation();
 if (e.key === "Enter") {
@@ -26890,6 +27238,7 @@ if (ws !== latest) return;
 latest = null;
 if (isOn()) mark(mine ? "left" : "lost");
 if (mine) cur = "";
+lastBeat = 0;
 paint();
 };
 if (typeof ws.addEventListener === "function") return void ws.addEventListener("close", closed);
@@ -26936,7 +27285,7 @@ const ex = window.extern,
 v = window.vueApp;
 if (!isOn() || !ex || !v || ex.inGame || !v.screens || v.showScreen !== v.screens.home) return null;
 let r = read();
-if (!r || r.state === "done" || r.state === "away") return null;
+if (!r || r.state === "done") return null;
 if (r.state === "left" && !afterLeaveOn()) return null;
 if (r.state === "live" && r.code === cur) {
 if (!afterLeaveOn()) return null;
@@ -26946,7 +27295,7 @@ r = read();
 if (!r) return null;
 }
 const age = Date.now() - r.ts;
-if (age < -6e4 || age > FRESH || (r.state === "live" && age < STALE)) return null;
+if (age < -6e4 || age > FRESH || ((r.state === "live" || r.state === "away") && age < STALE)) return null;
 return r;
 }
 const CSS = [
@@ -27005,10 +27354,13 @@ if (box) box.remove();
 return;
 }
 if (!document.getElementById(STYLE_ID)) {
+const p = document.head || document.documentElement;
+if (p) {
 const st = document.createElement("style");
 st.id = STYLE_ID;
 st.textContent = CSS;
-(document.head || document.documentElement).appendChild(st);
+p.appendChild(st);
+}
 }
 if (!box) box = build();
 if (box.parentElement !== grp) grp.appendChild(box);
@@ -27031,6 +27383,8 @@ return;
 try {
 if (window.BAWK && window.BAWK.play) window.BAWK.play("ui_toggletab");
 } catch (e) {}
+cur = "";
+lastBeat = 0;
 write({
 code: r.code,
 map: r.map,
@@ -27342,6 +27696,7 @@ exact: {
 "Join From Chat": "從聊天室加入對戰",
 "Crosshair Codes in Chat": "聊天室準星代碼",
 "Clickable Links in Chat": "聊天室可點擊連結",
+"Friend Codes in Chat": "聊天室好友代碼",
 "New messages — jump to latest": "有新訊息 — 跳至最新",
 "Hide Explosion Fire": "隱藏爆炸火焰",
 "Hide Yolk Burst": "隱藏蛋黃飛濺",
@@ -27357,6 +27712,7 @@ exact: {
 "Smart Auto Detail": "智慧自動畫質",
 "Render Scale": "渲染解析度",
 "Disable Anti-Aliasing": "停用反鋸齒",
+"Uncap Menu FPS": "解除選單幀率上限",
 "Hide FPS": "隱藏 FPS",
 "Hide Ping": "隱藏延遲 (Ping)",
 "Show Frametime (ms)": "顯示幀時間 (ms)",
@@ -27393,7 +27749,6 @@ exact: {
 "Highlight Your Name": "醒目標示自己",
 "Show Guns": "顯示使用武器",
 "Hide Other Players' Names": "隱藏其他玩家名稱",
-"Glass Look": "玻璃外觀",
 "Pin Stats on Pause Menu": "在暫停選單釘選戰績",
 "When King of the Coop Ends": "據點戰結束時動作",
 "Off": "關閉",
@@ -27423,6 +27778,7 @@ exact: {
 "Instant Chick'n Winner": "立即領取幸運彩蛋",
 "Blank Egg Fix": "空白蛋修復",
 "Quick Quit": "快速離開對戰",
+"Quick Team Switch": "快速切換隊伍",
 "Switch each game fix on or off on its own": "個別開啟或關閉各項遊戲錯誤修復",
 "Choose when the mention ping plays": "設定提及提示音的播放條件",
 "Gun Sounds": "槍聲模組 (Gun Sounds)",
@@ -27477,6 +27833,7 @@ exact: {
 "Not available on this version of Shell Shockers: Better HUD can't follow its King of the Coop rounds, so time on the coop can't be counted.": "此版本的 Shell Shockers 無法使用：Better HUD 無法追蹤其據點戰回合，因此無法計算佔點時間。",
 "Not available in Shell Shockers 1.1: the spectate camera is inside the game's new engine.": "Shell Shockers 1.1 無法使用：觀戰鏡頭已移入遊戲的新引擎。",
 "Off until the page reloads: Better HUD started after the game had already loaded.": "重新載入頁面前無法使用：Better HUD 在遊戲載入完成後才啟動。",
+"Not available on this version of Shell Shockers: Better HUD can't find the game's menu frame limit.": "此版本的 Shell Shockers 無法使用：Better HUD 找不到遊戲的選單幀率限制。",
 "Not available in Shell Shockers 1.1: the game's new engine has no legacy gun models.": "Shell Shockers 1.1 無法使用：遊戲的新引擎沒有舊版槍枝模型。",
 "Not available on this version of Shell Shockers: Better HUD can't follow its King of the Coop rounds, so it can't tell when one is won.": "此版本的 Shell Shockers 無法使用：Better HUD 無法追蹤其據點戰回合，因此無法得知回合何時獲勝。",
 "Not available in Shell Shockers 1.1 in this browser: the game draws in a background worker, where Better HUD can't change its frame rate.": "此瀏覽器上的 Shell Shockers 1.1 無法使用：遊戲在背景執行緒中繪製畫面，Better HUD 無法變更其幀率。",
@@ -27507,6 +27864,7 @@ exact: {
 "With Uncap FPS on, caps the frame rate at this many frames per second while you're spawned in. The slider goes from Off (far left) to 1000. Type any rate from 30 to 1000 in the box, or clear it for Off. Off runs frames as fast as the game can go. Needs Uncap FPS on.": "在開啟解除幀率上限時將對戰幀率限制於指定數值（30–1000，關閉則不設上限）。",
 "Takes over from the game's Auto Detail, which needs to stay on. When your FPS drops under 40, it lowers the resolution, keeps it lower only if that helps, and raises it again when your FPS recovers. Changes wait until you die or pause, so the game doesn't stall mid-fight (unless you've been under 25 FPS for a whole minute). Nothing is saved: the next match starts where this one ended, and a reload starts sharp.": "接管遊戲內建的自動畫質：當 FPS 低於 40 時降低解析度，回升後自動恢復，並等待陣亡或暫停時切換以避免交戰卡頓。",
 "Turns off the game's edge smoothing. Edges look more jagged, but your graphics card does less work, which can raise your FPS. Requires a page reload (F5) to take effect.": "關閉遊戲邊緣平滑（反鋸齒）以減輕顯示卡負擔並提升 FPS，需按 F5 重新整理生效。",
+"The game holds itself to about 30 FPS whenever your mouse isn't locked, like on the death screen and in the pause menu. On, it keeps your display's frame rate there too. Requires a page reload (F5) to take effect.": "滑鼠未鎖定時（例如陣亡畫面與暫停選單），遊戲會把幀率限制在約 30 FPS。開啟後，這些畫面也會維持螢幕的幀率。需重新載入頁面（F5）才會生效。",
 "Completely hides the FPS display from the in-game HUD.": "完全隱藏遊戲介面中的 FPS 顯示。",
 "Completely hides the ping display from the in-game HUD.": "完全隱藏遊戲介面中的延遲 (Ping) 顯示。",
 "Swaps standard FPS into milliseconds per frame (frametime) readout.": "將 FPS 切換為每幀耗時（毫秒）顯示。",
@@ -27532,7 +27890,6 @@ exact: {
 "Highlights your own row in live stats, saved matches and their pictures.": "在即時戰績、對戰紀錄與匯出圖片中醒目標示自己的欄位。",
 "Shows each player's gun by their name in the stats window, Match History and the pictures (Copy Image, Download, every Stats Style): the primary they got the most kills with. Pistol, grenade and melee kills don't count. Before their first kill with a primary, it's the primary they last held; a dash when that isn't known (matches saved by older versions).": "在戰績視窗、對戰紀錄與匯出圖片的玩家名稱旁顯示其最多擊殺的主武器圖示。",
 "Copy Image, Copy as Text and Download (every Stats Style, and the picture When King of the Coop Ends makes) show the other players as Player 1, Player 2 and so on, in the order the scoreboard lists them. Your own name and the teams stay. The stats window and Match History keep the real names, and nothing saved changes. The eye button next to Download switches it too.": "複製圖片、複製文字與下載時，將其他玩家匿名顯示為 Player 1、Player 2…（不影響自己與已保存紀錄）。",
-"Gives game popups, menus, pause panels, Match History, Progress, scoreboards, dialogs and toasts a frosted-glass look that blurs the game behind them. Copy Image and Download keep a solid background. Off by default.": "為遊戲彈窗、選單、暫停面板、對戰紀錄、進度圖表、計分板、對話框與提示訊息套用毛玻璃外觀並模糊後方遊戲畫面；複製圖片與下載仍保持不透明背景。預設關閉。",
 "Shows a pinned compact kills/deaths/KDR overlay above the in-game pause menu's weapon select.": "在遊戲暫停選單的武器選擇上方固定顯示精簡版擊殺／死亡／KDR。",
 "When a team wins a King of the Coop game, copies the scoreboard picture to your clipboard or downloads it. It's the picture Copy Image and Download make in the stats window. Needs Stats Tracker on.": "當據點佔領對戰分出勝負時，自動將計分板圖片複製到剪貼簿或下載。需開啟戰績追蹤器。",
 "Which duration the stats window, Match History and exports show. Time in Lobby (default) counts the whole time connected to the match, including waiting, respawns and menus. Time Spawned In counts time playing and pauses in menus. Both are saved for new matches; older matches keep their original recorded duration.": "選擇戰績顯示的對戰時長：「大廳連線總時間」包含等待與選單；「實際上場時間」僅計算遊玩時間。",
@@ -27548,6 +27905,7 @@ exact: {
 "Underlines a game code or Shell Shockers invite link said in chat (like cask-zips-vent or shellshock.io/#cask-zips-vent). Click it, confirm, and you leave the match and join that game. Chat can only be clicked while the mouse is free, so pause first.": "將聊天室中的房間代碼或 Shell Shockers 邀請連結加上底線，點擊並確認即可直接加入該對戰。",
 "Underlines a crosshair code said in chat (one that starts with X- or SSB-, or a Valorant or CS2 code). Hover it to see the crosshair; click it to save it as a profile. Chat can only be clicked while the mouse is free, so pause first.": "將聊天室中的準星代碼（X-、SSB-、特戰英豪或 CS2）加上底線；滑鼠懸停可預覽，點擊可存為設定檔。",
 "Underlines web links said in chat (https://, http://, www., or common sites like discord.gg/...). Click a link, confirm the address, and it opens in a new tab. Chat can only be clicked while the mouse is free, so pause first.": "將聊天室中的外部網址加上底線，點擊並確認後會於新分頁開啟。",
+"Underlines a friend code said in chat (like ABC-123-DEF). Click it, confirm, and a friend request goes to that player, the same as the game's Add a Friend box. Chat can only be clicked while the mouse is free, so pause first.": "將聊天室中的好友代碼（例如 ABC-123-DEF）加上底線，點擊並確認後即可向該玩家送出好友邀請。",
 "When the game makes you wait before your next chat message, the chat box shows how many seconds are left. Press ENTER to type anyway: your message waits and sends itself as soon as the game allows it, up to 3 at a time. Backspace in an empty box takes back the last waiting message; Shift+Backspace drops all waiting lines.": "當聊天室處於冷卻時顯示剩餘秒數，並允許先輸入最多 3 則訊息排隊自動送出。",
 "Stops you from sending the same chat message twice in a row (or queueing it twice in a row in Chat Countdown), since the game filters out a repeated message anyway. A message you sent earlier can be sent again once you have said something else. Capital letters count, as in the game: \"r\" after \"R\" goes through.": "防止連續發送完全相同的聊天訊息（遊戲伺服器本來就會過濾重複訊息），大小寫視為不同。",
 "Type @ in chat to pick a player's name from a list that narrows as you type (Up and Down to choose, Tab or Enter to put it in). When another player says your name in chat, with or without @ and in any case, you hear a short ping. Your name without the numbers at the end counts too if 5 or more letters are left, so eggpro counts for eggpro64; a shorter one needs @. Click the gear to adjust the ping volume, @-only mode, and tab title badge.": "在聊天室輸入 @ 可快速挑選玩家名稱；當其他玩家提到你時會播放提示音，點右側齒輪可調整音量與條件。",
@@ -27573,6 +27931,7 @@ exact: {
 "In the Chick'n Winner egg game, one click cracks the egg instead of six. The prize is the same: the game settles it before the eggs show.": "在幸運彩蛋中點一下即可直接破蛋領獎（原需點六下），獎品完全相同。",
 "If you press the confirm button on Leave Game twice, too fast, the egg on the home screen can go blank. This ignores the extra press and redraws the egg if it still comes back blank. It also stops a match you already left from letting Play through too early on the next one.": "避免連點兩次離開確認造成主畫面蛋模型空白，並修復下一場誤判可提早進入的問題。",
 "Quit in the pause menu leaves the match at once, without asking \"Leave game and return to the main menu?\" first.": "在暫停選單點擊離開時直接返回主選單，不再跳出確認視窗。",
+"Switching teams on the pause screen changes teams at once, without the confirmation pop-up first. Your score still resets, and the game's team-balance rules still apply.": "在暫停畫面點擊切換隊伍時直接換隊，不再跳出確認視窗。分數仍會重置，遊戲原有的隊伍平衡規則也照常生效。",
 "Copy all your MODS settings as a short code you can share or keep as a backup.": "將所有模組設定複製為簡短代碼，方便分享或備份。",
 "Paste a settings code to load those MODS settings.": "貼上設定代碼以載入對應的模組設定。",
 "Load a ready set of settings (Performance, Clean HUD, Default) or one you saved. You see what it changes before anything does.": "載入內建（效能優先、簡潔介面、預設）或自存的預設設定檔，套用前會先預覽變更。",
@@ -27724,6 +28083,10 @@ exact: {
 "Remove": "清除",
 "Join Game": "加入對戰",
 "Open Link": "開啟連結",
+"Add Friend": "加入好友",
+"Send": "送出",
+"Friend requests aren't available here. Use Add a Friend in the game's Friends window.": "這裡無法送出好友邀請，請在遊戲的好友視窗中使用「加入好友」。",
+"Slow down a moment, then try again.": "請稍候片刻再試一次。",
 "Save Crosshair": "儲存準星",
 "Save Preset": "儲存預設設定檔",
 "Delete Preset": "刪除預設設定檔",
@@ -27768,6 +28131,10 @@ patterns: [
 [/^Click to open (.+)$/, "點擊開啟 $1"],
 [/^Leave this match and join ([a-z0-9-]+)\?$/i, "要離開目前對戰並加入 $1 嗎？"],
 [/^Join ([a-z0-9-]+)\?$/i, "要加入 $1 嗎？"],
+[/^Send a friend request to ([A-Z0-9-]+)\?$/, "要向 $1 送出好友邀請嗎？"],
+[/^Click to send a friend request to ([A-Z0-9-]+)$/, "點擊向 $1 送出好友邀請"],
+[/^Friend request sent to ([A-Z0-9-]+)\.$/, "已向 $1 送出好友邀請。"],
+[/^Couldn't send a friend request to ([A-Z0-9-]+)\.$/, "無法向 $1 送出好友邀請。"],
 [/^Last 10: KDR ([\d.]+)$/, "最近 10 場：KDR $1"],
 [/^Last 10: ([\d.]+) kills a match$/, "最近 10 場：平均 $1 擊殺／場"],
 [/^Dots: each match with 2\+ kills or 3\+ deaths \(click one to open it\) · line: average of the last (\d+)$/, "圓點：2 擊殺或 3 死亡以上的對戰（點擊可檢視）· 粗線：最近 $1 場平均"]
