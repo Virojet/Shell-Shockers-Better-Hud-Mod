@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-6.9.7-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-6.9.8-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -298,7 +298,13 @@ Your settings, saved presets, crosshairs, personal records and match history sta
 
 ## Changelog
 
-#### v6.9.7 — current
+#### v6.9.8 — current
+
+- **Glass Look Across the Game UI:** Expanded opt-in **Glass Look** (MODS ▸ Stats, off by default) beyond the Stats window to style native game pop-ups, Play-with-Friends panels, home-screen tabs, profile pages, dropdown menus, pause panels, paused chat, in-game HUD overlays, spectator badges, and Better HUD dialogs/changelogs/mentions. Special artwork pop-ups stay untouched, zero glass styles mount when off, and third-party themes keep their own colors and borders.
+- **Shell Shockers 1.1 Reliability & Bug Fixes:** Fixed **Early Respawn Guard** (`disableRespawn`), **Chat While Dead** spectator detection (`spectatingPlayerName` and `#spectate`), **Tab Out** and engine-hook recovery after WebGL2 context loss/recreation, **FOV (Black Bars)** King of the Coop capture-icon vertical alignment, passive late-injection engine-worker fallback (Chat Countdown decay and initial HUD sync), mirror-domain server region detection (`?up=`), **Rejoin** map-name fallback, and un-dimming 1.1 settings rows when late injection attaches worker hooks.
+- **Theme Palette & Pinned Stats Polish:** Improved **Pinned Stats** and Stats panel theme styling so third-party themes (including Blossom V4, Fuji Dark, Fuji Dusk, Cherry Blossom, Gojo, and Dark Purple) harmonize cleanly without clashing colors or borders.
+
+#### v6.9.7
 
 - **Shell Shockers 1.1: Effect Options Are Back:** On Shell Shockers 1.1, **Hide Explosion Fire**, **Hide Yolk Burst**, **Hide Damage Splats**, **Hide Bullet Splats**, **Hide Shell Burst**, **Hide Bullets**, **Disable All Particles**, **Hide Scope Lines**, **Render Scale** and **Disable Anti-Aliasing** work again, and so does **Uncap FPS** (with Controlled Uncap and Target FPS) where the game draws in a background worker. Smoke always stays visible. Removed **Legacy Skins**, **Smart Auto Detail** and **Effects FPS** (not supported or handled natively by 1.1); Spectate Camera Fix remains dimmed on 1.1.
 - **King of the Coop Stats on 1.1:** **King of the Coop Stats** (time on the coop, captures and takeovers) and **When King of the Coop Ends** work on Shell Shockers 1.1 again. Better HUD finds the coops in the map and checks them against the game's capture icon: on a map where they don't match, time on the coop isn't counted rather than counted wrong.
