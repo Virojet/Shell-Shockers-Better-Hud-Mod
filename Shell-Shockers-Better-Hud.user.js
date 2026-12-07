@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      6.9.9
+// @version      6.9.10
 // @description  Better HUD for Shell Shockers: FPS and ping counter, Uncap FPS, a custom crosshair editor, match stats with KDR history, HUD and effect toggles, chat tools and a server picker, in MODS and CROSSHAIR tabs styled like the game.
 // @description:es     Better HUD para Shell Shockers: contador de FPS y ping, Uncap FPS, editor de mira (crosshair), estadísticas de partidas con historial de KDR, opciones de HUD y efectos, herramientas de chat y selector de servidor. Menús en inglés.
 // @description:pt-BR  Better HUD para Shell Shockers: contador de FPS e ping, Uncap FPS, editor de mira (crosshair), estatísticas das partidas com histórico de KDR, opções de HUD e efeitos, ferramentas de chat e seletor de servidor. Menus em inglês.
@@ -130,7 +130,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.9";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.10";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -143,11 +143,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "6.9.9");
+.version) || "6.9.10");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.9",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.10",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -163,7 +163,7 @@ try {
 var seen = localStorage.getItem(K);
 if (seen !== null && !newer(mine, seen)) return;
 ["tp-randomFPS", "tp-minFPS", "tp-maxFPS", "tp-randomPing", "tp-minPing", "tp-maxPing", "tp-noExplosionSmoke",
-"tp-skinUnlocker", "tp-chatBypass", "tp-hideScopeFrame", "tp-chwAuto", "tp-chwAutoMax"
+"tp-chatBypass", "tp-hideScopeFrame", "tp-chwAuto", "tp-chwAutoMax"
 ].forEach(function(k) {
 localStorage.removeItem(k);
 });
@@ -182,11 +182,13 @@ if (window.__ssbFirstRun) try {
 [
 ["tp-hideBox", "false"],
 ["tp-autoPickBest", "true"],
+["tp-showServerList", "true"],
 ["tp-showVolumeSlider", "false"],
+["tp-showFovSlider", "false"],
 ["tp-noShellBurst", "false"],
 ["tp-statsPinned", "false"],
 ["tp-infiniteChat", "true"],
-["tp-showMatchHistory", "false"]
+["tp-instantChickenWinner", "true"]
 ].forEach(function(p) {
 if (localStorage.getItem(p[0]) === null) localStorage.setItem(p[0], p[1]);
 });
@@ -2000,6 +2002,34 @@ return changed;
 };
 return api;
 })();
+window.__ssbSliderFill = window.__ssbSliderFill || function(range) {
+if (!range || range.__ssbFill) return range;
+const paint = function() {
+const lo = parseFloat(range.min),
+hi = parseFloat(range.max),
+v = parseFloat(range.value),
+f = hi > lo && Number.isFinite(v) ? Math.max(0, Math.min(1, (v - lo) / (hi - lo))) : 0;
+range.style.setProperty("--ssb-fill", String(Math.round(f * 1000) / 1000));
+};
+try {
+const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+Object.defineProperty(range, "value", {
+configurable: true,
+get() {
+return d.get.call(this);
+},
+set(v) {
+d.set.call(this, v);
+paint();
+}
+});
+} catch (e) {}
+range.addEventListener("input", paint);
+range.addEventListener("change", paint);
+range.__ssbFill = paint;
+paint();
+return range;
+};
 ! function() {
 var adOn = false;
 try {
@@ -2913,202 +2943,6 @@ aa: g.aa
 };
 }();
 ! function() {
-var STYLE_ID = "ssb-fov-style",
-KEY = "tp-fovResizeAll",
-VH = /(^|[^\w.-])(-?(?:\d+\.?\d*|\.\d+))vh(?![\w-])/g;
-var box = null,
-all = false,
-want = 1,
-seen = new WeakSet(),
-watch = null,
-timer = 0,
-firing = false;
-var _resAll = null;
-function readResizeAll() {
-try {
-return JSON.parse(localStorage.getItem(KEY) || "false") === true;
-} catch (e) {
-return false;
-}
-}
-function resizeAll() {
-if (_resAll === null) _resAll = readResizeAll();
-return _resAll;
-}
-window.addEventListener("storage", function(e) {
-if (e.key === KEY || e.key === null) _resAll = readResizeAll();
-});
-function fixStyle(st) {
-var props = [];
-for (var i = 0; i < st.length; i++) props.push(st[i]);
-props.forEach(function(p) {
-var v = st.getPropertyValue(p);
-if (!/\dvh/.test(v) || /url\(|["']|--ssb-vh/.test(v)) return;
-st.setProperty(p, v.replace(VH, "$1calc($2 * var(--ssb-vh, 1vh))"), st.getPropertyPriority(p));
-});
-}
-function fixRules(rules) {
-for (var i = 0; i < rules.length; i++) {
-var r = rules[i];
-try {
-if (r.style) fixStyle(r.style);
-if (r.cssRules) fixRules(r.cssRules);
-if (r.styleSheet) fixSheet(r.styleSheet);
-} catch (e) {
-window.__ssbErr("fov#1", e)
-}
-}
-}
-function fixSheet(sh) {
-if (!sh || seen.has(sh)) return;
-var rules;
-try {
-rules = sh.cssRules;
-} catch (e) {
-if (e && e.name === "SecurityError") seen.add(
-sh);
-return;
-}
-seen.add(sh);
-fixRules(rules);
-}
-function fixAll() {
-var list = document.styleSheets;
-for (var i = 0; i < list.length; i++) fixSheet(list[i]);
-}
-function inMatch() {
-try {
-var v = window.vueData;
-return !!(window.extern && window.extern.inGame && v && v.screens && v.showScreen === v.screens.game);
-} catch (e) {
-return false;
-}
-}
-function measure(f) {
-var dpr = window.devicePixelRatio || 1,
-H = window.innerHeight,
-h = Math.round(H * dpr / f) / dpr;
-return {
-left: 0,
-top: Math.round((H - h) / 2 * dpr) / dpr,
-width: window.innerWidth,
-height: h
-};
-}
-function resize() {
-firing = true;
-try {
-window.dispatchEvent(new Event("resize"));
-} catch (e) {
-window.__ssbErr("fov#2", e)
-}
-firing = false;
-}
-function apply(f) {
-f = +f;
-f = Number.isFinite(f) && f > 0 ? Math.max(1, Math.min(1.8, f)) : 1;
-want = f;
-if (!(f > 1.001) && !box) return;
-var mode = resizeAll(),
-st = document.getElementById(STYLE_ID),
-next = f > 1.001 && document.body && inMatch() ? measure(f) : null;
-if (next && box && mode === all && next.top === box.top && next.width === box.width && next.height === box
-.height) {
-if (all) fixAll();
-return;
-}
-if (!next && !box) return;
-box = next;
-all = mode;
-if (box && !st) {
-var _lp = document.head || document.documentElement;
-if (!_lp) {
-box = null;
-document.addEventListener("DOMContentLoaded", function() { apply(want); }, { once: true });
-return;
-}
-st = document.createElement("style");
-st.id = STYLE_ID;
-_lp.appendChild(st);
-}
-if (box && all) {
-fixAll();
-if (!watch) {
-watch = new MutationObserver(fixAll);
-if (document.head) watch.observe(document.head, {
-childList: true,
-subtree: true,
-characterData: true
-});
-watch.observe(document.documentElement, {
-childList: true
-});
-}
-st.textContent = "html{background:#000!important;overflow:hidden!important}" +
-"body{position:fixed!important;left:0!important;top:" + box.top +
-"px!important;width:100%!important;height:" + box.height +
-"px!important;margin:0!important;overflow:hidden!important;contain:layout!important}#canvas,#rustCanvas{will-change:transform}" +
-":root{--ssb-vh:" + box.height / 100 + "px}" +
-"#egg-floatie-layer:not(.egg-floatie-layer--corner){translate:0 " + -box.top + "px}";
-} else {
-if (watch) {
-watch.disconnect();
-watch = null;
-}
-if (box) st.textContent = "html{background:#000!important}" +
-"#canvas,#rustCanvas{position:fixed!important;left:0!important;top:" + box.top +
-"px!important;right:auto!important;bottom:auto!important;width:100%!important;height:" + box.height +
-"px!important}" +
-"#scopeBorder{top:" + box.top + "px!important;height:" + box.height + "px!important}" +
-"#maskmiddle{width:" + box.height + "px!important;height:" + box.height + "px!important}" +
-"#captureIconContainer{top:" + box.top + "px!important}";
-else if (st) st.textContent = "";
-}
-resize();
-clearTimeout(timer);
-timer = setTimeout(resize, 300);
-}
-window.addEventListener("resize", function() {
-if (!firing && box) apply(want);
-});
-window.__ssbFov = {
-apply: apply
-};
-window.__ssbViewBox = function() {
-return box && all ? {
-left: box.left,
-top: box.top,
-width: box.width,
-height: box.height
-} : {
-left: 0,
-top: 0,
-width: window.innerWidth,
-height: window.innerHeight
-};
-};
-window.__ssbSettings.add({
-key: KEY,
-section: "gameplay",
-after: "tp-fovStretch",
-label: "Resize Everything",
-code: "Gr",
-def: false,
-tip: "With FOV (Black Bars) above 1, fits the HUD and menus between the bars too, like a shorter browser window. Off, they keep their normal size and only the game view goes between the bars.",
-keywords: "fov black bars hud menus ui size shrink fit scale shorter window letterbox",
-get: resizeAll,
-set: function(v) {
-_resAll = !!v;
-try {
-localStorage.setItem(KEY, JSON.stringify(_resAll));
-} catch (e) {
-window.__ssbErr("fov#3", e)
-}
-apply(want);
-}
-});
-}();
-! function() {
 let _ssbBawk = window.BAWK;
 function _ssbHookBawk(val) {
 if (!val) return;
@@ -3293,6 +3127,7 @@ const _ssbCore = [
 ["ui", "hideGrenade", "tp-hideGrenade", "Un", false, "b", "Hide Ammo & Grenades"],
 ["ui", "hideHP", "tp-hideHP", "Uh", false, "b", "Hide HP"],
 ["ui", "showVolumeSlider", "tp-showVolumeSlider", "Uv", true, "b", "Pause-Menu Volume Slider"],
+["ui", "showFovSlider", "tp-showFovSlider", "Ur", true, "b", "Pause-Menu FOV Slider"],
 ["ui", "showServerList", "tp-showServerList", "Ul", false, "b", "Server Picker"],
 ["ui", "showChangedTab", "tp-showChangedTab", "Uz", false, "b", "Show Changed Tab"],
 ["ui", "advancedSettings", "tp-advancedSettings", "Uy", false, "b", "Advanced Settings"],
@@ -3307,8 +3142,6 @@ const _ssbCore = [
 ["gameplay", "noBulletSplats", "tp-noBulletSplats", "Gp", false, "b", "Hide Bullet Splats"],
 ["gameplay", "noShellBurst", "tp-noShellBurst", "Gb", true, "b", "Hide Shell Burst"],
 ["gameplay", "hideScopeLines", "tp-hideScopeLines", "Gl", false, "b", "Hide Scope Lines"],
-["gameplay", "skinUnlocker", "tp-skinUnlocker", "Gu", false, "b"],
-["gameplay", "fovStretch", "tp-fovStretch", "Gv", 1, "n", "FOV (Black Bars)"],
 ["gameplay", "legacySounds", "tp-legacySounds", "Go", false, "b", "Legacy Sounds"],
 ["perf", "noBulletProjectiles", "tp-noBulletProjectiles", "Eb", false, "b", "Hide Bullets"],
 ["perf", "noParticles", "tp-noParticles", "Et", false, "b", "Disable All Particles"],
@@ -3434,20 +3267,7 @@ if (localStorage.getItem("tp-statsHistoryLimit") === null && localStorage.getIte
 } catch (_) {}
 d.stats.historyLimit = _ssbCleanHistoryLimit(d.stats.historyLimit);
 d.ui.friendInvites = d.ui.friendInvites === 1 || d.ui.friendInvites === 2 ? d.ui.friendInvites : 0;
-{
-let f = +d.gameplay.fovStretch;
-d.gameplay.fovStretch = Number.isFinite(f) && f > 0 ? Math.max(1, Math.min(1.8, Math.round(20 * f) / 20)) : 1
-}
 window.__ssbHideBulletSplats = !!d.gameplay.noBulletSplats || !!d.perf.noParticles;
-d.gameplay.skinUnlocker = false;
-window.__ssbSkinUnlocker = false;
-try {
-if (localStorage.getItem("tp-skinUnlocker") === "true") localStorage.setItem("tp-skinUnlocker", "false");
-} catch (e) {}
-document.addEventListener("ssb:settings-change", () => {
-d.gameplay.skinUnlocker = false;
-window.__ssbSkinUnlocker = false;
-});
 ! function e() {
 let t = String.prototype.replaceAll,
 o = "__ssbHideScopeLines";
@@ -3584,7 +3404,6 @@ return e ? e.getEngine() : null
 function y() {
 let e = $(),
 t = b();
-applyFovStretch(t);
 if (e && t) {
 e.skipPointerMovePicking = true;
 e.skipFrustumClipping = false;
@@ -3596,9 +3415,6 @@ window.__ssbErr("core.particles", o)
 }
 }(e));
 }
-}
-function applyFovStretch() {
-window.__ssbFov.apply(d.gameplay.fovStretch || 1)
 }
 let _LSFX = ["ammo", "grenade", "grenade_beep", "grenade_pin", "gun_cluck9mm_fire", "gun_cluck9mm_insert_mag",
 "gun_cluck9mm_remove_mag", "gun_csg1_fire", "gun_csg1_pull_action", "gun_csg1_release_action",
@@ -3695,20 +3511,7 @@ let s = e._ch2PM;
 for (let n = 0, i = s.length; n < i; n++) s[n].isVisible = !t
 }
 let E = null,
-C = null,
-_fovStop = null;
-function _syncFovPoll() {
-let on = (d.gameplay.fovStretch || 1) > 1.001;
-if (on && !_fovStop) _fovStop = window.__ssbMenuPoll(applyFovStretch, 500, {
-inMatch: true
-});
-else if (!on && _fovStop) {
-_fovStop();
-_fovStop = null;
-}
-}
-document.addEventListener("pointerlockchange", applyFovStretch);
-_syncFovPoll();
+C = null;
 window.__ssbRenderScale = () => {
 let v = +d.perf.renderScale;
 return v >= .25 && v <= 4 ? v : 1
@@ -3724,8 +3527,6 @@ return v >= .25 && v <= 1 ? v : v > 1 ? 1 : v > 0 ? .25 : 1
 };
 document.addEventListener("ssb:settings-change", () => {
 window.__ssbHideBulletSplats = !!d.gameplay.noBulletSplats || !!d.perf.noParticles;
-_syncFovPoll();
-applyFovStretch();
 window.__ssbSmartDetail?.refresh?.()
 });
 window.__ssbMenuPoll(function _ssbSceneWatch() {
@@ -3854,30 +3655,6 @@ wn + ")," + k + ".isDead()&&" + v[1] + "&&" + k + "!==" + v[1] + "&&(" +
 k +
 ".__ssbSkippedKills=(" + k + ".__ssbSkippedKills|0)+1)," + i.slice(j, a + 9) + ")" + i
 .slice(a + 9) : i
-});
-W.add("inventory", () => {
-window.__ssbSkinUnlocker = false;
-return null;
-});
-W.add("loadout", i => {
-let m = /applyLoadoutObject\(([\w$]+)\)\{/.exec(i);
-if (!m || i.indexOf(m[0], m.index + 1) >= 0) return i;
-let c = /[^\w$.]([\w$]+)\.catalog\.forClass\[/.exec(i.slice(m.index, m.index + 400)),
-v = m[1],
-at = m.index + m[0].length;
-return i.slice(0, at) +
-`${v}=window.__ssbLoadout?window.__ssbLoadout(this,${v}${c ? "," + c[1] + ".catalog" : ""}):${v};` +
-i.slice(at)
-});
-W.add("meshes", i => {
-if (R(i)) return null;
-let m = /console\.log\("Object meshes loaded"\),([\w$]+)=([\w$]+),([\w$]+)\(\)\}\),\2\)/.exec(
-i);
-if (!m) return i;
-let f = `(${m[2]}||!!window.__ssbSkinUnlocker)`;
-return i.slice(0, m.index) +
-`console.log("Object meshes loaded"),${m[1]}=${f},${m[3]}()}),${f})` + i.slice(m.index + m[
-0].length)
 });
 W.add("menu-stutter", i => R(i) ? null : i.replace(
 /new\(window\[([\w$]+)\("0x0"\)\]\)\(\(?[\w$]+\)?=>\{[^{}]*\{[^{}]*>3e6[^{}]*\}\}\)\)\[\1\("0x5"\)\]\(document,\{childList:!0,subtree:!0\}\)/,
@@ -4659,9 +4436,8 @@ Gd = Math.max(0, Math.round(A.staticGap * us * k * dpr)),
 Bf = A.staticOutlineEnabled ? .05 * fs * k * dpr : 0,
 Bd = Bf > .5 ? Math.max(1, Math.round(Bf)) : 0;
 if (Bd * 2 >= Wd) Bd = Math.max(0, Math.floor((Wd - 1) / 2));
-let vb = window.__ssbViewBox(),
-x0 = Math.round(vb.width * dpr / 2 - Wd / 2),
-y0 = Math.round(vb.height * dpr / 2 - Wd / 2),
+let x0 = Math.round(window.innerWidth * dpr / 2 - Wd / 2),
+y0 = Math.round(window.innerHeight * dpr / 2 - Wd / 2),
 cx = x0 + Wd / 2,
 cy = y0 + Wd / 2,
 px = v => +(v / dpr).toFixed(4) + "px",
@@ -5020,11 +4796,112 @@ window.__ssbSetVolume(.6);
 window.__ssbSaveVolume(.6);
 }
 };
+const _ssbFovDef = 72;
+let _ssbFovUi = function() {
+try {
+let vd = window.vueApp && (window.vueApp.$data || window.vueApp);
+return vd && vd.settingsUi || null
+} catch (e) {
+return null
+}
+},
+_ssbFovAdj = function() {
+let su = _ssbFovUi();
+return su && su.adjusters && Array.isArray(su.adjusters.misc) && su.adjusters.misc.find(x => x && x.id ===
+"fieldOfView") || null
+},
+_ssbFovRange = function() {
+let a = _ssbFovAdj(),
+n = (v, f) => Number.isFinite(+v) && v !== "" && v !== null ? +v : f,
+lo = n(a && a.min, 60),
+hi = n(a && a.max, 90),
+st = n(a && a.step, 1);
+if (!(hi > lo)) lo = 60, hi = 90;
+if (!(st > 0)) st = 1;
+return {
+lo,
+hi,
+st
+}
+},
+_ssbFovClamp = function(v) {
+let r = _ssbFovRange();
+v = +v;
+if (!Number.isFinite(v)) v = _ssbFovDef;
+return Math.max(r.lo, Math.min(r.hi, Math.round(v / r.st) * r.st))
+},
+_ssbFovNow = function() {
+try {
+let su = _ssbFovUi(),
+s = su && su.settings;
+if (s && !Array.isArray(s) && Number.isFinite(+s.fieldOfView) && s.fieldOfView !== null && s.fieldOfView !== "") return _ssbFovClamp(s.fieldOfView);
+let v = localStorage.getItem("fieldOfView");
+return _ssbFovClamp(v === null || v === "" ? _ssbFovDef : v)
+} catch (e) {
+return null
+}
+},
+_ssbFovPreview = function(v) {
+try {
+let x = window.extern;
+if (x && typeof x.previewFieldOfView == "function") x.previewFieldOfView(_ssbFovClamp(v))
+} catch (e) {
+window.__ssbErr("fov#1", e)
+}
+},
+_ssbFovSave = function(v) {
+v = _ssbFovClamp(v);
+try {
+let su = _ssbFovUi(),
+s = su && su.settings,
+a = _ssbFovAdj();
+if (s && !Array.isArray(s) && typeof s == "object") s.fieldOfView = v;
+if (a) a.value = v;
+} catch (e) {
+window.__ssbErr("fov#2", e)
+}
+try {
+localStorage.setItem("fieldOfView", v)
+} catch (e) {
+window.__ssbErr("fov#3", e)
+}
+try {
+let x = window.extern;
+if (x && typeof x.restoreMatchSettings == "function") x.restoreMatchSettings();
+else _ssbFovPreview(v)
+} catch (e) {
+window.__ssbErr("fov#4", e)
+}
+return v
+};
+window.resetFov = function() {
+if (_ssbFovEl && _ssbFovEl.isConnected) {
+_ssbFovEl.value = _ssbFovDef;
+_ssbFovEl.dispatchEvent(new Event("input", {
+bubbles: true
+}));
+_ssbFovEl.dispatchEvent(new Event("change", {
+bubbles: true
+}));
+} else _ssbFovSave(_ssbFovDef);
+};
+let _ssbFovEl = null,
+_ssbFovLbl = null,
+_ssbFovShow = function(force) {
+let F = _ssbFovEl,
+G = _ssbFovLbl;
+if (!F || !G || !F.isConnected) return;
+if (!force && (document.activeElement === F || F._ssbDrag)) return;
+let v = _ssbFovNow();
+if (v === null || (!force && Math.abs(parseFloat(F.value) - v) < 0.001 && G.innerText)) return;
+F.value = v;
+G.innerText = v + "\u00b0";
+};
 let Z, X, J = `
 		<style>
-			.vol-wrap { padding: 4px 8px 8px !important; }
+			.vol-wrap, .ssb-fov-wrap { padding: 4px 8px 8px !important; }
 			.vol-row  { display:flex !important; align-items:center !important; gap:12px !important; margin-bottom:10px !important; }
-			#mod-volDisplay { font-family:"Nunito", system-ui, sans-serif !important; font-size: 16px !important; font-weight:bold !important; color:var(--ss-blue5, #0C576F) !important; min-width:55px !important; }
+			#mod-volDisplay, #mod-fovDisplay { font-family:"Nunito", system-ui, sans-serif !important; font-size: 16px !important; font-weight:bold !important; color:var(--ss-blue5, #0C576F) !important; min-width:55px !important; }
 			.mod-vol-slider { -webkit-appearance:none !important; appearance:none !important; flex:1 !important; height:6px !important; border-radius:5px !important;
 			              background:var(--ssb-slider-track, var(--ssb-surface-hi, #ffffff)) !important; border:1px solid var(--ssb-slider-edge, color-mix(in srgb, var(--ssb-ink, #0C576F) 15%, transparent)) !important; outline:0 !important; cursor:pointer !important; }
 		.mod-vol-slider:focus, .mod-vol-slider:focus-visible { outline:none !important; }
@@ -5034,14 +4911,14 @@ let Z, X, J = `
 			.mod-vol-slider::-moz-range-thumb { width:21px !important; height:21px !important; border-radius:50% !important;
 				background:var(--ssb-yolk, var(--ss-yolk, #ff9800)) !important; border:4.5px solid var(--ssb-slider-thumb-ring, #fff) !important; box-sizing:border-box !important;
 				box-shadow:0 1px 4px rgba(0,0,0,.35) !important; cursor:pointer !important; }
-			#resetVolBtn { position:static!important; display:flex; align-items:center; justify-content:center; gap:6px; width:fit-content; margin:8px auto 0;
+			#resetVolBtn, #resetFovBtn { position:static!important; display:flex; align-items:center; justify-content:center; gap:6px; width:fit-content; margin:8px auto 0;
 				height:30px; padding:0 13px 0 11px; box-sizing:border-box; border:1px solid var(--ssb-glass-edge, rgba(255,255,255,0.7)); border-radius:10px;
 				background:var(--ssb-glass, rgba(255,255,255,0.42)); box-shadow:inset 0 1px 0 var(--ssb-sheen, rgba(255,255,255,0.5)), 0 2px 6px var(--ssb-shadow-sm, rgba(8,62,84,0.12));
 				color:var(--ssb-ink, #0C576F); font-family:"Nunito", system-ui, sans-serif; font-size:13px; font-weight:800; letter-spacing:0.1px; line-height:1;
 				cursor:pointer; transition:background .15s, box-shadow .15s, transform .15s; }
-			#resetVolBtn::before { content:""; flex:none; width:14px; height:14px; background:var(--ssb-blue); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E") center / contain no-repeat; }
-			#resetVolBtn:hover  { background:var(--ssb-glass-hi, rgba(255,255,255,0.72)); box-shadow:inset 0 1px 0 var(--ssb-sheen-hi, rgba(255,255,255,0.6)), 0 6px 14px var(--ssb-shadow-md, rgba(8,62,84,0.16)); transform:translateY(-1px); }
-			#resetVolBtn:active { transform:none; box-shadow:inset 0 1px 0 var(--ssb-sheen, rgba(255,255,255,0.5)), 0 1px 3px var(--ssb-shadow-sm, rgba(8,62,84,0.12)); }
+			#resetVolBtn::before, #resetFovBtn::before { content:""; flex:none; width:14px; height:14px; background:var(--ssb-blue); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E") center / contain no-repeat; }
+			#resetVolBtn:hover, #resetFovBtn:hover { background:var(--ssb-glass-hi, rgba(255,255,255,0.72)); box-shadow:inset 0 1px 0 var(--ssb-sheen-hi, rgba(255,255,255,0.6)), 0 6px 14px var(--ssb-shadow-md, rgba(8,62,84,0.16)); transform:translateY(-1px); }
+			#resetVolBtn:active, #resetFovBtn:active { transform:none; box-shadow:inset 0 1px 0 var(--ssb-sheen, rgba(255,255,255,0.5)), 0 1px 3px var(--ssb-shadow-sm, rgba(8,62,84,0.12)); }
 		</style>
 		<div class="vol-wrap">
 			<div class="vol-row">
@@ -5049,6 +4926,13 @@ let Z, X, J = `
 				<input type="range" min="0" max="1" step="0.01" class="mod-vol-slider" id="mod-vol-slider" aria-label="Volume">
 			</div>
 			<button id="resetVolBtn" type="button">Reset Volume</button>
+		</div>
+		<div class="ssb-fov-wrap">
+			<div class="vol-row">
+				<span id="mod-fovDisplay"></span>
+				<input type="range" min="60" max="90" step="1" class="mod-vol-slider" id="mod-fov-slider" aria-label="Field of view">
+			</div>
+			<button id="resetFovBtn" type="button">Reset FOV</button>
 		</div>`,
 _ssbVolHost = null,
 _ssbVolNow = function() {
@@ -5072,6 +4956,7 @@ let e = document.getElementsByClassName("pause-game-weapon-select")[0];
 if (!e) return;
 if (X && X.isConnected && e.contains(X)) {
 _ssbVolShow();
+_ssbFovShow();
 return;
 }
 if (_ssbVolHost) _ssbVolHost.remove();
@@ -5098,8 +4983,33 @@ X.addEventListener("keydown", ev => {
 if (/^(Arrow(Up|Down|Left|Right)|Home|End|PageUp|PageDown)$/.test(ev.key)) ev.stopPropagation()
 });
 t.querySelector("#resetVolBtn").addEventListener("click", () => window.resetVolume());
+let F = _ssbFovEl = t.querySelector("#mod-fov-slider"),
+G = _ssbFovLbl = t.querySelector("#mod-fovDisplay"),
+r = _ssbFovRange();
+F.min = r.lo;
+F.max = r.hi;
+F.step = r.st;
+_ssbFovShow(true);
+F.oninput = function() {
+let v = _ssbFovClamp(this.value);
+G.innerText = v + "\u00b0";
+_ssbFovPreview(v);
+};
+F.onchange = function() {
+let v = _ssbFovSave(this.value);
+G.innerText = v + "\u00b0";
+if (typeof ef == "function") ef("ui_onchange");
+};
+F.addEventListener("pointerdown", () => { F._ssbDrag = 1 });
+F.addEventListener("pointerup", () => { F._ssbDrag = 0 });
+F.addEventListener("pointercancel", () => { F._ssbDrag = 0 });
+F.addEventListener("keydown", ev => {
+if (/^(Arrow(Up|Down|Left|Right)|Home|End|PageUp|PageDown)$/.test(ev.key)) ev.stopPropagation()
+});
+t.querySelector("#resetFovBtn").addEventListener("click", () => window.resetFov());
 try {
-_sd(t.querySelector(".vol-wrap"), d.ui.showVolumeSlider ? "" : "none")
+_sd(t.querySelector(".vol-wrap"), d.ui.showVolumeSlider ? "" : "none");
+_sd(t.querySelector(".ssb-fov-wrap"), d.ui.showFovSlider ? "" : "none")
 } catch (e) {}
 }, 1e3),
 ee = Date.now();
@@ -5204,6 +5114,7 @@ function ei() {
 let e = d.ui,
 t = i(".vol-wrap");
 _sd(t, e.showVolumeSlider ? "" : "none");
+_sd(i(".ssb-fov-wrap"), e.showFovSlider ? "" : "none");
 let n = i(".egg_count"),
 a = n?.closest(".account_eggs");
 _sd(a, e.hideEggCount ? "none" : "");
@@ -12412,8 +12323,6 @@ case "tp-coopIconSize":
 return Number.isFinite(n) && n > 0 ? Math.max(.25, Math.min(1, Math.round(20 * n) / 20)) : 1;
 case "tp-guiScale":
 return Number.isFinite(n) && n > 0 ? Math.max(.4, Math.min(1.2, Math.round(20 * n) / 20)) : 1;
-case "tp-fovStretch":
-return Number.isFinite(n) && n > 0 ? Math.max(1, Math.min(1.8, Math.round(20 * n) / 20)) : 1;
 case "tp-renderScale":
 return Number.isFinite(n) && n > 0 ? Math.max(.25, Math.min(4, Math.round(100 * n) / 100)) : 1;
 case "tp-statsStyle": {
@@ -13413,6 +13322,7 @@ let o = {
 "Server Picker": "Adds a server region picker with live ping readouts to the home screen, beside Game Mode.",
 "Auto-pick Best Server": "When the region list shows ping times, waits for them all (up to 5 seconds) and switches to the lowest, if it beats your region by at least 15 ms or 20%, whichever is more. A region you pick yourself stays until you turn this off and on again.",
 "Pause-Menu Volume Slider": "Adds an extra master volume slider directly under the pause weapon selection.",
+"Pause-Menu FOV Slider": "Adds a Field of View slider with a Reset FOV button to the pause menu, under the volume slider when both are on. It changes the game's own FOV setting (60 to 90, default 72), and the match shows the change as you drag.",
 "Show Changed Tab": "Shows the Changed tab in the MODS sidebar, listing settings that differ from their defaults with a Reset for each. Off by default.",
 "Advanced Settings": "Shows the Effects and Gameplay tabs in the MODS sidebar, and what each Manage button does under it. Off by default. The settings on the hidden tabs keep working, and searching still finds them.",
 "Language": "Choose the display language for Better HUD and the entire Shell Shockers game. English by default.",
@@ -13434,7 +13344,6 @@ let o = {
 "Render Scale": "The resolution the game is drawn at. 1 is normal. Above 1 is a lower resolution for more FPS: 2 is half the width and height, and looks blurrier. Below 1 is a higher resolution for a sharper picture: 0.5 is twice the width and height, and costs a lot of FPS. Type any value from 0.25 to 4. The game's built-in Auto Detail can still lower the resolution when your FPS drops.",
 "GUI Scale": "Makes the game's HUD, menus, chat and scoreboard smaller or larger. 1 is the normal size and most of the range makes things smaller. The crosshair keeps its size. Applies when you let go of the slider.",
 "Coop Icon Size": "Makes the King of the Coop marker over the coop (its ring, crown and distance) smaller, so it covers less of the players on the coop. 1 is the game's size and 0.25 a quarter of it. Hide Game Stats still hides it completely.",
-"FOV (Black Bars)": "Widens your view by adding black bars at the top and bottom. The HUD and menus keep their normal size unless Resize Everything is on. Only in matches; 1 turns it off.",
 "Reset All Mod Settings": "Restore every MODS setting to its default, including Long Chat History, the Match History button and the favorites options. Your crosshairs aren't affected."
 };
 if (!document.querySelector('style#mod-settings-style[data-ssb-owner="better-hud"]')) {
@@ -13669,7 +13578,7 @@ font-size:22px; letter-spacing:0.5px; line-height:1.1;
 #mod-settings-section.ssb-paged .mod-header[data-section="fps"]::after { content:"Raise your frame rate, and set up the FPS and ping readout."; }
 #mod-settings-section.ssb-paged .mod-header[data-section="menus"]::after { content:"Extras for the home screen, pause menu and inventory."; }
 #mod-settings-section.ssb-paged .mod-header[data-section="stats"]::after { content:"Track your kills, deaths and KDR in every match."; }
-#mod-settings-section.ssb-paged .mod-header[data-section="gameplay"]::after { content:"Classic skins and sounds, keys, field of view and fixes for bugs in the game."; }
+#mod-settings-section.ssb-paged .mod-header[data-section="gameplay"]::after { content:"Classic sounds, keys, fullscreen and fixes for bugs in the game."; }
 #mod-settings-section.ssb-paged .mod-header[data-section="manage"]::after { content:"Back up, share or reset your MODS settings, or everything at once with a backup file."; }
 #mod-settings-section.ssb-paged .mod-header[data-section="changed"]::after { content:"Settings you've changed from their defaults. Reset puts one back."; }
 html[data-ssb-lang="zh-Hant"] #mod-settings-section.ssb-paged .mod-header[data-section="hud"]::after { content:"選擇遊戲畫面中要顯示或隱藏的介面元素。"; }
@@ -13678,7 +13587,7 @@ html[data-ssb-lang="zh-Hant"] #mod-settings-section.ssb-paged .mod-header[data-s
 html[data-ssb-lang="zh-Hant"] #mod-settings-section.ssb-paged .mod-header[data-section="fps"]::after { content:"提升幀率並設定 FPS 與延遲顯示。"; }
 html[data-ssb-lang="zh-Hant"] #mod-settings-section.ssb-paged .mod-header[data-section="menus"]::after { content:"主畫面、暫停選單與物品欄的實用擴充功能。"; }
 html[data-ssb-lang="zh-Hant"] #mod-settings-section.ssb-paged .mod-header[data-section="stats"]::after { content:"追蹤每場對戰的擊殺數、死亡數、KDR 與對戰紀錄。"; }
-html[data-ssb-lang="zh-Hant"] #mod-settings-section.ssb-paged .mod-header[data-section="gameplay"]::after { content:"經典外觀與音效、快捷鍵、視野比例與遊戲錯誤修復。"; }
+html[data-ssb-lang="zh-Hant"] #mod-settings-section.ssb-paged .mod-header[data-section="gameplay"]::after { content:"經典音效、快捷鍵、全螢幕與遊戲錯誤修復。"; }
 html[data-ssb-lang="zh-Hant"] #mod-settings-section.ssb-paged .mod-header[data-section="manage"]::after { content:"切換模組與遊戲語言，或備份、分享、重設你的設定與資料。"; }
 html[data-ssb-lang="zh-Hant"] #mod-settings-section.ssb-paged .mod-header[data-section="changed"]::after { content:"目前與預設值不同的設定，點擊「重設」可恢復單項。"; }
 html[data-ssb-lang="zh-Hant"] #mod-settings-section.ssb-paged .mod-header[data-section="others"]::after { content:"Virojet 製作的其他模組，皆為獨立使用者腳本，可與 Better HUD 同時使用。"; }
@@ -13730,6 +13639,45 @@ border:1px solid var(--pm-edge); border-radius:14px; background:var(--pm-glass);
 }
 #mod-settings-section.ssb-paged .mod-slider-label { font-size:16.5px; font-weight:800; color:var(--ssb-ink); }
 #mod-settings-section.ssb-paged .mod-num-input { height:36px; padding:0 12px; border-radius:10px; font-size:15px; box-shadow:inset 0 1px 3px var(--ssb-inset-shadow,rgba(8,62,84,0.16)), 0 0 0 1px var(--ssb-input-ring,transparent); }
+/* Compact tiles (6.9.10): slider, key, button and list rows are half-width tiles that sit side by side like the
+switch cards. The name is at the top left; a value box, Clear or a button at the top right; the slider (its
+limits under its ends), the key button or the list fills the line below. Rows of choices (Friend Invites,
+When King of the Coop Ends) and Language keep the full width. The slider fills orange up to its knob (--ssb-fill, 0 to 1, set by window.__ssbSliderFill). */
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) {
+grid-column:auto; display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:start; align-items:center;
+column-gap:10px; row-gap:9px; min-width:0; min-height:66px; padding:12px 14px 11px;
+transition:background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]):hover { background:var(--pm-glass-hi); box-shadow:inset 0 1px 0 var(--ssb-sheen-hi,rgba(255,255,255,0.6)), 0 8px 18px var(--ssb-shadow-md,rgba(8,62,84,0.12)); }
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > * { grid-column:1 / -1; min-width:0; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-slider-label { grid-column:1; grid-row:1; min-width:0; line-height:1.25; overflow-wrap:anywhere; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-num-input:not(.mod-key-btn) { grid-column:2; grid-row:1; width:74px; height:32px; padding:0 8px; border-radius:9px; font-size:14.5px; font-weight:800; text-align:center; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-slider-inner-wrap { grid-row:2; display:grid !important; grid-template-columns:1fr 1fr; grid-template-areas:"r r" "lo hi"; gap:1px 0 !important; min-width:0 !important; width:100%; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-slider-inner-wrap > .mod-slider { grid-area:r; width:100%; height:8px; margin:8px 0 6px; box-sizing:border-box; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-slider-inner-wrap > .mod-slider-limit { min-width:0; font-size:11.5px; line-height:1; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-slider-inner-wrap > .mod-slider-limit:first-child { grid-area:lo; justify-self:start; text-align:left; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-slider-inner-wrap > .mod-slider-limit:last-child { grid-area:hi; justify-self:end; text-align:right; }
+/* The fill is painted on the track itself: the game's own CSS gives every range a white track that would cover a
+fill on the slider and leave only an orange edge showing. */
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) .mod-slider { background:transparent !important; border:0 !important; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) .mod-slider::-webkit-slider-runnable-track { height:8px; border:0; border-radius:5px; background:linear-gradient(to right, var(--ssb-yolk,#ff9800) 0, var(--ssb-yolk,#ff9800) calc(11px + (100% - 22px) * var(--ssb-fill,0)), var(--ssb-slider-track,var(--ssb-surface,#ffffff)) calc(11px + (100% - 22px) * var(--ssb-fill,0))); box-shadow:inset 0 0 0 1px var(--ssb-slider-edge,rgba(12,87,111,0.15)); }
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) .mod-slider::-moz-range-track { height:8px; border:0; border-radius:5px; background:linear-gradient(to right, var(--ssb-yolk,#ff9800) 0, var(--ssb-yolk,#ff9800) calc(11px + (100% - 22px) * var(--ssb-fill,0)), var(--ssb-slider-track,var(--ssb-surface,#ffffff)) calc(11px + (100% - 22px) * var(--ssb-fill,0))); box-shadow:inset 0 0 0 1px var(--ssb-slider-edge,rgba(12,87,111,0.15)); }
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) .mod-slider::-webkit-slider-thumb { width:22px; height:22px; margin-top:-7px; border-width:4px !important; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) .mod-slider::-moz-range-thumb { width:22px; height:22px; border-width:4px !important; }
+/* Key rows: Clear at the top right, the key button across the line below, a clash warning under it. */
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-key-clear { grid-column:2; grid-row:1; font-size:13.5px; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]):has(> .mod-key-clear) > .mod-key-btn { grid-row:2; width:100% !important; height:34px; padding:0 10px !important; }
+/* Button rows (FPS Check, Copy Chat): the button at the top right, outlined. */
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]):not(:has(> .mod-key-clear)) > .mod-key-btn { grid-column:2; grid-row:1; width:auto !important; min-width:0; height:32px; padding:0 14px !important; border-radius:10px;
+background:var(--ssb-surface-soft,rgba(255,255,255,0.55)) !important; box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--ssb-ink,#0C576F) 45%, transparent) !important;
+color:var(--ssb-ink) !important; font-size:14px; font-weight:800 !important; white-space:nowrap; transition:background 0.15s, box-shadow 0.15s; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]):not(:has(> .mod-key-clear)) > .mod-key-btn:hover:not(:disabled) { background:var(--ssb-surface,#ffffff) !important; box-shadow:inset 0 0 0 1.5px var(--ssb-ink,#0C576F) !important; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]):not(:has(> .mod-key-clear)):has(> .mod-key-btn) { align-items:center; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]):not(:has(> .mod-key-clear)):has(> .mod-key-btn) > .mod-slider-label[data-tooltip]::after { content:attr(data-tooltip); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:4px; font-size:12.5px; font-weight:600; line-height:1.35; color:var(--pm-sub); }
+/* List rows (Match Time, Stats Style, Saved Match Limit, Chat History Limit): the list across the line below. */
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-style-select { grid-row:2; flex:none; width:100%; max-width:none; height:36px; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-key-warn { grid-row:3; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-reset-one { justify-self:end; }
 
 /* Uncap FPS: the gear on its card shows Controlled Uncap and Target FPS right after it, and hides them again.
 While searching and on Changed they show like any other card, and the gear goes. */
@@ -14034,7 +13982,7 @@ border:0 !important; border-radius:50%; background:var(--ssb-knob,#fff); box-sha
 #popupInnards > #mod-crosshair-section .ch2-color::-webkit-color-swatch { border:1px solid rgba(0,0,0,0.12); border-radius:7px; }
 #popupInnards > #mod-crosshair-section .ch2-hex { width:68px !important; height:28px !important; padding:0 4px !important; border:0 !important; border-radius:6px !important; background:transparent !important; font-size:14px !important; font-weight:700 !important; }
 
-/* Sliders: one line like the MODS FOV slider (name, range, track, value), with the same track, thumb and value box */
+/* Sliders: one line like the MODS sliders (name, range, track, value), with the same track, thumb and value box */
 #popupInnards > #mod-crosshair-section .ch2-slider-wrap { display:grid; grid-template-columns:110px 28px minmax(0, 1fr) 28px auto; column-gap:8px; align-items:center; }
 #popupInnards > #mod-crosshair-section .ch2-slider-lrow { display:contents !important; }
 #popupInnards > #mod-crosshair-section .ch2-slider-wrap .ch2-label { grid-area:1 / 1; min-width:0; }
@@ -14197,8 +14145,10 @@ background:var(--pm-glass) !important; box-shadow:inset 0 1px 0 var(--ssb-sheen,
 @keyframes ssb-upd-spin { to { transform:rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #mod-settings-footer .mod-footer-update svg { transition:none; } #mod-settings-footer .mod-footer-update:disabled svg { animation:none; } }
 
-/* Key-binding buttons: listening state and the Clear link */
-#mod-settings-section .mod-key-btn.mod-key-listening { width:auto !important; min-width:120px; border:none !important; background:var(--ssb-card) !important; box-shadow:inset 0 0 0 2px var(--ssb-muted); text-transform:none !important; }
+/* Key-binding buttons: while one waits for a key it keeps its look and shows three dots that pulse; the Clear link */
+#mod-settings-section .mod-key-btn.mod-key-listening { letter-spacing:0.12em; animation:ssb-key-wait 1.1s ease-in-out infinite; }
+@keyframes ssb-key-wait { 50% { color:var(--ssb-muted,#216a80); } }
+@media (prefers-reduced-motion: reduce) { #mod-settings-section .mod-key-btn.mod-key-listening { animation:none; } }
 #mod-settings-section .mod-key-clear { margin:0; padding:2px 4px; border:none; background:none; color:var(--ssb-muted); font-family:"Nunito", system-ui, sans-serif; font-size:14px; font-weight:800; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 #mod-settings-section .mod-key-clear:hover { color:var(--ssb-ink); }
 /* The clash warning under a key row (13a _keyClash): its own line, red like the game's warnings */
@@ -14293,6 +14243,7 @@ let kw = {
 "Server Picker": "show server list frontpage home region ping",
 "Auto-pick Best Server": "auto best lowest ping region server select",
 "Pause-Menu Volume Slider": "show volume slider sound audio",
+"Pause-Menu FOV Slider": "show fov field of view slider zoom wide pause",
 "Show Changed Tab": "changed settings modified defaults reset sidebar tab optional",
 "Advanced Settings": "advanced extra effects gameplay game fixes sidebar tabs pages explanations manage show hide more options",
 "Language": "language locale translate chinese traditional zh hant 語言 繁體中文 中文 翻譯",
@@ -14312,8 +14263,7 @@ let kw = {
 "Auto Fullscreen": "full screen f11",
 "Render Scale": "resolution quality pixels hardware scaling blurry sharp lag low fps performance",
 "GUI Scale": "ui size zoom smaller bigger shrink resize text hud menus interface font 4k big screen",
-"Coop Icon Size": "king of the coop kotc capture ring crown marker icon hill zone smaller shrink resize size",
-"FOV (Black Bars)": "field of view stretch letterbox widescreen aspect ratio window resolution"
+"Coop Icon Size": "king of the coop kotc capture ring crown marker icon hill zone smaller shrink resize size"
 };
 function a(e, id) {
 let t = document.createElement("div");
@@ -14438,6 +14388,7 @@ l.classList.remove("mod-key-listening");
 if (undefined !== v) {
 n(v);
 cur = get ? get() : v;
+ef("ui_onchange");
 }
 paint();
 }
@@ -14459,12 +14410,14 @@ window.__ssbEatKeyUp(ev.key);
 end(ev.key);
 }
 l.addEventListener("click", ev => {
+ef("ui_click");
 if (ev.preventDefault(), c) {
 end();
 return
 }
 c = true;
-l.textContent = "Press a key… (Esc cancels)";
+l.textContent = "...";
+l.setAttribute("aria-label", e + ": press a key. Esc cancels.");
 l.classList.add(
 "mod-key-listening");
 window.addEventListener("keydown", onKey, true);
@@ -15199,6 +15152,7 @@ if (cfg.value != null) box.value = String(cfg.value);
 box.setAttribute("aria-label", cfg.boxAriaLabel || (cfg.name + " value"));
 wrap.append(mn, range, mx);
 row.append(label, wrap, box);
+window.__ssbSliderFill(range);
 for (const ev of ["keydown", "keyup"]) range.addEventListener(ev, e => {
 if (/^(Arrow|Home$|End$|PageUp$|PageDown$)/.test(e.key)) e.stopPropagation();
 });
@@ -15478,6 +15432,7 @@ localStorage.removeItem("tp-autoPickHeld");
 });
 s(P, "Pause-Menu Volume Slider", d.ui, "showVolumeSlider", "tp-showVolumeSlider",
 ei);
+s(P, "Pause-Menu FOV Slider", d.ui, "showFovSlider", "tp-showFovSlider", ei);
 s(P, "Show Changed Tab", d.ui, "showChangedTab", "tp-showChangedTab", syncTabs);
 s(P, "Advanced Settings", d.ui, "advancedSettings", "tp-advancedSettings", syncTabs);
 let St = a("Stats", "stats");
@@ -15547,26 +15502,6 @@ window.__ssbLSWrite("tp-tabOutKey", d.gameplay.tabOutKey, "gameplay.tabOutKey");
 document.dispatchEvent(new Event("ssb:settings-change"));
 }, "tp-tabOutKey", () => d.gameplay.tabOutKey, v => _keyClash(v, "Tab", d.stats.hotkey,
 "Stats Hotkey") || _keyClash(v, "Tab", d.ui.hideHudKey, "Hide HUD Key")));
-L.appendChild(_modSlider({
-name: "FOV (Black Bars)",
-key: "tp-fovStretch",
-keywords: kw["FOV (Black Bars)"],
-min: "1",
-max: "1.8",
-step: "0.05",
-value: d.gameplay.fovStretch,
-fallback: () => d.gameplay.fovStretch,
-apply(v, range, box) {
-v = Math.max(1, Math.min(1.8, Math.round(20 * v) / 20));
-range.value = v;
-box.value = v;
-d.gameplay.fovStretch = v;
-window.__ssbLSWrite("tp-fovStretch", JSON.stringify(v), "gameplay.fovStretch");
-document.dispatchEvent(new Event("ssb:settings-change"));
-ef("ui_onchange");
-applyFovStretch();
-}
-}).row);
 let et = a("Manage", "manage");
 let _om = a("Other Mods",
 "others"
@@ -15964,7 +15899,7 @@ _ssbCore.forEach(([sec, prop, , code, , type]) => {
 CODE_KEYS[code] = [sec, prop, type];
 });
 const _ssbSecret = ["hideFPS.min", "hideFPS.max", "hideFPS.random", "ping.min", "ping.max",
-"ping.random", "gameplay.noExplosionSmoke", "gameplay.skinUnlocker"
+"ping.random", "gameplay.noExplosionSmoke"
 ];
 function _ssbKeepSecrets(o) {
 _ssbSecret.forEach(k => {
@@ -15983,7 +15918,6 @@ else localStorage.setItem("tp-hideScopeFrame", "false");
 } catch (err) {
 window.__ssbErr("codes.reset", err)
 }
-window.__ssbSkinUnlocker = false;
 if (window.__ssbAutoCw) window.__ssbAutoCw.off();
 if (window.__ssbApplyParticles) window.__ssbApplyParticles();
 document.dispatchEvent(new Event("ssb:settings-change"));
@@ -16130,14 +16064,6 @@ document
 .dispatchEvent(new Event("ssb:settings-change"));
 return on ?
 "Hide Explosion Smoke is ON." : "Hide Explosion Smoke is OFF.";
-}],
-[/^toggle skins$/i, () => {
-d.gameplay.skinUnlocker = false;
-window.__ssbSkinUnlocker = false;
-try {
-localStorage.setItem("tp-skinUnlocker", "false");
-} catch (e) {}
-return "Skin Unlocker is disabled.";
 }],
 [/^autocw([123])$/i, mt => window.__ssbAutoCw ? window.__ssbAutoCw.toggle(+mt[1]) :
 "Not available."
@@ -16643,13 +16569,13 @@ type: "success"
 });
 _rebuild();
 });
-let _ssbOwnTp = new Set(("advancedSettings audioOptimized autoFullscreen autoPickBest autoPickHeld autoShow boxOpacity chatCountdown chatCrosshair chatFriends chatHistoryCap chatJoin chatLinks chatMentionAtOnly chatMentionHighlightMe chatMentionHighlightOthers chatMentionPing chatMentionTitle chatMentionVol chatMentions chatNoDup chatTimes chatWhileDead cleanLeave coopIconSize earlyRespawnGuard earlySpectate effects60FPS enabled explosionColor favFirst favItems favOnly fixChickenWinner fovResizeAll fovStretch friendInvites gameFixes guiScale hide hideAmmo hideBestStreak hideBox hideChallenges hideChat hideChickenWinner hideEggCount hideFPS hideGameStats hideGrenade hideHP hideHudKey hideKillFeed hideNametags hidePing hidePlayerList hideScopeLines hotkey infiniteChat instantChickenWinner inventoryCount language legacySkins legacySounds max min miniEggSize miniEggs mode noAA noBulletProjectiles noBulletSplats noChatCooldown noExplosionFire noParticles noPostProcess noScopeShake noShadows noShellBurst noSplats noToasts noYolk perfPriority personalRecords pinned preconnect presets quickQuit quickTeamSwitch random rejoinAfterLeave rejoinLast rejoinMatch renderScale schema sessionTimeFrom showChangedTab showFavIcon showMatchHistory showMs showServerList showSessionTime showVolumeSlider smartDetail smokeLogo smokeLogoImg spectateFix statsAutoShow statsDebug statsEnabled statsGlass statsHideNames statsHighlightMe statsGameNo statsHistMetric statsHistRange statsHistView statsHistWarnedAt statsHistory statsHistoryLimit statsHotkey statsKillBars statsKotc statsKotcEnd statsLifetime statsPinned statsRecords statsSession statsStyle statsTimeMode statsShowFps statsShowGuns statsUnlimited tabOutKey ultraPerf uncap uncapControlled uncapFPS uncapMenu uncapTarget"
-+ " statsAdmin adBypass chatBypass chwAuto chwAutoDay chwAutoMax chwAutoWins hideScopeFrame hideScopeFrameMigrated lastSkinCache maxFPS maxPing minFPS minPing noExplosionSmoke randomFPS randomPing skinUnlocker"
+let _ssbOwnTp = new Set(("advancedSettings audioOptimized autoFullscreen autoPickBest autoPickHeld autoShow boxOpacity chatCountdown chatCrosshair chatFriends chatHistoryCap chatJoin chatLinks chatMentionAtOnly chatMentionHighlightMe chatMentionHighlightOthers chatMentionPing chatMentionTitle chatMentionVol chatMentions chatNoDup chatTimes chatWhileDead cleanLeave coopIconSize earlyRespawnGuard earlySpectate effects60FPS enabled explosionColor favFirst favItems favOnly fixChickenWinner fovResizeAll fovStretch friendAutoAccept friendInvites gameFixes guiScale hide hideAmmo hideBestStreak hideBox hideChallenges hideChat hideChickenWinner hideEggCount hideFPS hideGameStats hideGrenade hideHP hideHudKey hideKillFeed hideNametags hidePing hidePlayerList hideScopeLines hotkey infiniteChat instantChickenWinner inventoryCount language legacySkins legacySounds max min miniEggSize miniEggs mode noAA noBulletProjectiles noBulletSplats noChatCooldown noExplosionFire noParticles noPostProcess noScopeShake noShadows noShellBurst noSplats noToasts noYolk perfPriority personalRecords pinned preconnect presets quickQuit quickTeamSwitch random rejoinAfterLeave rejoinLast rejoinMatch renderScale schema sessionTimeFrom showChangedTab showFavIcon showFovSlider showMatchHistory showMs showServerList showSessionTime showVolumeSlider smartDetail smokeLogo smokeLogoImg spectateFix statsAutoShow statsDebug statsEnabled statsGlass statsHideNames statsHighlightMe statsGameNo statsHistMetric statsHistRange statsHistView statsHistWarnedAt statsHistory statsHistoryLimit statsHotkey statsKillBars statsKotc statsKotcEnd statsLifetime statsPinned statsRecords statsSession statsStyle statsTimeMode statsShowFps statsShowGuns statsUnlimited tabOutKey ultraPerf uncap uncapControlled uncapFPS uncapMenu uncapTarget"
++ " statsAdmin adBypass chatBypass chwAuto chwAutoDay chwAutoMax chwAutoWins hideScopeFrame hideScopeFrameMigrated maxFPS maxPing minFPS minPing noExplosionSmoke randomFPS randomPing"
 ).split(" ")),
 _ssbIsOwnTp = k => k.slice(0, 3) === "tp-" && _ssbOwnTp.has(k.slice(3)),
 _ssbOwnKey = k => _ssbIsOwnTp(k) || /^(ch2|ssb)-/.test(k) || k === "mod-server-hosts";
 let _bkOk = k => (_ssbIsOwnTp(k) || /^ch2-/.test(k)) && !
-/^tp-(statsAdmin|chatBypass|adBypass|skinUnlocker|hideScopeFrame|hideScopeFrameMigrated|randomFPS|minFPS|maxFPS|randomPing|minPing|maxPing|noExplosionSmoke|statsDebug|statsHistWarnedAt|statsLifetime|statsSession|rejoinMatch|lastSkinCache|schema|chwAuto|chwAutoMax|chwAutoDay|chwAutoWins)$/
+/^tp-(statsAdmin|chatBypass|adBypass|hideScopeFrame|hideScopeFrameMigrated|randomFPS|minFPS|maxFPS|randomPing|minPing|maxPing|noExplosionSmoke|statsDebug|statsHistWarnedAt|statsLifetime|statsSession|rejoinMatch|schema|chwAuto|chwAutoMax|chwAutoDay|chwAutoWins)$/
 .test(k),
 _bkPj = (v, fb) => {
 try {
@@ -18417,8 +18343,7 @@ ev();
 let t = em.nextElementSibling;
 for (; t && t.offsetHeight < 30;) t = t.nextElementSibling;
 let o = em.getBoundingClientRect().top,
-vb = window.__ssbViewBox(),
-n = t ? t.getBoundingClientRect().top : vb.top + vb.height - 90,
+n = t ? t.getBoundingClientRect().top : window.innerHeight - 90,
 a = Math.max(150, n - o - 12) + "px";
 i.style.maxHeight = a;
 ep.style.maxHeight = a;
@@ -19304,7 +19229,12 @@ tooltipEl.style.display = "block";
 let rect = target.getBoundingClientRect();
 let tooltipRect = tooltipEl
 .getBoundingClientRect();
-let vb = window.__ssbViewBox();
+let vb = {
+left: 0,
+top: 0,
+width: window.innerWidth,
+height: window.innerHeight
+};
 let left = rect.left + (rect.width - tooltipRect.width) / 2;
 let top = rect.top - tooltipRect.height - 8;
 if (left < vb.left + 10) left = vb.left + 10;
@@ -19649,7 +19579,8 @@ s.textContent = `#ssb-intro-overlay { position:fixed; inset:0; z-index:214748364
 #ssb-intro-panel .ssb-intro-btn { display:inline-flex; align-items:center; justify-content:center; height:36px; min-width:76px; margin:0; padding:0 14px; border:0; border-radius:10px; background:var(--ssb-surface,#fff); color:var(--ssb-ink); font-family:"Nunito",system-ui,sans-serif; font-size:15px; font-weight:800; line-height:1; text-decoration:none; text-transform:none; white-space:nowrap; cursor:pointer; box-shadow:inset 0 1px 3px rgba(8,62,84,0.16); transition:background 0.12s, box-shadow 0.12s; }
 #ssb-intro-panel .ssb-intro-btn:hover { background:var(--ssb-surface-hi,#F5FDFF); box-shadow:inset 0 1px 3px rgba(8,62,84,0.16), 0 0 0 2px rgba(14,118,151,0.35); }
 #ssb-intro-panel .ssb-intro-key { width:120px; font-weight:700; text-transform:capitalize; }
-#ssb-intro-panel .ssb-intro-key.listening { background:var(--ssb-card); box-shadow:inset 0 0 0 2px var(--ssb-muted); text-transform:none; }
+#ssb-intro-panel .ssb-intro-key.listening { letter-spacing:0.12em; animation:ssb-key-wait 1.1s ease-in-out infinite; }
+@keyframes ssb-key-wait { 50% { color:var(--ssb-muted,#216a80); } }
 #ssb-intro-panel .ssb-intro-xhs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
 #ssb-intro-panel .ssb-intro-xh { display:flex; flex-direction:column; gap:9px; min-width:0; margin:0; padding:10px; border:1px solid var(--ssb-glass-edge,rgba(255,255,255,0.5)); border-radius:14px; background:var(--ssb-glass,rgba(255,255,255,0.24)); box-shadow:inset 0 1px 0 rgba(255,255,255,0.5), 0 2px 6px rgba(8,62,84,0.08); color:var(--ssb-ink); font-family:"Nunito",system-ui,sans-serif; text-transform:none; cursor:pointer; transition:background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
 #ssb-intro-panel .ssb-intro-xh:hover { background:var(--ssb-glass-hi,rgba(255,255,255,0.42)); box-shadow:inset 0 1px 0 rgba(255,255,255,0.6), 0 8px 18px rgba(8,62,84,0.14); transform:translateY(-2px); }
@@ -19680,7 +19611,7 @@ s.textContent = `#ssb-intro-overlay { position:fixed; inset:0; z-index:214748364
 #ssb-intro-panel .ssb-intro-nav button { min-width:96px; padding:0 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
-#ssb-intro-panel, #ssb-intro-panel .ssb-intro-step.on { animation:none; }
+#ssb-intro-panel, #ssb-intro-panel .ssb-intro-step.on, #ssb-intro-panel .ssb-intro-key.listening { animation:none; }
 #ssb-intro-panel * { transition:none !important; }
 }
 `;
@@ -19818,8 +19749,8 @@ dc, yt).setAttribute("data-info", "links");
 s3.appendChild(l3);
 const keyName = k => k ? k === " " ? "Space" : k : "None";
 const paintKey = () => {
-kb.textContent = listening ? "Press a key…" : keyName(d.stats.hotkey);
-kb.setAttribute("aria-label",
+kb.textContent = listening ? "..." : keyName(d.stats.hotkey);
+kb.setAttribute("aria-label", listening ? "Stats Hotkey: press a key. Esc cancels." :
 "Stats Hotkey: " + keyName(d.stats.hotkey) + ". Press to change.");
 };
 const listen = on => {
@@ -19837,7 +19768,10 @@ document.dispatchEvent(
 new Event("ssb:settings-change"));
 }
 };
-kb.addEventListener("click", () => listen(!listening));
+kb.addEventListener("click", () => {
+snd("ui_click");
+listen(!listening);
+});
 paintKey();
 let foot = el("div", "ssb-intro-foot"),
 nav = el("div", "ssb-intro-nav"),
@@ -19907,6 +19841,7 @@ return
 if (/^(Shift|Control|Alt|Meta|AltGraph|CapsLock|Dead|Unidentified)$/.test(e.key)) return;
 window.__ssbEatKeyUp(e.key);
 setKey(e.key);
+snd("ui_onchange");
 listen(false);
 return;
 }
@@ -20371,7 +20306,7 @@ if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true 
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = "6.9.9";
+const displayVersion = "6.9.10";
 const changelogVersion = "6.9.6";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
@@ -20382,6 +20317,42 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v69Items = [{
+label: "Pause-Menu FOV Slider",
+text: "New in MODS ▸ Menus (on by default): a Field of View slider with a Reset FOV button in the pause menu, under the volume slider when both are on. It changes the game's own FOV setting (60 to 90, default 72): the match shows the change as you drag, and letting go saves it.",
+group: "v6.9.10"
+}, {
+label: "FOV (Black Bars) Removed",
+text: "Removed FOV (Black Bars) and Resize Everything (MODS ▸ Gameplay). Shell Shockers now has its own Field of View setting, and the new pause-menu FOV slider changes it without black bars.",
+group: "v6.9.10"
+}, {
+label: "Compact MODS Settings",
+text: "Sliders, key pickers, lists and buttons in MODS are now half-width tiles that sit side by side like the switches: the name and value on top, the slider underneath with its limits at the ends, filled up to the knob. Rows of choices (like When King of the Coop Ends) and Language keep the full width.",
+group: "v6.9.10"
+}, {
+label: "Key Pickers",
+text: "Clicking a key setting (Hide HUD Key, Stats Hotkey, Tab Out Key, and the Welcome Guide's Stats Hotkey) now shows three dots in the same box until you press a key, and that key takes their place. Clicking plays the game's click sound, and saving a key plays its change sound.",
+group: "v6.9.10"
+}, {
+label: "New-Install Defaults",
+text: "A new install now starts with Instant Chick'n Winner, Server Picker and the Match History button on, as well as Auto-pick Best Server, Rejoin Button and the chat switches (Join From Chat, Skip Duplicate Messages, Chat Mentions, Crosshair Codes, Clickable Links and Friend Codes in Chat). If you already have Better HUD, your settings stay as they are.",
+group: "v6.9.10"
+}, {
+label: "Rejoin Button Shows Every Time",
+text: "For 5 minutes after you leave a match, on purpose or not, the home screen shows the Rejoin button right away, with that match's map, also after a reload. Its x hides it. Rejoin After Leaving is gone, since this is now how the button works.",
+group: "v6.9.10"
+}, {
+label: "More Reliable Mention Pings",
+text: "The ping when someone says your name now also plays when they type the name the game shows them for you (your safe name, with their Safe Names on or before your name is checked), and before the match has worked out which player is you. When the game's sound is paused, the ping waits a little longer for it instead of being skipped.",
+group: "v6.9.10"
+}, {
+label: "Auto-Accept Friend Requests",
+text: "New in MODS ▸ Menus (off by default): accepts every friend request you get, the same as pressing Accept in the game's Friends window, and shows who was added. It checks once a minute on the home screen, never during a match. Needs a signed-in account.",
+group: "v6.9.10"
+}, {
+label: "SFC Block Updated",
+text: "SFC Block catches the newest StateFarm Client cheat script again, and is much harder to get around. Normal players see no change.",
+group: "v6.9.10"
+}, {
 label: "Fixed Missing Features After Some Reloads",
 text: "Fixed Better HUD sometimes showing the newest version while King of the Coop Stats, the FPS display options and the effect options stayed dimmed or missing. It happened when your script manager started Better HUD a moment after the game began loading, so its game patches were skipped. Better HUD now catches the game's code in time and applies them. If the game has already fully started, a pop-up offers a reload (that usually starts Better HUD in time), the affected options say they're off until the page reloads, and Copy Support Info notes the late start.",
 group: "v6.9.9"
@@ -21347,13 +21318,11 @@ else clear();
 })();
 (function() {
 "use strict";
-const SLOTS = ["3", "4", "7", "6", "1", "2"];
 const LS = {
 showFav: "tp-showFavIcon",
 favFilter: "tp-favOnly",
 favFirst: "tp-favFirst",
 favs: "tp-favItems",
-skinCache: "tp-lastSkinCache",
 };
 const readJSON = (k, fb) => {
 try {
@@ -21418,7 +21387,6 @@ else s.add(id);
 setFavs(s);
 return s.has(id);
 };
-const skinUnlockerOn = () => window.__ssbSkinUnlocker === true;
 const shown = (el, min) => {
 if (!el || (el.checkVisibility && !el.checkVisibility())) return false;
 const r = el.getBoundingClientRect();
@@ -21426,7 +21394,6 @@ return r.width > min && r.height > min;
 };
 function gameReady() {
 return !!(window.extern && window.extern.catalog &&
-typeof window.extern.getEquippedItems === "function" &&
 window.vueApp && window.vueApp.$refs && window.vueApp.$refs.equipScreen);
 }
 function whenReady(cb) {
@@ -21464,226 +21431,6 @@ es.populateItemGridWithType(es.equip.selectedItemType);
 if (es.equip.itemSearchTerm && typeof es.itemSearch === "function") es.itemSearch();
 } catch (e) {
 window.__ssbErr("favorites#3", e)
-}
-}
-function readSkinCache() {
-if (pendingCache) return pendingCache;
-const raw = readJSON(LS.skinCache, null),
-c = {
-current: null,
-byClass: {}
-};
-const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
-if (!isObj(raw)) return c;
-if (SLOTS.some((t) => raw[t] != null)) {
-c.current = raw;
-return c;
-}
-if (isObj(raw.current)) c.current = raw.current;
-if (isObj(raw.byClass)) c.byClass = raw.byClass;
-return c;
-}
-const inList = (list, id) => !!list && Array.prototype.some.call(list, (it) => !!it && it.id === id);
-const gunFits = (fc, ci, slot, id) => id != null && !!fc[ci] && !!fc[ci].forWeaponSlot && inList(fc[ci]
-.forWeaponSlot[slot], id);
-function withSkins(lo, cat, c, acct) {
-const fc = cat && cat.forClass;
-if (!fc || !(fc.length > 0) || !Array.isArray(lo.primaryId) || !Array.isArray(lo.secondaryId)) return lo;
-const out = Object.assign({}, lo, {
-primaryId: lo.primaryId.slice(),
-secondaryId: lo.secondaryId.slice()
-});
-for (let ci = 0; ci < fc.length; ci++) {
-const m = c.byClass[ci];
-if (!m || typeof m !== "object") continue;
-if (gunFits(fc, ci, 0, m[3])) out.primaryId[ci] = m[3];
-if (gunFits(fc, ci, 1, m[4])) out.secondaryId[ci] = m[4];
-}
-const cur = c.current;
-if (cur) {
-for (let ci = 0; ci < fc.length; ci++) {
-if (!gunFits(fc, ci, 0, cur[3])) continue;
-out.classIdx = ci;
-out.primaryId[ci] = cur[3];
-if (gunFits(fc, ci, 1, cur[4])) out.secondaryId[ci] = cur[4];
-break;
-}
-[
-[1, "hatId"],
-[2, "stampId"],
-[6, "grenadeId"],
-[7, "meleeId"]
-].forEach(([t, k]) => {
-const it = cur[t] != null && cat.findItemById(cur[t]);
-if (it && Number(it.item_type_id) === t) out[k] = it.id;
-});
-const nColors = Array.isArray(window.shellColors) ? window.shellColors.length : 0,
-col = cur.color;
-const vipOnly = col >= 7 && !!acct && typeof acct.isUpgraded === "function" && acct.isUpgraded() ===
-false;
-if (Number.isInteger(col) && col >= 0 && (!nColors || col < nColors) && !vipOnly) out.colorIdx = col;
-}
-return out;
-}
-let skinCat = null;
-window.__ssbLoadout = function(acct, lo, cat) {
-if (!skinUnlockerOn() || !lo || typeof lo !== "object") return lo;
-try {
-if (cat && typeof cat.findItemById === "function") skinCat = cat;
-const use = skinCat || (window.extern && window.extern.catalog);
-if (!use || typeof use.findItemById !== "function") return lo;
-watchAccount(acct);
-const out = withSkins(lo, use, readSkinCache(), acct),
-vd = window.vueData;
-if (!window.vueApp && vd && typeof vd === "object" && Number.isInteger(out.classIdx) && vd
-.classIdx !== out.classIdx) vd.classIdx = out.classIdx;
-return out;
-} catch (e) {
-window.__ssbErr("favorites#4", e);
-return lo;
-}
-};
-let saveTimer = 0,
-pendingCache = null;
-function noteSkinChange() {
-if (!skinUnlockerOn()) return;
-try {
-const acct = window.extern && window.extern.account;
-const eq = acct && typeof acct.getEquippedItems === "function" ? acct.getEquippedItems() : null;
-if (!eq || !eq[3] || eq[3].id == null) return;
-const c = readSkinCache(),
-cur = {};
-SLOTS.forEach((t) => {
-if (eq[t] && eq[t].id != null) cur[t] = eq[t].id;
-});
-if (Number.isInteger(acct.colorIdx) && acct.colorIdx >= 0) cur.color = acct.colorIdx;
-c.current = cur;
-if (Number.isInteger(acct.classIdx) && acct.classIdx >= 0) c.byClass[acct.classIdx] = {
-3: cur[3],
-4: cur[4]
-};
-pendingCache = c;
-} catch (e) {
-window.__ssbErr("favorites#5", e);
-return;
-}
-clearTimeout(saveTimer);
-saveTimer = setTimeout(saveSkinCache, 300);
-}
-function saveSkinCache() {
-clearTimeout(saveTimer);
-saveTimer = 0;
-const c = pendingCache;
-if (!c) return;
-pendingCache = null;
-try {
-const json = JSON.stringify(c);
-if (json !== localStorage.getItem(LS.skinCache)) localStorage.setItem(LS.skinCache, json);
-} catch (e) {
-window.__ssbErr("favorites#5", e)
-}
-}
-window.addEventListener("pagehide", saveSkinCache, true);
-document.addEventListener("visibilitychange", () => {
-if (document.visibilityState === "hidden") saveSkinCache();
-}, true);
-function callThen(obj, key, after) {
-const inner = obj[key];
-if (typeof inner !== "function") return;
-obj[key] = function() {
-const out = inner.apply(this, arguments);
-after();
-return out;
-};
-}
-function installSkinHooks() {
-const ex = window.extern;
-if (!ex || ex.__ssbSkinCacheHook) return;
-ex.__ssbSkinCacheHook = true;
-callThen(ex, "tryEquipItem", noteSkinChange);
-callThen(ex, "changeClass", noteSkinChange);
-callThen(ex, "setShellColor", noteSkinChange);
-}
-const watchedAccounts = new WeakSet();
-function watchAccount(acct) {
-if (!acct || typeof acct !== "object" || watchedAccounts.has(acct)) return;
-watchedAccounts.add(acct);
-try {
-callThen(acct, "tryEquipItem", noteSkinChange);
-} catch (e) {
-window.__ssbErr("favorites#7", e)
-}
-}
-let applyPending = false;
-async function applySkinMemory(loadModels) {
-let ex = window.extern,
-acct = ex && ex.account;
-if (!skinUnlockerOn() || !acct) return;
-if (ex.inGame) {
-applyPending = true;
-return;
-}
-applyPending = false;
-try {
-let loaded = false;
-if (loadModels && typeof ex.loadAllMeshesOnDemand === "function") {
-const t0 = performance.now();
-await ex.loadAllMeshesOnDemand();
-loaded = performance.now() - t0 > 50;
-if (!skinUnlockerOn()) return;
-if (ex.inGame) {
-applyPending = true;
-return;
-}
-acct = ex.account;
-}
-if (!acct || typeof acct.applyLoadoutObject !== "function" || typeof acct.generateLoadoutObject !==
-"function") return;
-watchAccount(acct);
-const lo = acct.generateLoadoutObject(),
-want = withSkins(lo, skinCat || ex.catalog, readSkinCache(), acct);
-if (JSON.stringify(want) !== JSON.stringify(lo)) {
-acct.applyLoadoutObject(want);
-const es = window.vueApp && window.vueApp.$refs && window.vueApp.$refs.equipScreen;
-if (es && typeof es.updateEquippedItems === "function") es.updateEquippedItems();
-} else if (loaded && typeof ex.resetPaperDoll === "function") ex
-.resetPaperDoll();
-} catch (e) {
-window.__ssbErr("favorites#6", e)
-}
-}
-let unlockerWas = skinUnlockerOn();
-document.addEventListener("ssb:settings-change", () => {
-const on = skinUnlockerOn();
-if (on === unlockerWas) return;
-unlockerWas = on;
-if (on) {
-installSkinHooks();
-applySkinMemory(true);
-}
-else {
-saveSkinCache();
-applyPending = false;
-}
-});
-let _lastPoseRefreshAt = 0;
-function refreshHeldWeaponPose(force) {
-if (!skinUnlockerOn()) return;
-const ws = document.querySelector(".pause-game-weapon-select");
-if (!ws || (ws.checkVisibility && !ws.checkVisibility()) || ws.getBoundingClientRect().width < 4) return;
-const now = Date.now();
-if (!force && now - _lastPoseRefreshAt < 1500) return;
-_lastPoseRefreshAt = now;
-try {
-const ex = window.extern,
-es = window.vueApp && window.vueApp.$refs && window.vueApp.$refs.equipScreen;
-if (!ex || !es) return;
-if (typeof es.updateEquippedItems === "function") es.updateEquippedItems();
-if (typeof ex.closeEquipInGame === "function") ex.closeEquipInGame(true);
-if (typeof es.poseEquippedItems === "function") es.poseEquippedItems();
-if (typeof ex.poseWithItems === "function") ex.poseWithItems(ex.getEquippedItems(), 0, 0);
-} catch (e) {
-window.__ssbErr("favorites#13", e)
 }
 }
 const favSortMark = Symbol.for("ssb.favorites-first.sort");
@@ -21846,7 +21593,7 @@ function registerModMenuToggles() {
 window.__ssbSettings.add({
 key: LS.showFav,
 section: "menus",
-after: "tp-showVolumeSlider",
+after: "tp-showFovSlider",
 label: "Favorite Stars",
 code: "Af",
 def: false,
@@ -21907,56 +21654,14 @@ s.textContent = `
 function boot() {
 injectStyles();
 registerModMenuToggles();
-if (skinUnlockerOn()) {
-let early = false;
-const stop = window.__ssbMenuPoll(function skinStart() {
-const ex = window.extern;
-if (!skinUnlockerOn()) {
-stop();
-return;
-}
-if (!ex || !ex.account) return;
-installSkinHooks();
-if (ex.isGameReady) {
-stop();
-applySkinMemory(true);
-} else if (!early) {
-early = true;
-applySkinMemory(false);
-}
-}, 100);
-}
 whenReady(() => {
-installSkinHooks();
 installFavFilterHook();
-let _wasPauseWSVisible = false;
-document.addEventListener("pointerlockchange", () => {
-if (document.pointerLockElement) _wasPauseWSVisible = false;
-});
 window.__ssbMenuPoll(() => {
-if (document.pointerLockElement) {
-_wasPauseWSVisible = false;
-return;
-}
+if (document.pointerLockElement) return;
 if (showFavIcon() || favOnly() || favFirst()) {
 installFavFilterHook();
 if (inInventory()) decorateTiles();
 }
-const ex = window.extern;
-if (!skinUnlockerOn() || !ex || !ex.inGame) {
-_wasPauseWSVisible = false;
-if (applyPending && skinUnlockerOn()) applySkinMemory(
-true);
-return;
-}
-const pauseWS = document.querySelector(".pause-game-weapon-select");
-const wsVisible = !!pauseWS && (!pauseWS.checkVisibility || pauseWS
-.checkVisibility()) && pauseWS.getBoundingClientRect().width > 4;
-if (wsVisible && !_wasPauseWSVisible) {
-refreshHeldWeaponPose();
-setTimeout(() => refreshHeldWeaponPose(true), 400);
-}
-_wasPauseWSVisible = wsVisible;
 }, 600);
 });
 }
@@ -22020,6 +21725,7 @@ const ROOTS = [
 "#ssb-stats-panel",
 "#ssb-pinned-stats",
 ".vol-wrap",
+".ssb-fov-wrap",
 "#ssb-changelog-panel",
 "#ssb-intro-panel",
 ".ssb-star",
@@ -22042,7 +21748,7 @@ el.id = STYLE_ID;
 el.setAttribute("data-ssb-owner", "better-hud");
 p.appendChild(el);
 el.textContent = ROOTS.join(", ") + " { zoom: var(" + VAR_NAME + ", 1); }\n" +
-".vol-wrap, #ssb-pinned-stats { zoom: calc(var(" + VAR_NAME + ", 1) * 0.85); }\n" +
+".vol-wrap, .ssb-fov-wrap, #ssb-pinned-stats { zoom: calc(var(" + VAR_NAME + ", 1) * 0.85); }\n" +
 "#ssb-stats-panel { min-width: min(640px, calc(96vw / var(" + VAR_NAME +
 ", 1))) !important; max-width: min(1160px, calc(96vw / var(" + VAR_NAME +
 ", 1))) !important; max-height: calc(92vh / var(" + VAR_NAME +
@@ -25137,7 +24843,7 @@ tipFor = a;
 if (!tipWatch) tipWatch = setInterval(() => {
 if (!tipFor || !tipFor.isConnected) hideTip();
 }, 250);
-const vb = window.__ssbViewBox ? window.__ssbViewBox() : {
+const vb = {
 left: 0,
 top: 0,
 width: window.innerWidth,
@@ -25418,20 +25124,10 @@ localStorage.setItem(KEY, JSON.stringify(on));
 if (window.__ssbErr) window.__ssbErr("invcount#1", e);
 }
 };
-const asReal = (fn) => {
-const was = window.__ssbSkinUnlocker;
-window.__ssbSkinUnlocker = false;
-try {
-return fn();
-} finally {
-window.__ssbSkinUnlocker = was;
-}
-};
 function count() {
 const x = window.extern,
 cat = x && x.catalog;
 if (!cat || typeof x.isItemOwned !== "function") return null;
-return asReal(() => {
 const kinds = [];
 let owned = 0,
 total = 0;
@@ -25458,7 +25154,6 @@ kinds: kinds,
 owned: owned,
 total: total
 };
-});
 }
 function safeCount() {
 try {
@@ -26296,7 +25991,8 @@ STYLE_ID = "ssb-mention-style",
 LIST_ID = "ssb-mention-list",
 MAX_ROWS = 6,
 MAX_QUERY = 32,
-PING_GAP = 1500;
+PING_GAP = 1500,
+RESUME_WAIT = 1500;
 const load = (k, d) => {
 try {
 const v = localStorage.getItem(k);
@@ -26348,6 +26044,23 @@ return (window.players || [])[window.myPlayerIdx] || null;
 } catch (e) {
 return null;
 }
+}
+function myNames() {
+const out = [],
+add = (n) => {
+n = typeof n === "string" ? n.trim() : "";
+if (n && out.indexOf(n) < 0) out.push(n);
+},
+self = me();
+if (self) {
+add(self.name);
+add(self.safeName);
+} else {
+try {
+add(window.vueData && window.vueData.playerName);
+} catch (e) {}
+}
+return out;
 }
 function others() {
 const ps = window.players,
@@ -26472,7 +26185,7 @@ st.fontSize = cs.fontSize;
 st.fontWeight = cs.fontWeight;
 st.letterSpacing = cs.letterSpacing;
 st.borderRadius = cs.borderRadius;
-const vb = window.__ssbViewBox ? window.__ssbViewBox() : {
+const vb = {
 left: 0,
 top: 0,
 width: window.innerWidth,
@@ -26594,6 +26307,7 @@ let seen = new WeakSet(),
 lastPing = 0,
 pings = 0,
 played = 0,
+last = "",
 pingSeq = 0,
 chime = null,
 unread = 0,
@@ -26641,19 +26355,20 @@ function ping(preview) {
 const vol = cleanVol(pingVol) / 100;
 if (!preview) {
 const now = Date.now();
-if (now - lastPing < PING_GAP) return;
+if (now - lastPing < PING_GAP) return void(last = "within 1.5 s of the last ping");
 lastPing = now;
 pings++;
 }
-if (!(vol > 0)) return;
+if (!(vol > 0)) return void(last = "Mention Ping volume is 0");
 try {
 const B = window.BAWK,
 ctx = B && B.audioCtx,
 node = B && B.gainNode;
-if (!ctx || !node || ctx.state === "closed" || !(node.gain.value > 0)) return;
+if (!ctx || !node || ctx.state === "closed") return void(last = "the game's audio isn't ready");
+if (!(node.gain.value > 0)) return void(last = "the game's sound is off");
 const seq = ++pingSeq;
 const playNow = () => {
-if (ctx.state === "closed" || !(node.gain.value > 0)) return;
+if (ctx.state === "closed" || !(node.gain.value > 0)) return void(last = "the game's sound is off");
 const src = ctx.createBufferSource(),
 g = ctx.createGain();
 src.buffer = chimeFor(ctx);
@@ -26667,16 +26382,18 @@ g.disconnect();
 };
 src.start();
 played++;
+last = "played";
 };
 if (ctx.state === "suspended" || ctx.state === "interrupted") {
 const at = performance.now();
+last = "the game's audio is paused";
 if (typeof B.resume === "function") {
 try {
 B.resume();
 } catch (e) {}
 }
 Promise.resolve(typeof ctx.resume === "function" ? ctx.resume() : null).then(() => {
-if (seq === pingSeq && ctx.state === "running" && performance.now() - at <= 600) {
+if (seq === pingSeq && ctx.state === "running" && performance.now() - at <= RESUME_WAIT) {
 try {
 playNow();
 } catch (e) {
@@ -26707,10 +26424,13 @@ function check(l) {
 if (seen.has(l)) return;
 seen.add(l);
 if (!pingOn && !titleOn) return;
-const ln = lineOf(l),
-self = me();
-if (!ln || !self || typeof self.name !== "string" || ln.from === self.name.trim()) return;
-if (mentions(ln.text, self.name, atOnly)) {
+const ln = lineOf(l);
+if (!ln) return;
+const names = myNames();
+if (!names.length) return void(last = "your name unknown");
+if (names.indexOf(ln.from) >= 0) return;
+if (names.some((n) => mentions(ln.text, n, atOnly))) {
+last = "mentioned";
 if (pingOn) ping();
 if (titleOn && document.hidden) bumpTitle();
 }
@@ -26840,6 +26560,7 @@ value: String(pingVol)
 num.setAttribute("aria-label", "Ping Volume percent, 0 to 100");
 volRangeEl = r;
 volNumEl = num;
+if (window.__ssbSliderFill) window.__ssbSliderFill(r);
 const setVol = (v, preview) => {
 pingVol = cleanVol(v);
 syncVolUi();
@@ -26883,7 +26604,9 @@ vol: () => pingVol,
 unread: () => unread,
 pings: () => ({
 pings,
-played
+played,
+last,
+names: myNames()
 })
 };
 window.__ssbSettings.add({
@@ -26983,57 +26706,246 @@ else boot();
 })();
 (function() {
 "use strict";
-if (window.__ssbSfcBlock) return;
-const ID = "ssb-sfc-block",
-STYLE_ID = "ssb-sfc-style",
-TITLE = /^\s*[SЅ]tate\s*Farm\s+Client\b/i,
-SVG = "http://www.w3.org/2000/svg",
+try {
+sfcBlock();
+} catch (e) {
+try {
+if (typeof window.__ssbErr === "function") window.__ssbErr("sfc.start", e);
+} catch (x) {}
+}
+function sfcBlock() {
+const W = window,
+D = document,
+R = Reflect.apply,
+desc = (o, k) => (o && Object.getOwnPropertyDescriptor(o, k)) || {},
+DP = Document.prototype,
+EP = Element.prototype,
+NP = Node.prototype,
+HP = HTMLElement.prototype,
+nat = {
+qs: DP.querySelector,
+qsa: DP.querySelectorAll,
+eqsa: EP.querySelectorAll,
+textGet: desc(NP, "textContent").get,
+textSet: desc(NP, "textContent").set,
+parent: desc(NP, "parentNode").get,
+lastChild: desc(EP, "lastElementChild").get || desc(DP, "lastElementChild").get,
+create: DP.createElement,
+createNS: DP.createElementNS,
+append: NP.appendChild,
+setAttr: EP.setAttribute,
+getAttr: EP.getAttribute,
+shadow: EP.attachShadow,
+matches: EP.matches,
+rect: EP.getBoundingClientRect,
+atPoint: DP.elementFromPoint,
+show: HP.showPopover,
+hide: HP.hidePopover,
+focus: HP.focus,
+listen: EventTarget.prototype.addEventListener,
+stop: Event.prototype.stopImmediatePropagation,
+prevent: Event.prototype.preventDefault,
+setTimeout: W.setTimeout,
+setInterval: W.setInterval,
+clearInterval: W.clearInterval,
+entries: W.performance && W.performance.getEntriesByType,
+PO: W.PerformanceObserver,
+Sheet: W.CSSStyleSheet,
+adopted: desc(DP, "adoptedStyleSheets"),
+Response: W.Response,
+warn: W.console && W.console.warn,
+URL: W.URL
+},
+q = sel => R(nat.qs, D, [sel]),
+qa = sel => R(nat.qsa, D, [sel]),
+qin = (el, sel) => R(nat.eqsa, el, [sel]),
+text = el => R(nat.textGet, el, []) || "",
+on = (target, type, fn, opt) => typeof nat.listen === "function" ? R(nat.listen, target, [type, fn, opt]) :
+target.addEventListener(type, fn, opt),
+later = (fn, ms) => typeof nat.setTimeout === "function" ? R(nat.setTimeout, W, [fn, ms]) : setTimeout(fn, ms),
+every = (fn, ms) => typeof nat.setInterval === "function" ? R(nat.setInterval, W, [fn, ms]) : setInterval(fn, ms),
+errLog = typeof W.__ssbErr === "function" ? W.__ssbErr : null,
+report = (tag, e) => {
+try {
+if (errLog) errLog(tag, e);
+} catch (x) {}
+};
+const SVG = "http://www.w3.org/2000/svg",
 EVENTS = ["keydown", "keyup", "keypress", "mousedown", "mouseup", "click", "dblclick", "auxclick", "pointerdown",
 "pointerup", "wheel", "touchstart", "touchend"
-];
+],
+SFC_WORDS = {
+title: "You are banned for using the SFC script",
+text: "StateFarm Client (SFC) was detected. Turn off your hacks, remove the script and reload the page."
+},
+CHEAT_WORDS = {
+title: "You are banned for using a cheat script",
+text: "A cheat script was detected on this page. Turn off your hacks, remove the script and reload the page."
+},
+CAN_POP = typeof nat.show === "function" && typeof nat.hide === "function";
 let blocked = false,
 by = "",
+words = SFC_WORDS,
+host = null,
 root = null,
-stopCheck = null;
-const CSS = `
-        #${ID} { position:fixed; inset:0; z-index:2147483647; display:flex; align-items:center; justify-content:center; padding:18px; box-sizing:border-box; background:rgba(16,6,8,0.9); backdrop-filter:blur(6px); font-family:"Nunito",system-ui,sans-serif; pointer-events:auto; cursor:default; user-select:none; }
-        #${ID} * { box-sizing:border-box; margin:0; font-size:inherit; letter-spacing:normal; }
-        #${ID} .ssb-sfc-panel { width:min(600px,100%); padding:22px 26px 18px; border:4px solid #881a1a; border-radius:10.5px; background:linear-gradient(#c41212,#d42f2f 30%,#df4a4a 55%,#e86464 78%,#ef7d7d); box-shadow:0 18px 42px rgba(0,0,0,0.5); text-align:center; color:#fff; }
-        #${ID}.ssb-sfc-new .ssb-sfc-panel { animation:ssb-sfc-in 0.18s ease; }
-        #${ID} .ssb-sfc-icon { display:block; width:76px; height:76px; margin:0 auto 12px; filter:drop-shadow(rgba(0,0,0,0.28) 0 3px 0); }
-        #${ID} .ssb-sfc-title { font-family:"Sigmar One",sans-serif; font-weight:normal; font-size:clamp(20px,1.3vw + 12px,30px); line-height:1.15; text-transform:uppercase; color:#fff; text-shadow:rgba(136,26,26,0.9) 3px 3px 0; overflow-wrap:anywhere; }
-        #${ID} .ssb-sfc-text { margin-top:12px; font-size:clamp(15px,0.4vw + 11px,18px); font-weight:800; line-height:1.4; color:#fff; text-shadow:rgba(0,0,0,0.3) 1px 1px 0; }
-        #${ID} .ssb-sfc-btn { min-width:150px; height:46px; margin-top:20px; padding:0 22px; border:4px solid #0C576F; border-radius:8.4px; background:#0b93bd; color:#fff; font-family:"Nunito",system-ui,sans-serif; font-size:18px; font-weight:800; cursor:pointer; text-shadow:rgba(0,0,0,0.3) 2px 2px 0; box-shadow:rgba(136,26,26,0.55) 3.4px 3.4px 0 0, #086e8d -2.1px -3.2px 2.1px 0 inset, #00ade6 0 3.2px 4.2px 0 inset; transition:filter 0.1s, transform 0.1s; }
-        #${ID} .ssb-sfc-btn:hover { filter:brightness(1.08); }
-        #${ID} .ssb-sfc-btn:active { transform:translateY(2px); }
-        #${ID} .ssb-sfc-btn:focus-visible { outline:3px solid #fff; outline-offset:2px; }
-        #${ID} .ssb-sfc-by { margin-top:14px; font-size:12px; font-weight:900; letter-spacing:0.6px; text-transform:uppercase; color:#fff; opacity:0.92; text-shadow:rgba(136,26,26,0.7) 1px 1px 0; }
-        @keyframes ssb-sfc-in { from { opacity:0; transform:scale(0.96); } to { opacity:1; transform:none; } }
-        @media (max-height:420px) { #${ID} .ssb-sfc-icon { width:52px; height:52px; margin-bottom:8px; } #${ID} .ssb-sfc-btn { margin-top:14px; } }
-        @media (prefers-reduced-motion:reduce) { #${ID}.ssb-sfc-new .ssb-sfc-panel { animation:none; } }
-    `;
-function find() {
-if (document.querySelector(".tp-statefarm")) return "tp-statefarm element";
-const titles = document.querySelectorAll(".tp-rotv_t");
-for (let i = 0; i < titles.length; i++)
-if (TITLE.test(titles[i].textContent || "")) return "StateFarm Client menu";
-return "";
+btn = null,
+sheet = null,
+raising = false,
+checkTimer = null,
+tick = 0;
+const CSS = `.ssb-sfc { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:18px; box-sizing:border-box; background:rgba(16,6,8,0.9); backdrop-filter:blur(6px); font-family:"Nunito",system-ui,sans-serif; pointer-events:auto; cursor:default; user-select:none; }
+.ssb-sfc * { box-sizing:border-box; margin:0; font-size:inherit; letter-spacing:normal; }
+.ssb-sfc .ssb-sfc-panel { width:min(600px,100%); padding:22px 26px 18px; border:4px solid #881a1a; border-radius:10.5px; background:linear-gradient(#c41212,#d42f2f 30%,#df4a4a 55%,#e86464 78%,#ef7d7d); box-shadow:0 18px 42px rgba(0,0,0,0.5); text-align:center; color:#fff; }
+.ssb-sfc.ssb-sfc-new .ssb-sfc-panel { animation:ssb-sfc-in 0.18s ease; }
+.ssb-sfc .ssb-sfc-icon { display:block; width:76px; height:76px; margin:0 auto 12px; filter:drop-shadow(rgba(0,0,0,0.28) 0 3px 0); }
+.ssb-sfc .ssb-sfc-title { font-family:"Sigmar One",sans-serif; font-weight:normal; font-size:clamp(20px,1.3vw + 12px,30px); line-height:1.15; text-transform:uppercase; color:#fff; text-shadow:rgba(136,26,26,0.9) 3px 3px 0; overflow-wrap:anywhere; }
+.ssb-sfc .ssb-sfc-text { margin-top:12px; font-size:clamp(15px,0.4vw + 11px,18px); font-weight:800; line-height:1.4; color:#fff; text-shadow:rgba(0,0,0,0.3) 1px 1px 0; }
+.ssb-sfc .ssb-sfc-btn { min-width:150px; height:46px; margin-top:20px; padding:0 22px; border:4px solid var(--ssb-ink,#0C576F); border-radius:8.4px; background:var(--ssb-tile-bg,#0b93bd); color:var(--ssb-tile-ink,#fff); font-family:"Nunito",system-ui,sans-serif; font-size:18px; font-weight:800; cursor:pointer; text-shadow:rgba(0,0,0,0.3) 2px 2px 0; box-shadow:rgba(136,26,26,0.55) 3.4px 3.4px 0 0, inset 0 -3px 0 rgba(0,0,0,0.22), inset 0 3px 4px rgba(255,255,255,0.22); transition:filter 0.1s, transform 0.1s; }
+.ssb-sfc .ssb-sfc-btn:hover { filter:brightness(1.08); }
+.ssb-sfc .ssb-sfc-btn:active { transform:translateY(2px); }
+.ssb-sfc .ssb-sfc-btn:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+.ssb-sfc .ssb-sfc-by { margin-top:14px; font-size:12px; font-weight:900; letter-spacing:0.6px; text-transform:uppercase; color:#fff; opacity:0.92; text-shadow:rgba(136,26,26,0.7) 1px 1px 0; }
+@keyframes ssb-sfc-in { from { opacity:0; transform:scale(0.96); } to { opacity:1; transform:none; } }
+@media (max-height:420px) { .ssb-sfc .ssb-sfc-icon { width:52px; height:52px; margin-bottom:8px; } .ssb-sfc .ssb-sfc-btn { margin-top:14px; } }
+@media (prefers-reduced-motion:reduce) { .ssb-sfc.ssb-sfc-new .ssb-sfc-panel { animation:none; } }
+`;
+const HOST_STYLE = "all:initial !important; position:fixed !important; inset:0 !important; " +
+"z-index:2147483647 !important; display:block !important; visibility:visible !important; " +
+"opacity:1 !important; width:100% !important; height:100% !important; max-width:none !important; " +
+"max-height:none !important; margin:0 !important; padding:0 !important; border:0 !important; " +
+"background:transparent !important; overflow:hidden !important; transform:none !important; " +
+"filter:none !important; clip-path:none !important; mask:none !important; contain:none !important; " +
+"pointer-events:auto !important;";
+const LOOK = { "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x", "у": "y", "к": "k", "м": "m",
+"т": "t", "н": "h", "в": "b", "і": "i", "ј": "j", "ѕ": "s", "ԁ": "d", "ɡ": "g", "ⅼ": "l", "α": "a",
+"ο": "o", "ρ": "p", "τ": "t", "ν": "v", "κ": "k", "ι": "i", "ε": "e", "0": "o", "1": "l", "5": "s" };
+function fold(t) {
+t = String(t || "").normalize("NFKC").toLowerCase();
+let o = "";
+for (const ch of t) {
+const c = LOOK[ch] || ch;
+if (c >= "a" && c <= "z") o += c;
 }
-function el(tag, cls, text) {
-const e = document.createElement(tag);
-if (cls) e.className = cls;
-if (text != null) e.textContent = text;
+return o;
+}
+const SFC_NAME = /statefarm|stfarm|statfarm/;
+const FOLDERS = new Set(["Aimbot Options", "AntiSnap Options", "Player ESP/Tracers Options", "Ammo ESP/Tracers Options",
+"Look Direction Options", "Spammer Options", "Whitelist (Target Only) Options", "Blacklist (Exclude) Options",
+"Auto Join Options", "Auto Name Options", "Join/Leave Msgs Options", "FakeMessage"
+].map(fold));
+const TERMS = ["aimbot", "triggerbot", "silentaim", "playeresp", "ammoesp", "nametagesp", "predictionesp",
+"tracers", "chams", "antibloom", "antisnap", "wallhack", "spinbot", "norecoil", "autofire"
+];
+const SFC_URL = /^[a-z][a-z0-9+.-]*:\/\/(?:[^/?#]*\.)?(?:sfc\.best|getstate\.farm)(?::\d+)?(?:[/?#]|$)|\/hydroflame522\/statefarmclient(?:[@/?#]|$)/i,
+SRC_SEL = ["sfc.best", "getstate.farm", "hydroflame522/statefarmclient"].map(s => '[src*="' + s + '" i]').join(",");
+let net = "",
+seen = 0;
+const sfc = how => ({ how, sfc: true }),
+cheat = how => ({ how, sfc: false });
+function netHit(url) {
+url = String(url || "");
+if (!SFC_URL.test(url)) return false;
+let where = "";
+try {
+where = new nat.URL(url).host;
+} catch (e) {}
+net = "SFC download" + (where ? " from " + where : "");
+return true;
+}
+function scanEntries() {
+if (net || typeof nat.entries !== "function") return;
+try {
+const list = R(nat.entries, W.performance, ["resource"]);
+if (list.length < seen) seen = 0;
+for (let i = seen; i < list.length; i++)
+if (netHit(list[i].name)) break;
+seen = list.length;
+} catch (e) {}
+}
+function scanSrc() {
+if (net) return;
+const el = q(SRC_SEL);
+if (!el) return;
+try {
+netHit(new nat.URL(R(nat.getAttr, el, ["src"]) || "", W.location.href).href);
+} catch (e) {}
+}
+function find() {
+if (q(".tp-statefarm, .tp-sfpanel")) return sfc("SFC element");
+const roots = qa(".tp-rotv");
+for (let i = 0; i < roots.length; i++) {
+const t = qin(roots[i], ".tp-rotv_t")[0];
+if (t && SFC_NAME.test(fold(text(t)))) return sfc("StateFarm Client menu");
+const parts = qin(roots[i], ".tp-fldv_t, .tp-lblv_l, .tp-btnv_t, .tp-tbiv_t");
+let folders = 0;
+const terms = new Set();
+for (let j = 0; j < parts.length; j++) {
+const f = fold(text(parts[j]));
+if (!f) continue;
+if (FOLDERS.has(f) && ++folders >= 4) return sfc("StateFarm Client menu (folders)");
+for (let k = 0; k < TERMS.length; k++)
+if (f.indexOf(TERMS[k]) >= 0) terms.add(TERMS[k]);
+}
+if (terms.size >= 3) return cheat("cheat menu (" + Array.from(terms).slice(0, 3).join(", ") + ")");
+}
+if (net) return sfc(net);
+return null;
+}
+const EMPTY_WASM = [0, 97, 115, 109, 1, 0, 0, 0],
+BAIT = ["isTrusted", "querySelector", "sethref", "setInterval", "addEventListener", "new"];
+let probing = false;
+function hex16() {
+let s = "";
+for (let i = 0; i < 16; i++) s += (Math.random() * 16 | 0).toString(16);
+return s;
+}
+async function bait(streaming) {
+const WA = W.WebAssembly,
+fn = WA && (streaming ? WA.instantiateStreaming : WA.instantiate);
+if (typeof fn !== "function" || (streaming && typeof nat.Response !== "function")) return false;
+const wbg = {},
+kept = {};
+for (let i = 0; i < BAIT.length; i++) {
+const k = "__wbg_" + BAIT[i] + "_" + hex16();
+wbg[k] = kept[k] = function() {};
+}
+const imports = { wbg },
+bytes = new Uint8Array(EMPTY_WASM),
+arg = streaming ? new nat.Response(bytes, { headers: { "Content-Type": "application/wasm" } }) : bytes;
+try {
+await Promise.race([R(fn, WA, [arg, imports]), new Promise(done => later(done, 5000))]);
+} catch (e) {}
+if (imports.wbg !== wbg) return true;
+let changed = 0;
+for (const k in kept)
+if (wbg[k] !== kept[k]) changed++;
+return changed >= 2;
+}
+async function probe() {
+if (probing || blocked) return;
+probing = true;
+try {
+if (await bait(true) || await bait(false)) block(cheat("WebAssembly imports rewritten"));
+} catch (e) {
+report("sfc.probe", e);
+}
+probing = false;
+}
+function make(tag, cls, txt) {
+const e = R(nat.create, D, [tag]);
+if (cls) R(nat.setAttr, e, ["class", cls]);
+if (txt != null) R(nat.textSet, e, [txt]);
 return e;
 }
 function icon() {
-const s = document.createElementNS(SVG, "svg");
-s.setAttribute("viewBox", "0 0 64 64");
-s.setAttribute("class", "ssb-sfc-icon");
-s.setAttribute("aria-hidden", "true");
+const s = R(nat.createNS, D, [SVG, "svg"]);
+R(nat.setAttr, s, ["viewBox", "0 0 64 64"]);
+R(nat.setAttr, s, ["class", "ssb-sfc-icon"]);
+R(nat.setAttr, s, ["aria-hidden", "true"]);
 const add = (tag, attrs) => {
-const n = document.createElementNS(SVG, tag);
-for (const k in attrs) n.setAttribute(k, attrs[k]);
-s.appendChild(n);
+const n = R(nat.createNS, D, [SVG, tag]);
+for (const k in attrs) R(nat.setAttr, n, [k, String(attrs[k])]);
+R(nat.append, s, [n]);
 };
 add("circle", { cx: 32, cy: 32, r: 28.5, fill: "#fff", stroke: "#881a1a", "stroke-width": 3 });
 add("circle", { cx: 32, cy: 32, r: 23, fill: "none", stroke: "#e81616", "stroke-width": 8 });
@@ -27041,104 +26953,188 @@ add("line", { x1: 17.5, y1: 17.5, x2: 46.5, y2: 46.5, stroke: "#e81616", "stroke
 return s;
 }
 function build() {
-const o = el("div", "ssb-sfc-new");
-o.id = ID;
-o.setAttribute("role", "alertdialog");
-o.setAttribute("aria-modal", "true");
-o.setAttribute("aria-labelledby", ID + "-title");
-o.setAttribute("aria-describedby", ID + "-text");
-const p = el("div", "ssb-sfc-panel"),
-t = el("h2", "ssb-sfc-title", "You are banned for using the SFC script"),
-x = el("p", "ssb-sfc-text", "StateFarm Client (SFC) was detected. Turn off your hacks, remove the script and reload the page."),
-b = el("button", "ssb-sfc-btn", "Reload Page");
-t.id = ID + "-title";
-x.id = ID + "-text";
-b.type = "button";
-p.append(icon(), t, x, b, el("div", "ssb-sfc-by", "Better HUD"));
-o.appendChild(p);
-setTimeout(() => o.classList.remove("ssb-sfc-new"), 400);
-return o;
+let tag = "x-";
+for (let i = 0; i < 10; i++) tag += String.fromCharCode(97 + (Math.random() * 26 | 0));
+host = R(nat.create, D, [tag]);
+R(nat.setAttr, host, ["style", HOST_STYLE]);
+if (CAN_POP) R(nat.setAttr, host, ["popover", "manual"]);
+root = R(nat.shadow, host, [{ mode: "closed" }]);
+const o = make("div", "ssb-sfc ssb-sfc-new"),
+p = make("div", "ssb-sfc-panel"),
+t = make("h2", "ssb-sfc-title", words.title),
+x = make("p", "ssb-sfc-text", words.text);
+btn = make("button", "ssb-sfc-btn", "Reload Page");
+R(nat.setAttr, o, ["role", "alertdialog"]);
+R(nat.setAttr, o, ["aria-modal", "true"]);
+R(nat.setAttr, o, ["aria-labelledby", "t"]);
+R(nat.setAttr, o, ["aria-describedby", "d"]);
+R(nat.setAttr, t, ["id", "t"]);
+R(nat.setAttr, x, ["id", "d"]);
+R(nat.setAttr, btn, ["type", "button"]);
+for (const n of [icon(), t, x, btn, make("div", "ssb-sfc-by", "Better HUD")]) R(nat.append, p, [n]);
+R(nat.append, o, [p]);
+R(nat.append, root, [make("style", "", CSS)]);
+R(nat.append, root, [o]);
+on(host, "toggle", () => {
+if (blocked && !raising) later(keep, 0);
+});
+later(() => R(nat.setAttr, o, ["class", "ssb-sfc"]), 400);
 }
-function ensureStyle() {
-if (document.getElementById(STYLE_ID)) return;
-const s = el("style", "", CSS);
-s.id = STYLE_ID;
-(document.head || document.documentElement).appendChild(s);
+function onTop() {
+const x = R(nat.atPoint, D, [W.innerWidth / 2, W.innerHeight / 2]);
+return !x || x === host;
+}
+function raise(force) {
+raising = true;
+try {
+const open = R(nat.matches, host, [":popover-open"]);
+if (open && !force && onTop()) return;
+if (open) R(nat.hide, host, []);
+R(nat.show, host, []);
+} catch (e) {} finally {
+raising = false;
+}
+}
+function hideGame() {
+try {
+if (!sheet && typeof nat.Sheet === "function") {
+sheet = new nat.Sheet();
+sheet.replaceSync("canvas { visibility: hidden !important; }");
+}
+if (!sheet || !nat.adopted.get || !nat.adopted.set) return;
+const cur = Array.from(R(nat.adopted.get, D, []));
+if (cur.indexOf(sheet) < 0) R(nat.adopted.set, D, [cur.concat(sheet)]);
+} catch (e) {}
 }
 function releaseLock() {
 try {
-if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
+if (D.pointerLockElement && D.exitPointerLock) D.exitPointerLock();
+} catch (e) {}
+}
+function focusButton() {
+if (btn) try {
+R(nat.focus, btn, [{ preventScroll: true }]);
 } catch (e) {}
 }
 function keep() {
-if (!blocked || !document.body) return;
-ensureStyle();
-if (!root) root = build();
-if (root.parentNode !== document.body || document.body.lastElementChild !== root) {
-const had = root.contains(document.activeElement);
-document.body.appendChild(root);
-if (had || !document.activeElement || document.activeElement === document.body) focusButton();
+if (!blocked) return;
+try {
+const parent = D.documentElement;
+if (!parent) return;
+if (!host) build();
+if (R(nat.getAttr, host, ["style"]) !== HOST_STYLE) R(nat.setAttr, host, ["style", HOST_STYLE]);
+if (CAN_POP && R(nat.getAttr, host, ["popover"]) !== "manual") R(nat.setAttr, host, ["popover", "manual"]);
+const wasFocused = !D.activeElement || D.activeElement === D.body || D.activeElement === host;
+let moved = false;
+if (R(nat.parent, host, []) !== parent || (!CAN_POP && (R(nat.lastChild, parent, []) !== host || !onTop()))) {
+R(nat.append, parent, [host]);
+moved = true;
 }
+if (CAN_POP) raise(moved);
+hideGame();
+if (moved && wasFocused) focusButton();
 releaseLock();
+} catch (e) {
+report("sfc.keep", e);
 }
-function focusButton() {
-const b = root && root.querySelector(".ssb-sfc-btn");
-if (b) try {
-b.focus({ preventScroll: true });
-} catch (e) {}
 }
-function block(how) {
+function block(hit) {
 if (blocked) return;
 blocked = true;
-by = how;
-if (stopCheck) stopCheck();
-stopCheck = null;
-console.warn("[Better HUD] StateFarm Client (SFC) detected (" + how + "): the game is blocked until SFC is removed and the page reloaded.");
-if (document.body) {
+by = hit.how;
+words = hit.sfc ? SFC_WORDS : CHEAT_WORDS;
+if (checkTimer != null) R(nat.clearInterval, W, [checkTimer]);
+checkTimer = null;
+try {
+R(nat.warn, W.console, ["[Better HUD] " + (hit.sfc ? "StateFarm Client (SFC)" : "A cheat script") +
+" detected (" + by + "): the game is blocked until it is removed and the page reloaded."
+]);
+} catch (e) {}
 keep();
 focusButton();
-} else document.addEventListener("DOMContentLoaded", () => {
-keep();
-focusButton();
-}, { once: true });
-window.__ssbMenuPoll(keep, 1000, { inMatch: true });
+every(keep, 1000);
 }
 function check() {
+if (blocked) return;
 try {
-const how = find();
-if (how) block(how);
+if (tick++ % 5 === 0) {
+scanEntries();
+scanSrc();
+probe();
+}
+const hit = find();
+if (hit) block(hit);
 } catch (e) {
-window.__ssbErr("sfc.check", e);
+report("sfc.check", e);
 }
 }
 function swallow(e) {
 if (!blocked) return;
-e.stopImmediatePropagation();
-if (e.type === "keydown" && e.key === "Tab") {
-e.preventDefault();
+R(nat.stop, e, []);
+if (!host) return;
+const type = e.type,
+onBtn = !!(root && btn && root.activeElement === btn);
+if (type === "keydown" && e.key === "Tab") {
+R(nat.prevent, e, []);
 focusButton();
-} else if (e.type === "click" && e.target && e.target.closest && e.target.closest("#" + ID + " .ssb-sfc-btn")) {
-location.reload();
+} else if (type === "keydown" && onBtn && (e.key === "Enter" || e.key === " ")) {
+R(nat.prevent, e, []);
+W.location.reload();
+} else if (type === "click" && e.target === host && btn) {
+const r = R(nat.rect, btn, []);
+if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)
+W.location.reload();
 }
 }
-for (const t of EVENTS) window.addEventListener(t, swallow, { capture: true, passive: t === "wheel" || t.startsWith("touch") });
-document.addEventListener("pointerlockchange", () => {
+for (const t of EVENTS) on(W, t, swallow, { capture: true, passive: t === "wheel" || t.startsWith("touch") });
+on(D, "pointerlockchange", () => {
 if (blocked) releaseLock();
 });
-window.__ssbSfcBlock = {
-status: () => ({ blocked, by, shown: !!(root && root.isConnected) })
-};
-stopCheck = window.__ssbMenuPoll(check, 2000, { inMatch: true });
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", check, { once: true });
+try {
+if (!Object.prototype.hasOwnProperty.call(W, "__ssbSfcBlock")) Object.defineProperty(W, "__ssbSfcBlock", {
+value: Object.freeze({
+status: () => ({
+blocked,
+by,
+shown: !!(host && host.isConnected),
+layer: CAN_POP ? "top layer" : "page",
+onTop: !!(host && host.isConnected && onTop())
+})
+})
+});
+} catch (e) {}
+try {
+if (typeof nat.PO === "function") new nat.PO(list => {
+if (net || blocked) return;
+const es = list.getEntries();
+for (let i = 0; i < es.length; i++)
+if (netHit(es[i].name)) {
+check();
+break;
+}
+}).observe({ type: "resource", buffered: true });
+} catch (e) {}
+checkTimer = every(check, 2000);
+check();
+if (D.readyState === "loading") on(D, "DOMContentLoaded", () => {
+tick = 0;
+check();
+}, { once: true });
+on(W, "load", () => {
+tick = 0;
+check();
+}, { once: true });
+}
 })();
 (function() {
 "use strict";
 const KEY = "tp-rejoinLast",
-AFTER_LEAVE_KEY = "tp-rejoinAfterLeave",
 REC = "tp-rejoinMatch",
+TAB_KEY = "ssb-rejoin-tab",
 BOX_ID = "ssb-rejoin",
 STYLE_ID = "ssb-rejoin-css",
 CODE_RX = /^[a-z]{4}-[a-z]{4}-[a-z]{4}$/,
+TAB_RX = /^[a-z0-9]{6,16}$/,
 STATES = /^(live|away|lost|gone|left|done)$/,
 FRESH = 3e5,
 STALE = 2e4,
@@ -27159,20 +27155,19 @@ if (!v) localStorage.removeItem(REC);
 if (window.__ssbErr) window.__ssbErr("rejoin#1", e);
 }
 };
-const afterLeaveOn = () => {
+const TAB = (() => {
+let t = "";
 try {
-return JSON.parse(localStorage.getItem(AFTER_LEAVE_KEY) || "false") === true;
-} catch (e) {
-return false;
-}
-};
-const setAfterLeave = (v) => {
+t = sessionStorage.getItem(TAB_KEY) || "";
+} catch (e) {}
+if (!TAB_RX.test(t)) {
+t = Math.random().toString(36).slice(2, 12).padEnd(8, "0");
 try {
-localStorage.setItem(AFTER_LEAVE_KEY, JSON.stringify(!!v));
-} catch (e) {
-if (window.__ssbErr) window.__ssbErr("rejoin#4", e);
+sessionStorage.setItem(TAB_KEY, t);
+} catch (e) {}
 }
-};
+return t;
+})();
 const read = () => {
 try {
 const r = JSON.parse(localStorage.getItem(REC));
@@ -27181,7 +27176,8 @@ return {
 code: r.code,
 map: typeof r.map === "string" ? r.map.trim().slice(0, 40) : "",
 ts: Number.isFinite(+r.ts) ? +r.ts : 0,
-state: STATES.test(r.state) ? r.state : "left"
+state: STATES.test(r.state) ? r.state : "left",
+tab: typeof r.tab === "string" && TAB_RX.test(r.tab) ? r.tab : ""
 };
 } catch (e) {
 return null;
@@ -27277,7 +27273,8 @@ write({
 code: code,
 map: mapName() || (r && r.code === code ? r.map : ""),
 ts: now,
-state: "live"
+state: "live",
+tab: TAB
 });
 }
 function want() {
@@ -27286,11 +27283,14 @@ v = window.vueApp;
 if (!isOn() || !ex || !v || ex.inGame || !v.screens || v.showScreen !== v.screens.home) return null;
 let r = read();
 if (!r || r.state === "done") return null;
-if (r.state === "left" && !afterLeaveOn()) return null;
-if (r.state === "live" && r.code === cur) {
-if (!afterLeaveOn()) return null;
+if ((r.state === "live" || r.state === "away") && r.tab === TAB) {
+if (cur && r.code === cur) {
 mark("left");
 cur = "";
+} else {
+r.state = "gone";
+write(r);
+}
 r = read();
 if (!r) return null;
 }
@@ -27345,10 +27345,32 @@ paint();
 box.append(go, x);
 return box;
 }
+let watch = null,
+queued = false;
+function follow(on) {
+if (on && !watch && typeof MutationObserver === "function" && document.documentElement) {
+watch = new MutationObserver(() => {
+if (queued) return;
+queued = true;
+(window.requestAnimationFrame || setTimeout)(() => {
+queued = false;
+paint();
+});
+});
+watch.observe(document.documentElement, {
+childList: true,
+subtree: true
+});
+} else if (!on && watch) {
+watch.disconnect();
+watch = null;
+}
+}
 function paint() {
 let box = document.getElementById(BOX_ID);
 const r = !document.pointerLockElement && want(),
 grp = r && document.querySelector(".play-panel-btn-group");
+follow(!!r);
 if (!r || !grp) {
 if (box) box.remove();
 return;
@@ -27389,7 +27411,8 @@ write({
 code: r.code,
 map: r.map,
 ts: Date.now(),
-state: "done"
+state: "done",
+tab: TAB
 });
 paint();
 try {
@@ -27411,26 +27434,11 @@ after: "tp-showMatchHistory",
 label: "Rejoin Button",
 code: "Rj",
 def: true,
-tip: "If a match ends without you leaving it (the connection dropped, the page reloaded or the browser closed), the home screen shows a Rejoin button for 5 minutes. Click it to join that game again by its code. With Stats Tracker on, the match's stats carry on.",
-keywords: "rejoin reconnect join again back last game match disconnect disconnected connection lost crash crashed reload refresh code",
+tip: "For 5 minutes after you leave a match (on purpose, a dropped connection, a reload or a closed tab), the home screen shows a Rejoin button with that match's map, also after a reload. Click it to join that game again by its code, or press its x to hide it. With Stats Tracker on, the match's stats carry on.",
+keywords: "rejoin reconnect join again back last game match leave left disconnect disconnected connection lost crash crashed reload refresh code 5 minutes",
 get: isOn,
 set: (v) => {
 setOn(v);
-paint();
-}
-});
-window.__ssbSettings.add({
-key: AFTER_LEAVE_KEY,
-section: "menus",
-after: KEY,
-label: "Rejoin After Leaving",
-code: "Rl",
-def: false,
-tip: "Also shows the Rejoin button for 5 minutes after you leave a match on purpose. Needs Rejoin Button on.",
-keywords: "rejoin leave left exit back last game 5 minutes voluntary manual code",
-get: afterLeaveOn,
-set: (v) => {
-setAfterLeave(v);
 paint();
 }
 });
@@ -27453,12 +27461,194 @@ paint();
 window.__ssbRejoin = {
 status: () => ({
 on: isOn(),
-afterLeave: afterLeaveOn(),
 record: read(),
 current: cur,
-shown: !!document.getElementById(BOX_ID)
+tab: TAB,
+shown: !!document.getElementById(BOX_ID),
+watching: !!watch
 })
 };
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+else boot();
+})();
+(function() {
+"use strict";
+const KEY = "tp-friendAutoAccept",
+PERIOD = 60000,
+FIRST = 10000,
+AFTER_MATCH = 3000;
+const skip = new Set();
+let busy = false,
+lastLoad = Date.now() - PERIOD + FIRST,
+wasIn = false,
+hadSession = false,
+full = false,
+accepted = 0,
+loads = 0,
+last = "";
+function isOn() {
+try {
+return JSON.parse(localStorage.getItem(KEY)) === true;
+} catch (e) {
+return false;
+}
+}
+function setOn(v) {
+try {
+localStorage.setItem(KEY, JSON.stringify(!!v));
+} catch (e) {}
+}
+function api() {
+const ex = window.extern,
+fr = ex && ex.friends;
+return fr && typeof fr.respond === "function" && typeof fr.loadRequests === "function" && typeof fr.hasSession === "function" ? fr : null;
+}
+function state() {
+try {
+const f = window.vueData && window.vueData.friends;
+return f && Array.isArray(f.requests) ? f : null;
+} catch (e) {
+return null;
+}
+}
+function popupOpen() {
+try {
+const p = window.vueApp && window.vueApp.$refs && window.vueApp.$refs.friendsPopup;
+return !!(p && p.isShowing);
+} catch (e) {
+return false;
+}
+}
+function pending() {
+const st = state();
+return st ? st.requests.filter(r => r && r.from_id != null && !skip.has(String(r.from_id))) : [];
+}
+function label(fr, r) {
+let t = "";
+try {
+t = typeof fr.label === "function" ? fr.label(r) : "";
+} catch (e) {}
+t = String(t || r.display_name || r.nickname || "").trim();
+return t ? t.slice(0, 40) : "a player";
+}
+function say(k) {
+try {
+const t = window.vueApp && window.vueApp.loc && window.vueApp.loc[k];
+return typeof t === "string" && t.trim() ? t : "";
+} catch (e) {
+return "";
+}
+}
+function tell(names) {
+const ui = window.__ssbUI;
+if (!ui || typeof ui.toast !== "function") return;
+if (names.length) {
+const shown = names.slice(0, 3).join(", ") + (names.length > 3 ? " and " + (names.length - 3) + " more" : "");
+ui.toast(names.length === 1 ? "Accepted a friend request from " + shown + "." : "Accepted " + names.length + " friend requests: " + shown + ".", {
+type: "success"
+});
+}
+if (full) ui.toast((say("friends_status_friend_limit") || "Your friends list is full.") + " Auto-Accept Friend Requests is paused until you reload.", {
+type: "error"
+});
+}
+async function acceptAll(fr) {
+const names = [];
+for (const r of pending()) {
+if (!isOn() || full) break;
+let status;
+try {
+status = await fr.respond(r.from_id, true);
+} catch (e) {
+status = "error " + (e && e.message ? e.message : "");
+}
+if (status === "ok") {
+names.push(label(fr, r));
+accepted++;
+} else if (status === "friend_limit") full = true;
+else skip.add(String(r.from_id));
+last = String(status);
+}
+return names;
+}
+async function tick(force) {
+if (busy || full || !isOn()) return;
+const fr = api(),
+ex = window.extern;
+if (!fr) return;
+let signedIn = false;
+try {
+signedIn = !!fr.hasSession();
+} catch (e) {}
+const now = Date.now();
+if (!signedIn) {
+hadSession = false;
+return;
+}
+if (!hadSession) {
+hadSession = true;
+lastLoad = Math.max(lastLoad, now - PERIOD + FIRST);
+}
+if (ex.inGame) {
+wasIn = true;
+return;
+}
+if (wasIn) {
+wasIn = false;
+lastLoad = now - PERIOD + AFTER_MATCH;
+}
+busy = true;
+try {
+if (!pending().length) {
+const st = state();
+if ((!force && now - lastLoad < PERIOD) || popupOpen() || (st && st.loading)) return;
+lastLoad = now;
+loads++;
+await fr.loadRequests();
+if (!isOn() || (window.extern && window.extern.inGame)) return;
+}
+const names = await acceptAll(fr);
+if (names.length && typeof fr.loadList === "function") fr.loadList();
+tell(names);
+} catch (e) {
+if (window.__ssbErr) window.__ssbErr("friendaccept", e);
+} finally {
+busy = false;
+}
+}
+window.__ssbFriendAccept = {
+status: () => ({
+on: isOn(),
+busy,
+full,
+accepted,
+loads,
+skipped: skip.size,
+nextLoadIn: Math.max(0, lastLoad + PERIOD - Date.now()),
+last
+}),
+check: () => tick(true)
+};
+function boot() {
+window.__ssbSettings.add({
+key: KEY,
+section: "menus",
+after: "tp-rejoinLast",
+label: "Auto-Accept Friend Requests",
+code: "Ma",
+def: false,
+tip: "Accepts every friend request you get, the same as pressing Accept in the game's Friends window, and shows who was added. It checks once a minute on the home screen (never during a match) and a few seconds after you leave one. Needs a signed-in account. Off by default.",
+keywords: "friend friends request requests accept auto automatic automatically add social peeps",
+get: isOn,
+set: (v) => {
+setOn(v);
+if (v) tick(true);
+}
+});
+window.__ssbMenuPoll(() => {
+tick(false);
+}, 2000);
+}
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
 else boot();
 })();
@@ -27734,12 +27924,13 @@ exact: {
 "Auto-pick Best Server": "自動選擇最佳伺服器",
 "Match History Button": "對戰紀錄按鈕",
 "Rejoin Button": "重新加入按鈕",
-"Rejoin After Leaving": "離開後仍可重新加入",
+"Auto-Accept Friend Requests": "自動接受好友邀請",
 "Inventory Count": "物品庫存統計",
 "Favorite Stars": "我的最愛星號",
 "Only Show Favorites": "僅顯示我的最愛",
 "Favorites First": "優先顯示我的最愛",
 "Pause-Menu Volume Slider": "暫停選單音量滑桿",
+"Pause-Menu FOV Slider": "暫停選單視野滑桿",
 "Disable Toasts": "停用彈出通知",
 "Show Changed Tab": "顯示「已變更」分頁",
 "Advanced Settings": "進階設定",
@@ -27768,8 +27959,6 @@ exact: {
 "Legacy Sounds": "經典遊戲音效",
 "Auto Fullscreen": "自動全螢幕",
 "Tab Out Key": "跳出視窗快捷鍵",
-"FOV (Black Bars)": "視野比例（黑邊）",
-"Resize Everything": "同時縮放整個畫面",
 "Game Fixes": "遊戲錯誤修復",
 "Chick'n Winner Fix": "幸運彩蛋修復",
 "Early Respawn Guard": "重生防誤觸保護",
@@ -27874,12 +28063,13 @@ exact: {
 "Adds a server region picker with live ping readouts to the home screen, beside Game Mode.": "在主畫面「遊戲模式」旁新增伺服器地區選擇器與即時延遲顯示。",
 "When the region list shows ping times, waits for them all (up to 5 seconds) and switches to the lowest, if it beats your region by at least 15 ms or 20%, whichever is more. A region you pick yourself stays until you turn this off and on again.": "偵測各伺服器延遲後（最多等待 5 秒），若最低延遲明顯優於目前地區（低於 15 ms 或 20% 以上）則自動切換。",
 "Adds an extra master volume slider directly under the pause weapon selection.": "在暫停選單的武器選擇下方新增主音量滑桿。",
+"Adds a Field of View slider with a Reset FOV button to the pause menu, under the volume slider when both are on. It changes the game's own FOV setting (60 to 90, default 72), and the match shows the change as you drag.": "在暫停選單新增視野（FOV）滑桿與「Reset FOV」重設按鈕；兩者都開啟時位於音量滑桿下方。它調整的是遊戲本身的視野設定（60 到 90，預設 72），拖動時對戰畫面會立即顯示變化。",
 "Hides Better HUD's pop-up messages at the top of the screen, such as \"Copied to clipboard.\" and error messages. A few warnings still show: a game update breaking part of Better HUD, two copies running at once, and Match History getting too big.": "隱藏畫面上方的 Better HUD 通知訊息（重大錯誤或空間警告仍會顯示）。",
 "Shows the Changed tab in the MODS sidebar, listing settings that differ from their defaults with a Reset for each. Off by default.": "在模組側邊欄顯示「已變更」分頁，列出與預設不同的項目並提供單獨重設。預設關閉。",
 "Shows the Effects and Gameplay tabs in the MODS sidebar, and what each Manage button does under it. Off by default. The settings on the hidden tabs keep working, and searching still finds them.": "顯示「特效」與「遊戲玩法」分頁及管理按鈕說明。預設關閉，隱藏分頁中的設定仍會正常運作且可被搜尋。",
 "Shows a Match History button beside the Server selector on the home screen, opening your saved match history.": "在主畫面伺服器選擇器旁顯示「對戰紀錄」按鈕，點擊可檢視保存的對戰紀錄。",
-"If a match ends without you leaving it (the connection dropped, the page reloaded or the browser closed), the home screen shows a Rejoin button for 5 minutes. Click it to join that game again by its code. With Stats Tracker on, the match's stats carry on.": "若對戰因斷線或重新整理而非主動離開，主畫面會在 5 分鐘內顯示「重新加入」按鈕，點擊即可透過代碼重返該場對戰。",
-"Also shows the Rejoin button for 5 minutes after you leave a match on purpose. Needs Rejoin Button on.": "主動離開對戰後也在主畫面顯示「重新加入」按鈕 5 分鐘。需開啟「重新加入按鈕」。",
+"For 5 minutes after you leave a match (on purpose, a dropped connection, a reload or a closed tab), the home screen shows a Rejoin button with that match's map, also after a reload. Click it to join that game again by its code, or press its x to hide it. With Stats Tracker on, the match's stats carry on.": "離開對戰後的 5 分鐘內（主動離開、斷線、重新整理或關閉分頁），主畫面會顯示附有該對戰地圖的「重新加入」按鈕，重新整理後仍會保留。點擊即可用房間代碼再次加入，或按右上角的 × 隱藏。開啟「戰績追蹤」時，該場對戰的戰績會延續。",
+"Accepts every friend request you get, the same as pressing Accept in the game's Friends window, and shows who was added. It checks once a minute on the home screen (never during a match) and a few seconds after you leave one. Needs a signed-in account. Off by default.": "自動接受所有收到的好友邀請，效果與在遊戲「好友」視窗按下「接受」相同，並顯示新增了誰。在主畫面時每分鐘檢查一次（對戰中不會檢查），離開對戰後幾秒也會檢查。需要已登入的帳號。預設關閉。",
 "Adds a card under this switch with how many hats, stamps, guns, grenades and melee weapons you own, out of everything the game lists. It only reads your account and changes nothing.": "在此開關下方顯示帳號擁有的帽子、貼圖、槍枝、手榴彈與近戰武器統計數量。",
 "Show a star button on each inventory item so you can favorite it.": "在物品欄的每個物品上顯示星號按鈕，方便加入我的最愛。",
 "In the Inventory, show only the items you've starred.": "在物品欄中僅顯示已標記星號的我的最愛物品。",
@@ -27921,8 +28111,6 @@ exact: {
 "The resolution the game is drawn at. 1 is normal. Above 1 is a lower resolution for more FPS: 2 is half the width and height, and looks blurrier. Below 1 is a higher resolution for a sharper picture: 0.5 is twice the width and height, and costs a lot of FPS. Type any value from 0.25 to 4. The game's built-in Auto Detail can still lower the resolution when your FPS drops.": "調整遊戲渲染解析度（1 為標準；大於 1 較模糊但提升 FPS；小於 1 較清晰但較吃效能，範圍 0.25–4）。",
 "Makes the game's HUD, menus, chat and scoreboard smaller or larger. 1 is the normal size and most of the range makes things smaller. The crosshair keeps its size. Applies when you let go of the slider.": "縮放遊戲介面、選單、聊天室與計分板大小（不影響準星尺寸），放開滑桿後套用。",
 "Makes the King of the Coop marker over the coop (its ring, crown and distance) smaller, so it covers less of the players on the coop. 1 is the game's size and 0.25 a quarter of it. Hide Game Stats still hides it completely.": "縮小據點上方的光環、皇冠與距離標記，減少遮擋視線（0.25–1）。",
-"Widens your view by adding black bars at the top and bottom. The HUD and menus keep their normal size unless Resize Everything is on. Only in matches; 1 turns it off.": "於畫面上下加入黑邊以拉寬視野比例（僅在對戰中生效，設為 1 即關閉）。",
-"With FOV (Black Bars) above 1, fits the HUD and menus between the bars too, like a shorter browser window. Off, they keep their normal size and only the game view goes between the bars.": "當視野比例黑邊大於 1 時，一併將介面與選單縮進黑邊內。",
 "Workarounds for bugs in the game itself: Chick'n Winner Fix, Early Respawn Guard, Blank Egg Fix, Spectate Camera Fix and Chat While Dead. Turns them all on or off together. Click the gear to switch each one on its own. Turn one off if the game fixes it.": "針對遊戲本身錯誤的修復總開關（幸運彩蛋、重生保護、空白蛋、觀戰視角、陣亡聊天），點右側齒輪可單獨切換。",
 "If clicking Chick'n Winner leaves it blank (or the menus hidden), brings it back on its own, so you don't have to reload.": "若點擊幸運彩蛋後畫面空白或選單消失，自動恢復顯示無須重新整理。",
 "Clicking Play before the respawn countdown is over no longer restarts it (the game could start it over at 5, mostly after you spectated or switched teams). The button just shakes.": "避免在重生倒數尚未結束前點擊「開始」導致倒數重新從 5 秒計算。",
@@ -28135,6 +28323,9 @@ patterns: [
 [/^Click to send a friend request to ([A-Z0-9-]+)$/, "點擊向 $1 送出好友邀請"],
 [/^Friend request sent to ([A-Z0-9-]+)\.$/, "已向 $1 送出好友邀請。"],
 [/^Couldn't send a friend request to ([A-Z0-9-]+)\.$/, "無法向 $1 送出好友邀請。"],
+[/^Accepted a friend request from (.+)\.$/, "已接受 $1 的好友邀請。"],
+[/^Accepted (\d+) friend requests: (.+)\.$/, "已接受 $1 個好友邀請：$2。"],
+[/^(.*) Auto-Accept Friend Requests is paused until you reload\.$/, "$1 自動接受好友邀請已暫停，重新整理後恢復。"],
 [/^Last 10: KDR ([\d.]+)$/, "最近 10 場：KDR $1"],
 [/^Last 10: ([\d.]+) kills a match$/, "最近 10 場：平均 $1 擊殺／場"],
 [/^Dots: each match with 2\+ kills or 3\+ deaths \(click one to open it\) · line: average of the last (\d+)$/, "圓點：2 擊殺或 3 死亡以上的對戰（點擊可檢視）· 粗線：最近 $1 場平均"]

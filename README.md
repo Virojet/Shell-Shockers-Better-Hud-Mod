@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-6.9.9-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-6.9.10-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -93,8 +93,8 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 | Feature | What it does |
 |---|---|
 | **Crosshair editor** | Build any crosshair with a live preview, save it as a profile, share it as a code (or bring one in from Valorant or CS2), and switch in one click |
-| **HUD controls** | FPS / ping display, hide any HUD element or all of it with one key, long chat history, @ mentions in chat, volume slider, tab-out key |
-| **Effects & FPS** | Uncap FPS, Uncap Menu FPS, Smart Auto Detail, Render Scale, FPS Check, disable anti-aliasing, hide bullets / explosions / splats / particles, wider FOV with black bars |
+| **HUD controls** | FPS / ping display, hide any HUD element or all of it with one key, long chat history, @ mentions in chat, volume and FOV sliders, tab-out key |
+| **Effects & FPS** | Uncap FPS, Uncap Menu FPS, Smart Auto Detail, Render Scale, FPS Check, disable anti-aliasing, hide bullets / explosions / splats / particles |
 | **Server picker** | Choose your region from the home screen, with live ping |
 | **Stats tracker** | Live scoreboards, session K / D / KDR, optional King of the Coop time, captures and takeovers, an end-of-match overlay, league-style pictures, and a match history you can search, filter, chart and export |
 | **Inventory favorites** | Star inventory items, list them first, keep them in your backup file and count how many you own |
@@ -118,14 +118,15 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - **Chat Countdown**: shows how long the game makes you wait before your next chat message, and lets you type ahead: up to 3 lines wait and send themselves as soon as the game allows. Backspace in an empty box takes the last waiting line back; **Shift+Backspace** drops them all. Off by default
 - **Skip Duplicate Messages**: stops a chat message that repeats the one you sent right before it, since the game filters repeats out. Capital letters count, as in the game. On by default
 - **Match History button**: a round clock button on the home screen, beside Game Mode
-- **Rejoin Last Game**: lost your connection, got kicked or closed the tab in the middle of a match? A **Rejoin** button next to Play takes you back into that game for 5 minutes. Leaving on purpose never shows it. On by default (**MODS ▸ Menus ▸ Rejoin Button**)
-- **Instant Chick'n Winner**: one click cracks the egg in the Chick'n Winner egg game instead of six. Off by default (**MODS ▸ Menus**)
+- **Rejoin Last Game**: left a match, lost your connection, got kicked or closed the tab? For 5 minutes a **Rejoin** button next to Play shows that match's map and takes you back into it, also after a reload. Its x hides it. On by default (**MODS ▸ Menus ▸ Rejoin Button**)
+- **Auto-Accept Friend Requests**: accepts every friend request you get, the same as **Accept** in the game's Friends window, and shows who was added. It checks once a minute on the home screen, never during a match. Off by default (**MODS ▸ Menus**)
+- **Instant Chick'n Winner**: one click cracks the egg in the Chick'n Winner egg game instead of six. On for new installs (**MODS ▸ Menus**)
 - **Quick Quit**: Quit in the pause menu leaves at once, without the confirm pop-up. Off by default (**MODS ▸ Menus**)
 - **Quick Team Switch**: switching teams on the pause screen changes teams at once, without the confirm pop-up. Your score still resets and the game's team-balance rules still apply. Off by default (**MODS ▸ Menus**)
 - **Disable Toasts**: hides Better HUD's pop-up messages at the top of the screen, such as "Copied to clipboard." A few warnings still show: a game update breaking part of Better HUD, two copies running at once, and Match History getting too big. Off by default (**MODS ▸ Menus**)
 - **Coop Icon Size**: a slider in **MODS ▸ HUD** that makes the King of the Coop marker over the coop smaller, so it covers less of the players on it
 - **Hide HUD Key**: a key in **MODS ▸ HUD**, none set by default. In a match it hides the whole HUD at once, for clips and screenshots; press it again to bring it back. The crosshair and the scope stay, and leaving the match turns it off
-- **Volume slider** added directly to the pause menu
+- **Volume and FOV sliders** added directly to the pause menu, each with a reset button
 - **Auto Fullscreen**: clicking into a match goes fullscreen, and in Chrome and Edge Esc only pauses, like F11
 - **Tab-out key**: release pointer lock without snapping the camera
 - **Chat While Dead** (a Game Fix, on by default): Enter opens chat right after you die, without pressing Esc first
@@ -153,7 +154,6 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - **Uncap Menu FPS** (off by default): the game holds itself to about 30 FPS on the death screen and in the pause menu; this keeps your display's frame rate there too (press **F5** after changing it)
 - Hide bullet projectile meshes, explosion fire, yolk burst, damage splats or shell-casing burst, or all of them at once with **Disable All Particles** (smoke stays visible)
 - Audio thread optimization (reduces GC sweeps and audio-thread stutter)
-- **FOV (Black Bars)**: wider horizontal field of view via in-game letterboxing, no distortion. The HUD and menus keep their normal size; **Resize Everything** fits them between the bars too, like in a shorter browser window
 
 #### Stats tracker
 - Local K / D / KDR session tracking with an end-of-match overlay
@@ -301,7 +301,19 @@ Your settings, saved presets, crosshairs, personal records and match history sta
 
 ## Changelog
 
-#### v6.9.9 — current
+#### v6.9.10 — current
+
+- **Pause-Menu FOV Slider:** New in **MODS ▸ Menus** (on by default): a **Field of View** slider with a **Reset FOV** button in the pause menu, under the volume slider when both are on. It changes the game's own FOV setting (60 to 90, default 72): the match shows the change as you drag, and letting go saves it.
+- **FOV (Black Bars) Removed:** Removed **FOV (Black Bars)** and **Resize Everything** (MODS ▸ Gameplay). Shell Shockers now has its own Field of View setting, and the new pause-menu FOV slider changes it without black bars.
+- **Compact MODS Settings:** Sliders, key pickers, lists and buttons in MODS are now half-width tiles that sit side by side like the switches: the name and value on top, the slider underneath with its limits at the ends, filled up to the knob. Rows of choices (like **When King of the Coop Ends**) and **Language** keep the full width.
+- **Key Pickers:** Clicking a key setting (**Hide HUD Key**, **Stats Hotkey**, **Tab Out Key**, and the Welcome Guide's Stats Hotkey) now shows three dots in the same box until you press a key, and that key takes their place. Clicking plays the game's click sound, and saving a key plays its change sound.
+- **New-Install Defaults:** A new install now starts with **Instant Chick'n Winner**, **Server Picker** and the **Match History** button on, as well as **Auto-pick Best Server**, **Rejoin Button** and the chat switches (**Join From Chat**, **Skip Duplicate Messages**, **Chat Mentions**, **Crosshair Codes**, **Clickable Links** and **Friend Codes in Chat**). If you already have Better HUD, your settings stay as they are.
+- **Rejoin Button Shows Every Time:** For 5 minutes after you leave a match, on purpose or not, the home screen shows the **Rejoin** button right away, with that match's map, also after a reload. Its x hides it. **Rejoin After Leaving** is gone, since this is now how the button works.
+- **More Reliable Mention Pings:** The ping when someone says your name now also plays when they type the name the game shows them for you (your safe name, with their **Safe Names** on or before your name is checked), and before the match has worked out which player is you. When the game's sound is paused, the ping waits a little longer for it instead of being skipped.
+- **Auto-Accept Friend Requests:** New in **MODS ▸ Menus** (off by default): accepts every friend request you get, the same as pressing **Accept** in the game's Friends window, and shows who was added. It checks once a minute on the home screen, never during a match. Needs a signed-in account.
+- **SFC Block Updated:** **SFC Block** catches the newest StateFarm Client cheat script again, and is much harder to get around. Normal players see no change.
+
+#### v6.9.9
 
 - **Fixed Missing Features After Some Reloads:** Fixed Better HUD sometimes showing the newest version while **King of the Coop Stats**, the **FPS display** options and the effect options stayed dimmed or missing. It happened when your script manager started Better HUD a moment after the game began loading, so its game patches were skipped. Better HUD now catches the game's code in time and applies them. If the game has already fully started, a pop-up offers a reload (that usually starts Better HUD in time), the affected options say they're off until the page reloads, and **Copy Support Info** notes the late start.
 - **Glass Look Removed:** Removed **Glass Look** (MODS ▸ Stats). Match History, Progress, scoreboards, toasts and the changelog keep Better HUD's normal look.
