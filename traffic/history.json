@@ -271,14 +271,18 @@
     "2026-12-05": {
       "count": 44,
       "uniques": 22
+    },
+    "2026-12-06": {
+      "count": 34,
+      "uniques": 16
     }
   },
   "popular_paths": [
     {
-      "count": 96,
+      "count": 99,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod",
       "title": "Overview",
-      "uniques": 50
+      "uniques": 54
     },
     {
       "count": 6,
@@ -293,10 +297,10 @@
       "uniques": 3
     },
     {
-      "count": 3,
+      "count": 2,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/issues",
       "title": "/issues",
-      "uniques": 3
+      "uniques": 2
     },
     {
       "count": 2,
@@ -337,19 +341,19 @@
   ],
   "referrers": [
     {
-      "count": 23,
+      "count": 26,
       "referrer": "Google",
-      "uniques": 18
+      "uniques": 19
     },
     {
-      "count": 11,
+      "count": 16,
       "referrer": "shellshock.io",
-      "uniques": 5
+      "uniques": 8
     },
     {
-      "count": 5,
+      "count": 4,
       "referrer": "github.com",
-      "uniques": 4
+      "uniques": 3
     },
     {
       "count": 3,
@@ -374,12 +378,12 @@
   ],
   "totals": {
     "clones": {
-      "count": 1608,
-      "uniques": 826
+      "count": 1642,
+      "uniques": 842
     },
     "views": {
-      "count": 576,
-      "uniques": 331
+      "count": 591,
+      "uniques": 343
     }
   },
   "views": {
@@ -654,6 +658,10 @@
     "2026-12-05": {
       "count": 15,
       "uniques": 11
+    },
+    "2026-12-06": {
+      "count": 15,
+      "uniques": 12
     }
   }
 }
