@@ -275,14 +275,24 @@
     "2026-12-06": {
       "count": 34,
       "uniques": 16
+    },
+    "2026-12-07": {
+      "count": 14,
+      "uniques": 8
     }
   },
   "popular_paths": [
     {
-      "count": 99,
+      "count": 103,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod",
       "title": "Overview",
-      "uniques": 54
+      "uniques": 58
+    },
+    {
+      "count": 8,
+      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/Shell-Shockers-Better-Hud.user.js",
+      "title": "/blob/main/Shell-Shockers-Better-Hud.user.js",
+      "uniques": 6
     },
     {
       "count": 6,
@@ -291,28 +301,22 @@
       "uniques": 3
     },
     {
-      "count": 4,
-      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/Shell-Shockers-Better-Hud.user.js",
-      "title": "/blob/main/Shell-Shockers-Better-Hud.user.js",
+      "count": 3,
+      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/issues",
+      "title": "/issues",
       "uniques": 3
     },
     {
-      "count": 2,
-      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/issues",
-      "title": "/issues",
-      "uniques": 2
-    },
-    {
-      "count": 2,
+      "count": 3,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/tree/main/.github",
       "title": "/tree/main/.github",
-      "uniques": 2
+      "uniques": 3
     },
     {
-      "count": 2,
+      "count": 3,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/tree/main/.github/scripts",
       "title": "/tree/main/.github/scripts",
-      "uniques": 2
+      "uniques": 3
     },
     {
       "count": 1,
@@ -334,8 +338,8 @@
     },
     {
       "count": 1,
-      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/branches",
-      "title": "/branches",
+      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/Shell-Shockers-Better-Hud.meta.js",
+      "title": "/blob/main/Shell-Shockers-Better-Hud.meta.js",
       "uniques": 1
     }
   ],
@@ -346,14 +350,14 @@
       "uniques": 19
     },
     {
-      "count": 16,
+      "count": 17,
       "referrer": "shellshock.io",
-      "uniques": 8
+      "uniques": 9
     },
     {
-      "count": 4,
+      "count": 5,
       "referrer": "github.com",
-      "uniques": 3
+      "uniques": 4
     },
     {
       "count": 3,
@@ -372,18 +376,23 @@
     },
     {
       "count": 1,
+      "referrer": "greasyfork.org",
+      "uniques": 1
+    },
+    {
+      "count": 1,
       "referrer": "zygote.cafe",
       "uniques": 1
     }
   ],
   "totals": {
     "clones": {
-      "count": 1642,
-      "uniques": 842
+      "count": 1656,
+      "uniques": 850
     },
     "views": {
-      "count": 591,
-      "uniques": 343
+      "count": 609,
+      "uniques": 350
     }
   },
   "views": {
@@ -662,6 +671,10 @@
     "2026-12-06": {
       "count": 15,
       "uniques": 12
+    },
+    "2026-12-07": {
+      "count": 18,
+      "uniques": 7
     }
   }
 }
