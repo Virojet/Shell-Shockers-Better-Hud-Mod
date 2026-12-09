@@ -279,26 +279,24 @@
     "2026-12-07": {
       "count": 14,
       "uniques": 8
+    },
+    "2026-12-08": {
+      "count": 42,
+      "uniques": 21
     }
   },
   "popular_paths": [
     {
-      "count": 103,
+      "count": 102,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod",
       "title": "Overview",
-      "uniques": 58
+      "uniques": 56
     },
     {
-      "count": 8,
+      "count": 9,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/Shell-Shockers-Better-Hud.user.js",
       "title": "/blob/main/Shell-Shockers-Better-Hud.user.js",
-      "uniques": 6
-    },
-    {
-      "count": 6,
-      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/README.md",
-      "title": "/blob/main/README.md",
-      "uniques": 3
+      "uniques": 7
     },
     {
       "count": 3,
@@ -317,6 +315,12 @@
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/tree/main/.github/scripts",
       "title": "/tree/main/.github/scripts",
       "uniques": 3
+    },
+    {
+      "count": 2,
+      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/README.md",
+      "title": "/blob/main/README.md",
+      "uniques": 1
     },
     {
       "count": 1,
@@ -360,11 +364,6 @@
       "uniques": 4
     },
     {
-      "count": 3,
-      "referrer": "search.brave.com",
-      "uniques": 2
-    },
-    {
       "count": 2,
       "referrer": "youtube.com",
       "uniques": 2
@@ -381,18 +380,23 @@
     },
     {
       "count": 1,
+      "referrer": "search.brave.com",
+      "uniques": 1
+    },
+    {
+      "count": 1,
       "referrer": "zygote.cafe",
       "uniques": 1
     }
   ],
   "totals": {
     "clones": {
-      "count": 1656,
-      "uniques": 850
+      "count": 1698,
+      "uniques": 871
     },
     "views": {
-      "count": 609,
-      "uniques": 350
+      "count": 615,
+      "uniques": 354
     }
   },
   "views": {
@@ -675,6 +679,10 @@
     "2026-12-07": {
       "count": 18,
       "uniques": 7
+    },
+    "2026-12-08": {
+      "count": 6,
+      "uniques": 4
     }
   }
 }
