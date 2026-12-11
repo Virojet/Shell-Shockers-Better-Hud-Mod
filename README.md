@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-6.9.10-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-6.9.12-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -301,7 +301,13 @@ Your settings, saved presets, crosshairs, personal records and match history sta
 
 ## Changelog
 
-#### v6.9.10 — current
+#### v6.9.12 — current
+
+- **Shell Shockers 1.2:** Works with the December 10, 2026 Shell Shockers update.
+- **Match History and Stats:** Match History, the stats and the other features that follow the players in a match see them again after the update, and the message that Better HUD couldn't attach to part of the game no longer shows.
+- **Uncap Menu FPS Fixed:** Shell Shockers now draws every other frame while your mouse isn't locked (on the death screen and in the pause menu). With **Uncap Menu FPS** on, it keeps your display's full frame rate there again.
+
+#### v6.9.10
 
 - **Pause-Menu FOV Slider:** New in **MODS ▸ Menus** (on by default): a **Field of View** slider with a **Reset FOV** button in the pause menu, under the volume slider when both are on. It changes the game's own FOV setting (60 to 90, default 72): the match shows the change as you drag, and letting go saves it.
 - **FOV (Black Bars) Removed:** Removed **FOV (Black Bars)** and **Resize Everything** (MODS ▸ Gameplay). Shell Shockers now has its own Field of View setting, and the new pause-menu FOV slider changes it without black bars.

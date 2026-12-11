@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      6.9.10
+// @version      6.9.12
 // @description  Better HUD for Shell Shockers: FPS and ping counter, Uncap FPS, a custom crosshair editor, match stats with KDR history, HUD and effect toggles, chat tools and a server picker, in MODS and CROSSHAIR tabs styled like the game.
 // @description:es     Better HUD para Shell Shockers: contador de FPS y ping, Uncap FPS, editor de mira (crosshair), estadísticas de partidas con historial de KDR, opciones de HUD y efectos, herramientas de chat y selector de servidor. Menús en inglés.
 // @description:pt-BR  Better HUD para Shell Shockers: contador de FPS e ping, Uncap FPS, editor de mira (crosshair), estatísticas das partidas com histórico de KDR, opções de HUD e efeitos, ferramentas de chat e seletor de servidor. Menus em inglês.
@@ -130,7 +130,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.10";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.12";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -143,11 +143,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "6.9.10");
+.version) || "6.9.12");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.10",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.12",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -3605,7 +3605,7 @@ let r = /(document\.getElementById\("FPS"\)\.innerText=)(.*?)}/.exec(i);
 return r ? P.call(i, r[0], `${r[1]}window.${F}(${r[2]})}`) : i
 });
 W.add("players", i => {
-let r = /([\w$]+)&&\(this\.slow=JSON\.parse\(\1\),this\.rosterDirty=!0\)/.exec(i);
+let r = /([\w$]+)&&\(this\.slow=JSON\.parse\(\1\),this\.rosterDirty=!0[,)]/.exec(i);
 if (r && once(i, r[0]) >= 0) return put(i, r.index + r[0].length - 1,
 ",window.__ssbRoster&&window.__ssbRoster(this)");
 if (R(i)) return i;
@@ -6845,10 +6845,9 @@ JSON.stringify(channelName) + ");",
 hooks = URL.createObjectURL(new Blob([js], {
 type: "text/javascript"
 })),
-gate = _ehMenuGate(),
-run = c.menu ? "await (" + _ehMenuBoot.toString() + ")(" + [String(url), gate[0].source, gate[1],
-channelName
-].map(v => JSON.stringify(v)).join(",") + ");" : "import " + JSON.stringify(String(url)) + ";",
+gates = _ehMenuGate().map(g => [g[0].source, g[1]]),
+run = c.menu ? "await (" + _ehMenuBoot.toString() + ")(" + [String(url), gates, channelName]
+.map(v => JSON.stringify(v)).join(",") + ");" : "import " + JSON.stringify(String(url)) + ";",
 boot = URL.createObjectURL(new Blob(["import " + JSON.stringify(hooks) + ";" + run], {
 type: "text/javascript"
 }));
@@ -6904,13 +6903,17 @@ window.__ssbEnginePatched = true;
 return out;
 });
 function _ehMenuGate() {
-return [/(\.game\.pointer_locked\(\)&&[\w$]+-[\w$]+\.lastFrameAt<)([\w$]+)(?=\|\|)/g,
+return [
+[/(\.game\.pointer_locked\(\)&&[\w$]+-[\w$]+\.lastFrameAt<)([\w$]+)(?=\|\|)/g,
 "$1(globalThis.__ssbMenuFrameMs??$2)"
+],
+[/(halving\(\)\{[^{}]*?&&![\w$]+\.game\.pointer_locked\(\))(?=\})/g,
+"$1&&globalThis.__ssbMenuFrameMs!==0"
+]
 ];
 }
-async function _ehMenuBoot(url, gateSource, to, channelName) {
+async function _ehMenuBoot(url, gates, channelName) {
 const G = globalThis,
-gate = new RegExp(gateSource, "g"),
 held = [],
 hold = e => {
 e.stopImmediatePropagation();
@@ -6922,12 +6925,19 @@ state = "on";
 try {
 const r = await fetch(url),
 text = r.ok ? await r.text() : "",
+counts = [];
+for (const [source, to] of gates) {
+const gate = new RegExp(source, "g"),
 n = (text.match(gate) || []).length;
-if (n === 1) blob = URL.createObjectURL(new Blob([text.replace(gate, to)], {
+counts.push(n);
+if (n !== 1) continue;
+blob = URL.createObjectURL(new Blob([text.replace(gate, to)], {
 type: "text/javascript"
 }));
-else state = text ? "off: the game changed (its menu frame limit was found " + n + " times)" :
-"off: the game's worker script didn't load (" + r.status + ")";
+break;
+}
+if (!blob) state = text ? "off: the game changed (its menu frame limit was found " + counts.join("/") +
+" times)" : "off: the game's worker script didn't load (" + r.status + ")";
 } catch (e) {
 state = "off: the game's worker script didn't load";
 }
@@ -6964,11 +6974,12 @@ ch.close();
 }
 window.__ssbPatches.add("engine-menu-fps", src => {
 if (!window.__ssbRustGame(src)) return null;
-const gate = _ehMenuGate(),
-n = (src.match(gate[0]) || []).length;
-if (n !== 1) return src;
+for (const [gate, to] of _ehMenuGate()) {
+if ((src.match(gate) || []).length !== 1) continue;
 window.__ssbMenuGate = "on";
-return src.replace(gate[0], gate[1]);
+return src.replace(gate, to);
+}
+return src;
 });
 window.__ssbSettings.add({
 key: "tp-uncapMenu",
@@ -20306,7 +20317,7 @@ if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true 
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = "6.9.10";
+const displayVersion = "6.9.12";
 const changelogVersion = "6.9.6";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
@@ -20317,6 +20328,18 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v69Items = [{
+label: "Shell Shockers 1.2",
+text: "Works with the December 10, 2026 Shell Shockers update.",
+group: "v6.9.12"
+}, {
+label: "Match History and Stats",
+text: "Match History, the stats and the other features that follow the players in a match see them again after the update, and the message that Better HUD couldn't attach to part of the game no longer shows.",
+group: "v6.9.12"
+}, {
+label: "Uncap Menu FPS Fixed",
+text: "Shell Shockers now draws every other frame while your mouse isn't locked (on the death screen and in the pause menu). With Uncap Menu FPS on, it keeps your display's full frame rate there again.",
+group: "v6.9.12"
+}, {
 label: "Pause-Menu FOV Slider",
 text: "New in MODS ▸ Menus (on by default): a Field of View slider with a Reset FOV button in the pause menu, under the volume slider when both are on. It changes the game's own FOV setting (60 to 90, default 72): the match shows the change as you drag, and letting go saves it.",
 group: "v6.9.10"
