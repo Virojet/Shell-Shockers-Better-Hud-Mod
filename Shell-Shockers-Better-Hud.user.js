@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      6.9.12
+// @version      6.9.13
 // @description  Better HUD for Shell Shockers: FPS and ping counter, Uncap FPS, a custom crosshair editor, match stats with KDR history, HUD and effect toggles, chat tools and a server picker, in MODS and CROSSHAIR tabs styled like the game.
 // @description:es     Better HUD para Shell Shockers: contador de FPS y ping, Uncap FPS, editor de mira (crosshair), estadísticas de partidas con historial de KDR, opciones de HUD y efectos, herramientas de chat y selector de servidor. Menús en inglés.
 // @description:pt-BR  Better HUD para Shell Shockers: contador de FPS e ping, Uncap FPS, editor de mira (crosshair), estatísticas das partidas com histórico de KDR, opções de HUD e efeitos, ferramentas de chat e seletor de servidor. Menus em inglês.
@@ -130,7 +130,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.12";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.13";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -143,11 +143,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "6.9.12");
+.version) || "6.9.13");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.12",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.13",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -259,12 +259,53 @@ if (document.querySelector('style#ssb-tokens[data-ssb-owner="better-hud"]')) ret
 var s = document.createElement("style");
 s.id = "ssb-tokens";
 s.setAttribute("data-ssb-owner", "better-hud");
-var cb = ":root:has(#ss-sakura-style:not([media='not all']))",
-bv = ":root:has(#blossom-v4-style:not([media='not all']))",
-fk = ":root:has(#fuji-dark-style:not([media='not all']))",
-fd = ":root:has(#fuji-dusk-style:not([media='not all']))",
-gj = ":root:has(#gojo-theme-style:not([media='not all']))",
-dp = ":root:has(#ss-darkpurple-style:not([media='not all']))";
+var themes = {
+cb: "ss-sakura-style",
+bv: "blossom-v4-style",
+fk: "fuji-dark-style",
+fd: "fuji-dusk-style",
+gj: "gojo-theme-style",
+dp: "ss-darkpurple-style"
+},
+seen = new WeakSet(),
+watch = function(node, what) {
+if (!node || seen.has(node)) return;
+seen.add(node);
+look.observe(node, what);
+},
+sync = function() {
+var root = document.documentElement,
+kids = { childList: true },
+on = [];
+[document, root, document.head, document.body].forEach(function(node) {
+watch(node, kids);
+});
+if (!root) return;
+Object.keys(themes).forEach(function(name) {
+var live = false;
+document.querySelectorAll("#" + themes[name]).forEach(function(style) {
+watch(style, { attributes: true, attributeFilter: ["media"] });
+if (!style.matches("[media='not all']")) live = true;
+});
+if (live) on.push(name);
+});
+on = on.join(" ");
+if ((root.getAttribute("data-ssb-th") || "") === on) return;
+if (on) root.setAttribute("data-ssb-th", on);
+else root.removeAttribute("data-ssb-th");
+},
+look = new MutationObserver(sync),
+is = function(name) {
+return ":root[data-ssb-th~='" + name + "']:not(#_)";
+},
+cb = is("cb"),
+bv = is("bv"),
+fk = is("fk"),
+fd = is("fd"),
+gj = is("gj"),
+dp = is("dp");
+sync();
+document.addEventListener("DOMContentLoaded", sync, { once: true });
 s.textContent = ":root{" +
 "--ssb-ink:#0C576F;--ssb-blue:#0E7697;--ssb-blue-hi:#2db8d4;--ssb-blue-shadow:#1b7385;--ssb-panel:#8ED9E8;" +
 "--ssb-orange:#FF981F;--ssb-yolk:#ff9800;--ssb-yolk-hi:#e68a00;--ssb-yolk-shadow:#d35400;" +
@@ -1639,7 +1680,6 @@ var FEATURE = {
 "scope-lines": "Hide Scope Lines",
 "ssb:bullet-splats": "Hide Bullet Splats",
 "stats:coop-time": "King of the Coop Stats",
-"spectate-follow": "Spectate Camera Fix",
 "match-socket": "Rejoin Button"
 };
 function said() {
@@ -2033,16 +2073,10 @@ return range;
 ! function() {
 var adOn = false;
 try {
-if (localStorage.getItem("tp-chatBypass") === "true") localStorage.setItem("tp-chatBypass", "false");
-} catch (e) {
-window.__ssbErr("patches#1", e)
-}
-try {
 adOn = JSON.parse(localStorage.getItem("tp-adBypass") || "false") === true;
 } catch (e) {
 window.__ssbErr("patches#2", e)
 }
-window.__ssbChatBypass = false;
 var nativeReplaceAll = String.prototype.replaceAll;
 var esc = function(v) {
 return v.replace("$", "\\$");
@@ -2084,9 +2118,6 @@ if (before === this.js) console.log(TAG + " no-op: " + find);
 }
 };
 }
-window.__ssbPatches.add("chat", function() {
-return null;
-});
 if (adOn) window.__ssbPatches.add("block-ads", function(js) {
 var m = modifier(js);
 var ads = js.match(/adsBlocked=([a-zA-Z$_][a-zA-Z0-9$_]*)/);
@@ -2121,7 +2152,7 @@ return getContext.call(this, type, attrs);
 window.__ssbSettings.add({
 key: KEY,
 section: "fps",
-after: "tp-uncapTarget",
+after: "tp-menuFps",
 label: "Disable Anti-Aliasing",
 code: "Ea",
 def: false,
@@ -2191,6 +2222,58 @@ sync();
 }
 });
 }();
+! function() {
+var KEY = "tp-stackFpsPing",
+CSS = "html #game_screen:not(.is-paused) #inGameUI { padding: 1em; }\n" +
+"html #game_screen:not(.is-paused) #readouts { display: block; text-align: right; }\n" +
+"html #game_screen:not(.is-paused) #readouts .name { margin-bottom: .5em; }";
+function isOn() {
+try {
+return JSON.parse(localStorage.getItem(KEY) || "false") === true;
+} catch (e) {
+return false;
+}
+}
+function sync() {
+var s = document.getElementById("ssb-stack-fps-ping");
+if (!isOn()) {
+if (s) s.remove();
+} else if (!s) {
+var p = document.head || document.documentElement;
+if (!p) {
+document.addEventListener("DOMContentLoaded", sync, { once: true });
+return;
+}
+s = document.createElement("style");
+s.id = "ssb-stack-fps-ping";
+s.textContent = CSS;
+p.appendChild(s);
+}
+}
+sync();
+window.addEventListener("storage", function(e) {
+if (e.key === KEY || e.key === null) sync();
+});
+window.__ssbSettings.add({
+key: KEY,
+section: "hud",
+after: "tp-hideScopeLines",
+label: "Stack FPS & Ping",
+code: "Fl",
+def: false,
+tip: "Puts Ping under FPS in the in-game box, as it was before Shell Shockers 1.2, instead of side by side. Session Time, if shown, goes under them too. The pause menu's box doesn't change.",
+keywords: "fps ping box layout stack stacked vertical column under side by side horizontal old classic 1.1 readouts",
+get: isOn,
+set: function(v) {
+try {
+localStorage.setItem(KEY, JSON.stringify(!!v));
+} catch (e) {
+window.__ssbErr("stackfps#1", e)
+}
+sync();
+}
+});
+}();
 window.__ssbPatches.add("ssb:bullet-splats", function(src) {
 if (window.__ssbRustGame(src)) return null;
 const mark = "/*ssb-bullet-splats*/";
@@ -2252,6 +2335,37 @@ try {
 return localStorage.getItem("autoDetail") !== "false";
 } catch (e) {
 return true;
+}
+}
+var DETAIL = [
+["Ultra", "full resolution, 4x anti-aliasing"],
+["High", "full resolution, 2x anti-aliasing"],
+["Medium", "full resolution, no anti-aliasing"],
+["Low", "85% resolution, no anti-aliasing"],
+["Very Low", "70% resolution, no anti-aliasing"],
+["Minimum", "half resolution, no anti-aliasing"]
+];
+function detailName(n) {
+return n < DETAIL.length ? DETAIL[n][0] + " (" + DETAIL[n][1] + ")" :
+"under Minimum (half resolution, no anti-aliasing)";
+}
+function gameDetail(key) {
+try {
+var v = localStorage.getItem(key),
+n = v === null ? -1 : Math.round(+v);
+return Number.isFinite(n) ? Math.max(-1, n) : -1;
+} catch (e) {
+return -1;
+}
+}
+function fixedDetail() {
+var n = gameDetail("detailLevel");
+if (n >= 0) return n;
+try {
+var h = localStorage.getItem("highRes");
+return h && h !== "true" ? 5 : 0;
+} catch (e) {
+return 0;
 }
 }
 function inGame() {
@@ -2771,6 +2885,13 @@ label: "The game is drawing at half resolution",
 text: "The game's Auto Detail lowered the resolution after a slow moment."
 });
 }
+var rung = gameDetail("ssRustQualityRung"),
+fixed = gameDetail("detailLevel");
+if (ad && rung > 0) tips.push({
+label: "The game lowered its Graphics Detail",
+text: "Shell Shockers' Graphics Detail is on Auto, and it is at " + detailName(rung) +
+" now. Auto steps down after slow moments, keeps that level for your next match and climbs back slowly. To keep the best picture, set Graphics Detail to Ultra in the game's Settings."
+});
 if (slow && scale() < 1) tips.push({
 label: "Set Render Scale back to 1",
 text: "It's above, in FPS & Ping, at " + scale() + ". Below 1 the game draws more pixels than your screen has, which costs a lot of FPS."
@@ -2820,6 +2941,10 @@ if (e) facts.push({
 label: "Game view",
 text: e.getRenderWidth() + " × " + e.getRenderHeight() + " pixels, " + Math.round(100 /
 lvl) + "% resolution"
+});
+if (rung >= 0 || fixed >= 0) facts.push({
+label: "Graphics Detail",
+text: ad ? "Auto" + (rung >= 0 ? ", now at " + detailName(rung) : "") : detailName(fixedDetail())
 });
 if (scale() !== 1) facts.push({
 label: "Render Scale",
@@ -3108,6 +3233,7 @@ const _ssbCore = [
 ["hideFPS", "uncap", "tp-uncapFPS", "Fu", false, "b", "Uncap FPS"],
 ["hideFPS", "uncapCtl", "tp-uncapControlled", "Fc", false, "b", "Controlled Uncap"],
 ["hideFPS", "uncapTarget", "tp-uncapTarget", "Fg", 0, "n1", "Target FPS"],
+["hideFPS", "menuFps", "tp-menuFps", "Fn", 0, "n1", "Menu FPS"],
 ["ping", "hide", "tp-hidePing", "Ph", false, "b", "Hide Ping"],
 ["ping", "min", "tp-minPing", "Pi", 1, "n1"],
 ["ping", "max", "tp-maxPing", "Pa", 1, "n1"],
@@ -3135,7 +3261,6 @@ const _ssbCore = [
 ["ui", "coopIconSize", "tp-coopIconSize", "Uo", 1, "n", "Coop Icon Size"],
 ["ui", "hideHudKey", "tp-hideHudKey", "Ud", "", "key", "Hide HUD Key"],
 ["gameplay", "tabOutKey", "tp-tabOutKey", "Gt", "Tab", "key", "Tab Out Key"],
-["gameplay", "noExplosionSmoke", "tp-noExplosionSmoke", "Gs", false, "b"],
 ["gameplay", "noExplosionFire", "tp-noExplosionFire", "Gf", false, "b", "Hide Explosion Fire"],
 ["gameplay", "noYolk", "tp-noYolk", "Gy", false, "b", "Hide Yolk Burst"],
 ["gameplay", "noSplats", "tp-noSplats", "Gd", false, "b", "Hide Damage Splats"],
@@ -3174,7 +3299,15 @@ localStorage.setItem("ch2-dotBorderV2", "1");
 }
 if (sc < 7) {
 localStorage.removeItem("tp-hideScopeLines");
-localStorage.setItem("tp-schema", "7");
+}
+if (sc < 8) {
+if (localStorage.getItem("tp-uncapFPS") !== "true") localStorage.removeItem("tp-uncapTarget");
+localStorage.setItem("tp-schema", "8");
+}
+const um = localStorage.getItem("tp-uncapMenu");
+if (um !== null) {
+if (um === "true" && localStorage.getItem("tp-menuFps") === null) localStorage.setItem("tp-menuFps", "1000");
+localStorage.removeItem("tp-uncapMenu");
 }
 } catch (x) {
 window.__ssbErr("core#1", x)
@@ -3330,7 +3463,7 @@ case "fire":
 e._ch2Suppress = !!d.gameplay.noExplosionFire || !!d.perf.noParticles;
 break;
 case "smoke":
-e._ch2Suppress = !!d.gameplay.noExplosionSmoke;
+e._ch2Suppress = false;
 break;
 case "shell":
 e._ch2Suppress = !!d.gameplay.noShellBurst || !!d.perf.noParticles;
@@ -3481,7 +3614,7 @@ inMatch: true
 })();
 window.__ssbMenuPoll(function _ssbEffectsTick() {
 if (document.hidden || !window.P || !window.P.scene) return;
-if (!(d.gameplay.noExplosionSmoke || d.gameplay.noExplosionFire || d.gameplay.noYolk || d.gameplay
+if (!(d.gameplay.noExplosionFire || d.gameplay.noYolk || d.gameplay
 .noSplats || d.gameplay.noShellBurst || d.perf.noParticles)) return;
 let e = window.P.scene;
 if (e !== f) {
@@ -6191,6 +6324,7 @@ scope: "not seen",
 scopeDraws: 0,
 scaled: false,
 uncapped: 0,
+extras: 0,
 aa: "game"
 };
 try {
@@ -6199,7 +6333,8 @@ if (!W2) return null;
 const clean = c => {
 c = c && typeof c === "object" ? c : {};
 const s = +c.scale,
-t = +c.target;
+t = +c.target,
+m = +c.menu;
 return {
 hide: Array.isArray(c.hide) ? c.hide.filter(n => CELLS.has(n)) : [],
 bullets: !!c.bullets,
@@ -6212,12 +6347,12 @@ ctl: !!c.ctl,
 target: Number.isFinite(t) && t >= 30 && t <= 1e3 ? t : 0,
 noAA: !!c.noAA,
 locked: !!c.locked,
-menu: !!c.menu
+menu: Number.isFinite(m) && m >= 30 && m <= 1e3 ? m : 0
 };
 };
 cfg = clean(cfg);
-G.__ssbMenuFrameMs = cfg.menu ? 0 : void 0;
-let glMain = null;
+let glMain = null,
+drawn = 0;
 let bytes = null;
 const atlasBitmaps = new WeakSet(),
 atlases = [],
@@ -6492,6 +6627,11 @@ return r;
 });
 wrap("useProgram", f0 => function(p) {
 current = p;
+drawn++;
+return f0.apply(this, arguments);
+});
+wrap("clear", f0 => function() {
+drawn++;
 return f0.apply(this, arguments);
 });
 wrap("enable", f0 => function(cap) {
@@ -6511,6 +6651,7 @@ blendDst = dstRGB;
 return f0.apply(this, arguments);
 });
 wrap("drawArrays", f0 => function() {
+drawn++;
 const sp = current && scopeProgs.get(current);
 if (sp && sp.gl === this) {
 status.scopeDraws++;
@@ -6525,6 +6666,7 @@ sp.v = v;
 return f0.apply(this, arguments);
 });
 for (const name of ["drawElementsInstanced", "drawArraysInstanced"]) wrap(name, f0 => function() {
+drawn++;
 if (blending && current && glow.has(current)) {
 status.bulletDraws++;
 if (cfg.bullets) {
@@ -6614,18 +6756,73 @@ c.height = l[1];
 }
 };
 let flushFrames = null;
-if (inWorker && typeof G.requestAnimationFrame === "function" && typeof G.MessageChannel === "function") {
+if (inWorker && typeof G.requestAnimationFrame === "function") {
 const raf0 = G.requestAnimationFrame.bind(G),
 caf0 = typeof G.cancelAnimationFrame === "function" ? G.cancelAnimationFrame.bind(G) : null,
 queue = new Map(),
+gaps = [],
 fences = [],
-mc = new G.MessageChannel();
-let fenceGl = null;
+mc = typeof G.MessageChannel === "function" ? new G.MessageChannel() : null;
 let ids = 0,
+due = false,
+tickAt = 0,
+period = 0,
+last = 0,
+next = 0,
+fenceGl = null,
 posted = false,
 timer = 0,
-last = -1e9;
-const on = () => cfg.uncap && cfg.locked;
+ranAt = -1e9;
+const on = () => cfg.locked ? cfg.uncap || cfg.target > 0 : cfg.menu > 0,
+limit = () => cfg.locked ? cfg.target : cfg.menu,
+slower = () => !!period && limit() > 0 && 1e3 / limit() > period * 1.02,
+fast = () => !!mc && cfg.locked && cfg.uncap && !(cfg.target > 0 && (!period || 1e3 / cfg.target >
+period * .98));
+const run = t => {
+last = t = Math.max(last, t);
+status.uncapped++;
+for (let k = 0; k < 2 && queue.size; k++) {
+const fns = Array.from(queue.values()),
+d0 = drawn;
+queue.clear();
+for (const fn of fns) try {
+fn(t)
+} catch (e) {
+setTimeout(() => {
+throw e
+})
+}
+if (drawn !== d0) break;
+}
+};
+const ask = () => {
+if (!due) {
+due = true;
+raf0(tick);
+}
+};
+function tick(t) {
+due = false;
+const gap = t - tickAt;
+tickAt = t;
+if (gap > 1 && gap < 100) {
+gaps.push(gap);
+if (gaps.length > 16) gaps.shift();
+period = Math.min(...gaps);
+}
+if (!queue.size) return;
+if (fast()) return void post();
+if (!on()) return void run(t);
+let at = t;
+if (slower()) {
+const ms = 1e3 / limit();
+if (!(next > t - period && next < t + ms + period)) next = t;
+if (next > t + period / 2) return ask();
+at = next;
+next += ms;
+}
+run(at);
+}
 const post = () => {
 if (!posted) {
 posted = true;
@@ -6670,41 +6867,37 @@ gl.flush();
 }
 } catch (e) {}
 };
-flushFrames = () => {
+const fastRun = () => {
 if (!queue.size) return;
-if (!on()) {
-const fns = Array.from(queue.values());
-queue.clear();
-fns.forEach(f => raf0(f));
-return;
-}
+if (!fast()) return flushFrames();
 const now = performance.now(),
-wait = cfg.target ? last + 1e3 / cfg.target - now : 0;
+wait = cfg.target ? ranAt + 1e3 / cfg.target - now : 0;
 if (wait > 2) return later(wait - 2);
 if (wait > 0) return post();
 if (!gpuFree()) return later(1);
-last = now;
-const fns = Array.from(queue.values());
-queue.clear();
-status.uncapped++;
-for (const fn of fns) try {
-fn(now)
-} catch (e) {
-setTimeout(() => {
-throw e
-})
-}
+ranAt = now;
+status.extras++;
+run(now);
 fence();
 };
-mc.port1.onmessage = () => {
+if (mc) mc.port1.onmessage = () => {
 posted = false;
-flushFrames();
+fastRun();
+};
+flushFrames = () => {
+if (!queue.size) return;
+if (fast()) return post();
+if (on()) return ask();
+const fns = Array.from(queue.values());
+queue.clear();
+fns.forEach(f => raf0(f));
 };
 G.requestAnimationFrame = function(cb) {
 if (on() && typeof cb === "function") {
 const id = -1 - ++ids;
 queue.set(id, cb);
-post();
+if (fast()) post();
+else ask();
 return id;
 }
 return raf0(cb);
@@ -6718,13 +6911,12 @@ const api = {
 set(c) {
 const was = cfg;
 cfg = clean(c);
-G.__ssbMenuFrameMs = cfg.menu ? 0 : void 0;
 if (was.scale !== cfg.scale) rescale();
 paintAll();
 if (flushFrames) flushFrames();
 },
 status: () => Object.assign({}, status, {
-menu: cfg.menu ? G.__ssbMenuGate || "not changed yet" : "off",
+drawn,
 settings: cfg
 }),
 gl: () => glMain
@@ -6752,8 +6944,7 @@ channelName = null,
 sent = "",
 local = null,
 hooked = false,
-pendingStatus = null,
-menuState = "";
+pendingStatus = null;
 function finishStatus(status) {
 if (!pendingStatus) return;
 const { resolve, timer } = pendingStatus;
@@ -6783,20 +6974,14 @@ return JSON.parse(localStorage.getItem("tp-noAA") || "false") === true
 return false
 }
 }
-const menuAtLoad = (() => {
-try {
-return JSON.parse(localStorage.getItem("tp-uncapMenu") || "false") === true
-} catch (e) {
-return false
-}
-})();
 function cfg() {
 const all = !!d.perf.noParticles,
 hide = [];
 if (all || d.gameplay.noSplats) hide.push(0, 7);
 if (all || d.gameplay.noYolk) hide.push(2);
 if (all || d.gameplay.noShellBurst) hide.push(3, 4, 5, 6);
-const t = +d.hideFPS.uncapTarget;
+const t = +d.hideFPS.uncapTarget,
+m = +d.hideFPS.menuFps;
 return {
 hide: hide.sort((a, b) => a - b),
 bullets: all || !!d.perf.noBulletProjectiles,
@@ -6809,7 +6994,7 @@ ctl: !!d.hideFPS.uncapCtl,
 target: Number.isFinite(t) && t > 0 ? Math.max(30, Math.min(1e3, Math.round(t))) : 0,
 noAA: noAA(),
 locked: !!document.pointerLockElement && !document.hidden,
-menu: menuAtLoad
+menu: Number.isFinite(m) && m > 0 ? Math.max(30, Math.min(1e3, Math.round(m))) : 0
 }
 }
 function send() {
@@ -6836,7 +7021,6 @@ channelName = "ssb-engine-" + crypto.getRandomValues(new Uint32Array(4)).join("-
 ch = new BroadcastChannel(channelName);
 ch.onmessage = e => {
 if (e.data?.t === "status") finishStatus(e.data.status);
-else if (e.data?.t === "menu" && typeof e.data.state === "string") menuState = e.data.state;
 };
 }
 const c = cfg(),
@@ -6845,10 +7029,8 @@ JSON.stringify(channelName) + ");",
 hooks = URL.createObjectURL(new Blob([js], {
 type: "text/javascript"
 })),
-gates = _ehMenuGate().map(g => [g[0].source, g[1]]),
-run = c.menu ? "await (" + _ehMenuBoot.toString() + ")(" + [String(url), gates, channelName]
-.map(v => JSON.stringify(v)).join(",") + ");" : "import " + JSON.stringify(String(url)) + ";",
-boot = URL.createObjectURL(new Blob(["import " + JSON.stringify(hooks) + ";" + run], {
+boot = URL.createObjectURL(new Blob(["import " + JSON.stringify(hooks) + ";import " + JSON
+.stringify(String(url)) + ";"], {
 type: "text/javascript"
 }));
 setTimeout(() => {
@@ -6880,9 +7062,7 @@ status: engineStatus,
 get hooked() {
 return hooked || !!local
 },
-gl: () => local ? local.gl() : null,
-menu: () => !menuAtLoad ? "off until the page reloads" : local ? local.status().menu : hooked ? menuState ||
-"starting" : "the game's engine hasn't started"
+gl: () => local ? local.gl() : null
 };
 document.addEventListener("ssb:settings-change", send);
 document.addEventListener("pointerlockchange", send);
@@ -6901,111 +7081,6 @@ if (out.split(local).length === 2) out = out.replace(local, local +
 "try{window.__ssbEngineLocal&&window.__ssbEngineLocal()}catch(_ssbEngineErr){}");
 window.__ssbEnginePatched = true;
 return out;
-});
-function _ehMenuGate() {
-return [
-[/(\.game\.pointer_locked\(\)&&[\w$]+-[\w$]+\.lastFrameAt<)([\w$]+)(?=\|\|)/g,
-"$1(globalThis.__ssbMenuFrameMs??$2)"
-],
-[/(halving\(\)\{[^{}]*?&&![\w$]+\.game\.pointer_locked\(\))(?=\})/g,
-"$1&&globalThis.__ssbMenuFrameMs!==0"
-]
-];
-}
-async function _ehMenuBoot(url, gates, channelName) {
-const G = globalThis,
-held = [],
-hold = e => {
-e.stopImmediatePropagation();
-held.push(e);
-};
-G.addEventListener("message", hold);
-let blob = "",
-state = "on";
-try {
-const r = await fetch(url),
-text = r.ok ? await r.text() : "",
-counts = [];
-for (const [source, to] of gates) {
-const gate = new RegExp(source, "g"),
-n = (text.match(gate) || []).length;
-counts.push(n);
-if (n !== 1) continue;
-blob = URL.createObjectURL(new Blob([text.replace(gate, to)], {
-type: "text/javascript"
-}));
-break;
-}
-if (!blob) state = text ? "off: the game changed (its menu frame limit was found " + counts.join("/") +
-" times)" : "off: the game's worker script didn't load (" + r.status + ")";
-} catch (e) {
-state = "off: the game's worker script didn't load";
-}
-try {
-try {
-if (!blob) throw 0;
-await import(blob);
-} catch (e) {
-if (blob) state = "off: the changed worker script didn't run";
-await import(url);
-}
-} catch (e) {
-state = "off: the game's worker script didn't run";
-setTimeout(() => {
-throw e;
-});
-} finally {
-if (blob) URL.revokeObjectURL(blob);
-G.removeEventListener("message", hold);
-for (const e of held) G.dispatchEvent(new MessageEvent("message", {
-data: e.data,
-ports: Array.from(e.ports || [])
-}));
-G.__ssbMenuGate = state;
-try {
-const ch = new BroadcastChannel(channelName);
-ch.postMessage({
-t: "menu",
-state
-});
-ch.close();
-} catch (e) {}
-}
-}
-window.__ssbPatches.add("engine-menu-fps", src => {
-if (!window.__ssbRustGame(src)) return null;
-for (const [gate, to] of _ehMenuGate()) {
-if ((src.match(gate) || []).length !== 1) continue;
-window.__ssbMenuGate = "on";
-return src.replace(gate, to);
-}
-return src;
-});
-window.__ssbSettings.add({
-key: "tp-uncapMenu",
-section: "fps",
-after: "tp-uncapTarget",
-label: "Uncap Menu FPS",
-code: "Fn",
-def: false,
-requiresReload: true,
-tip: "The game holds itself to about 30 FPS whenever your mouse isn't locked, like on the death screen and in the pause menu. On, it keeps your display's frame rate there too. Requires a page reload (F5) to take effect.",
-keywords: "uncap menu fps 30 frame rate limit cap death respawn screen pause unlocked smooth",
-get: () => {
-try {
-return JSON.parse(localStorage.getItem("tp-uncapMenu") || "false") === true
-} catch (e) {
-return false
-}
-},
-set: v => {
-try {
-localStorage.setItem("tp-uncapMenu", JSON.stringify(!!v))
-} catch (e) {
-window.__ssbErr("menuFps#1", e)
-}
-},
-onToggle: v => window.__ssbUI.toast("Uncap Menu FPS is " + (v ? "on" : "off") + ". Press F5 to apply it.")
 });
 const _stCoop = (() => {
 const states = new Map(),
@@ -8919,7 +8994,7 @@ function _stCss() {
 if (document.getElementById("ssb-stats-style")) return;
 let t = document.createElement("style");
 t.id = "ssb-stats-style";
-const _anyTh = "html:has(#ss-sakura-style:not([media='not all']),#blossom-v4-style:not([media='not all']),#fuji-dark-style:not([media='not all']),#fuji-dusk-style:not([media='not all']),#gojo-theme-style:not([media='not all']),#ss-darkpurple-style:not([media='not all']))";
+const _anyTh = "html[data-ssb-th]";
 const _thOv = `#ssb-stats-overlay[data-ssb-themed], ${_anyTh} #ssb-stats-overlay`;
 t.textContent = `
             #ssb-stats-overlay { position:fixed; inset:0; z-index:2147483646; display:none; align-items:center; justify-content:center; padding:12px; box-sizing:border-box; background:var(--ssb-backdrop,rgba(7,39,52,0.55)); font-family:"Nunito",system-ui,sans-serif; }
@@ -9160,7 +9235,7 @@ t.textContent = `
                 #ssb-stats-panel .ssb-hist-row:is(:hover, :has(> .ssb-hr-open:focus-visible)) { transform:none; }
             }
             /* A theme that sets its own --ssb-panel (Fuji Dark, Gojo, Cherry Blossom...) colours this panel too, as it does
-               Dialogs and What's New: _stThemed() marks the overlay when it opens, and :has() updates it live on Mod Menu
+               Dialogs and What's New: _stThemed() marks the overlay when it opens, and data-ssb-th updates it live on Mod Menu
                theme switches. :where() keeps these at the plain rules' weight, so a theme's own "html #ssb-stats-panel"
                rules (Blossom V4) still win. With no theme none of this applies and the sky-blue look stays exactly as it was. */
             :where(${_thOv}) #ssb-stats-panel {
@@ -12330,6 +12405,8 @@ case "tp-sessionTimeFrom":
 return n === 1 ? 1 : 0;
 case "tp-uncapTarget":
 return _ucClean(n);
+case "tp-menuFps":
+return n === 1 ? 1e3 : _ucClean(n);
 case "tp-coopIconSize":
 return Number.isFinite(n) && n > 0 ? Math.max(.25, Math.min(1, Math.round(20 * n) / 20)) : 1;
 case "tp-guiScale":
@@ -13321,9 +13398,10 @@ let o = {
 "Hide Shell Burst": "Hides the pieces of shell that fly out when an egg is cracked.",
 "Hide Bullets": "Hides the physical bullet tracer meshes to improve focus and frame rate.",
 "Disable All Particles": "Hides everything on this page at once. Smoke stays visible.",
-"Uncap FPS": "Runs the game's frames back to back while you're spawned in, never on the home screen or in menus. May increase CPU/GPU usage. A higher FPS counter does not guarantee smoother displayed frames. The gear opens Controlled Uncap and Target FPS. If your mouse feels delayed, turn on Controlled Uncap there.",
+"Uncap FPS": "Runs the game's frames as fast as your graphics card allows while you're spawned in, never on the home screen or in menus, so the FPS counter can go well above your screen's refresh rate. Your screen still shows one picture per refresh, so the game doesn't look smoother, it can stutter or feel laggy, and your CPU and graphics card work harder. The gear opens Controlled Uncap and Target FPS.",
 "Controlled Uncap": "With Uncap FPS on, runs extra frames only while your graphics card keeps up, and holds them back when your mouse would lag. Needs Uncap FPS on.",
-"Target FPS": "With Uncap FPS on, caps the frame rate at this many frames per second while you're spawned in. The slider goes from Off (far left) to 1000. Type any rate from 30 to 1000 in the box, or clear it for Off. Off runs frames as fast as the game can go. Needs Uncap FPS on.",
+"Target FPS": "Limits the game to this many frames per second while you're spawned in. With Uncap FPS on, it's the most frames Uncap FPS runs, above your screen's refresh rate too. With it off, a number at or above your refresh rate changes nothing, and half or a third of it looks the most even. The slider goes from Off (far left) to 1000. Type any rate from 30 to 1000 in the box, or clear it for Off (no limit).",
+"Menu FPS": "Frames per second while you aren't in play: in the pause menu, after you're eliminated and on the home screen. During a match Shell Shockers draws only every other screen refresh there, half your refresh rate; Off keeps the game's own rate. A number sets the rate, up to your screen's refresh rate (a higher number gives every refresh). The slider goes from Off (far left) to 1000. Type any rate from 30 to 1000 in the box, or clear it for Off.",
 "Hide FPS": "Completely hides the FPS display from the in-game HUD.",
 "Hide Ping": "Completely hides the ping display from the in-game HUD.",
 "Show Frametime (ms)": "Swaps standard FPS into milliseconds per frame (frametime) readout.",
@@ -13690,7 +13768,7 @@ color:var(--ssb-ink) !important; font-size:14px; font-weight:800 !important; whi
 #mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-key-warn { grid-row:3; }
 #mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-reset-one { justify-self:end; }
 
-/* Uncap FPS: the gear on its card shows Controlled Uncap and Target FPS right after it, and hides them again.
+/* Uncap FPS: the gear on its card shows Controlled Uncap right after it, and hides it again.
 While searching and on Changed they show like any other card, and the gear goes. */
 #mod-settings-section:not(.mod-searching):not([data-page="changed"]) .mod-grid:not(.ssb-uc-open) > .ssb-uc-sub { display:none; }
 #mod-settings-section:is(.mod-searching, [data-page="changed"]) .ssb-uc-gear { display:none; }
@@ -14244,8 +14322,9 @@ let kw = {
 "Hide Bullets": "tracers projectiles",
 "Hide Bullet Splats": "wall impact puff bullet hit smoke particles",
 "Disable All Particles": "blood sparks",
-"Uncap FPS": "frame rate refresh hz gear options",
+"Uncap FPS": "frame rate refresh hz gear options controlled target",
 "Target FPS": "uncap fps cap limit limiter max maximum frame rate target unlocker hz",
+"Menu FPS": "menu pause death respawn despawn spectate home screen fps frame rate limit cap half unlocked uncap smooth",
 "Controlled Uncap": "uncap fps frame rate limit limiter adaptive smart input lag mouse delay gpu",
 "Hide Box Background": "hide box fps box backdrop",
 "Show Frametime (ms)": "milliseconds",
@@ -15306,10 +15385,11 @@ _ucReset();
 if (d.hideFPS.uncap) _installUncap();
 });
 let _ucSub = [s(T, "Controlled Uncap", d.hideFPS, "uncapCtl", "tp-uncapControlled", _ucReset)];
-let { row: _tgC, range: _tgR, box: _tgN } = _modSlider({
-name: "Target FPS",
-key: "tp-uncapTarget",
-keywords: kw["Target FPS"],
+let _fpsRow = (name, key, prop, tag) => {
+let { row, range, box } = _modSlider({
+name,
+key,
+keywords: kw[name],
 min: "29",
 max: "1000",
 minLabel: "Off",
@@ -15318,54 +15398,58 @@ step: "1",
 numMin: "30",
 numMax: "1000",
 placeholder: "Off",
-boxAriaLabel: "Target FPS, 30 to 1000, empty for Off"
+boxAriaLabel: name + ", 30 to 1000, empty for Off"
 });
-let _tgPaint = () => {
-let v = d.hideFPS.uncapTarget;
-_tgR.value = String(v || 29);
-_tgR.setAttribute("aria-valuetext", v ? v + " frames per second" : "Off");
-_tgN.value = v ? String(v) : "";
+let paint = () => {
+let v = d.hideFPS[prop];
+range.value = String(v || 29);
+range.setAttribute("aria-valuetext", v ? v + " frames per second" : "Off");
+box.value = v ? String(v) : "";
 },
-_tgSet = v => {
+set = v => {
 v = _ucClean(v);
-if (v !== d.hideFPS.uncapTarget) {
-d.hideFPS.uncapTarget = v;
-window.__ssbLSWrite("tp-uncapTarget", JSON.stringify(v), "uncap.target");
+if (v !== d.hideFPS[prop]) {
+d.hideFPS[prop] = v;
+window.__ssbLSWrite(key, JSON.stringify(v), tag);
 document.dispatchEvent(new Event("ssb:settings-change"));
 }
-_tgPaint();
+paint();
 },
-_tgCommit = () => {
-let t = _tgN.value.trim(),
+commit = () => {
+let t = box.value.trim(),
 n = t === "" ? 0 : Number(t);
-if (!(_tgN.validity && _tgN.validity.badInput) && Number.isFinite(n) && _ucClean(n) !== d
-.hideFPS.uncapTarget) {
-_tgSet(n);
+if (!(box.validity && box.validity.badInput) && Number.isFinite(n) && _ucClean(n) !== d
+.hideFPS[prop]) {
+set(n);
 ef("ui_onchange");
-} else _tgPaint();
+} else paint();
 };
-_tgPaint();
-_tgR.addEventListener("input", () => _tgSet(+_tgR.value === 29 ? 0 : +_tgR.value));
-_tgR.addEventListener("change", () => ef("ui_onchange"));
-_tgN.addEventListener("change", _tgCommit);
-_tgN.addEventListener("keydown", e => {
+paint();
+range.addEventListener("input", () => set(+range.value === 29 ? 0 : +range.value));
+range.addEventListener("change", () => ef("ui_onchange"));
+box.addEventListener("change", commit);
+box.addEventListener("keydown", e => {
 if (e.key !== "Escape") e.stopPropagation();
 if (e.key === "Enter") {
 e.preventDefault();
 window.__ssbEatKeyUp(e.key);
-_tgCommit();
-_tgN.blur();
+commit();
+box.blur();
 }
 });
-_tgN.addEventListener("keyup", e => {
+box.addEventListener("keyup", e => {
 if (e.key !== "Escape") e.stopPropagation();
 });
-_tgC.__ssbSet = v => {
-_tgSet(v);
+row.__ssbSet = v => {
+set(v);
 ef("ui_onchange");
 };
-T.appendChild(_tgC);
+T.appendChild(row);
+return row;
+};
+let _tgC = _fpsRow("Target FPS", "tp-uncapTarget", "uncapTarget", "uncap.target");
 _ucSub.push(_tgC);
+_fpsRow("Menu FPS", "tp-menuFps", "menuFps", "menu.fps");
 let _ucGear = document.createElement("button");
 _ucGear.type = "button";
 _ucGear.className = "ssb-uc-gear";
@@ -15682,10 +15766,8 @@ i
 if (!window.__ssbRustGame()) return;
 const engineReady = window.__ssbEnginePatched || window.__ssbEngineHooks?.hooked;
 const late = window.__ssbLateStart === "after-game" ? "Off until the page reloads: Better HUD started after the game had already loaded." : "";
-const fx = late || "Not available in Shell Shockers 1.1: the game's new engine draws its effects itself, out of Better HUD's reach.";
-const na = {
-"tp-spectateFix": "Not available in Shell Shockers 1.1: the spectate camera is inside the game's new engine."
-};
+const fx = late || "Not available since Shell Shockers 1.1: the game's new engine draws its effects itself, out of Better HUD's reach.";
+const na = {};
 const engineNa = {};
 if (!engineReady) Object.assign(engineNa, {
 "tp-noExplosionFire": fx,
@@ -15695,19 +15777,18 @@ if (!engineReady) Object.assign(engineNa, {
 "tp-noShellBurst": fx,
 "tp-noBulletProjectiles": fx,
 "tp-noParticles": fx,
-"tp-hideScopeLines": late || "Not available in Shell Shockers 1.1: the game's new engine draws the scope itself.",
-"tp-renderScale": late || "Not available in Shell Shockers 1.1: the game's new engine sets its own resolution.",
-"tp-noAA": late || "Not available in Shell Shockers 1.1: the game's new engine smooths edges itself."
+"tp-hideScopeLines": late || "Not available since Shell Shockers 1.1: the game's new engine draws the scope itself.",
+"tp-renderScale": late || "Not available since Shell Shockers 1.1: the game's new engine sets its own resolution.",
+"tp-noAA": late || "Not available since Shell Shockers 1.1: the game's new engine smooths edges itself."
 });
 if (!(window.__ssbCoop && window.__ssbCoop.status().compatible)) {
 na["tp-statsKotc"] = late || "Not available on this version of Shell Shockers: Better HUD can't follow its King of the Coop rounds, so time on the coop can't be counted.";
 na["tp-statsKotcEnd"] = late || "Not available on this version of Shell Shockers: Better HUD can't follow its King of the Coop rounds, so it can't tell when one is won.";
 }
-if (window.__ssbRustWorker() && !engineReady) ["tp-uncapFPS", "tp-uncapControlled", "tp-uncapTarget", "tp-uncapMenu"].forEach(k => {
-engineNa[k] = late || "Not available in Shell Shockers 1.1 in this browser: the game draws in a background worker, where Better HUD can't change its frame rate.";
+if (window.__ssbRustWorker() && !engineReady) ["tp-uncapFPS", "tp-uncapControlled", "tp-uncapTarget", "tp-menuFps"].forEach(k => {
+engineNa[k] = late || "Not available in this browser since Shell Shockers 1.1: the game draws in a background worker, where Better HUD can't change its frame rate.";
 });
-const patched = n => !!(window.__ssbPatchReport && (window.__ssbPatchReport.applied || []).indexOf(n) >= 0);
-if (!window.__ssbRustWorker() && !patched("engine-menu-fps")) na["tp-uncapMenu"] = late || "Not available on this version of Shell Shockers: Better HUD can't find the game's menu frame limit.";
+if (!window.__ssbRustWorker()) na["tp-menuFps"] = late || "Not available in this browser: the game draws in the page here, and Menu FPS works only in its background worker.";
 const restore = [];
 Object.entries({ ...na, ...engineNa }).forEach(([k, tooltip]) => i.querySelectorAll('[data-setting="' + k + '"]').forEach(row => {
 if (row.__ssbNa) return;
@@ -15910,7 +15991,7 @@ _ssbCore.forEach(([sec, prop, , code, , type]) => {
 CODE_KEYS[code] = [sec, prop, type];
 });
 const _ssbSecret = ["hideFPS.min", "hideFPS.max", "hideFPS.random", "ping.min", "ping.max",
-"ping.random", "gameplay.noExplosionSmoke"
+"ping.random"
 ];
 function _ssbKeepSecrets(o) {
 _ssbSecret.forEach(k => {
@@ -15921,11 +16002,7 @@ return o;
 }
 function _ssbSecretsOff() {
 try {
-localStorage.setItem("tp-chatBypass", "false");
-window.__ssbChatBypass = false;
 localStorage.setItem("tp-statsAdmin", "false");
-if (typeof window.__ssbSetScopeFrame === "function") window.__ssbSetScopeFrame(false);
-else localStorage.setItem("tp-hideScopeFrame", "false");
 } catch (err) {
 window.__ssbErr("codes.reset", err)
 }
@@ -16063,19 +16140,6 @@ if (on) localStorage.setItem("tp-adBypass", "true");
 eS();
 return on ? "Local stats editing is ON. Click a K or D value in Better HUD stats; KDR updates automatically. Block Ads is ON (reload for ads). Chat filtering stays unchanged." : "Local stats editing is OFF.";
 }],
-[/^(hide|toggle) (explosion )?smoke$/i, () => {
-if (window.__ssbRustGame()) return "Hide Explosion Smoke is not available in Shell Shockers 1.1.";
-let on = !d.gameplay.noExplosionSmoke;
-d.gameplay.noExplosionSmoke = on;
-localStorage.setItem(
-"tp-noExplosionSmoke", JSON.stringify(on));
-if (window
-.__ssbApplyParticles) window.__ssbApplyParticles();
-document
-.dispatchEvent(new Event("ssb:settings-change"));
-return on ?
-"Hide Explosion Smoke is ON." : "Hide Explosion Smoke is OFF.";
-}],
 [/^autocw([123])$/i, mt => window.__ssbAutoCw ? window.__ssbAutoCw.toggle(+mt[1]) :
 "Not available."
 ],
@@ -16089,20 +16153,6 @@ a.off();
 return "Auto Chick'n Winner is OFF."
 }
 return a.status()
-}],
-[/^hide scope frame$/i, () => {
-if (typeof window.__ssbSetScopeFrame === "function") window.__ssbSetScopeFrame(false);
-else try {
-localStorage.setItem("tp-hideScopeFrame", "false");
-} catch (e) {}
-return "Hide Scope Frame is disabled.";
-}],
-[/^toggle chat$/i, () => {
-window.__ssbChatBypass = false;
-try {
-localStorage.setItem("tp-chatBypass", "false");
-} catch (e) {}
-return "Chat Filter Bypass is disabled.";
 }],
 [/^block ads$/i, () => {
 let cur = false;
@@ -16580,8 +16630,8 @@ type: "success"
 });
 _rebuild();
 });
-let _ssbOwnTp = new Set(("advancedSettings audioOptimized autoFullscreen autoPickBest autoPickHeld autoShow boxOpacity chatCountdown chatCrosshair chatFriends chatHistoryCap chatJoin chatLinks chatMentionAtOnly chatMentionHighlightMe chatMentionHighlightOthers chatMentionPing chatMentionTitle chatMentionVol chatMentions chatNoDup chatTimes chatWhileDead cleanLeave coopIconSize earlyRespawnGuard earlySpectate effects60FPS enabled explosionColor favFirst favItems favOnly fixChickenWinner fovResizeAll fovStretch friendAutoAccept friendInvites gameFixes guiScale hide hideAmmo hideBestStreak hideBox hideChallenges hideChat hideChickenWinner hideEggCount hideFPS hideGameStats hideGrenade hideHP hideHudKey hideKillFeed hideNametags hidePing hidePlayerList hideScopeLines hotkey infiniteChat instantChickenWinner inventoryCount language legacySkins legacySounds max min miniEggSize miniEggs mode noAA noBulletProjectiles noBulletSplats noChatCooldown noExplosionFire noParticles noPostProcess noScopeShake noShadows noShellBurst noSplats noToasts noYolk perfPriority personalRecords pinned preconnect presets quickQuit quickTeamSwitch random rejoinAfterLeave rejoinLast rejoinMatch renderScale schema sessionTimeFrom showChangedTab showFavIcon showFovSlider showMatchHistory showMs showServerList showSessionTime showVolumeSlider smartDetail smokeLogo smokeLogoImg spectateFix statsAutoShow statsDebug statsEnabled statsGlass statsHideNames statsHighlightMe statsGameNo statsHistMetric statsHistRange statsHistView statsHistWarnedAt statsHistory statsHistoryLimit statsHotkey statsKillBars statsKotc statsKotcEnd statsLifetime statsPinned statsRecords statsSession statsStyle statsTimeMode statsShowFps statsShowGuns statsUnlimited tabOutKey ultraPerf uncap uncapControlled uncapFPS uncapMenu uncapTarget"
-+ " statsAdmin adBypass chatBypass chwAuto chwAutoDay chwAutoMax chwAutoWins hideScopeFrame hideScopeFrameMigrated maxFPS maxPing minFPS minPing noExplosionSmoke randomFPS randomPing"
+let _ssbOwnTp = new Set(("advancedSettings audioOptimized autoFullscreen autoPickBest autoPickHeld autoShow boxOpacity chatCountdown chatCrosshair chatFriends chatHistoryCap chatJoin chatLinks chatMentionAtOnly chatMentionHighlightMe chatMentionHighlightOthers chatMentionPing chatMentionTitle chatMentionVol chatMentions chatNoDup chatTimes chatWhileDead cleanLeave coopIconSize earlyRespawnGuard earlySpectate effects60FPS enabled explosionColor favFirst favItems favOnly fixChickenWinner fovResizeAll fovStretch friendAutoAccept friendInvites gameFixes guiScale hide hideAmmo hideBestStreak hideBox hideChallenges hideChat hideChickenWinner hideEggCount hideFPS hideGameStats hideGrenade hideHP hideHudKey hideKillFeed hideNametags hidePing hidePlayerList hideScopeLines hotkey infiniteChat instantChickenWinner inventoryCount language legacySkins legacySounds max min miniEggSize miniEggs mode noAA noBulletProjectiles noBulletSplats noChatCooldown noExplosionFire noParticles noPostProcess noScopeShake noShadows noShellBurst noSplats noToasts noYolk perfPriority personalRecords pinned preconnect presets quickQuit quickTeamSwitch random rejoinAfterLeave rejoinLast rejoinMatch renderScale schema sessionTimeFrom showChangedTab showFavIcon showFovSlider showMatchHistory showMs showServerList showSessionTime showVolumeSlider smartDetail smokeLogo smokeLogoImg spectateFix stackFpsPing statsAutoShow statsDebug statsEnabled statsGlass statsHideNames statsHighlightMe statsGameNo statsHistMetric statsHistRange statsHistView statsHistWarnedAt statsHistory statsHistoryLimit statsHotkey statsKillBars statsKotc statsKotcEnd statsLifetime statsPinned statsRecords statsSession statsStyle statsTimeMode statsShowFps statsShowGuns statsUnlimited tabOutKey ultraPerf uncap uncapControlled uncapFPS uncapMenu uncapTarget"
++ " statsAdmin adBypass chatBypass chwAuto chwAutoDay chwAutoMax chwAutoWins hideScopeFrame hideScopeFrameMigrated maxFPS maxPing menuFps minFPS minPing noExplosionSmoke randomFPS randomPing"
 ).split(" ")),
 _ssbIsOwnTp = k => k.slice(0, 3) === "tp-" && _ssbOwnTp.has(k.slice(3)),
 _ssbOwnKey = k => _ssbIsOwnTp(k) || /^(ch2|ssb)-/.test(k) || k === "mod-server-hosts";
@@ -16746,12 +16796,6 @@ lines.push("Game patches" + (pr.engine === "rust" ? " (Rust engine, 1.1+)" : "")
 "Game patches: none (Better HUD started after the game's code had run; a reload applies them)" :
 "Game patches: not run yet");
 if (window.__ssbLateStart === "taken") lines.push("Started late: the game's script was taken over and patched");
-try {
-if (JSON.parse(localStorage.getItem("tp-uncapMenu") || "false") === true && window.__ssbEngineHooks?.menu)
-lines.push("Uncap Menu FPS: " + window.__ssbEngineHooks.menu());
-} catch (x) {
-window.__ssbErr("support#2", x)
-}
 let er = window.__ssbErrLog || [];
 lines.push(er.length ? "Errors:" : "Errors: none");
 er.forEach(x => lines.push(
@@ -19066,7 +19110,7 @@ return _ucQ.length
 return 0
 }
 };
-let _ucRun = () => {
+let _ucRun = at => {
 if (eV.size === 0) return;
 let now = performance.now(),
 fns = _ssbFB,
@@ -19077,13 +19121,13 @@ for (let v of eV.values()) fns[i++] = v;
 eV.clear();
 for (let n = 0; n < i; n++) {
 try {
-fns[n](now)
+fns[n](at > 0 ? at : now)
 } catch (e) {
 window.__ssbErr("frame#1", e)
 }
 }
 fns.length = 0;
-if (d.hideFPS.uncapCtl) _ucFence()
+if (d.hideFPS.uncap && d.hideFPS.uncapCtl) _ucFence()
 };
 let _ucNat = () => {
 let now = performance.now();
@@ -19101,6 +19145,26 @@ _ucOwed = 1;
 return _ucPost()
 }
 _ucRun()
+};
+let _limC = 1,
+_limP = 0,
+_limT = 0,
+_ucLim = t => {
+let gap = t - _limT,
+f = _ucClean(d.hideFPS.uncapTarget);
+_ucN = 0;
+_limT = t;
+if (gap > 1 && gap < 100) _limP = _limP ? Math.min(_limP * 1.001, gap) : gap;
+if (!eV.size) return;
+if (f && !d.hideFPS.uncap) {
+_limC = Math.min(2, _limC + Math.max(0, gap) * f / 1e3);
+if (1e3 / f > _limP * 1.02 && _limC < .95) {
+_ucN = eK(_ucLim);
+return
+}
+_limC = Math.max(-1, _limC - 1);
+}
+_ucRun(t)
 };
 let _ssbFlush = () => {
 window._msgPending = false;
@@ -19138,15 +19202,20 @@ _ucLvl = 2;
 _ucGpu = _ucDone = _ucUp = 0;
 _ucUpAt = -1e4;
 _ucBack = 2e3;
+_limC = 1;
 if (eV.size) _ucPost();
 }
 function _installUncap() {
 if (window._ssbUncapInst) return;
 window._ssbUncapInst = 1;
 window.requestAnimationFrame = function(e) {
-if (d.hideFPS.uncap && !document.hidden && document.pointerLockElement && !window.__ssbRustWorker()) {
+if ((d.hideFPS.uncap || d.hideFPS.uncapTarget) && !document.hidden && document.pointerLockElement && !window.__ssbRustWorker()) {
 let t = -1 - ++eY;
 eV.set(t, e);
+if (!d.hideFPS.uncap) {
+if (!_ucN) _ucN = eK(_ucLim);
+return t
+}
 if (!_ucN) {
 _ucN = eK(_ucNat);
 _ucAsk = performance.now();
@@ -19170,7 +19239,7 @@ if (now - e.timeStamp > 40) _ucDown(now, 0);
 }
 }, true)
 }
-if (d.hideFPS.uncap) _installUncap();
+if (d.hideFPS.uncap || d.hideFPS.uncapTarget) _installUncap();
 let _ucMode = [!!d.hideFPS.uncap, !!d.hideFPS.uncapCtl, d.hideFPS.uncapTarget];
 document.addEventListener("ssb:settings-change", () => {
 const next = [!!d.hideFPS.uncap, !!d.hideFPS.uncapCtl, _ucClean(d.hideFPS.uncapTarget)];
@@ -19178,7 +19247,7 @@ d.hideFPS.uncapTarget = next[2];
 if (next[0] === _ucMode[0] && next[1] === _ucMode[1] && next[2] === _ucMode[2]) return;
 _ucMode = next;
 _ucReset();
-if (d.hideFPS.uncap) _installUncap();
+if (next[0] || next[2]) _installUncap();
 });
 let initTooltip = () => {
 const TIP_ID = "ssb-global-tooltip";
@@ -20317,7 +20386,7 @@ if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true 
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = "6.9.12";
+const displayVersion = "6.9.13";
 const changelogVersion = "6.9.6";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
@@ -20328,6 +20397,30 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v69Items = [{
+label: "Stack FPS & Ping",
+text: "New in MODS ▸ HUD: puts Ping back under FPS in the in-game box, as before Shell Shockers 1.2, which shows them side by side. Off by default, and it works right away.",
+group: "v6.9.13"
+}, {
+label: "Menu FPS",
+text: "New in MODS ▸ FPS & Ping: the frame rate while you aren't in play, like in the pause menu and after you're eliminated. Shell Shockers 1.2 draws only half your screen's refresh rate there; Off keeps that, and a number up to your refresh rate sets it. It works right away, without a reload, and replaces Uncap Menu FPS: if that was on, Menu FPS starts at your full refresh rate.",
+group: "v6.9.13"
+}, {
+label: "Graphics Detail Stays Up With Target FPS",
+text: "Fixed Target FPS making Shell Shockers 1.2 lower its picture. With the game's Graphics Detail on Auto, the uneven gaps between Target FPS's frames looked like slow moments, so the game stepped down to a lower resolution without anti-aliasing (edges looked as if Disable Anti-Aliasing were on) and kept that for the next match. Target FPS now gives the game evenly spaced frames. FPS Check (MODS ▸ FPS & Ping) shows where Graphics Detail is: if it went down, play a minute or so on Auto to let it climb back, or set Graphics Detail to Ultra in the game's Settings.",
+group: "v6.9.13"
+}, {
+label: "Target FPS Under Uncap FPS's Gear",
+text: "Target FPS is back under Uncap FPS's gear, next to Controlled Uncap, and it's now a simple FPS limit that also works with Uncap FPS off. Under your screen's refresh rate it leaves refreshes out evenly; with Uncap FPS on, it's the most frames Uncap FPS runs, above your refresh rate too. If you had a number saved there with Uncap FPS off, it did nothing before, so it was cleared once: set it again if you want the limit.",
+group: "v6.9.13"
+}, {
+label: "Jitter While Playing Fixed",
+text: "Fixed jitter in matches that came with v6.9.8, with Uncap FPS on or off. Better HUD's theme colors made the browser check the whole page again on every small change, like the crosshair spreading or a new kill line, so your mouse movement could reach the game late while the FPS counter looked fine. Those changes now take as long as they do without Better HUD. Themes look the same.",
+group: "v6.9.13"
+}, {
+label: "Spectate Camera Fix Removed",
+text: "Removed Spectate Camera Fix from MODS ▸ Gameplay ▸ Game Fixes. Since Shell Shockers 1.1 the spectate camera is inside the game's new engine, where the fix can't reach, so it only showed greyed out.",
+group: "v6.9.13"
+}, {
 label: "Shell Shockers 1.2",
 text: "Works with the December 10, 2026 Shell Shockers update.",
 group: "v6.9.12"
@@ -21321,23 +21414,6 @@ window.__ssbErr("catalog.fetch", e);
 }
 setTimeout(ask, 10000);
 })();
-})();
-(function() {
-"use strict";
-const KEY = "tp-hideScopeFrame";
-const STYLE_ID = "ssb-hide-scope-frame-style";
-const clear = () => {
-try {
-if (localStorage.getItem(KEY) === "true") localStorage.setItem(KEY, "false");
-} catch (e) {}
-const el = document.getElementById(STYLE_ID);
-if (el) el.remove();
-return false;
-};
-window.__ssbSetScopeFrame = clear;
-window.__ssbToggleScopeFrame = clear;
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", clear);
-else clear();
 })();
 (function() {
 "use strict";
@@ -23016,8 +23092,8 @@ section: "gameplay",
 label: "Game Fixes",
 code: "Gx",
 def: true,
-tip: "Workarounds for bugs in the game itself: Chick'n Winner Fix, Early Respawn Guard, Blank Egg Fix, Spectate Camera Fix and Chat While Dead. Turns them all on or off together. Click the gear to switch each one on its own. Turn one off if the game fixes it.",
-keywords: "game fixes fix bugs workarounds repair chicken winner respawn guard spectate camera blank egg leave chat dead enter glitch gear",
+tip: "Workarounds for bugs in the game itself: Chick'n Winner Fix, Early Respawn Guard, Blank Egg Fix and Chat While Dead. Turns them all on or off together. Click the gear to switch each one on its own. Turn one off if the game fixes it.",
+keywords: "game fixes fix bugs workarounds repair chicken winner respawn guard blank egg leave chat dead enter glitch gear",
 get: isOn,
 set: (v) => {
 setOn(v);
@@ -23191,125 +23267,6 @@ else boot();
 })();
 (function() {
 "use strict";
-const KEY = "tp-spectateFix";
-const isOn = () => {
-try {
-const v = localStorage.getItem(KEY);
-return v === null ? true : JSON.parse(v) === true;
-} catch (e) {
-return true;
-}
-};
-const setOn = (v) => {
-try {
-localStorage.setItem(KEY, JSON.stringify(!!v));
-} catch (e) {
-if (window.__ssbErr) window.__ssbErr("specfix#1", e);
-}
-};
-const active = () => isOn() && (!window.__ssbGameFixesOn || window.__ssbGameFixesOn());
-let _next = 0;
-const picked = (cam, list, me) => {
-const p = cam && cam.playerIdx != null ? list[cam.playerIdx] : null;
-return p && p.id !== me ? p : null;
-};
-window.__ssbSpecFix = {
-keep(cam, list, me) {
-try {
-return active() && !!picked(cam, list, me);
-} catch (e) {
-if (window.__ssbErr) window.__ssbErr("specfix#2", e);
-return false;
-}
-},
-mine: () => active(),
-tick(cam, lw, list, me, alive) {
-try {
-if (lw && lw.id !== me && (lw[alive] || list[lw.id] === lw)) return;
-const now = performance.now();
-if (now < _next || !active()) return;
-_next = now + 250;
-let p = picked(cam, list, me);
-if (!p || !p[alive]) {
-p = null;
-for (let i = 0; i < list.length; i++) {
-const q = list[i];
-if (q && q[alive] && q.id !== me) {
-p = q;
-break;
-}
-}
-}
-if (p && typeof cam.spectatePlayer === "function") cam.spectatePlayer(p);
-} catch (e) {
-if (window.__ssbErr) window.__ssbErr("specfix#3", e);
-}
-}
-};
-function patch(src) {
-if (window.__ssbRustGame(src)) return null;
-if (typeof src !== "string" || src.includes("__ssbSpecFix")) return src;
-const once = (text) => {
-const at = src.indexOf(text);
-return at >= 0 && src.indexOf(text, at + 1) < 0 ? at : -1;
-};
-const un = /\.prototype\.unlock=function\(\)\{([\w$]+)=null,([\w$]+)=null,this\.playerIdx=null\}/.exec(src);
-if (!un || once(un[0]) < 0) return src;
-const fid = un[1],
-fp = un[2];
-const fnAt = once(".prototype.findNextPlayer=function(");
-if (fnAt < 0 || fnAt > un.index || un.index - fnAt > 1500) return src;
-const body = src.slice(fnAt, un.index);
-const list = /let ([\w$]+)=([\w$]+)\[[\w$]+\];\1&&[\w$]+\.push\(\1\.id\)/.exec(body);
-const drop = /if\(([\w$]+)&&\1\.([\w$]+)&&\1\.id!==([\w$]+)\)return \1\}(return this\.unlock\(\),null)\}/.exec(body);
-if (!list || !drop) return src;
-const pl = list[2],
-alive = drop[2],
-me = drop[3];
-const dropAt = fnAt + drop.index + drop[0].length - drop[4].length - 1;
-const unEnd = un.index + un[0].length;
-const up = /^,[\w$]+\.prototype\.update=function\([\w$]+\)\{if\([\w$]+===[\w$]+\.firstPerson\)([\w$]+)&&\1\.([\w$]+)&&\(/
-.exec(src.slice(unEnd, unEnd + 300));
-if (!up || up[1] !== fp || up[2] !== alive) return src;
-const upAt = unEnd + up[0].length - (fp + "&&" + fp + "." + alive + "&&(").length;
-const own = "this.id==" + me + "&&(" + fid + "=" + me + ")";
-const ownAt = once(own);
-const rsAt = ownAt < 0 ? -1 : src.lastIndexOf(".prototype.respawn=function(", ownAt);
-if (ownAt < 0 || rsAt < 0 || ownAt - rsAt > 1200) return src;
-const h = "window.__ssbSpecFix";
-const edits = [
-[dropAt, drop[4], `return ${h}&&${h}.keep(this,${pl},${me})?null:(this.unlock(),null)`],
-[upAt, "", `${h}&&${h}.tick(this,${fp},${pl},${me},"${alive}"),`],
-[ownAt, own, `this.id==${me}&&(${fid}=${me},${h}&&${h}.mine()&&(${fp}=this))`]
-].sort((a, b) => b[0] - a[0]);
-let out = src;
-for (const [at, old, text] of edits) {
-if (out.slice(at, at + old.length) !== old) return src;
-out = out.slice(0, at) + text + out.slice(at + old.length);
-}
-return out;
-}
-window.__ssbPatches.add("spectate-follow", patch);
-function boot() {
-window.__ssbSettings.add({
-key: KEY,
-section: "gameplay",
-after: "tp-earlyRespawnGuard",
-cls: "ssb-uc-sub ssb-gf-sub",
-label: "Spectate Camera Fix",
-code: "Gc",
-def: true,
-tip: "First-person spectating (V) no longer freezes for good. Up/Down no longer drops the only player left alive, a view with nobody to follow (the player you watched left, say) moves to a live player, and pressing Play after spectating puts the camera back in your egg. While the player you watch is dead, the view waits for them, as in the game.",
-keywords: "spectate spectator spectating camera first person view stuck frozen freeze dies died leaves follow watch next player fix",
-get: isOn,
-set: setOn
-});
-}
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-else boot();
-})();
-(function() {
-"use strict";
 const KEY = "tp-chatWhileDead";
 const readOn = () => {
 try {
@@ -23391,7 +23348,7 @@ function boot() {
 window.__ssbSettings.add({
 key: KEY,
 section: "gameplay",
-after: "tp-spectateFix",
+after: "tp-earlyRespawnGuard",
 cls: "ssb-uc-sub ssb-gf-sub",
 label: "Chat While Dead",
 code: "Ce",
@@ -27925,7 +27882,7 @@ exact: {
 "Smart Auto Detail": "智慧自動畫質",
 "Render Scale": "渲染解析度",
 "Disable Anti-Aliasing": "停用反鋸齒",
-"Uncap Menu FPS": "解除選單幀率上限",
+"Menu FPS": "選單幀率",
 "Hide FPS": "隱藏 FPS",
 "Hide Ping": "隱藏延遲 (Ping)",
 "Show Frametime (ms)": "顯示幀時間 (ms)",
@@ -27934,9 +27891,9 @@ exact: {
 "Page Load": "頁面載入",
 "Match Start": "對戰開始",
 "Hide Box Background": "隱藏數值框背景",
+"Stack FPS & Ping": "FPS 與延遲上下排列",
 "FPS Check": "FPS 檢測",
 "Run Check": "開始檢測",
-"Controlled Uncap and Target FPS": "控溫解除上限與目標 FPS",
 "Graphics": "顯示卡",
 "Stutters": "卡頓",
 "Game view": "遊戲畫面",
@@ -27985,7 +27942,6 @@ exact: {
 "Game Fixes": "遊戲錯誤修復",
 "Chick'n Winner Fix": "幸運彩蛋修復",
 "Early Respawn Guard": "重生防誤觸保護",
-"Spectate Camera Fix": "觀戰視角修復",
 "Chat While Dead": "陣亡時允許聊天",
 "Instant Chick'n Winner": "立即領取幸運彩蛋",
 "Blank Egg Fix": "空白蛋修復",
@@ -28037,18 +27993,17 @@ exact: {
 "Choose the display language for Better HUD and the entire Shell Shockers game. English by default.": "選擇 Better HUD 與整個 Shell Shockers 遊戲的顯示語言，預設為英文。",
 "Measures your frame rate and looks for common causes of low FPS, like the browser not using your graphics card or a battery saver holding it to 30 FPS. It tells you how to fix each one.": "量測幀率並檢查常見的低 FPS 原因（例如瀏覽器未啟用顯示卡或省電模式鎖在 30 FPS），並提供對應的改善建議。",
 "On while Disable All Particles is on.": "「停用所有粒子特效」開啟時會一併啟用。",
-"Not available in Shell Shockers 1.1: the game's new engine draws its effects itself, out of Better HUD's reach.": "Shell Shockers 1.1 無法使用：遊戲的新引擎自行繪製特效，Better HUD 無法調整。",
-"Not available in Shell Shockers 1.1: the game's new engine draws the scope itself.": "Shell Shockers 1.1 無法使用：遊戲的新引擎自行繪製狙擊鏡。",
-"Not available in Shell Shockers 1.1: the game's new engine sets its own detail as your FPS changes.": "Shell Shockers 1.1 無法使用：遊戲的新引擎會依你的 FPS 自行調整畫質細節。",
-"Not available in Shell Shockers 1.1: the game's new engine sets its own resolution.": "Shell Shockers 1.1 無法使用：遊戲的新引擎自行設定解析度。",
-"Not available in Shell Shockers 1.1: the game's new engine smooths edges itself.": "Shell Shockers 1.1 無法使用：遊戲的新引擎自行處理邊緣平滑（反鋸齒）。",
+"Not available since Shell Shockers 1.1: the game's new engine draws its effects itself, out of Better HUD's reach.": "自 Shell Shockers 1.1 起無法使用：遊戲的新引擎自行繪製特效，Better HUD 無法調整。",
+"Not available since Shell Shockers 1.1: the game's new engine draws the scope itself.": "自 Shell Shockers 1.1 起無法使用：遊戲的新引擎自行繪製狙擊鏡。",
+"Not available since Shell Shockers 1.1: the game's new engine sets its own detail as your FPS changes.": "自 Shell Shockers 1.1 起無法使用：遊戲的新引擎會依你的 FPS 自行調整畫質細節。",
+"Not available since Shell Shockers 1.1: the game's new engine sets its own resolution.": "自 Shell Shockers 1.1 起無法使用：遊戲的新引擎自行設定解析度。",
+"Not available since Shell Shockers 1.1: the game's new engine smooths edges itself.": "自 Shell Shockers 1.1 起無法使用：遊戲的新引擎自行處理邊緣平滑（反鋸齒）。",
 "Not available on this version of Shell Shockers: Better HUD can't follow its King of the Coop rounds, so time on the coop can't be counted.": "此版本的 Shell Shockers 無法使用：Better HUD 無法追蹤其據點戰回合，因此無法計算佔點時間。",
-"Not available in Shell Shockers 1.1: the spectate camera is inside the game's new engine.": "Shell Shockers 1.1 無法使用：觀戰鏡頭已移入遊戲的新引擎。",
 "Off until the page reloads: Better HUD started after the game had already loaded.": "重新載入頁面前無法使用：Better HUD 在遊戲載入完成後才啟動。",
-"Not available on this version of Shell Shockers: Better HUD can't find the game's menu frame limit.": "此版本的 Shell Shockers 無法使用：Better HUD 找不到遊戲的選單幀率限制。",
-"Not available in Shell Shockers 1.1: the game's new engine has no legacy gun models.": "Shell Shockers 1.1 無法使用：遊戲的新引擎沒有舊版槍枝模型。",
+"Not available in this browser: the game draws in the page here, and Menu FPS works only in its background worker.": "此瀏覽器無法使用：遊戲在此頁面中繪製畫面，而選單幀率只能在背景執行緒中運作。",
+"Not available since Shell Shockers 1.1: the game's new engine has no legacy gun models.": "自 Shell Shockers 1.1 起無法使用：遊戲的新引擎沒有舊版槍枝模型。",
 "Not available on this version of Shell Shockers: Better HUD can't follow its King of the Coop rounds, so it can't tell when one is won.": "此版本的 Shell Shockers 無法使用：Better HUD 無法追蹤其據點戰回合，因此無法得知回合何時獲勝。",
-"Not available in Shell Shockers 1.1 in this browser: the game draws in a background worker, where Better HUD can't change its frame rate.": "此瀏覽器上的 Shell Shockers 1.1 無法使用：遊戲在背景執行緒中繪製畫面，Better HUD 無法變更其幀率。",
+"Not available in this browser since Shell Shockers 1.1: the game draws in a background worker, where Better HUD can't change its frame rate.": "自 Shell Shockers 1.1 起，此瀏覽器無法使用：遊戲在背景執行緒中繪製畫面，Better HUD 無法變更其幀率。",
 "Add to favorites": "加入我的最愛",
 "Remove from favorites": "從我的最愛移除",
 "Hides the green health bar at the bottom center.": "隱藏畫面下方中央的綠色血量條。",
@@ -28071,18 +28026,19 @@ exact: {
 "Hides the physical bullet tracer meshes to improve focus and frame rate.": "隱藏子彈飛行軌跡模型，讓視野更清晰並提升幀率。",
 "Hides everything on this page at once. Smoke stays visible.": "一次停用此頁所有粒子特效（爆炸煙霧仍會顯示）。",
 "Controls particles, shell fragments, pickup spin, projectile visuals, and the loose spatula. Camera/view and shared player/weapon animation routines keep their normal rate. Gameplay timing is unchanged. The slider goes from Off (far left) to 240. Type any rate from 1 to 540 in the box, or clear it for Off. Rates above your rendered FPS add work without looking smoother.": "調整粒子、蛋殼碎片、道具旋轉與子彈特效的更新頻率（不影響視角與遊戲計時）。滑桿最左側為關閉，亦可輸入 1–540。",
-"Runs the game's frames back to back while you're spawned in, never on the home screen or in menus. May increase CPU/GPU usage. A higher FPS counter does not guarantee smoother displayed frames. The gear opens Controlled Uncap and Target FPS. If your mouse feels delayed, turn on Controlled Uncap there.": "在實際上場對戰時解除幀率上限（主畫面與選單不套用）。可能會增加 CPU／GPU 負載；若滑鼠感覺延遲，請點右側齒輪開啟「控溫解除上限」。",
+"Runs the game's frames as fast as your graphics card allows while you're spawned in, never on the home screen or in menus, so the FPS counter can go well above your screen's refresh rate. Your screen still shows one picture per refresh, so the game doesn't look smoother, it can stutter or feel laggy, and your CPU and graphics card work harder. The gear opens Controlled Uncap and Target FPS.": "在實際上場對戰時，讓遊戲以顯示卡能負荷的最快速度連續算幀（主畫面與選單不套用），FPS 數字可遠高於螢幕更新率。螢幕每次更新仍只顯示一張畫面，所以看起來不會更順，可能出現卡頓或延遲感，且會增加 CPU／GPU 負載。右側齒輪可開啟「控溫解除上限」與「目標 FPS」。",
 "With Uncap FPS on, runs extra frames only while your graphics card keeps up, and holds them back when your mouse would lag. Needs Uncap FPS on.": "在開啟解除幀率上限時，僅在顯示卡負載充裕時輸出額外幀數，避免滑鼠輸入延遲。",
-"With Uncap FPS on, caps the frame rate at this many frames per second while you're spawned in. The slider goes from Off (far left) to 1000. Type any rate from 30 to 1000 in the box, or clear it for Off. Off runs frames as fast as the game can go. Needs Uncap FPS on.": "在開啟解除幀率上限時將對戰幀率限制於指定數值（30–1000，關閉則不設上限）。",
+"Limits the game to this many frames per second while you're spawned in. With Uncap FPS on, it's the most frames Uncap FPS runs, above your screen's refresh rate too. With it off, a number at or above your refresh rate changes nothing, and half or a third of it looks the most even. The slider goes from Off (far left) to 1000. Type any rate from 30 to 1000 in the box, or clear it for Off (no limit).": "在實際上場對戰時將幀率限制於指定數值。開啟解除幀率上限時，這是它最多會算的幀數，也可以高於螢幕更新率。未開啟時，設為螢幕更新率或更高不會有任何改變，設為更新率的一半或三分之一最平均。可輸入 30–1000，清空則不設上限。",
+"Frames per second while you aren't in play: in the pause menu, after you're eliminated and on the home screen. During a match Shell Shockers draws only every other screen refresh there, half your refresh rate; Off keeps the game's own rate. A number sets the rate, up to your screen's refresh rate (a higher number gives every refresh). The slider goes from Off (far left) to 1000. Type any rate from 30 to 1000 in the box, or clear it for Off.": "不在對戰中時（暫停選單、被淘汰後與主畫面）的每秒幀數。對戰中的這些畫面，Shell Shockers 只會每隔一次螢幕更新繪製一次，也就是更新率的一半；關閉則維持遊戲原本的幀率。設定數值即可指定幀率，最高為螢幕更新率（設得更高就是每次更新都繪製）。可輸入 30–1000，清空則為關閉。",
 "Takes over from the game's Auto Detail, which needs to stay on. When your FPS drops under 40, it lowers the resolution, keeps it lower only if that helps, and raises it again when your FPS recovers. Changes wait until you die or pause, so the game doesn't stall mid-fight (unless you've been under 25 FPS for a whole minute). Nothing is saved: the next match starts where this one ended, and a reload starts sharp.": "接管遊戲內建的自動畫質：當 FPS 低於 40 時降低解析度，回升後自動恢復，並等待陣亡或暫停時切換以避免交戰卡頓。",
 "Turns off the game's edge smoothing. Edges look more jagged, but your graphics card does less work, which can raise your FPS. Requires a page reload (F5) to take effect.": "關閉遊戲邊緣平滑（反鋸齒）以減輕顯示卡負擔並提升 FPS，需按 F5 重新整理生效。",
-"The game holds itself to about 30 FPS whenever your mouse isn't locked, like on the death screen and in the pause menu. On, it keeps your display's frame rate there too. Requires a page reload (F5) to take effect.": "滑鼠未鎖定時（例如陣亡畫面與暫停選單），遊戲會把幀率限制在約 30 FPS。開啟後，這些畫面也會維持螢幕的幀率。需重新載入頁面（F5）才會生效。",
 "Completely hides the FPS display from the in-game HUD.": "完全隱藏遊戲介面中的 FPS 顯示。",
 "Completely hides the ping display from the in-game HUD.": "完全隱藏遊戲介面中的延遲 (Ping) 顯示。",
 "Swaps standard FPS into milliseconds per frame (frametime) readout.": "將 FPS 切換為每幀耗時（毫秒）顯示。",
 "Displays a real-time count of how long you've been playing in this session.": "即時顯示本次遊戲的遊玩時間。",
 "Where Show Session Time's TIME counts from: when you loaded the page, or when the match you're in started. Outside a match it shows the time since the page loaded.": "決定遊玩時間的起算點：從載入頁面起算，或從目前對戰開始起算。",
 "Removes the dark backdrop behind the in-game FPS / ping box.": "移除遊戲內 FPS／延遲數值框後方的深色背景。",
+"Puts Ping under FPS in the in-game box, as it was before Shell Shockers 1.2, instead of side by side. Session Time, if shown, goes under them too. The pause menu's box doesn't change.": "將遊戲內數值框中的延遲放回 FPS 下方，如同 Shell Shockers 1.2 之前，而不是並排顯示。若有顯示遊玩時間，也會排在它們下方。暫停選單中的數值框不變。",
 "Adds a server region picker with live ping readouts to the home screen, beside Game Mode.": "在主畫面「遊戲模式」旁新增伺服器地區選擇器與即時延遲顯示。",
 "When the region list shows ping times, waits for them all (up to 5 seconds) and switches to the lowest, if it beats your region by at least 15 ms or 20%, whichever is more. A region you pick yourself stays until you turn this off and on again.": "偵測各伺服器延遲後（最多等待 5 秒），若最低延遲明顯優於目前地區（低於 15 ms 或 20% 以上）則自動切換。",
 "Adds an extra master volume slider directly under the pause weapon selection.": "在暫停選單的武器選擇下方新增主音量滑桿。",
@@ -28134,10 +28090,9 @@ exact: {
 "The resolution the game is drawn at. 1 is normal. Above 1 is a lower resolution for more FPS: 2 is half the width and height, and looks blurrier. Below 1 is a higher resolution for a sharper picture: 0.5 is twice the width and height, and costs a lot of FPS. Type any value from 0.25 to 4. The game's built-in Auto Detail can still lower the resolution when your FPS drops.": "調整遊戲渲染解析度（1 為標準；大於 1 較模糊但提升 FPS；小於 1 較清晰但較吃效能，範圍 0.25–4）。",
 "Makes the game's HUD, menus, chat and scoreboard smaller or larger. 1 is the normal size and most of the range makes things smaller. The crosshair keeps its size. Applies when you let go of the slider.": "縮放遊戲介面、選單、聊天室與計分板大小（不影響準星尺寸），放開滑桿後套用。",
 "Makes the King of the Coop marker over the coop (its ring, crown and distance) smaller, so it covers less of the players on the coop. 1 is the game's size and 0.25 a quarter of it. Hide Game Stats still hides it completely.": "縮小據點上方的光環、皇冠與距離標記，減少遮擋視線（0.25–1）。",
-"Workarounds for bugs in the game itself: Chick'n Winner Fix, Early Respawn Guard, Blank Egg Fix, Spectate Camera Fix and Chat While Dead. Turns them all on or off together. Click the gear to switch each one on its own. Turn one off if the game fixes it.": "針對遊戲本身錯誤的修復總開關（幸運彩蛋、重生保護、空白蛋、觀戰視角、陣亡聊天），點右側齒輪可單獨切換。",
+"Workarounds for bugs in the game itself: Chick'n Winner Fix, Early Respawn Guard, Blank Egg Fix and Chat While Dead. Turns them all on or off together. Click the gear to switch each one on its own. Turn one off if the game fixes it.": "針對遊戲本身錯誤的修復總開關（幸運彩蛋、重生保護、空白蛋、陣亡聊天），點右側齒輪可單獨切換。",
 "If clicking Chick'n Winner leaves it blank (or the menus hidden), brings it back on its own, so you don't have to reload.": "若點擊幸運彩蛋後畫面空白或選單消失，自動恢復顯示無須重新整理。",
 "Clicking Play before the respawn countdown is over no longer restarts it (the game could start it over at 5, mostly after you spectated or switched teams). The button just shakes.": "避免在重生倒數尚未結束前點擊「開始」導致倒數重新從 5 秒計算。",
-"First-person spectating (V) no longer freezes for good. Up/Down no longer drops the only player left alive, a view with nobody to follow (the player you watched left, say) moves to a live player, and pressing Play after spectating puts the camera back in your egg. While the player you watch is dead, the view waits for them, as in the game.": "修復第一人稱觀戰 (V) 卡死與觀戰對象離開後視角異常的問題。",
 "Pressing Enter right after you die opens chat without having to press Esc first. The game can leave your last shot or scope held during the death camera and ignore Enter until you pause.": "陣亡後直接按 Enter 即可開啟聊天室，無須先按 Esc 暫停。",
 "In the Chick'n Winner egg game, one click cracks the egg instead of six. The prize is the same: the game settles it before the eggs show.": "在幸運彩蛋中點一下即可直接破蛋領獎（原需點六下），獎品完全相同。",
 "If you press the confirm button on Leave Game twice, too fast, the egg on the home screen can go blank. This ignores the extra press and redraws the egg if it still comes back blank. It also stops a match you already left from letting Play through too early on the next one.": "避免連點兩次離開確認造成主畫面蛋模型空白，並修復下一場誤判可提早進入的問題。",

@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-6.9.12-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-6.9.13-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -82,7 +82,7 @@ Want it right now? Press **Update** (or the **Check for updates** arrows button)
 
 New in v6.9.4: **Rejoin Last Game**, **Hide Other Players' Names**, **CS2 crosshair codes**, a MODS search that forgives typos, and **Update available** on the Other Mods cards.
 
-Also new in v6.8: Hide HUD Key, Spectate Camera Fix, Smoother Long Matches and case-sensitive Skip Duplicate Messages. [Full changelog ↓](#changelog)
+Also new in v6.8: Hide HUD Key, Smoother Long Matches and case-sensitive Skip Duplicate Messages. [Full changelog ↓](#changelog)
 
 ---
 
@@ -94,17 +94,18 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 |---|---|
 | **Crosshair editor** | Build any crosshair with a live preview, save it as a profile, share it as a code (or bring one in from Valorant or CS2), and switch in one click |
 | **HUD controls** | FPS / ping display, hide any HUD element or all of it with one key, long chat history, @ mentions in chat, volume and FOV sliders, tab-out key |
-| **Effects & FPS** | Uncap FPS, Uncap Menu FPS, Smart Auto Detail, Render Scale, FPS Check, disable anti-aliasing, hide bullets / explosions / splats / particles |
+| **Effects & FPS** | Uncap FPS, Target FPS, Menu FPS, Render Scale, FPS Check, disable anti-aliasing, hide bullets / explosions / splats / particles |
 | **Server picker** | Choose your region from the home screen, with live ping |
 | **Stats tracker** | Live scoreboards, session K / D / KDR, optional King of the Coop time, captures and takeovers, an end-of-match overlay, league-style pictures, and a match history you can search, filter, chart and export |
 | **Inventory favorites** | Star inventory items, list them first, keep them in your backup file and count how many you own |
-| **Legacy skins & sounds** | Classic gun models and sound effects |
+| **Legacy sounds** | Classic weapon and game sound effects |
 
 <details>
 <summary><b>Full feature list</b></summary>
 
 #### HUD & widgets
 - **FPS / Ping display** with frametime mode, a session timer counting from page load or match start, an optional see-through box, and customizable values
+- **Stack FPS & Ping**: puts Ping back under FPS in the in-game box, as before Shell Shockers 1.2, instead of side by side. Off by default (**MODS ▸ HUD**)
 - **Server-region picker** integrated into the home screen with live ping
 - **GUI Scale**: a slider for the size of the HUD, menus and chat, weighted toward making them smaller. The crosshair keeps its size
 - **Hide individual HUD elements**: chat, kill feed, egg count, player list, ammo, grenade count, HP bar, scope lines, best-streak counters, challenges, the Chick'n Winner button
@@ -143,15 +144,13 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - **Per Weapon** (off by default): use one of your saved profiles for each weapon, while you hold it
 
 #### Effects & FPS
-- **Uncap FPS** runs frames back to back while playing. Its gear opens **Controlled Uncap**, an optional adaptive limiter, and **Target FPS**, Off or any whole 30–1000 rate. All start off; menus keep their normal rendering rate. A target is a limit, not a guarantee your graphics card can reach it
-- **Effects FPS:** an Off/30–240 slider and a custom **1–540 FPS** box in **MODS ▸ Effects**, controlling particles and world-object animation updates independently of rendering. Clear the box for Off; off by default
+- **Uncap FPS** runs frames back to back while playing, as fast as your graphics card allows: the FPS counter can go well above your screen's refresh rate, though the screen still shows one picture per refresh. Its gear opens **Controlled Uncap**, an optional adaptive limiter, and **Target FPS**, a plain FPS limit while playing (with Uncap FPS on or off), Off or any whole 30–1000 rate. All start off; menus keep their normal rendering rate. A target is a limit, not a guarantee your graphics card can reach it
 - **Hide Bullet Splats:** hide the small bullet wall-impact puff while keeping grenade smoke and rocket trails
 - **Stats window:** desktop coop teams side by side, optional **Kill Bars** and **Highlight Your Name**, plus renaming a match by clicking its name/code chip
-- **Smart Auto Detail** (on by default): when FPS drops under 40, lowers the resolution a step at a time and raises it again when FPS recovers, instead of halving it like the game's Auto Detail. It needs the game's own **Auto Detail** setting on
-- **Render Scale**: the resolution the game is drawn at, from 0.25 to 4 (type any value). 1 is normal; above 1 is a lower resolution for more FPS, below 1 a higher resolution for a sharper picture. Smart Auto Detail can still step down from it
-- **FPS Check**: measures your frame rate, finds common causes of low FPS (the graphics card not in use, a battery saver, the game stuck at half resolution) and says how to fix each one. **Copy** puts a picture of the report on your clipboard
+- **Render Scale**: the resolution the game is drawn at, from 0.25 to 4 (type any value). 1 is normal; above 1 is a lower resolution for more FPS, below 1 a higher resolution for a sharper picture.
+- **FPS Check**: measures your frame rate, finds common causes of low FPS (the graphics card not in use, a battery saver, the game stuck at half resolution, Graphics Detail lowered by the game) and says how to fix each one. **Copy** puts a picture of the report on your clipboard
 - **Disable Anti-Aliasing**: turns off edge smoothing, which can raise FPS on a weak graphics card (press **F5** after changing it)
-- **Uncap Menu FPS** (off by default): the game holds itself to about 30 FPS on the death screen and in the pause menu; this keeps your display's frame rate there too (press **F5** after changing it)
+- **Menu FPS** (Off by default): the frame rate while you aren't in play. Shell Shockers 1.2 draws only half your screen's refresh rate in the pause menu and after you're eliminated; a number up to your refresh rate sets the rate there and on the home screen. No reload needed
 - Hide bullet projectile meshes, explosion fire, yolk burst, damage splats or shell-casing burst, or all of them at once with **Disable All Particles** (smoke stays visible)
 - Audio thread optimization (reduces GC sweeps and audio-thread stutter)
 
@@ -170,7 +169,6 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - Configurable hotkey
 
 #### Visual & audio
-- **Legacy Skins**: classic gun models for the default weapons (visual only)
 - **Legacy Sounds**: classic weapon and game sound effects
 
 #### Other
@@ -182,7 +180,7 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - **Inventory Count**: a card with how many hats, stamps, guns, grenades and melee weapons you own, out of everything the game lists. Off by default (**MODS ▸ Menus**)
 - Searchable settings, with a sidebar of sections (HUD, Chat, FPS & Ping, Menus, Stats, Other Mods, Manage). **Effects** and **Gameplay** appear once **MODS ▸ Menus ▸ Advanced Settings** is on, and **Changed** once **Show Changed Tab** is. Open Settings and just start typing to search; search also finds settings on hidden tabs, forgives typos ("crosshiar"), offers "Did you mean…?", and lists the Crosshair editor's own switches and sliders
 - **Advanced Settings**: off by default. Shows the Effects and Gameplay tabs, and explanations under the **MODS ▸ Manage** buttons
-- **Game Fixes**: workarounds for bugs in the game itself, in **MODS ▸ Gameplay**. One switch for all, and a gear that opens **Chick'n Winner Fix**, **Early Respawn Guard**, **Blank Egg Fix**, **Spectate Camera Fix** and **Chat While Dead** one by one
+- **Game Fixes**: workarounds for bugs in the game itself, in **MODS ▸ Gameplay**. One switch for all, and a gear that opens **Chick'n Winner Fix**, **Early Respawn Guard**, **Blank Egg Fix** and **Chat While Dead** one by one
 - **Changed** page (optional): only the settings you've changed, each with its own Reset. Enable **MODS ▸ Menus ▸ Show Changed Tab** to show it; off by default
 - **Copy Support Info**: a short report for bug reports (version, browser, graphics card, what failed to load). Nothing is sent anywhere
 - **Welcome Guide**: the three-step setup a new install opens with; open it again from **MODS ▸ Manage**
@@ -301,7 +299,16 @@ Your settings, saved presets, crosshairs, personal records and match history sta
 
 ## Changelog
 
-#### v6.9.12 — current
+#### v6.9.13 — current
+
+- **Stack FPS & Ping:** New in **MODS ▸ HUD**: puts Ping back under FPS in the in-game box, as before Shell Shockers 1.2, which shows them side by side. Off by default, and it works right away.
+- **Menu FPS:** New in **MODS ▸ FPS & Ping**: the frame rate while you aren't in play, like in the pause menu and after you're eliminated. Shell Shockers 1.2 draws only half your screen's refresh rate there; Off keeps that, and a number up to your refresh rate sets it. It works right away, without a reload, and replaces **Uncap Menu FPS**: if that was on, Menu FPS starts at your full refresh rate.
+- **Graphics Detail Stays Up With Target FPS:** Fixed **Target FPS** making Shell Shockers 1.2 lower its picture. With the game's **Graphics Detail** on Auto, the uneven gaps between Target FPS's frames looked like slow moments, so the game stepped down to a lower resolution without anti-aliasing (edges looked as if **Disable Anti-Aliasing** were on) and kept that for the next match. Target FPS now gives the game evenly spaced frames. **FPS Check** (**MODS ▸ FPS & Ping**) shows where Graphics Detail is: if it went down, play a minute or so on Auto to let it climb back, or set Graphics Detail to Ultra in the game's Settings.
+- **Target FPS Under Uncap FPS's Gear:** **Target FPS** is back under **Uncap FPS**'s gear, next to **Controlled Uncap**, and it's now a simple FPS limit that also works with Uncap FPS off. Under your screen's refresh rate it leaves refreshes out evenly; with Uncap FPS on, it's the most frames Uncap FPS runs, above your refresh rate too. If you had a number saved there with Uncap FPS off, it did nothing before, so it was cleared once: set it again if you want the limit.
+- **Jitter While Playing Fixed:** Fixed jitter in matches that came with v6.9.8, with **Uncap FPS** on or off. Better HUD's theme colors made the browser check the whole page again on every small change, like the crosshair spreading or a new kill line, so your mouse movement could reach the game late while the FPS counter looked fine. Those changes now take as long as they do without Better HUD. Themes look the same.
+- **Spectate Camera Fix Removed:** Removed **Spectate Camera Fix** from **MODS ▸ Gameplay ▸ Game Fixes**. Since Shell Shockers 1.1 the spectate camera is inside the game's new engine, where the fix can't reach, so it only showed greyed out.
+
+#### v6.9.12
 
 - **Shell Shockers 1.2:** Works with the December 10, 2026 Shell Shockers update.
 - **Match History and Stats:** Match History, the stats and the other features that follow the players in a match see them again after the update, and the message that Better HUD couldn't attach to part of the game no longer shows.
