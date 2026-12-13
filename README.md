@@ -22,9 +22,6 @@
 
 ---
 
-> [!WARNING]
-> **Shell Shockers 1.1 support is a work in progress.** The game's December 2026 update replaced its engine. Better HUD runs on 1.1, but some features are unavailable there (dimmed in MODS with a note) and some may not work right yet. Fixes are coming: please [report anything that breaks](https://github.com/Virojet/Shell-Shockers-Better-Hud-Mod/issues).
-
 ## Install
 
 **About a minute, and free.** Updates install on their own afterwards.
