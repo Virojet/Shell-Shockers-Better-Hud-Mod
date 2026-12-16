@@ -303,32 +303,40 @@
     "2026-12-13": {
       "count": 155,
       "uniques": 27
+    },
+    "2026-12-14": {
+      "count": 6,
+      "uniques": 5
+    },
+    "2026-12-15": {
+      "count": 15,
+      "uniques": 8
     }
   },
   "popular_paths": [
     {
-      "count": 92,
+      "count": 96,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod",
       "title": "Overview",
-      "uniques": 51
+      "uniques": 55
+    },
+    {
+      "count": 14,
+      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/Shell-Shockers-Better-Hud.user.js",
+      "title": "/blob/main/Shell-Shockers-Better-Hud.user.js",
+      "uniques": 9
     },
     {
       "count": 9,
-      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/Shell-Shockers-Better-Hud.user.js",
-      "title": "/blob/main/Shell-Shockers-Better-Hud.user.js",
-      "uniques": 8
-    },
-    {
-      "count": 5,
-      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/issues",
-      "title": "/issues",
-      "uniques": 4
+      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/Shell-Shockers-Better-Hud.meta.js",
+      "title": "/blob/main/Shell-Shockers-Better-Hud.meta.js",
+      "uniques": 5
     },
     {
       "count": 4,
-      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/Shell-Shockers-Better-Hud.meta.js",
-      "title": "/blob/main/Shell-Shockers-Better-Hud.meta.js",
-      "uniques": 4
+      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/issues",
+      "title": "/issues",
+      "uniques": 3
     },
     {
       "count": 2,
@@ -356,25 +364,25 @@
     },
     {
       "count": 1,
-      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/actions/workflows/traffic.yml",
-      "title": "/actions/workflows/traffic.yml",
+      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/114fec717ce932641ae5dddda446408ae75805d0/Shell-Shockers-Better-Hud.user.js",
+      "title": "/blob/114fec717ce932641ae5dddda446408ae75805d0/Shell-Shockers-Better-Hud.user.js",
       "uniques": 1
     },
     {
       "count": 1,
-      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/114fec717ce932641ae5dddda446408ae75805d0/Shell-Shockers-Better-Hud.user.js",
-      "title": "/blob/114fec717ce932641ae5dddda446408ae75805d0/Shell-Shockers-Better-Hud.user.js",
+      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/114fec717ce932641ae5dddda446408ae75805d0/traffic/history.json",
+      "title": "/blob/114fec717ce932641ae5dddda446408ae75805d0/traffic/history.json",
       "uniques": 1
     }
   ],
   "referrers": [
     {
-      "count": 18,
+      "count": 23,
       "referrer": "Google",
-      "uniques": 14
+      "uniques": 17
     },
     {
-      "count": 15,
+      "count": 14,
       "referrer": "shellshock.io",
       "uniques": 8
     },
@@ -390,6 +398,11 @@
     },
     {
       "count": 3,
+      "referrer": "youtube.com",
+      "uniques": 2
+    },
+    {
+      "count": 3,
       "referrer": "chatgpt.com",
       "uniques": 1
     },
@@ -400,23 +413,18 @@
     },
     {
       "count": 1,
-      "referrer": "youtube.com",
-      "uniques": 1
-    },
-    {
-      "count": 1,
       "referrer": "zygote.cafe",
       "uniques": 1
     }
   ],
   "totals": {
     "clones": {
-      "count": 1915,
-      "uniques": 934
+      "count": 1936,
+      "uniques": 947
     },
     "views": {
-      "count": 663,
-      "uniques": 374
+      "count": 690,
+      "uniques": 382
     }
   },
   "views": {
@@ -723,6 +731,14 @@
     "2026-12-13": {
       "count": 5,
       "uniques": 4
+    },
+    "2026-12-14": {
+      "count": 22,
+      "uniques": 5
+    },
+    "2026-12-15": {
+      "count": 5,
+      "uniques": 3
     }
   }
 }
