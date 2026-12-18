@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-6.9.13-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-6.9.15-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -296,7 +296,13 @@ Your settings, saved presets, crosshairs, personal records and match history sta
 
 ## Changelog
 
-#### v6.9.13 — current
+#### v6.9.15 — current
+
+**Account Guard** is off by default. Turn it on in **Settings > MODS > Account Guard** to block supported Firebase email and password changes in this tab. Check the status and recent events there. Confirm a temporary unlock for 1, 3 or 5 minutes to make your own changes. Sign-in and password reset remain available.
+
+Only the switch and duration are saved locally by Account Guard. Events stay in memory. A warning means a monitored method changed. Other scripts can bypass this protection, including by sending requests directly. Never paste untrusted code into the console.
+
+#### v6.9.13
 
 - **Stack FPS & Ping:** New in **MODS ▸ HUD**: puts Ping back under FPS in the in-game box, as before Shell Shockers 1.2, which shows them side by side. Off by default, and it works right away.
 - **Menu FPS:** New in **MODS ▸ FPS & Ping**: the frame rate while you aren't in play, like in the pause menu and after you're eliminated. Shell Shockers 1.2 draws only half your screen's refresh rate there; Off keeps that, and a number up to your refresh rate sets it. It works right away, without a reload, and replaces **Uncap Menu FPS**: if that was on, Menu FPS starts at your full refresh rate.

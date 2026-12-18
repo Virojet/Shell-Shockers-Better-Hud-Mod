@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      6.9.13
+// @version      6.9.15
 // @description  Better HUD for Shell Shockers: FPS and ping counter, Uncap FPS, a custom crosshair editor, match stats with KDR history, HUD and effect toggles, chat tools and a server picker, in MODS and CROSSHAIR tabs styled like the game.
 // @description:es     Better HUD para Shell Shockers: contador de FPS y ping, Uncap FPS, editor de mira (crosshair), estadísticas de partidas con historial de KDR, opciones de HUD y efectos, herramientas de chat y selector de servidor. Menús en inglés.
 // @description:pt-BR  Better HUD para Shell Shockers: contador de FPS e ping, Uncap FPS, editor de mira (crosshair), estatísticas das partidas com histórico de KDR, opções de HUD e efeitos, ferramentas de chat e seletor de servidor. Menus em inglês.
@@ -100,6 +100,269 @@
 // ==/UserScript==
 (function() {
 "use strict";
+if (window.__ssbAccountGuard) return;
+const key = "ssb-account-guard", minutes = [1, 3, 5];
+const methods = {
+updateEmail: "email",
+verifyBeforeUpdateEmail: "email",
+updatePassword: "password"
+};
+const events = [], recent = new Map();
+let enabled = false, duration = 0, persistent = true;
+try {
+const prefs = JSON.parse(localStorage.getItem(key) || "{}");
+enabled = prefs.enabled === true;
+duration = Math.max(0, minutes.indexOf(prefs.minutes));
+} catch (_) { persistent = false; }
+let auth, unsubscribe, user, timer, deadline = 0, monotonicEnd = 0, expiry, generation = 0;
+let hooks = [], status = "", paint = () => {}, pending = null;
+const now = Date.now.bind(Date), elapsed = performance.now.bind(performance);
+function save() {
+try {
+localStorage.setItem(key, JSON.stringify({ enabled, minutes: minutes[duration] }));
+persistent = true;
+} catch (_) { persistent = false; }
+}
+function report(message, notify) {
+const time = now();
+if (recent.has(message) && time - recent.get(message) < 10000) return;
+recent.set(message, time);
+events.unshift(new Date(time).toLocaleTimeString() + " · " + message);
+events.length = Math.min(events.length, 5);
+try {
+if (notify && window.__ssbUI) window.__ssbUI.toast("Account Guard · " + message, { type: "error" });
+paint();
+} catch (_) {}
+}
+function lock() {
+clearTimeout(expiry);
+pending = null;
+if (deadline) {
+deadline = 0;
+report("Unlock ended");
+}
+}
+function unlocked() {
+if (deadline && (now() >= deadline || elapsed() >= monotonicEnd)) lock();
+return !!deadline;
+}
+function detach() {
+generation++;
+lock();
+for (const h of hooks) {
+try {
+if (user[h.name] !== h.wrapper) continue;
+if (h.own) Object.defineProperty(user, h.name, h.own);
+else delete user[h.name];
+} catch (_) {}
+}
+hooks = [];
+user = null;
+}
+function disconnect() {
+const stop = unsubscribe;
+auth = unsubscribe = null;
+try { if (stop) stop(); } catch (_) {}
+detach();
+}
+function protect(target, name) {
+const original = target[name], epoch = generation;
+if (typeof original !== "function") return;
+const own = Object.getOwnPropertyDescriptor(target, name);
+if (own && (!own.writable || own.get || own.set)) return;
+function guarded() {
+if (!enabled || epoch !== generation || unlocked()) return Reflect.apply(original, this, arguments);
+const message = "Blocked " + methods[name] + " change";
+report(message, true);
+return Promise.reject(new Error("Account Guard · " + message));
+}
+Object.defineProperty(guarded, Symbol.for("ssb.accountGuard"), { value: true });
+Object.defineProperty(target, name, own ? { value: guarded } :
+{ value: guarded, configurable: true, writable: true });
+hooks.push({ name, own, wrapper: guarded });
+}
+function inspect() {
+const sdk = window.firebase;
+if (!sdk || (Array.isArray(sdk.apps) && !sdk.apps.length)) {
+if (auth) disconnect();
+return "Waiting for Firebase";
+}
+if (!/^9\./.test(sdk.SDK_VERSION) || typeof sdk.auth !== "function") {
+if (auth) disconnect();
+return "Unsupported Firebase SDK";
+}
+const next = sdk.auth();
+if (next !== auth) {
+disconnect();
+if (!next || typeof next.onAuthStateChanged !== "function") return "Unsupported Firebase Auth";
+auth = next;
+try {
+unsubscribe = next.onAuthStateChanged(() => {
+if (enabled && next === auth) check();
+});
+} catch (_) { auth = null; return "Auth listener unavailable"; }
+}
+const current = auth.currentUser;
+if (current !== user) {
+detach();
+user = current;
+}
+if (!user) return "Waiting for sign-in";
+let count = 0;
+for (const name of Object.keys(methods)) {
+let hook = hooks.find(h => h.name === name);
+try {
+if (!hook) {
+protect(user, name);
+hook = hooks.find(h => h.name === name);
+}
+if (hook && user[name] === hook.wrapper) {
+count++;
+continue;
+}
+} catch (_) {}
+if (hook && !hook.changed) {
+lock();
+hook.changed = true;
+report("Detected replaced " + methods[name] + " method", true);
+}
+}
+if (hooks.some(h => h.changed)) return "Integrity warning · " + count + "/3 methods guarded. Reload to recheck.";
+return count === 3 ? "Active · email and password changes blocked" :
+"Unsupported methods · " + count + "/3 guarded";
+}
+function check() {
+if (!enabled) return;
+unlocked();
+try { status = inspect(); } catch (_) { status = "Firebase unavailable · coverage unknown"; }
+paint();
+}
+function loaded(e) {
+if (!auth && e.target.tagName === "SCRIPT" && window.firebase) check();
+}
+function start() {
+if (timer) return;
+timer = setInterval(check, 3000);
+document.addEventListener("load", loaded, true);
+window.addEventListener("load", check);
+check();
+}
+function stop() {
+clearInterval(timer);
+timer = null;
+document.removeEventListener("load", loaded, true);
+window.removeEventListener("load", check);
+disconnect();
+}
+window.__ssbAccountGuard = function mount(grid, choice) {
+pending = null;
+const toggle = window.__ssbSettings.row({
+label: "Enable Account Guard",
+keywords: "security firebase email password protection",
+checked: enabled,
+onChange(value) {
+if (enabled && !value) ask("disable");
+else if (!enabled && value) {
+enabled = true;
+save();
+start();
+report("Enabled");
+}
+paint();
+}
+});
+const picker = choice("Unlock duration", minutes.map(m => m + " min"), duration, index => {
+if (minutes[index]) duration = index;
+pending = null;
+save();
+paint();
+return duration;
+}, "ssb-guard-duration");
+const info = document.createElement("div"), history = document.createElement("div");
+info.setAttribute("role", "status");
+for (const el of [info, history]) {
+el.className = "mod-slider-label";
+el.style.cssText = "grid-column:1/-1;white-space:pre-line;overflow-wrap:anywhere;line-height:1.45";
+}
+function button(label, action, color = "blue") {
+const b = document.createElement("button");
+b.type = "button";
+b.className = "ss_button btn_" + color + " bevel_" + color;
+b.style.cssText = "font:inherit;font-weight:800;padding:.45em 1em;justify-content:center;max-width:100%";
+b.textContent = label;
+b.addEventListener("click", e => {
+if (e.isTrusted && grid.isConnected) action();
+});
+return b;
+}
+function ask(kind) {
+pending = { kind, until: now() + 15000 };
+paint();
+}
+const unlock = button("Temporary unlock", () => {
+if (unlocked()) lock();
+else ask("unlock");
+paint();
+});
+const cancel = button("Cancel", () => { pending = null; paint(); });
+const confirm = button("Confirm", () => {
+check();
+if (!pending || !enabled || now() >= pending.until) return;
+const kind = pending.kind;
+pending = null;
+if (kind === "disable") {
+enabled = false;
+stop();
+save();
+report("Disabled");
+} else if (user && hooks.length) {
+const ms = minutes[duration] * 60000;
+deadline = now() + ms;
+monotonicEnd = elapsed() + ms;
+expiry = setTimeout(() => { lock(); check(); }, ms);
+report("Temporary unlock started");
+}
+paint();
+}, "red");
+const panel = document.createElement("div");
+panel.style.cssText = "grid-column:1/-1;min-width:0";
+const card = document.createElement("div");
+card.style.cssText = "display:grid;gap:14px;padding:16px;border-radius:12px;background:var(--ssb-card,#fff)";
+panel.dataset.keywords = "account guard security protection firebase email password unlock duration";
+const actions = document.createElement("div");
+actions.style.cssText = "display:flex;flex-wrap:wrap;gap:10px";
+actions.append(unlock, cancel, confirm);
+card.append(info, actions, history);
+panel.appendChild(card);
+grid.append(toggle, picker, panel);
+paint = () => {
+if (pending && now() >= pending.until) pending = null;
+const checkbox = toggle.querySelector("input");
+if (checkbox.checked !== enabled) checkbox.checked = enabled;
+const question = pending && (pending.kind === "disable" ? "Turn off protection until you enable it again?" :
+"Allow changes for " + minutes[duration] + " min?");
+const line = !enabled ? "Off" : deadline ? "Unlocked until " + new Date(deadline).toLocaleTimeString() : status;
+const summary = line + (persistent ? "" : " · Preferences could not be saved or loaded") +
+"\n" + (question || "Only covers supported Firebase calls in this tab. Never paste console scripts.");
+const log = "Recent events in this tab\n" + (events.join("\n") || "No events yet");
+if (info.textContent !== summary) info.textContent = summary;
+if (history.textContent !== log) history.textContent = log;
+function show(button, visible) {
+const value = visible ? "inline-flex" : "none";
+if (button.style.display !== value) button.style.setProperty("display", value, "important");
+}
+show(unlock, enabled && hooks.length && !pending);
+const label = deadline ? "Relock now" : "Temporary unlock";
+if (unlock.textContent !== label) unlock.textContent = label;
+show(cancel, pending);
+show(confirm, pending);
+};
+paint();
+};
+if (enabled) start();
+})();
+(function() {
+"use strict";
 function install() {
 if (document.getElementById("ssb-respawn-challenges-size")) return true;
 var parent = document.head || document.documentElement;
@@ -130,7 +393,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.13";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.15";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -143,11 +406,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "6.9.13");
+.version) || "6.9.15");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.13",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.15",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -13893,6 +14156,7 @@ box-shadow:inset 0 1px 0 var(--ssb-sheen,rgba(255,255,255,0.6)); transition:back
 #mod-settings-section.ssb-paged[data-page="fps"]:not(.mod-searching) > [data-section]:not([data-section="fps"]),
 #mod-settings-section.ssb-paged[data-page="menus"]:not(.mod-searching) > [data-section]:not([data-section="menus"]),
 #mod-settings-section.ssb-paged[data-page="stats"]:not(.mod-searching) > [data-section]:not([data-section="stats"]),
+#mod-settings-section.ssb-paged[data-page="guard"]:not(.mod-searching) > [data-section]:not([data-section="guard"]),
 #mod-settings-section.ssb-paged[data-page="gameplay"]:not(.mod-searching) > [data-section]:not([data-section="gameplay"]),
 #mod-settings-section.ssb-paged[data-page="manage"]:not(.mod-searching) > [data-section]:not([data-section="manage"]) { display:none !important; }
 /* Changed: only the cards that differ from their default, under their own section's name */
@@ -14651,7 +14915,7 @@ jb.setAttribute("aria-label",
 "MODS sections");
 let _jmp =
 0;
-let _pages = ["hud", "chat", "effects", "fps", "menus", "stats", "gameplay", "others",
+let _pages = ["hud", "chat", "effects", "fps", "menus", "stats", "gameplay", "guard", "others",
 "manage", "changed"
 ],
 _advPages = ["effects",
@@ -14767,6 +15031,7 @@ if (i.scrollTop === from && from !== top) i.scrollTop = top;
 ["menus", "Menus"],
 ["stats", "Stats"],
 ["gameplay", "Gameplay"],
+["guard", "Account Guard"],
 ["others", "Other Mods"],
 ["manage", "Manage"],
 ["changed", "Changed"]
@@ -15597,6 +15862,7 @@ window.__ssbLSWrite("tp-tabOutKey", d.gameplay.tabOutKey, "gameplay.tabOutKey");
 document.dispatchEvent(new Event("ssb:settings-change"));
 }, "tp-tabOutKey", () => d.gameplay.tabOutKey, v => _keyClash(v, "Tab", d.stats.hotkey,
 "Stats Hotkey") || _keyClash(v, "Tab", d.ui.hideHudKey, "Hide HUD Key")));
+window.__ssbAccountGuard(a("Account Guard", "guard"), choice);
 let et = a("Manage", "manage");
 let _om = a("Other Mods",
 "others"
@@ -20386,7 +20652,7 @@ if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true 
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = "6.9.13";
+const displayVersion = "6.9.15";
 const changelogVersion = "6.9.6";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
@@ -20397,6 +20663,10 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v69Items = [{
+label: "Account Guard",
+text: "Enable it in MODS to block supported Firebase email and password changes in this tab. Confirm a temporary unlock for 1, 3 or 5 minutes. Scripts can bypass this protection. Never paste untrusted code into the console.",
+group: "v6.9.15"
+}, {
 label: "Stack FPS & Ping",
 text: "New in MODS ▸ HUD: puts Ping back under FPS in the in-game box, as before Shell Shockers 1.2, which shows them side by side. Off by default, and it works right away.",
 group: "v6.9.13"
