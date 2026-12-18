@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      6.10.1
+// @version      6.10.2
 // @description  Better HUD for Shell Shockers: FPS and ping counter, Uncap FPS, a custom crosshair editor, match stats with KDR history, HUD and effect toggles, chat tools and a server picker, in MODS and CROSSHAIR tabs styled like the game.
 // @description:es     Better HUD para Shell Shockers: contador de FPS y ping, Uncap FPS, editor de mira (crosshair), estadísticas de partidas con historial de KDR, opciones de HUD y efectos, herramientas de chat y selector de servidor. Menús en inglés.
 // @description:pt-BR  Better HUD para Shell Shockers: contador de FPS e ping, Uncap FPS, editor de mira (crosshair), estatísticas das partidas com histórico de KDR, opções de HUD e efeitos, ferramentas de chat e seletor de servidor. Menus em inglês.
@@ -261,7 +261,7 @@ label: "Enable Account Guard",
 keywords: "security firebase email password protection",
 checked: enabled,
 onChange(value) {
-if (enabled && !value) ask("disable");
+if (enabled && !value) pending = { kind: "disable", until: now() + 15000 };
 else if (!enabled && value) {
 enabled = true;
 save();
@@ -295,13 +295,45 @@ if (e.isTrusted && grid.isConnected) action();
 });
 return b;
 }
-function ask(kind) {
-pending = { kind, until: now() + 15000 };
+async function askUnlock() {
+const ui = window.__ssbUI;
+if (pending || !ui) return;
+const request = { kind: "unlock", until: now() + 15000 };
+const unlockMinutes = minutes[duration];
+pending = request;
+try {
+const confirmed = await ui.dialog({
+title: "Temporary unlock",
+text: "Allow supported email and password changes in this tab for " + unlockMinutes +
+(unlockMinutes === 1 ? " minute?" : " minutes?"),
+trusted: true,
+cancel: false,
+buttons: [
+{ label: "Cancel", kind: "blue", value: false, primary: true },
+{ label: "Unlock", kind: "green", value: true }
+]
+});
+if (!confirmed) return;
+check();
+if (pending !== request || !grid.isConnected || !enabled || !user || !hooks.length) {
+ui.toast("The unlock request is no longer valid. Open Temporary unlock to try again.", { type: "error" });
+return;
+}
+const ms = unlockMinutes * 60000;
+deadline = now() + ms;
+monotonicEnd = elapsed() + ms;
+expiry = setTimeout(() => { lock(); check(); }, ms);
+report("Temporary unlock started");
+} catch (err) {
+window.__ssbErr("accountguard.confirm", err);
+} finally {
+if (pending === request) pending = null;
 paint();
 }
+}
 const unlock = button("Temporary unlock", () => {
-if (unlocked()) lock();
-else ask("unlock");
+if (!unlocked()) return askUnlock();
+lock();
 paint();
 });
 unlock.className = "mod-num-input mod-key-btn ssb-guard-unlock";
@@ -312,21 +344,12 @@ unlock.appendChild(unlockLabel);
 const cancel = button("Cancel", () => { pending = null; paint(); });
 const confirm = button("Confirm", () => {
 check();
-if (!pending || !enabled || now() >= pending.until) return;
-const kind = pending.kind;
+if (pending?.kind !== "disable" || !enabled || now() >= pending.until) return;
 pending = null;
-if (kind === "disable") {
 enabled = false;
 stop();
 save();
 report("Disabled");
-} else if (user && hooks.length) {
-const ms = minutes[duration] * 60000;
-deadline = now() + ms;
-monotonicEnd = elapsed() + ms;
-expiry = setTimeout(() => { lock(); check(); }, ms);
-report("Temporary unlock started");
-}
 paint();
 }, "red");
 const panel = document.createElement("div");
@@ -344,8 +367,8 @@ paint = () => {
 if (pending && now() >= pending.until) pending = null;
 const checkbox = toggle.querySelector("input");
 if (checkbox.checked !== enabled) checkbox.checked = enabled;
-const question = pending && (pending.kind === "disable" ? "Turn off protection until you enable it again?" :
-"Allow changes for " + minutes[duration] + " min?");
+const disabling = pending?.kind === "disable";
+const question = disabling ? "Turn off protection until you enable it again?" : "";
 const line = !enabled ? "Off" : deadline ? "Unlocked until " + new Date(deadline).toLocaleTimeString() : status;
 const summary = line + (persistent ? "" : " · Preferences could not be saved or loaded") +
 "\n" + (question || "Only covers supported Firebase calls in this tab. Never paste console scripts.");
@@ -356,11 +379,11 @@ function show(button, visible) {
 const value = visible ? "inline-flex" : "none";
 if (button.style.display !== value) button.style.setProperty("display", value, "important");
 }
-show(unlock, enabled && hooks.length && !pending);
+show(unlock, enabled && hooks.length && !disabling);
 const label = deadline ? "Relock now" : "Temporary unlock";
 if (unlockLabel.data !== label) unlockLabel.data = label;
-show(cancel, pending);
-show(confirm, pending);
+show(cancel, disabling);
+show(confirm, disabling);
 };
 paint();
 };
@@ -398,7 +421,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.10.1";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.10.2";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -411,11 +434,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "6.10.1");
+.version) || "6.10.2");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.10.1",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.10.2",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -1395,7 +1418,8 @@ primary = null;
 (o.buttons || []).forEach(function(b) {
 var btn = node("button", "ssb-dlg-btn ssb-dlg-" + (b.kind || "blue"), b.label);
 btn.type = "button";
-btn.addEventListener("click", function() {
+btn.addEventListener("click", function(e) {
+if (o.trusted && !e.isTrusted) return;
 sound("ui_click");
 press(b, btn);
 });
@@ -1453,6 +1477,10 @@ e.preventDefault();
 window.__ssbEatKeyUp("Escape");
 finish(o.cancel);
 } else if (e.key === "Enter" && !e.isComposing) {
+if (o.trusted) {
+if (e.repeat) e.preventDefault();
+return;
+}
 var act = document.activeElement;
 if (act && (act.tagName === "TEXTAREA" || act.tagName === "SELECT" ||
 (act.tagName === "A" && act.hasAttribute("href"))) && panel.contains(act)) return;
@@ -21747,7 +21775,7 @@ if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true 
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = "6.10.1";
+const displayVersion = "6.10.2";
 const changelogVersion = "6.10";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
@@ -21758,6 +21786,10 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v610Items = [{
+label: "Temporary unlock confirmation",
+text: "Account Guard now asks in a pop-up before unlocking. Check the duration, then choose Unlock or Cancel.",
+group: "v6.10.2"
+}, {
 label: "Account Guard",
 text: "On by default. If you already turned it off, that choice is kept. Find the hat-and-glasses icon in MODS and use the compact Temporary unlock button to allow changes for 1, 3 or 5 minutes.",
 group: "v6.10.1"
@@ -22053,7 +22085,7 @@ group: "v6.8"
 }];
 const changelogHistory = [{
 version: displayVersion,
-intro: "What's new in v6.10.1 and v6.10",
+intro: "What's new in v6.10",
 items: v610Items
 }, {
 version: "6.8.0",
