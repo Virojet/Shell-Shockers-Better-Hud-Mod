@@ -16,7 +16,7 @@
 [![YouTube](https://img.shields.io/badge/YouTube-Better_HUD-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.com/invite/yWnDAYKA9n)
 
-[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v69) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
+[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v610) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 
 </div>
 
@@ -65,7 +65,14 @@ Want it right now? Press **Update** (or the **Check for updates** arrows button)
 
 ---
 
-## What's new in v6.9
+## What's new in v6.10
+
+- Improved frame pacing with Uncap FPS, Controlled Uncap and Target FPS.
+- Added Faster Map Drawing, Faster Screen Clearing for NVIDIA on Windows, and the optional High-Performance GPU setting. High-Performance GPU takes effect after a reload.
+- Reduced background work in menus and during play. Particle rendering changes keep 3D player nametags visible.
+- Restored the King of the Coop takeover sound when a late frame drops the original cue.
+
+### From v6.9
 
 - **Chat While Dead:** a new fix under **MODS ▸ Gameplay ▸ Game Fixes**, on by default. Pressing Enter right after you die opens chat, without pressing Esc first.
 - **Long Chat History:** Infinite Chat History is now **Long Chat History**, with a **Chat History Limit** of `500`, `1,000` or `2,000` lines.

@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      6.9.15
+// @version      6.10.0
 // @description  Better HUD for Shell Shockers: FPS and ping counter, Uncap FPS, a custom crosshair editor, match stats with KDR history, HUD and effect toggles, chat tools and a server picker, in MODS and CROSSHAIR tabs styled like the game.
 // @description:es     Better HUD para Shell Shockers: contador de FPS y ping, Uncap FPS, editor de mira (crosshair), estadísticas de partidas con historial de KDR, opciones de HUD y efectos, herramientas de chat y selector de servidor. Menús en inglés.
 // @description:pt-BR  Better HUD para Shell Shockers: contador de FPS e ping, Uncap FPS, editor de mira (crosshair), estatísticas das partidas com histórico de KDR, opções de HUD e efeitos, ferramentas de chat e seletor de servidor. Menus em inglês.
@@ -393,7 +393,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.15";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.10.0";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -406,11 +406,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "6.9.15");
+.version) || "6.10.0");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.9.15",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.10.0",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -536,7 +536,29 @@ if (!node || seen.has(node)) return;
 seen.add(node);
 look.observe(node, what);
 },
-sync = function() {
+ids = Object.values(themes),
+selector = "#" + ids.join(",#"),
+touchesTheme = function(nodes) {
+for (var i = 0; nodes && i < nodes.length; i++) {
+var node = nodes[i];
+if (node.nodeType !== 1) continue;
+if (ids.includes(node.id) || node.firstElementChild && node.querySelector(selector)) return true;
+}
+return false;
+},
+sync = function(records) {
+if (Array.isArray(records)) {
+var changed = false;
+for (var i = 0; i < records.length; i++) {
+var m = records[i];
+if (m.type !== "childList" || m.target !== document.body && m.target !== document.head ||
+touchesTheme(m.addedNodes) || touchesTheme(m.removedNodes)) {
+changed = true;
+break;
+}
+}
+if (!changed) return;
+}
 var root = document.documentElement,
 kids = { childList: true },
 on = [];
@@ -1107,7 +1129,8 @@ if (typeof cur.reconcile === "function" && /inMatch/.test(Function.prototype.toS
 window.__ssbHelperNote.added.push("__ssbMenuPoll scheduler");
 }
 var jobs = new Map(),
-timer = null;
+timer = null,
+timerDue = Infinity;
 function gate() {
 return document.hidden ? 0 : document.pointerLockElement ? 1 : 2;
 }
@@ -1134,12 +1157,14 @@ console.warn("[Better HUD] Scheduled task failed", e);
 schedule();
 }
 function schedule() {
-stop();
 var due = Infinity,
 g = gate();
 jobs.forEach(function(job) {
 if (job.due < due && runnable(job, g)) due = job.due;
 });
+if (timer !== null && due === timerDue) return;
+stop();
+timerDue = due;
 if (due !== Infinity) timer = setTimeout(run, Math.max(0, Math.ceil(due - performance.now())));
 }
 function reconcile() {
@@ -2360,7 +2385,7 @@ try {
 var hideHouseAdCSS = document.createElement("style");
 hideHouseAdCSS.id = "ssb-hide-house-ad";
 hideHouseAdCSS.textContent =
-".house-ad-wrapper,#chickenBadge{display:none!important}#respawn-group>.display-ad-header,#respawn-ad-one,#respawn-ad-two{display:none}#pausePopupWrap #respawn-group{grid-template-columns:auto;min-width:0}#app:not(.is-vip):not(.playing-crazy-games) #pausePopupWrap>.pause-container{top:50%;transform:translate(-50%,-50%)}";
+".house-ad-wrapper,#chickenBadge{display:none!important}#respawn-group>.display-ad-header,#respawn-ad-one,#respawn-ad-two,#respawn-ad-three,#shellshock-io_728x90_HP_wrap,#shellshock-io_728x90_HP,#shellshockers_respawn_banner-new,#shellshockers_respawn_banner-new_ad,#shellshockers_respawn_banner_2_ad,#shellshockers_respawn_banner_spinner,#ShellShockers_LoadingScreen_HouseAds,#videoAdContainer,#preroll,#aipPreroll,[id^=\"div-gpt-ad\"],[id^=\"adinplay\"]{display:none!important}#pausePopupWrap #respawn-group{grid-template-columns:auto;min-width:0}#app:not(.is-vip):not(.playing-crazy-games) #pausePopupWrap>.pause-container{top:50%;transform:translate(-50%,-50%)}";
 var _hap = document.head || document.documentElement;
 if (_hap) _hap.appendChild(hideHouseAdCSS);
 else document.addEventListener("DOMContentLoaded", function() {
@@ -2369,6 +2394,111 @@ if (p && !hideHouseAdCSS.isConnected) p.appendChild(hideHouseAdCSS);
 }, { once: true });
 } catch (e) {
 window.__ssbErr("patches#3", e)
+}
+try {
+var AD_HOST_RE = /(?:^|\.)(adinplay\.com|googlesyndication\.com|doubleclick\.net|googleadservices\.com|imasdk\.googleapis\.com|googletagservices\.com|cpmstar\.com|rubiconproject\.com|pubmatic\.com|openx\.net|criteo\.com|criteo\.net|amazon-adsystem\.com|taboola\.com|outbrain\.com|moatads\.com|scorecardresearch\.com|quantserve\.com|adsafeprotected\.com|casalemedia\.com|3lift\.com|bidswitch\.net|smartadserver\.com)$/i;
+var isAdUrl = function(url) {
+if (!url) return false;
+var raw = String(url);
+try {
+var base = typeof location !== "undefined" && location.href ? location.href : "https://shellshock.io/";
+return AD_HOST_RE.test(new URL(raw, base).hostname);
+} catch (e) {
+return /(?:^|[./])(adinplay\.com|googlesyndication\.com|doubleclick\.net|googleadservices\.com|imasdk\.googleapis\.com|googletagservices\.com|cpmstar\.com|rubiconproject\.com|pubmatic\.com|openx\.net|criteo\.com|criteo\.net|amazon-adsystem\.com|taboola\.com|outbrain\.com|moatads\.com|scorecardresearch\.com|quantserve\.com|adsafeprotected\.com|casalemedia\.com|3lift\.com|bidswitch\.net|smartadserver\.com)(?:[/:?#]|$)/i.test(raw);
+}
+};
+var aip = window.aiptag;
+if (!aip || typeof aip !== "object") {
+var cmd = [];
+cmd.display = [];
+cmd.player = [];
+window.aiptag = { cmd: cmd, subid: "" };
+} else {
+if (!Array.isArray(aip.cmd)) {
+var cmd2 = [];
+cmd2.display = (aip.cmd && aip.cmd.display) || [];
+cmd2.player = (aip.cmd && aip.cmd.player) || [];
+aip.cmd = cmd2;
+}
+if (!aip.cmd.display) aip.cmd.display = [];
+if (!aip.cmd.player) aip.cmd.player = [];
+}
+var FETCH_MARK = Symbol.for("ssb.adNet.fetch");
+if (typeof window.fetch === "function" && !window.fetch[FETCH_MARK]) {
+var origFetch = window.fetch.bind(window);
+var adFetch = function(input, init) {
+var u = typeof input === "string" ? input : (input && input.url) || "";
+if (isAdUrl(u)) {
+if (typeof Response === "function") return Promise.resolve(new Response(null, { status: 204 }));
+return Promise.resolve({
+ok: false,
+status: 204,
+text: function() { return Promise.resolve(""); },
+json: function() { return Promise.resolve({}); }
+});
+}
+return origFetch(input, init);
+};
+adFetch[FETCH_MARK] = true;
+window.fetch = adFetch;
+}
+var XHR_MARK = Symbol.for("ssb.adNet.xhr");
+if (typeof XMLHttpRequest !== "undefined" && XMLHttpRequest.prototype && !XMLHttpRequest.prototype.open[XHR_MARK]) {
+var blockedXhr = new WeakSet();
+var origOpen = XMLHttpRequest.prototype.open;
+var origSend = XMLHttpRequest.prototype.send;
+var adOpen = function(method, url) {
+if (isAdUrl(url)) blockedXhr.add(this);
+else blockedXhr.delete(this);
+return origOpen.apply(this, arguments);
+};
+adOpen[XHR_MARK] = true;
+XMLHttpRequest.prototype.open = adOpen;
+XMLHttpRequest.prototype.send = function() {
+if (blockedXhr.has(this)) return;
+return origSend.apply(this, arguments);
+};
+}
+var DOM_MARK = Symbol.for("ssb.adNet.dom");
+var blockNode = function(node) {
+if (!node || (node.tagName !== "SCRIPT" && node.tagName !== "IFRAME")) return false;
+var src = (node.getAttribute && node.getAttribute("src")) || node.src;
+if (!src || !isAdUrl(src)) return false;
+try {
+if (node.removeAttribute) node.removeAttribute("src");
+} catch (e) {}
+return true;
+};
+if (typeof HTMLElement !== "undefined" && HTMLElement.prototype.appendChild && !HTMLElement.prototype.appendChild[DOM_MARK]) {
+var prevAppend = HTMLElement.prototype.appendChild;
+var adAppend = function(node) {
+if (blockNode(node)) return node;
+return prevAppend.apply(this, arguments);
+};
+adAppend[DOM_MARK] = true;
+HTMLElement.prototype.appendChild = adAppend;
+}
+if (typeof Node !== "undefined" && Node.prototype.insertBefore && !Node.prototype.insertBefore[DOM_MARK]) {
+var prevInsert = Node.prototype.insertBefore;
+var adInsert = function(node) {
+if (blockNode(node)) return node;
+return prevInsert.apply(this, arguments);
+};
+adInsert[DOM_MARK] = true;
+Node.prototype.insertBefore = adInsert;
+}
+var sweepAds = function() {
+try {
+document.querySelectorAll("script[src],iframe[src]").forEach(function(el) {
+var s = el.getAttribute("src") || el.src;
+if (s && isAdUrl(s)) el.remove();
+});
+} catch (e) {}
+};
+if (document.head || document.documentElement) sweepAds();
+document.addEventListener("DOMContentLoaded", sweepAds, { once: true });
+} catch (e) {
+window.__ssbErr("patches#4", e);
 }
 }
 function modifier(js) {
@@ -2432,6 +2562,60 @@ window.__ssbErr("aa#1", e)
 },
 onToggle: function(v) {
 window.__ssbUI.toast("Disable Anti-Aliasing is " + (v ? "on" : "off") +
+". Press F5 to apply it.");
+}
+});
+}();
+! function() {
+var KEY = "tp-highPerfGpu";
+function isOn() {
+try {
+return localStorage.getItem(KEY) === "true";
+} catch (e) {
+return false;
+}
+}
+var bootOn = isOn();
+window.__ssbHighPerfGpu = isOn;
+if (bootOn) {
+var GPU_MARK = Symbol.for("ssb.highPerfGpu");
+var wrapCtx = function(proto) {
+if (!proto || typeof proto.getContext !== "function" || proto.getContext[GPU_MARK]) return;
+var orig = proto.getContext;
+var wrapped = function(type, attrs) {
+if (typeof type === "string" && type.indexOf("webgl") >= 0) {
+attrs = Object.assign({}, attrs, {
+powerPreference: "high-performance"
+});
+}
+return orig.call(this, type, attrs);
+};
+wrapped[GPU_MARK] = true;
+proto.getContext = wrapped;
+};
+if (typeof HTMLCanvasElement !== "undefined") wrapCtx(HTMLCanvasElement.prototype);
+if (typeof OffscreenCanvas !== "undefined") wrapCtx(OffscreenCanvas.prototype);
+}
+window.__ssbSettings.add({
+key: KEY,
+section: "fps",
+after: "tp-noAA",
+label: "High-Performance GPU",
+code: "Eg",
+def: false,
+requiresReload: true,
+tip: "Asks the browser to use your faster discrete graphics card instead of built-in graphics. Helpful on dual-GPU laptops; no effect on single-GPU PCs. Requires a page reload (F5) to take effect.",
+keywords: "gpu graphics card discrete nvidia amd laptop powerPreference high performance boost fps",
+get: isOn,
+set: function(v) {
+try {
+localStorage.setItem(KEY, JSON.stringify(!!v));
+} catch (e) {
+window.__ssbErr("gpu#1", e);
+}
+},
+onToggle: function(v) {
+window.__ssbUI.toast("High-Performance GPU is " + (v ? "on" : "off") +
 ". Press F5 to apply it.");
 }
 });
@@ -3099,7 +3283,10 @@ function check() {
 var gl = glInfo();
 var r0 = renders,
 t0 = performance.now();
-return Promise.all([sampleFrames(1500), fastGpu(), battery()]).then(function(r) {
+var info = Promise.resolve().then(function() {
+return window.__ssbEngineHooks?.status?.();
+}).catch(function() { return null; });
+return Promise.all([sampleFrames(1500), fastGpu(), battery(), info]).then(function(r) {
 var frame = r[0],
 fast = r[1],
 bat = r[2],
@@ -3108,10 +3295,11 @@ tips = [],
 facts = [];
 var drawn = renders - r0,
 fps = drawn >= 5 ? drawn * 1000 / (performance.now() - t0) : frame ? frame.fps : 0;
-var soft = SOFTWARE.test(gl.renderer),
-name = soft ? "Software, no graphics card" : gl.renderer ? gpuName(gl.renderer) : "Unknown";
-var fastVendor = fast ? String(fast.vendor || "").toLowerCase() : "";
 var e = engine || sceneEngine(),
+renderer = !e && r[3] && r[3].gpu ? String(r[3].gpu) : gl.renderer;
+var soft = SOFTWARE.test(renderer),
+name = soft ? "Software, no graphics card" : renderer ? gpuName(renderer) : "Unknown";
+var fastVendor = fast ? String(fast.vendor || "").toLowerCase() : "";
 lvl = e ? +e.getHardwareScalingLevel() || 1 : 1;
 var onBattery = !!(bat && !bat.charging),
 ad = gameAutoDetail(),
@@ -3124,8 +3312,8 @@ if (soft) fixes.push({
 label: "Your graphics card isn't being used",
 text: "The browser is drawing the game in software, which is very slow. Turn on \"Use graphics acceleration when available\" in your browser's settings (in Chrome: Settings ▸ System), then restart the browser. If it's already on, update your graphics driver."
 });
-if (!soft && builtIn(gl.renderer) && /nvidia|amd/.test(fastVendor) && fastVendor !== gpuVendor(gl
-.renderer)) fixes.push({
+var fasterGpuUnused = !soft && builtIn(renderer) && /nvidia|amd/.test(fastVendor) && fastVendor !== gpuVendor(renderer);
+if (fasterGpuUnused) fixes.push({
 label: "Your faster graphics card isn't being used",
 text: "The game runs on " + name + ", but this PC also has " + (fastVendor ===
 "nvidia" ? "an NVIDIA" : "an AMD") + " graphics card. " +
@@ -3133,6 +3321,17 @@ text: "The game runs on " + name + ", but this PC also has " + (fastVendor ===
 "In Windows Settings ▸ System ▸ Display ▸ Graphics, set your browser to High performance, then restart the browser." :
 "Set your browser to use it in your system's graphics settings, then restart the browser."
 )
+});
+if (fasterGpuUnused && !(typeof window.__ssbHighPerfGpu === "function" && window.__ssbHighPerfGpu())) tips.push({
+label: "Turn on High-Performance GPU",
+text: "It's above, in FPS & Ping. It asks the browser to use your faster discrete graphics card for the game. Press F5 after turning it on.",
+act: {
+label: "Turn it on",
+done: "On: press F5 to apply",
+run: function() {
+return turnOn("tp-highPerfGpu");
+}
+}
 });
 if (frame && frame.steady30 && onBattery) fixes.push({
 label: "Battery saver is holding you to 30 FPS",
@@ -3163,7 +3362,7 @@ if (slow && scale() === 1) tips.push({
 label: "Raise Render Scale",
 text: "It's above, in FPS & Ping. At 1.5 the game draws two-thirds of the width and height: a softer picture, but far fewer pixels to draw."
 });
-if (gl.aa && !soft && (slow || builtIn(gl.renderer))) tips.push({
+if (gl.aa && !soft && (slow || builtIn(renderer))) tips.push({
 label: "Turn on Disable Anti-Aliasing",
 text: "It's above, in FPS & Ping. Edges look a little more jagged, but weaker graphics can gain a lot of FPS. Press F5 after turning it on.",
 act: {
@@ -3192,6 +3391,19 @@ if (fps) facts.push({
 label: inGame() ? "Frame rate right now" : "Frame rate in the menu",
 text: Math.round(fps) + " FPS"
 });
+var sample = r[3]?.pacing;
+if (sample && sample.ms >= 1000 && sample.frames >= 2) {
+facts.push({
+label: sample.controlled ? "Last Controlled Uncap sample" : "Last Uncap sample",
+text: sample.fps + " FPS drawn over " + (sample.ms / 1000).toFixed(1) +
+" s, Target FPS " + (sample.target || "off")
+});
+facts.push({
+label: "Time between draws",
+text: "99th percentile " + (sample.p99 == null ? "over 127 ms" : "up to " + sample.p99 + " ms") +
+", longest " + sample.worst + " ms"
+});
+}
 if (prev) facts.push({
 label: prev === cur ? "This match" : "Last match",
 text: Math.round(avg) + " FPS on average, " + Math.round(prev.lowest) + " at the lowest"
@@ -3534,6 +3746,8 @@ const _ssbCore = [
 ["perf", "noBulletProjectiles", "tp-noBulletProjectiles", "Eb", false, "b", "Hide Bullets"],
 ["perf", "noParticles", "tp-noParticles", "Et", false, "b", "Disable All Particles"],
 ["perf", "renderScale", "tp-renderScale", "Er", 1, "n", "Render Scale"],
+["perf", "fastMap", "tp-fastMap", "Em", true, "b", "Faster Map Drawing"],
+["perf", "fastClear", "tp-fastClear", "Ec", true, "b", "Faster Screen Clearing"],
 ["stats", "enabled", "tp-statsEnabled", "Se", true, "b", "Stats Tracker"],
 ["stats", "kotc", "tp-statsKotc", "Sk", false, "b", "King of the Coop Stats"],
 ["stats", "killBars", "tp-statsKillBars", "Sb", false, "b", "Kill Bars"],
@@ -4146,8 +4360,7 @@ if (client.link && typeof client.link.inWorker === "boolean") window.__ssbEngine
 let hud = client.hud,
 me = hud && typeof hud.me === "number" ? hud.me : null,
 mi = mapIndex(client),
-list = [],
-seen = new Set();
+list = [];
 for (let r of roster) {
 if (!r || typeof r.id !== "number" || r.id < 0 || r.id > 255) continue;
 let p = byId.get(r.id);
@@ -4164,11 +4377,10 @@ p.stats.deaths = tally(p, "d", r.deaths);
 p.totalKills = p.stats.kills;
 p.gameData.mapIdx = mi;
 p.isMe = r.id === me;
-seen.add(r.id);
 list[r.id] = p;
 }
-for (let id of Array.from(byId.keys()))
-if (!seen.has(id)) byId.delete(id);
+for (const id of byId.keys())
+if (!Object.prototype.hasOwnProperty.call(list, id)) byId.delete(id);
 window.players = list;
 if (me !== null) {
 window.myPlayerIdx = me;
@@ -4651,13 +4863,15 @@ setTimeout(() => window.__ssbChPaint && window.__ssbChPaint());
 return true;
 }
 function R() {
-let e = a("ch2-arm-style", undefined);
 if (!A.enabled) {
-if (e.textContent) e.textContent = "";
+a("ch2-arm-style", "");
 return
 }
 let t = document.getElementById("crosshairContainer");
-if (t) t.style.transform = `rotate(${A.armRotation % 90 ? A.armRotation : 0}deg)`;
+if (t) {
+const rotation = `rotate(${A.armRotation % 90 ? A.armRotation : 0}deg)`;
+if (t.style.transform !== rotation) t.style.transform = rotation;
+}
 let o = A.armLength * A.armScale,
 n = A.armWidth * A.armScale,
 i = Math.min(.05 * A.armScale, .3 * n);
@@ -4681,7 +4895,7 @@ String(A.armColor).toLowerCase())) Bd = 0;
 _chHalf = Wd % 2 / 2;
 let g = A.armGap * us * dpr,
 gap = `${A.armGap}px * var(--ssb-ch-scale, var(--ssb-ui-scale, 1)) + ${px(Math.round(g - _chHalf) + _chHalf - g)}`;
-e.innerHTML = `
+a("ch2-arm-style", `
 			.crosshair {
 				position: absolute !important;
 				transform-origin: 50% calc(-1 * (${gap})) !important;
@@ -4710,7 +4924,7 @@ e.innerHTML = `
 				border-width: 0.18em !important;
 				padding: 0.18em !important;
 			}
-		`;
+		`);
 _chAlign(t)
 }
 function _chAlign(t) {
@@ -5424,6 +5638,7 @@ if (eb.matchStartMs && !eb._readyForReset && _stInGame()) return Math.max(0, (eb
 } catch (x) {}
 return now - ee
 }
+let _sessionBox = null, _sessionLabel = null, _sessionValue = null;
 function eo() {
 r("ssb-hide-fps-box", en, d.hideFPS.hideBox);
 let t = o("FPS"),
@@ -5444,51 +5659,42 @@ let s = d.ping.hide ? "none" : "";
 _sd(n, s);
 if (n.previousElementSibling) _sd(n.previousElementSibling, s);
 }
-let l = o("readouts");
-if (l) _sd(l, d.hideFPS.hide && d.ping.hide && !d.hideFPS.showSessionTime ? "none" :
-""
-);
-let _bx = o("inGameUI");
-if (_bx) _sd(_bx, d.hideFPS.hide && d.ping.hide && !d.hideFPS.showSessionTime ? "none" : "");
-let c = l;
-if (c) {
-let p = o("ssb-session-time-label"),
-m = o("ssb-session-time");
-if (d.hideFPS.showSessionTime) {
-if (p && p.tagName !== "H5") {
-p.remove();
-p = null;
+let box = o("readouts"), show = d.hideFPS.showSessionTime,
+display = d.hideFPS.hide && d.ping.hide && !show ? "none" : "";
+_sd(box, display);
+_sd(o("inGameUI"), display);
+if (!box) return;
+if (_sessionBox !== box || show && (!_sessionLabel?.isConnected || !_sessionValue?.isConnected)) {
+_sessionBox = box;
+_sessionLabel = o("ssb-session-time-label");
+_sessionValue = o("ssb-session-time");
 }
-if (m && m.tagName !== "P") {
-m
-.remove();
-m = null;
+let label = _sessionLabel, value = _sessionValue;
+if (!show) {
+_sd(label, "none");
+_sd(value, "none");
+return;
 }
-if (!p) {
-(p = document.createElement("h5")).id = "ssb-session-time-label";
-p
-.className = "nospace title";
-c.appendChild(p);
+if (!label || label.tagName !== "H5") {
+label?.remove();
+_sessionLabel = label = document.createElement("h5");
+label.id = "ssb-session-time-label";
+label.className = "nospace title";
+box.appendChild(label);
 }
-if (!m) {
-(m = document.createElement("p")).id =
-"ssb-session-time";
-m.className = "name";
-c.appendChild(m);
+if (!value || value.tagName !== "P") {
+value?.remove();
+_sessionValue = value = document.createElement("p");
+value.id = "ssb-session-time";
+value.className = "name";
+box.appendChild(value);
 }
-m.style.color = "#ffffff";
-p.style
-.display = "";
-m.style.display = "";
-if (p.textContent !== "TIME") p.textContent = "TIME";
-let _sm = et(_ssbSessMs());
-if (m.textContent !== _sm) m.textContent = _sm;
-} else {
-if (p) p.style
-.display = "none";
-if (m) m.style.display = "none";
-}
-}
+if (value.style.color !== "rgb(255, 255, 255)" && value.style.color !== "#ffffff") value.style.color = "#ffffff";
+_sd(label, "");
+_sd(value, "");
+if (label.textContent !== "TIME") label.textContent = "TIME";
+let elapsed = et(_ssbSessMs());
+if (value.textContent !== elapsed) value.textContent = elapsed;
 }
 let en =
 ".pause-game-container, .ss_box, .challenges, .challenges-container { align-self: flex-start !important; height: auto !important; }\n#inGameUI { background: none !important; background-color: transparent !important; border: none !important; box-shadow: none !important; backdrop-filter: none !important; }";
@@ -5507,10 +5713,11 @@ window.__ssbErr("ui.challenges", x)
 }
 }
 function ei() {
-let e = d.ui,
-t = i(".vol-wrap");
-_sd(t, e.showVolumeSlider ? "" : "none");
+let e = d.ui;
+if (!document.pointerLockElement) {
+_sd(i(".vol-wrap"), e.showVolumeSlider ? "" : "none");
 _sd(i(".ssb-fov-wrap"), e.showFovSlider ? "" : "none");
+}
 let n = i(".egg_count"),
 a = n?.closest(".account_eggs");
 _sd(a, e.hideEggCount ? "none" : "");
@@ -5580,7 +5787,7 @@ document.getElementById("ssb-intro-overlay") || document.getElementById("ssb-cha
 }
 window.addEventListener("keydown", function(e) {
 let k = d.ui.hideHudKey;
-if (!k || e.repeat || _ssbHotkeyOff(e) || e.key.toLowerCase() !== k.toLowerCase()) return;
+if (!k || e.repeat || !e.key || e.key.toLowerCase() !== k.toLowerCase() || _ssbHotkeyOff(e)) return;
 if (window.extern?.inGame !== true) return;
 _ssbHideHud(!_hhOn);
 }, true);
@@ -5748,7 +5955,7 @@ _toKill = 0;
 if (ea) window.removeEventListener("keydown", ea, true);
 ea = function(e) {
 let k = d.gameplay.tabOutKey;
-if (k && !_ssbHotkeyOff(e) && e.key.toLowerCase() === k.toLowerCase())(function() {
+if (k && e.key && e.key.toLowerCase() === k.toLowerCase() && !_ssbHotkeyOff(e))(function() {
 let t = document.activeElement?.id === "chatIn",
 o = window.vueApp?.game?.isPaused;
 if (!t && !o) {
@@ -5791,7 +5998,7 @@ if (document.hidden) return;
 e$++;
 if (window.__ssbPerf) window.__ssbPerf.tick++;
 let e = !!document.pointerLockElement,
-_rd = document.getElementById("reticleDot");
+_rd = _lastReticleDot?.isConnected ? _lastReticleDot : document.getElementById("reticleDot");
 if (_rd && _rd !== _lastReticleDot) {
 _lastReticleDot = _rd;
 if (A.enabled) q();
@@ -5859,10 +6066,10 @@ return ""
 function ev() {
 if (window.currentServerRegion) return window.currentServerRegion;
 try {
-let h = window.__ssbGameHost,
-e = JSON.parse(localStorage.getItem("mod-server-hosts") || "{}") || {};
-if (h)
-for (let r of Object.keys(e))
+const h = window.__ssbGameHost;
+if (!h) return "";
+const e = JSON.parse(localStorage.getItem("mod-server-hosts") || "{}") || {};
+for (const r of Object.keys(e))
 if (e[r] && e[r].host === h) return r
 } catch (o) {}
 return ""
@@ -6392,6 +6599,10 @@ window.__ssbErr("stats.session", se);
 }
 } else eb._sessDue = 1;
 if (!_ready) return;
+if (!_f && document.pointerLockElement && _now - (eb._histTs || 0) < 15e3) {
+eb._histDue = 1;
+return
+}
 let players = eb.snapshot.map(p => ({
 name: p.name,
 team: p.team,
@@ -6400,10 +6611,6 @@ deaths: p.deaths,
 isMe: p.isMe,
 ..._stKotcSaved(p)
 }));
-if (!_f && document.pointerLockElement && _now - (eb._histTs || 0) < 15e3) {
-eb._histDue = 1;
-return
-}
 eb._histDue = 0;
 eb._histTs = _now;
 let hist =
@@ -6588,7 +6795,13 @@ scopeDraws: 0,
 scaled: false,
 uncapped: 0,
 extras: 0,
-aa: "game"
+aa: "game",
+clears: "as the game does",
+map: "not seen",
+mapDrawn: 0,
+mapTotal: 0,
+power: "game",
+gpu: ""
 };
 try {
 const W2 = G.WebGL2RenderingContext && G.WebGL2RenderingContext.prototype;
@@ -6609,15 +6822,26 @@ uncap: !!c.uncap,
 ctl: !!c.ctl,
 target: Number.isFinite(t) && t >= 30 && t <= 1e3 ? t : 0,
 noAA: !!c.noAA,
+fastMap: c.fastMap !== false,
+fastClear: c.fastClear !== false,
+highPerfGpu: !!c.highPerfGpu,
 locked: !!c.locked,
 menu: Number.isFinite(m) && m >= 30 && m <= 1e3 ? m : 0
 };
 };
+const maskOf = list => {
+let m = 0;
+for (const c of list)
+if (CELLS.has(c) && c !== 1 && c >= 0 && c < 8) m |= 1 << c;
+return m;
+};
 cfg = clean(cfg);
+let hideMask = maskOf(cfg.hide);
 let glMain = null,
 drawn = 0;
 let bytes = null;
 const atlasBitmaps = new WeakSet(),
+atlasTex = new WeakSet(),
 atlases = [],
 decode = G.createImageBitmap;
 if (typeof decode === "function" && G.crypto?.subtle) G.createImageBitmap = function(blob) {
@@ -6726,6 +6950,7 @@ if (arguments.length === 6 && level === 0 && target === this.TEXTURE_2D && atlas
 const tex = this.getParameter(this.TEXTURE_BINDING_2D);
 if (tex && fmt === this.RGBA && type === this.UNSIGNED_BYTE) {
 let rec = atlases.find(x => x.tex === tex);
+atlasTex.add(tex);
 if (!rec) atlases.push(rec = {
 gl: this,
 tex
@@ -6740,6 +6965,9 @@ busy: false
 status.atlasUploads++;
 paint(rec, true);
 } else if (tex) status.atlas = "unexpected format: left as it is";
+} else if (level === 0 && target === this.TEXTURE_2D) {
+const prev = bound2D[texUnit];
+if (prev && atlasTex.has(prev)) atlasTex.delete(prev);
 }
 } catch (e) {}
 return r;
@@ -6761,18 +6989,28 @@ glow = new WeakSet(),
 partShaders = new WeakSet(),
 partProgs = new WeakMap(),
 scopeShaders = new WeakSet(),
-scopeProgs = new WeakMap();
+scopeProgs = new WeakMap(),
+partLocNames = new WeakMap(),
+bound2D = [];
 let current = null,
 blending = false,
-blendDst = 0;
+blendDst = 0,
+texUnit = 0;
 const wrap = (name, fn) => {
 const f0 = W2[name];
 if (typeof f0 === "function") W2[name] = fn(f0);
 };
-const PART_CHECK = `
+const makePartCheck = hasGrid => `
 uniform vec2 ssbHide;
+uniform int ssbHideCells;
 void main() {
-    ssbMain0();
+    ssbMain0();${hasGrid ? `
+    if (abs(grid.x - 16.) < 0.5 && abs(grid.y - 8.) < 0.5) {` : ""}
+    int ssbCell = int(floor(heightAngleCell.z + 0.5));
+    if (ssbHideCells != 0 && ssbCell >= 0 && ssbCell < 8 && ssbCell != 1 && (ssbHideCells & (1 << ssbCell)) != 0) {
+        gl_Position = vec4(0., 0., -2., 1.);
+        return;
+    }
     float ssbW = posWidth.w;
     if (abs(ssbW - 0.4) > 0.001) {
         bool ssbOff = ssbHide.x > 0.5;
@@ -6781,7 +7019,8 @@ void main() {
             ssbOff = ssbOff || ssbLight;
         }
         if (ssbOff) gl_Position = vec4(0., 0., -2., 1.);
-    }
+    }${hasGrid ? `
+    }` : ""}
 }
 `;
 const partSource = text => {
@@ -6789,7 +7028,8 @@ if (!/\bin\s+vec4\s+heightAngleCell\s*;/.test(text) || !/\bin\s+vec4\s+posWidth\
 !/\bin\s+vec4\s+color\s*;/.test(text) || /\bssb[A-Z]/.test(text)) return null;
 const mains = text.match(/\bvoid\s+main\s*\(\s*\)/g);
 if (!mains || mains.length !== 1) return null;
-return text.replace(/\bvoid\s+main\s*\(\s*\)/, "void ssbMain0()") + PART_CHECK;
+return text.replace(/\bvoid\s+main\s*\(\s*\)/, "void ssbMain0()") +
+makePartCheck(/\buniform\s+vec2\s+grid\s*;/.test(text));
 };
 const SCOPE_CHECK = `
 uniform float ssbHideScope;
@@ -6864,6 +7104,10 @@ if (/#define INSTANCED\b/.test(all) && /#define UNLIT\b/.test(all)) {
 glow.add(p);
 status.bulletProgram = true;
 }
+if (isMapShader(all)) mapProgs.set(p, {
+view: new Float32Array(16),
+known: false
+});
 if (/\bheightAngleCell\b/.test(all)) part = shaders.some(sh => partShaders.has(sh));
 if (/\buniform\s+vec2\s+halfSize\s*;/.test(all) && /\bin\s+vec2\s+position\s*;/.test(all))
 scope = shaders.some(sh => scopeShaders.has(sh));
@@ -6874,8 +7118,13 @@ if (status.particles === "not seen") status.particles = "game's shader (not the 
 partProgs.set(p, {
 gl: this,
 loc: part ? this.getUniformLocation(p, "ssbHide") : null,
+cellsLoc: part ? this.getUniformLocation(p, "ssbHideCells") : null,
 x: 0,
-y: 0
+y: 0,
+mask: 0,
+gx: null,
+gy: null,
+unit: 0
 });
 } catch (e) {}
 if (scope !== null) try {
@@ -6913,6 +7162,46 @@ wrap("blendFuncSeparate", f0 => function(srcRGB, dstRGB) {
 blendDst = dstRGB;
 return f0.apply(this, arguments);
 });
+wrap("activeTexture", f0 => function(unit) {
+if (unit >= 33984 && unit < 34016) texUnit = unit - 33984;
+return f0.apply(this, arguments);
+});
+wrap("bindTexture", f0 => function(target, tex) {
+if (target === 3553) bound2D[texUnit] = tex || null;
+return f0.apply(this, arguments);
+});
+wrap("getUniformLocation", f0 => function(p, name) {
+const loc = f0.apply(this, arguments);
+if (loc && (name === "grid" || name === "atlas")) partLocNames.set(loc, name);
+return loc;
+});
+wrap("uniform2f", f0 => function(loc, x, y) {
+if (loc && current && partLocNames.get(loc) === "grid") {
+const pp = partProgs.get(current);
+if (pp && pp.gl === this) {
+pp.gx = x;
+pp.gy = y;
+}
+}
+return f0.apply(this, arguments);
+});
+wrap("uniform2fv", f0 => function(loc, v) {
+if (loc && current && partLocNames.get(loc) === "grid" && v && v.length >= 2) {
+const pp = partProgs.get(current);
+if (pp && pp.gl === this) {
+pp.gx = v[0];
+pp.gy = v[1];
+}
+}
+return f0.apply(this, arguments);
+});
+wrap("uniform1i", f0 => function(loc, v) {
+if (loc && current && partLocNames.get(loc) === "atlas") {
+const pp = partProgs.get(current);
+if (pp && pp.gl === this) pp.unit = v;
+}
+return f0.apply(this, arguments);
+});
 wrap("drawArrays", f0 => function() {
 drawn++;
 const sp = current && scopeProgs.get(current);
@@ -6939,22 +7228,458 @@ return;
 }
 const pp = current && partProgs.get(current);
 if (pp && pp.gl === this) {
-const add = blending && blendDst === 1;
+const curTex = bound2D[pp.unit] || null;
+const isGridParticle = pp.gx == null || (Math.abs(pp.gx - 16) < 0.5 && Math.abs(pp.gy - 8) < 0.5);
+const isVerifiedAtlas = !!(curTex && atlasTex.has(curTex));
+const isNonParticleTex = !!(atlases.length && curTex && !isVerifiedAtlas);
+const isParticleDraw = isGridParticle && !isNonParticleTex;
+const add = isParticleDraw && blending && blendDst === 1;
 if (add) status.fireDraws++;
 if (!pp.loc) {
 if (add && cfg.fire) return;
 } else {
-const x = add && cfg.fire ? 1 : 0,
-y = !add && cfg.puffs ? 1 : 0;
+const x = isParticleDraw && add && cfg.fire ? 1 : 0,
+y = isParticleDraw && !add && cfg.puffs ? 1 : 0,
+mask = isParticleDraw && isVerifiedAtlas ? hideMask : 0;
 if (pp.x !== x || pp.y !== y) try {
 this.uniform2f(pp.loc, x, y);
 pp.x = x;
 pp.y = y;
 } catch (e) {}
+if (pp.cellsLoc && pp.mask !== mask && typeof this.uniform1i === "function") try {
+this.uniform1i(pp.cellsLoc, mask);
+pp.mask = mask;
+} catch (e) {}
 }
 }
 return f0.apply(this, arguments);
 });
+const MAP_PART = 2000,
+mapProgs = new WeakMap(),
+mapViews = new WeakMap(),
+maps = new WeakMap(),
+mapBuffers = new WeakMap(),
+mapEdges = new Float64Array(20);
+let mapCounts = new Int32Array(64),
+mapOffsets = new Int32Array(64),
+mapNear = new Float64Array(64);
+const isMapShader = all => /\bin\s+vec3\s+position\s*;/.test(all) && /\buniform\s+mat4\s+shadowMat\s*;/.test(all) &&
+/\buniform\s+mat4\s+viewProjection\s*;/.test(all) && /\bvec4\s+p\s*=\s*vec4\(\s*position\s*,\s*1\.0?\s*\)\s*;/
+.test(all) && /\bgl_Position\s*=\s*viewProjection\s*\*\s*p\s*;/.test(all) && all.split("gl_Position").length === 2 &&
+!/\bp(?:\.\w+)?\s*[-+*/]?=[^=]/.test(all.replace(/\bvec4\s+p\s*=/, ""));
+function* splitMap(f, first, step, idx) {
+const n = idx.length / 3;
+if (!Number.isInteger(n) || !n) return null;
+const blocks = new Map(), coords = [[], [], []], weights = [],
+owner = new Uint32Array(n);
+let prev = NaN, id = 0;
+for (let t = 0; t < n; t++) {
+const a = first + idx[3 * t] * step, b = first + idx[3 * t + 1] * step, c = first + idx[3 * t + 2] * step,
+x1 = f[b] - f[a], y1 = f[b + 1] - f[a + 1], z1 = f[b + 2] - f[a + 2],
+x2 = f[c] - f[a], y2 = f[c + 1] - f[a + 1], z2 = f[c + 2] - f[a + 2],
+nx = y1 * z2 - z1 * y2, ny = z1 * x2 - x1 * z2, nz = x1 * y2 - y1 * x2,
+scale = .02 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1),
+x = Math.floor((f[a] + f[b] + f[c]) / 3 - nx * scale),
+y = Math.floor((f[a + 1] + f[b + 1] + f[c + 1]) / 3 - ny * scale),
+z = Math.floor((f[a + 2] + f[b + 2] + f[c + 2]) / 3 - nz * scale);
+if (!(x >= -32768 && x < 32768 && y >= -32768 && y < 32768 && z >= -32768 && z < 32768)) return null;
+const key = x + 65536 * (y + 65536 * z);
+if (key !== prev) {
+id = blocks.get(key);
+if (id === undefined) {
+id = weights.length;
+blocks.set(key, id);
+coords[0].push(x);
+coords[1].push(y);
+coords[2].push(z);
+weights.push(0);
+}
+prev = key;
+}
+weights[id]++;
+owner[t] = id;
+if ((t & 1023) === 1023) yield;
+}
+const len = weights.length, order = new Uint32Array(len), part = new Uint32Array(len);
+for (let i = 0; i < len; i++) order[i] = i;
+const todo = [0, len, n], sizes = [];
+let hist = new Uint32Array(128), work = 0;
+while (todo.length) {
+const total = todo.pop(), hi = todo.pop(), lo = todo.pop();
+let axis = null, span = 0, base = 0;
+if (total > MAP_PART && hi - lo > 1) for (const values of coords) {
+let min = Infinity, max = -Infinity;
+for (let i = lo; i < hi; i++) {
+const val = values[order[i]];
+if (val < min) min = val;
+if (val > max) max = val;
+if (!(++work & 4095)) yield;
+}
+if (max - min > span) {
+span = max - min;
+base = min;
+axis = values;
+}
+}
+if (!axis) {
+for (let i = lo; i < hi; i++) part[order[i]] = sizes.length;
+sizes.push(total);
+continue;
+}
+if (span >= hist.length) hist = new Uint32Array(span + 1);
+else hist.fill(0, 0, span + 1);
+for (let i = lo; i < hi; i++) {
+const k = order[i];
+hist[axis[k] - base] += weights[k];
+if (!(++work & 4095)) yield;
+}
+let mid = 0, left = 0;
+while (left + hist[mid] <= (total >> 1)) left += hist[mid++];
+if (!left) left = hist[mid++];
+let cut = lo;
+for (let i = lo; i < hi; i++) {
+const k = order[i];
+if (axis[k] - base < mid) {
+order[i] = order[cut];
+order[cut++] = k;
+}
+if (!(++work & 4095)) yield;
+}
+todo.push(cut, hi, total - left, lo, cut, left);
+}
+yield;
+const parts = sizes.length, from = new Int32Array(parts), count = new Int32Array(parts),
+box = new Float32Array(6 * parts), cursor = new Int32Array(parts), out = new Uint32Array(idx.length);
+for (let i = 0, at = 0; i < parts; i++) {
+from[i] = at * 4;
+cursor[i] = at;
+count[i] = sizes[i] * 3;
+at += count[i];
+const b = 6 * i;
+box[b] = box[b + 1] = box[b + 2] = Infinity;
+box[b + 3] = box[b + 4] = box[b + 5] = -Infinity;
+}
+for (let t = 0; t < n; t++) {
+const p = part[owner[t]], b = 6 * p;
+for (let j = t * 3; j < t * 3 + 3; j++) {
+const v = idx[j], q = first + v * step;
+out[cursor[p]++] = v;
+for (let k = 0; k < 3; k++) {
+const x = f[q + k];
+if (x < box[b + k]) box[b + k] = x;
+if (x > box[b + 3 + k]) box[b + 3 + k] = x;
+}
+}
+if ((t & 1023) === 1023) yield;
+}
+idx.set(out);
+return {parts, from, count, box};
+}
+function readMap(gl, count, ib) {
+const loc = gl.getAttribLocation(current, "position"),
+attribs = [];
+let f, idx;
+if (loc < 0 || gl.getBufferParameter(gl.ELEMENT_ARRAY_BUFFER, gl.BUFFER_SIZE) !== count * 4) return null;
+for (let l = gl.getParameter(gl.MAX_VERTEX_ATTRIBS) - 1; l >= 0; l--) {
+const at = k => gl.getVertexAttrib(l, k);
+if (!at(gl.VERTEX_ATTRIB_ARRAY_ENABLED)) continue;
+if (at(gl.VERTEX_ATTRIB_ARRAY_INTEGER) || at(gl.VERTEX_ATTRIB_ARRAY_DIVISOR)) return null;
+attribs.push([l, at(gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING), at(gl.VERTEX_ATTRIB_ARRAY_SIZE), at(gl
+.VERTEX_ATTRIB_ARRAY_TYPE), at(gl.VERTEX_ATTRIB_ARRAY_NORMALIZED), at(gl.VERTEX_ATTRIB_ARRAY_STRIDE),
+gl.getVertexAttribOffset(l, gl.VERTEX_ATTRIB_ARRAY_POINTER)
+]);
+}
+const pos = attribs.find(a => a[0] === loc);
+if (!pos) return null;
+const vb = pos[1],
+stride = pos[5] || 12,
+first = pos[6];
+if (!vb || pos[2] !== 3 || pos[3] !== gl.FLOAT || stride & 3 || first & 3) return null;
+const was = gl.getParameter(gl.ARRAY_BUFFER_BINDING);
+gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+try {
+const size = gl.getBufferParameter(gl.ARRAY_BUFFER, gl.BUFFER_SIZE);
+if (uploadedVertices && uploadedVertices.buffer === vb && uploadedVertices.bytes.byteLength === size &&
+uploadedIndices && uploadedIndices.buffer === ib && uploadedIndices.bytes.byteLength === count * 4) {
+f = new Float32Array(uploadedVertices.bytes);
+idx = new Uint32Array(uploadedIndices.bytes);
+clearTimeout(expireUploads);
+forgetUploads();
+} else {
+f = new Float32Array(size >> 2);
+gl.getBufferSubData(gl.ARRAY_BUFFER, 0, f);
+}
+} finally {
+gl.bindBuffer(gl.ARRAY_BUFFER, was);
+}
+if (!idx) {
+idx = new Uint32Array(count);
+gl.getBufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, idx);
+}
+return {
+total: count,
+ib,
+vb,
+loc,
+attribs,
+idx,
+job: splitMap(f, first >> 2, stride >> 2, idx),
+vao: null,
+own: null
+};
+}
+function buildMap(gl, map, split, engineVao) {
+const was = gl.getParameter(gl.ARRAY_BUFFER_BINDING);
+map.engineVao = engineVao;
+map.vao = gl.createVertexArray();
+map.own = gl.createBuffer();
+if (!map.vao || !map.own) throw new Error("Map allocation failed");
+try {
+gl.bindVertexArray(map.vao);
+for (const [l, buffer, size, type, norm, stride, offset] of map.attribs) {
+gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+gl.enableVertexAttribArray(l);
+gl.vertexAttribPointer(l, size, type, norm, stride, offset);
+}
+gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, map.own);
+gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, map.idx, gl.STATIC_DRAW);
+if (gl.getBufferParameter(gl.ELEMENT_ARRAY_BUFFER, gl.BUFFER_SIZE) !== map.idx.byteLength)
+throw new Error("Map upload failed");
+} finally {
+gl.bindVertexArray(engineVao);
+gl.bindBuffer(gl.ARRAY_BUFFER, was);
+}
+Object.assign(map, split, {
+multi: gl.getExtension("WEBGL_multi_draw")
+});
+map.idx = map.attribs = map.job = null;
+if (mapCounts.length < map.parts) {
+mapCounts = new Int32Array(map.parts);
+mapOffsets = new Int32Array(map.parts);
+mapNear = new Float64Array(map.parts);
+}
+status.map = map.parts + " parts";
+}
+function dropMap(gl, vao, left) {
+const map = maps.get(vao);
+if (map) {
+if (mapBuffers.get(map.ib) === vao) mapBuffers.delete(map.ib);
+if (mapBuffers.get(map.vb) === vao) mapBuffers.delete(map.vb);
+if (map.vao) gl.deleteVertexArray(map.vao);
+if (map.own) gl.deleteBuffer(map.own);
+}
+if (left) {
+maps.set(vao, null);
+status.map = "left to the engine";
+} else maps.delete(vao);
+}
+function mapOf(gl, count) {
+const vao = gl.getParameter(gl.VERTEX_ARRAY_BINDING);
+let map = vao ? maps.get(vao) : null;
+if (map === null) return null;
+const ib = gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING);
+if (map && (map.total !== count || map.ib !== ib || map.vb !== gl.getVertexAttrib(map.loc, gl
+.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING))) {
+dropMap(gl, vao);
+map = undefined;
+}
+if (map && !map.job) return map;
+let step = null;
+try {
+if (!map) {
+map = readMap(gl, count, ib);
+if (map) {
+mapBuffers.set(map.ib, vao);
+mapBuffers.set(map.vb, vao);
+status.map = "being put in order";
+}
+} else {
+const end = performance.now() + .6;
+do step = map.job.next(); while (!step.done && performance.now() < end);
+if (step.done && !step.value) map = null;
+else if (step.done) buildMap(gl, map, step.value, vao);
+}
+} catch (e) {
+map = null;
+}
+if (!map) dropMap(gl, vao, true);
+else if (!step) maps.set(vao, map);
+return map && !map.job ? map : null;
+}
+function drawMap(gl, draw, map, m, engineVao) {
+const {
+box,
+from,
+count
+} = map,
+xa = m[0], xb = m[4], xc = m[8], xd = m[12],
+ya = m[1], yb = m[5], yc = m[9], yd = m[13],
+wa = m[3], wb = m[7], wc = m[11], wd = m[15],
+ea = yb * wc - yc * wb, eb = yc * wa - ya * wc, ec = ya * wb - yb * wa,
+det = xa * ea + xb * eb + xc * ec,
+eye = Math.abs(det) > 1e-6,
+ex = eye ? -(xd * ea + yd * (wb * xc - wc * xb) + wd * (xb * yc - xc * yb)) / det : 0,
+ey = eye ? -(xd * eb + yd * (wc * xa - wa * xc) + wd * (xc * ya - xa * yc)) / det : 0,
+ez = eye ? -(xd * ec + yd * (wa * xb - wb * xa) + wd * (xa * yb - xb * ya)) / det : 0,
+E = mapEdges;
+for (let k = 0; k < 5; k++)
+for (let c = 0; c < 4; c++) E[4 * k + c] = m[4 * c + 3] + (k & 1 ? -1 : 1) * m[4 * c + (k >> 1)];
+let n = 0,
+sum = 0;
+for (let p = 0, b = 0; p < map.parts; p++, b += 6) {
+const x0 = box[b], y0 = box[b + 1], z0 = box[b + 2], x1 = box[b + 3], y1 = box[b + 4], z1 = box[b + 5];
+let out = false;
+for (let k = 0; k < 20 && !out; k += 4) {
+const A = E[k], B = E[k + 1], C = E[k + 2], D = E[k + 3];
+out = A * (A > 0 ? x1 : x0) + B * (B > 0 ? y1 : y0) + C * (C > 0 ? z1 : z0) + D < -1e-3 * (1 + Math.abs(D));
+}
+if (out) continue;
+let near = 0,
+i = n++;
+if (eye) {
+const dx = Math.max(x0 - ex, 0, ex - x1),
+dy = Math.max(y0 - ey, 0, ey - y1),
+dz = Math.max(z0 - ez, 0, ez - z1);
+near = dx * dx + dy * dy + dz * dz;
+for (; i > 0 && mapNear[i - 1] > near; i--) {
+mapNear[i] = mapNear[i - 1];
+mapCounts[i] = mapCounts[i - 1];
+mapOffsets[i] = mapOffsets[i - 1];
+}
+}
+mapNear[i] = near;
+mapCounts[i] = count[p];
+mapOffsets[i] = from[p];
+sum += count[p];
+}
+status.mapDrawn = sum;
+status.mapTotal = map.total;
+if (!n) return;
+try {
+gl.bindVertexArray(map.vao);
+if (map.multi) {
+try {
+return map.multi.multiDrawElementsWEBGL(gl.TRIANGLES, mapCounts, 0, gl.UNSIGNED_INT, mapOffsets, 0, n);
+} catch (e) {
+map.multi = null;
+}
+}
+for (let i = 0; i < n; i++) draw.call(gl, gl.TRIANGLES, mapCounts[i], gl.UNSIGNED_INT, mapOffsets[i]);
+} finally {
+gl.bindVertexArray(engineVao);
+}
+}
+wrap("getUniformLocation", f0 => function(p, name) {
+const loc = f0.apply(this, arguments);
+if (loc && name === "viewProjection") {
+const rec = mapProgs.get(p);
+if (rec) mapViews.set(loc, rec);
+}
+return loc;
+});
+wrap("uniformMatrix4fv", f0 => function(loc, flip, m) {
+const rec = loc && mapViews.get(loc);
+if (rec) {
+rec.known = !flip && !!m && m.length === 16 && !arguments[3] && (!arguments[4] || arguments[4] === 16);
+if (rec.known) rec.view.set(m);
+}
+return f0.apply(this, arguments);
+});
+let uploadedVertices = null, uploadedIndices = null, expireUploads = 0;
+function forgetUploads() {
+uploadedVertices = uploadedIndices = null;
+expireUploads = 0;
+}
+function uploadedMap(target, buffer, data) {
+const n = data.byteLength;
+if (n <= 120000 || n > 32 * 1024 * 1024 || n % (target === 34962 ? 20 : 12)) return;
+const copy = {buffer, bytes: new Uint8Array(data).buffer};
+if (target === 34962) uploadedVertices = copy;
+else uploadedIndices = copy;
+if (!expireUploads) expireUploads = setTimeout(forgetUploads, 3000);
+}
+function changedMap(gl, target) {
+const b = gl.getParameter(target === 34962 ? 34964 : target === 34963 ? 34965 : target);
+if (!b) return null;
+if (uploadedVertices && uploadedVertices.buffer === b) uploadedVertices = null;
+if (uploadedIndices && uploadedIndices.buffer === b) uploadedIndices = null;
+const vao = mapBuffers.get(b), map = vao && maps.get(vao);
+if (map) dropMap(gl, vao, !!map.job);
+return b;
+}
+for (const name of ["bufferData", "bufferSubData"]) wrap(name, f0 => function(target, data, usage) {
+const r = f0.apply(this, arguments);
+if (this === glMain && (target === 34962 || target === 34963 || target === 36663 || target === 36662)) try {
+const b = changedMap(this, target);
+if (b && inWorker && cfg.fastMap && name === "bufferData" && arguments.length === 3 &&
+usage === 35044 && (target === 34962 || target === 34963) && data instanceof Uint8Array)
+uploadedMap(target, b, data);
+} catch (e) {}
+return r;
+});
+wrap("copyBufferSubData", f0 => function(src, dest) {
+const r = f0.apply(this, arguments);
+if (this === glMain && (dest === 34962 || dest === 34963 || dest === 36662 || dest === 36663)) try {
+changedMap(this, dest);
+} catch (e) {}
+return r;
+});
+wrap("deleteVertexArray", f0 => function(vao) {
+try {
+if (vao && maps.get(vao)) dropMap(this, vao);
+} catch (e) {}
+return f0.apply(this, arguments);
+});
+wrap("drawElements", f0 => function(mode, count, type, offset) {
+if (count > 3e4 && count % 3 === 0 && cfg.fastMap && mode === 4 && type === 5125 && offset === 0 && this === glMain) {
+const rec = current && mapProgs.get(current);
+let map = null;
+if (rec && rec.known) try {
+map = mapOf(this, count);
+} catch (e) {}
+if (map) return drawMap(this, f0, map, rec.view, map.engineVao);
+}
+return f0.apply(this, arguments);
+});
+if (inWorker) {
+const NEAR = 1 / 8,
+target = gl => gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING),
+quick = () => cfg.fastClear && /nvidia.*direct3d ?11/i.test(status.gpu);
+let drawing = null,
+sky = false,
+covered = null,
+split = 0;
+wrap("clear", f0 => function(bits) {
+if (bits === 16640) {
+drawing = quick() ? target(this) : null;
+split = drawing && drawing === covered ? 1 : 0;
+sky = false;
+status.clears = split ? "only what's needed" : "as the game does";
+if (split) {
+this.depthRange(NEAR, 1);
+return f0.call(this, 256);
+}
+} else if (bits === 256 && split === 1 && target(this) === drawing) {
+split = 2;
+return this.depthRange(0, NEAR);
+}
+return f0.apply(this, arguments);
+});
+wrap("bindTexture", f0 => function(kind) {
+if (kind === 34067) sky = true;
+return f0.apply(this, arguments);
+});
+wrap("blitFramebuffer", f0 => function() {
+if (split) this.depthRange(0, 1);
+covered = sky ? drawing : null;
+split = 0;
+return f0.apply(this, arguments);
+});
+wrap("invalidateFramebuffer", f0 => function(kind) {
+if (kind === 36008 && quick()) return;
+return f0.apply(this, arguments);
+});
+}
 wrap("renderbufferStorageMultisample", f0 => function(target, samples, fmt, w, h) {
 if (cfg.noAA && samples > 0) {
 status.aa = "off";
@@ -6969,15 +7694,26 @@ canvases = [];
 const sized = v => cfg.scale === 1 ? v : Math.max(1, Math.min(8192, Math.round(v / cfg.scale)));
 if (CP && typeof CP.getContext === "function") {
 const gc0 = CP.getContext;
-CP.getContext = function(type) {
-const c = gc0.apply(this, arguments);
+CP.getContext = function(type, attrs) {
+const engineCanvas = (type === "webgl2" || type === "webgl") && (inWorker || this.id === "rustCanvas");
+const c = engineCanvas && cfg.highPerfGpu ? gc0.call(this, type, Object.assign({}, attrs, {
+powerPreference: "high-performance"
+})) : gc0.apply(this, arguments);
 try {
 if (c && type === "webgl2" && (inWorker || this.id === "rustCanvas")) {
+if (cfg.highPerfGpu) status.power = "high-performance";
 if (c !== glMain) {
 glMain = c;
 current = null;
 blending = false;
 blendDst = 0;
+texUnit = 0;
+bound2D.length = 0;
+try {
+const ext = typeof c.getExtension === "function" ? c.getExtension("WEBGL_debug_renderer_info") : null;
+const ren = typeof c.getParameter === "function" ? c.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : c.RENDERER) : "";
+if (ren) status.gpu = String(ren);
+} catch (e) {}
 }
 if (!asked.has(this)) {
 asked.set(this, [this.width, this.height]);
@@ -7018,168 +7754,355 @@ c.width = l[0];
 c.height = l[1];
 }
 };
-let flushFrames = null;
+let flushFrames = null, frameSample = null;
 if (inWorker && typeof G.requestAnimationFrame === "function") {
 const raf0 = G.requestAnimationFrame.bind(G),
 caf0 = typeof G.cancelAnimationFrame === "function" ? G.cancelAnimationFrame.bind(G) : null,
-queue = new Map(),
-gaps = [],
-fences = [],
-mc = typeof G.MessageChannel === "function" ? new G.MessageChannel() : null;
-let ids = 0,
-due = false,
-tickAt = 0,
-period = 0,
-last = 0,
-next = 0,
-fenceGl = null,
-posted = false,
-timer = 0,
-ranAt = -1e9;
+mc = typeof G.MessageChannel === "function" ? new G.MessageChannel() : null,
+gaps = new Float64Array(16);
+let ids = 0, pending = [], batch = [], running = false,
+due = false, posted = false, timer = 0, wakeAt = 0,
+tickAt = -1, period = 0, gapIndex = 0, nGaps = 0,
+last = 0, next = 0, deadline = 0, slowUntil = 0, nesting = 0,
+missed = 0, freeUntil = 0, freeFor = 2000,
+tickDrawn = -1, rescued = false, retryAfter = 0, retryFor = 2000;
 const on = () => cfg.locked ? cfg.uncap || cfg.target > 0 : cfg.menu > 0,
 limit = () => cfg.locked ? cfg.target : cfg.menu,
-slower = () => !!period && limit() > 0 && 1e3 / limit() > period * 1.02,
-fast = () => !!mc && cfg.locked && cfg.uncap && !(cfg.target > 0 && (!period || 1e3 / cfg.target >
-period * .98));
-const run = t => {
+fast = () => !!mc && cfg.locked && cfg.uncap &&
+(!cfg.target || period && 1e3 / cfg.target <= period * .98);
+let bins = null, startAt = -1, lastAt = 0, worst = 0, intervals = 0, previous = null;
+function recordDraw(at) {
+if (startAt < 0) {
+if (!bins) bins = new Uint32Array(256);
+startAt = lastAt = at;
+return;
+}
+const gap = at - lastAt;
+lastAt = at;
+intervals++;
+bins[Math.min(255, Math.ceil(gap * 2))]++;
+if (gap > worst) worst = gap;
+}
+frameSample = mode => {
+const span = lastAt - startAt;
+if (startAt < 0 || span < 1000 || intervals < 1) return previous;
+let k = 0, n = Math.ceil(intervals * .99);
+while (k < 255 && (n -= bins[k]) > 0) k++;
+return {
+controlled: mode.ctl, target: mode.target, frames: intervals + 1,
+ms: Math.round(span), fps: Math.round(1000 * intervals / span),
+p99: k === 255 ? null : k / 2, worst: Math.ceil(worst * 10) / 10
+};
+};
+function run(t, repeat) {
 last = t = Math.max(last, t);
 status.uncapped++;
-for (let k = 0; k < 2 && queue.size; k++) {
-const fns = Array.from(queue.values()),
-d0 = drawn;
-queue.clear();
-for (const fn of fns) try {
-fn(t)
+running = true;
+for (let pass = 0; pass < 2 && pending.length; pass++) {
+const swap = batch, before = drawn;
+batch = pending;
+pending = swap;
+const first = batch[1];
+for (let i = 1; i < batch.length; i += 2) {
+const fn = batch[i];
+if (fn) try {
+fn(t);
 } catch (e) {
-setTimeout(() => {
-throw e
-})
+setTimeout(() => { throw e });
 }
-if (drawn !== d0) break;
 }
-};
-const ask = () => {
+const again = repeat && drawn === before && batch.length === 2 && pending.length === 2 &&
+first && first === pending[1];
+batch.length = 0;
+if (!again) break;
+}
+running = false;
+}
+function ask() {
 if (!due) {
 due = true;
 raf0(tick);
 }
-};
+}
 function tick(t) {
 due = false;
+if (!pending.length) return;
 const gap = t - tickAt;
-tickAt = t;
-if (gap > 1 && gap < 100) {
-gaps.push(gap);
-if (gaps.length > 16) gaps.shift();
-period = Math.min(...gaps);
+if (tickAt >= 0 && gap >= .8 && gap < 100) {
+gaps[gapIndex++ & 15] = gap;
+if (nGaps < 16) nGaps++;
+period = gaps[0];
+for (let i = 1; i < nGaps; i++) if (gaps[i] < period) period = gaps[i];
 }
-if (!queue.size) return;
-if (fast()) return void post();
-if (!on()) return void run(t);
+tickAt = t;
+const hadDraw = drawn !== tickDrawn;
+if ((rescued || fast()) && period && gap > period * 1.45) {
+retryAfter = t + retryFor;
+if (rescued) retryFor = Math.min(16000, retryFor * 2);
+} else if (rescued && period) retryFor = 2000;
+rescued = false;
+tickDrawn = drawn;
+if (fast()) {
+ask();
+if (timer && wakeAt && !cfg.ctl && !cfg.target) {
+const now = performance.now();
+if (now - wakeAt > 2.1) slowUntil = now + 500;
+if (!hadDraw && !posted && now < slowUntil && now >= retryAfter && gpuIdle(now)) {
+cancelWait();
+nesting = 0;
+fastRun();
+rescued = drawn !== tickDrawn;
+tickDrawn = drawn;
+return;
+}
+}
+if (timer && (t >= wakeAt || !cfg.ctl && !cfg.target && period && startAt >= 0 && t - lastAt > period * .7)) {
+cancelWait();
+}
+return post();
+}
+cancelWait();
+const ms = limit() ? 1e3 / limit() : 0;
 let at = t;
-if (slower()) {
-const ms = 1e3 / limit();
+if (period && ms > period * 1.02) {
 if (!(next > t - period && next < t + ms + period)) next = t;
 if (next > t + period / 2) return ask();
 at = next;
 next += ms;
 }
-run(at);
+const measure = cfg.locked && cfg.uncap, before = drawn,
+started = measure ? performance.now() : 0;
+run(at, on());
+if (measure && drawn !== before) recordDraw(started);
+schedule();
 }
-const post = () => {
-if (!posted) {
+function post() {
+if (!posted && !timer) {
 posted = true;
+nesting = 0;
 mc.port2.postMessage(0);
 }
-};
-const later = ms => {
-if (!timer) timer = setTimeout(() => {
-timer = 0;
-post();
-}, ms);
-};
-const gpuFree = () => {
-const gl = glMain;
-try {
-if (gl !== fenceGl) {
-fences.length = 0;
-fenceGl = gl;
 }
-if (!gl || gl.isContextLost() || typeof gl.fenceSync !== "function") return fences.length = 0, true;
-while (fences.length && gl.getSyncParameter(fences[0], gl.SYNC_STATUS) === gl.SIGNALED) gl.deleteSync(
-fences.shift());
-return fences.length < (cfg.ctl ? 1 : 2);
-} catch (e) {
-fences.length = 0;
+function wake() {
+timer = 0;
+if (!cfg.ctl && !cfg.target && wakeAt) {
+const now = performance.now();
+if (now - wakeAt > 2.1) slowUntil = now + 500;
+}
+if (pending.length && !posted && fast() && ++nesting <= 3) return fastRun();
+if (pending.length) schedule();
+}
+function cancelWait() {
+if (timer) clearTimeout(timer);
+timer = 0;
+}
+function later(ms) {
+if (!timer) {
+wakeAt = performance.now() + ms;
+timer = setTimeout(wake, ms);
+}
+}
+function sleepToTarget(now) {
+const wait = deadline - now;
+if (wait < .75) return false;
+later(Math.max(1, Math.floor(wait)));
 return true;
 }
-};
-const fence = () => {
+function schedule() {
+if (!running && pending.length) {
+if (fast()) post();
+else ask();
+}
+}
+let recording = false, observed = null, fenceGl = null, count = 0;
+const slots = [{}, {}];
+function drop(i) {
+const old = slots[i];
+if (--count > i) {
+slots[i] = slots[count];
+slots[count] = old;
+}
+const sync = old.sync;
+old.sync = null;
+if (old.owned) try { fenceGl.deleteSync(sync); } catch (e) {}
+}
+function clearFences() {
+while (count) drop(count - 1);
+observed = fenceGl = null;
+}
+wrap("fenceSync", f0 => function() {
+const sync = f0.apply(this, arguments);
+if (recording && this === glMain && sync) observed = sync;
+return sync;
+});
+wrap("deleteSync", f0 => function(sync) {
+if (this === fenceGl && sync) {
+if (observed === sync) observed = null;
+for (let i = 0; i < count; i++) if (!slots[i].owned && slots[i].sync === sync) {
+drop(i);
+break;
+}
+}
+return f0.apply(this, arguments);
+});
+function gpuFree(now) {
+const gl = glMain;
+if (gl !== fenceGl) {
+clearFences();
+fenceGl = gl;
+}
+const max = cfg.ctl ? 1 : 2;
+if (count < max) return true;
+try {
+if (!gl || gl.isContextLost()) { clearFences(); return true; }
+while (count >= max) {
+const slot = slots[0];
+if (now - slot.at < 100) {
+const signal = gl.getSyncParameter(slot.sync, gl.SYNC_STATUS);
+if (signal != null && signal !== gl.SIGNALED) return false;
+}
+drop(0);
+}
+} catch (e) { clearFences(); }
+return true;
+}
+function gpuIdle(now) {
+const gl = glMain;
+if (gl !== fenceGl) {
+clearFences();
+fenceGl = gl;
+}
+if (!gl || gl.isContextLost()) return false;
+if (!count) return true;
+try {
+while (count > 0) {
+const slot = slots[0];
+if (now - slot.at < 100) {
+const signal = gl.getSyncParameter(slot.sync, gl.SYNC_STATUS);
+if (signal != null && signal !== gl.SIGNALED) return false;
+}
+drop(0);
+}
+} catch (e) { clearFences(); return false; }
+return true;
+}
+function fence(now) {
 const gl = glMain;
 try {
 if (gl !== fenceGl) {
-fences.length = 0;
+clearFences();
 fenceGl = gl;
 }
-if (gl && !gl.isContextLost() && typeof gl.fenceSync === "function") {
-const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-if (sync) {
-fences.push(sync);
+if (!gl || gl.isContextLost() || !gl.fenceSync) return false;
+const sync = observed || gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+if (!sync) return false;
+const slot = slots[count++];
+slot.sync = sync;
+slot.owned = !observed;
+slot.at = now;
 gl.flush();
+return true;
+} catch (e) { return false; }
 }
-}
-} catch (e) {}
-};
-const fastRun = () => {
-if (!queue.size) return;
-if (!fast()) return flushFrames();
-const now = performance.now(),
-wait = cfg.target ? ranAt + 1e3 / cfg.target - now : 0;
-if (wait > 2) return later(wait - 2);
-if (wait > 0) return post();
-if (!gpuFree()) return later(1);
-ranAt = now;
-status.extras++;
-run(now);
-fence();
-};
-if (mc) mc.port1.onmessage = () => {
+function fastRun() {
 posted = false;
-fastRun();
-};
-flushFrames = () => {
-if (!queue.size) return;
-if (fast()) return post();
-if (on()) return ask();
-const fns = Array.from(queue.values());
-queue.clear();
-fns.forEach(f => raf0(f));
+if (!pending.length || timer) return;
+if (!fast()) return ask();
+const now = performance.now();
+if (cfg.target && sleepToTarget(now)) return;
+if (!gpuFree(now)) {
+if (cfg.ctl && now >= freeUntil && period && period < 4.5 && now - slots[0].at >= 1) {
+later(3);
+wakeAt = 0;
+return;
+}
+return later(1);
+}
+const before = drawn;
+observed = null;
+recording = cfg.ctl;
+run(now, true);
+recording = false;
+if (drawn !== before) {
+const gap = now - lastAt;
+if (cfg.ctl && period && now >= freeUntil && gap < 100) {
+missed = gap > period * 1.35 ? missed + 1 : Math.max(0, missed - .15);
+if (missed >= 4) {
+missed = 0;
+freeUntil = now + freeFor;
+freeFor = Math.min(16000, freeFor * 2);
+}
+}
+recordDraw(now);
+}
+if (cfg.target) deadline = Math.max(now - 1.5, deadline) + 1e3 / cfg.target;
+status.extras++;
+if (!pending.length || !fast()) {
+clearFences();
+return schedule();
+}
+ask();
+if (drawn === before && glMain && !glMain.isContextLost()) return later(1);
+if (drawn === before || !fence(now)) {
+clearFences();
+ask();
+later(32);
+wakeAt = 0;
+return;
+}
+if (cfg.target && sleepToTarget(performance.now())) return;
+post();
+}
+if (mc) mc.port1.onmessage = fastRun;
+flushFrames = was => {
+if (was && was.locked === cfg.locked && (cfg.locked ?
+was.uncap === cfg.uncap && was.ctl === cfg.ctl && was.target === cfg.target :
+was.menu === cfg.menu)) return;
+if (was && startAt >= 0 && (!cfg.locked || !cfg.uncap || was.ctl !== cfg.ctl || was.target !== cfg.target)) {
+previous = frameSample(was);
+bins.fill(0);
+startAt = -1;
+lastAt = worst = intervals = 0;
+}
+cancelWait();
+deadline = 0;
+slowUntil = missed = freeUntil = nesting = retryAfter = 0;
+freeFor = retryFor = 2000;
+rescued = false;
+tickDrawn = -1;
+next = 0;
+if (!fast() || !pending.length) clearFences();
+schedule();
 };
 G.requestAnimationFrame = function(cb) {
-if (on() && typeof cb === "function") {
+if (!on() || typeof cb !== "function") return raf0(cb);
 const id = -1 - ++ids;
-queue.set(id, cb);
-if (fast()) post();
-else ask();
+pending.push(id, cb);
+schedule();
 return id;
-}
-return raf0(cb);
 };
 if (caf0) G.cancelAnimationFrame = function(id) {
-if (id < 0) return void queue.delete(id);
-return caf0(id);
+if (id >= 0) return caf0(id);
+for (let i = 0; i < pending.length; i += 2) if (pending[i] === id) {
+pending.splice(i, 2);
+if (!pending.length && !running) flushFrames();
+return;
+}
+for (let i = 0; i < batch.length; i += 2) if (batch[i] === id) batch[i + 1] = null;
 };
 }
 const api = {
 set(c) {
 const was = cfg;
 cfg = clean(c);
+hideMask = maskOf(cfg.hide);
 if (was.scale !== cfg.scale) rescale();
 paintAll();
-if (flushFrames) flushFrames();
+if (flushFrames) flushFrames(was);
 },
 status: () => Object.assign({}, status, {
 drawn,
+pacing: frameSample && frameSample(cfg),
 settings: cfg
 }),
 gl: () => glMain
@@ -7237,6 +8160,14 @@ return JSON.parse(localStorage.getItem("tp-noAA") || "false") === true
 return false
 }
 }
+function highPerfGpu() {
+if (typeof window.__ssbHighPerfGpu === "function") return !!window.__ssbHighPerfGpu();
+try {
+return localStorage.getItem("tp-highPerfGpu") === "true";
+} catch (e) {
+return false;
+}
+}
 function cfg() {
 const all = !!d.perf.noParticles,
 hide = [];
@@ -7256,6 +8187,9 @@ uncap: !!d.hideFPS.uncap,
 ctl: !!d.hideFPS.uncapCtl,
 target: Number.isFinite(t) && t > 0 ? Math.max(30, Math.min(1e3, Math.round(t))) : 0,
 noAA: noAA(),
+fastMap: d.perf.fastMap !== false,
+fastClear: d.perf.fastClear !== false,
+highPerfGpu: highPerfGpu(),
 locked: !!document.pointerLockElement && !document.hidden,
 menu: Number.isFinite(m) && m > 0 ? Math.max(30, Math.min(1e3, Math.round(m))) : 0
 }
@@ -8009,6 +8943,84 @@ if (top > 0) return Number.isInteger(p.gunLast) && a[p.gunLast] === top ? p.gunL
 }
 return p && Number.isInteger(p.cls) && p.cls >= 0 && p.cls <= 6 ? p.cls : -1
 }
+(() => {
+const playerCue = "kotc_capturing_player";
+const opponentCue = "kotc_capturing_opponents";
+const matches = new WeakMap();
+const resumeWindow = 600;
+window.__ssbTakeoverAudio = (client, events) => {
+if (!client.king || client.disposed) return;
+let match = matches.get(client);
+if (!match) {
+match = { zone: 0, holder: 0, takingOver: false, pending: null };
+matches.set(client, match);
+}
+let completedTeam = 0;
+let hasNativeCue = false;
+for (const event of events) {
+if (event.t === "sound" && (event.name === playerCue || event.name === opponentCue)) {
+hasNativeCue = true;
+match.pending = null;
+}
+if (event.t !== "meta" || event.kind !== "king") continue;
+const { zone, state, teams } = event;
+if (zone !== match.zone || state === 0 || state === 1 || state === 2 || state === 7) {
+match.zone = zone;
+match.holder = 0;
+match.takingOver = false;
+match.pending = null;
+completedTeam = 0;
+}
+if (!Number.isInteger(zone) || zone <= 0) continue;
+if (state === 5) {
+match.takingOver = true;
+match.pending = null;
+completedTeam = 0;
+} else if (state === 3 || state === 6) {
+if (teams !== 1 && teams !== 2) continue;
+if (state === 3 && match.takingOver && match.holder && match.holder !== teams) {
+completedTeam = teams;
+}
+if (match.holder !== teams) match.pending = null;
+match.holder = teams;
+match.takingOver = false;
+}
+}
+if (!completedTeam || completedTeam !== match.holder || hasNativeCue || document.hidden) return;
+const local = client.host.match();
+const bawk = window.BAWK;
+const ctx = bawk?.audioCtx;
+const cue = match.holder === local.team ? playerCue : opponentCue;
+if (!ctx || !bawk.sounds?.[cue]?.buffer || typeof bawk.play !== "function" ||
+bawk.gainNode?.gain?.value === 0) return;
+if (ctx.state === "running") {
+bawk.play(cue);
+} else if (ctx.state === "suspended" || ctx.state === "interrupted") {
+const pending = { at: performance.now() };
+match.pending = pending;
+Promise.resolve(ctx.resume()).then(() => {
+if (match.pending !== pending) return;
+match.pending = null;
+if (!client.disposed && !document.hidden && window.BAWK === bawk && bawk.audioCtx === ctx &&
+ctx.state === "running" && performance.now() - pending.at < resumeWindow &&
+bawk.gainNode?.gain?.value !== 0) bawk.play(cue);
+}).catch(() => {
+if (match.pending === pending) match.pending = null;
+});
+}
+};
+window.__ssbPatches.add("audio:kotc-takeover", src => {
+if (!window.__ssbRustGame(src)) return null;
+const marker = "/*ssb-kotc-takeover-audio*/";
+if (src.includes(marker)) return src;
+const dispatch = /for\(const ([\w$]+) of ([\w$]+)\)try\{this\.onEvent\(\1,[\w$]+\)\}catch\(([\w$]+)\)\{console\.error\("Rust client: event",\1,\3\)\}/g;
+const anchors = [...src.matchAll(dispatch)];
+if (anchors.length !== 1) return src;
+const [anchor, , events] = anchors[0];
+return src.replace(anchor, () => anchor + marker + "try{" + events +
+".length&&window.__ssbTakeoverAudio?.(this," + events + ")}catch(_ssbTakeoverErr){}");
+});
+})();
 function _stCount(rec, c) {
 if (!c || !c.stats) return;
 _stCoop.count(rec, c);
@@ -8062,12 +9074,15 @@ const c = eb._time;
 if (!c) return;
 const connected = d.stats.enabled && room && c._roomGen === eb._timeRoomGen && !(code && eb.gameCode && code !== eb.gameCode),
 spawned = connected && !!document.pointerLockElement;
-for (const [on, at, total] of [[connected, "_lobbyAt", "lobbyMs"], [spawned, "_spawnAt", "spawnedMs"]]) {
-if (on && !c[at]) c[at] = now;
-else if (!on && c[at]) {
-c[total] += Math.max(0, now - c[at]);
-c[at] = 0;
+if (connected && !c._lobbyAt) c._lobbyAt = now;
+else if (!connected && c._lobbyAt) {
+c.lobbyMs += Math.max(0, now - c._lobbyAt);
+c._lobbyAt = 0;
 }
+if (spawned && !c._spawnAt) c._spawnAt = now;
+else if (!spawned && c._spawnAt) {
+c.spawnedMs += Math.max(0, now - c._spawnAt);
+c._spawnAt = 0;
 }
 if (spawned && !c.spawnStartMs) c.spawnStartMs = now;
 }
@@ -8258,7 +9273,8 @@ eb.server = i;
 eb.mode = e0();
 }
 }
-(function() {
+const game = (window.vueApp?.$data || window.vueApp)?.game;
+if (!(game?.on && game.gameType === 0)) (function() {
 let found = false;
 let rd = tm => {
 let ids = tm === 1 ? ["captureScoreBlue", "teamScoreNum1"] : ["captureScoreRed", "teamScoreNum2"];
@@ -10725,14 +11741,18 @@ t.style.setProperty("zoom", "1", "important");
 t.style.setProperty(
 "max-height", "none", "important");
 t.style.setProperty("overflow", "visible", "important");
-let _names = d.stats.hideNames ? _stHideShotNames(t) : null;
+let _names = null, _restored = false;
 let _restore = () => {
+if (_restored) return;
+_restored = true;
 t.classList.remove("ssb-shot");
 t.style.cssText = _css;
-if (_names) _names();
+if (_names) try { _names(); } catch (x) {}
 _stShotPanels.delete(t);
 };
-return (window.__ssbUI && window.__ssbUI.fontCSS ? window.__ssbUI.fontCSS() : Promise.resolve("")).then(fc => lib.toBlob(t, {
+try {
+_names = d.stats.hideNames ? _stHideShotNames(t) : null;
+return Promise.resolve(window.__ssbUI && window.__ssbUI.fontCSS ? window.__ssbUI.fontCSS() : "").then(fc => lib.toBlob(t, {
 backgroundColor: null,
 pixelRatio: 2,
 width: t.scrollWidth,
@@ -10747,7 +11767,11 @@ return blob
 }, err => {
 _restore();
 throw err
-})
+});
+} catch (err) {
+_restore();
+throw err
+}
 }).then(blob => {
 if (blob && e) try {
 e(blob)
@@ -10896,9 +11920,9 @@ if (_stEndOut() !== 1) _stEndCancel();
 document.addEventListener("keydown", function(e) {
 let k = d.stats.hotkey,
 t = e.target;
-if (!d.stats.enabled || !k || e.defaultPrevented || e.repeat || e.isComposing || _ssbHotkeyOff(e)) return;
+if (!d.stats.enabled || !k || e.defaultPrevented || e.repeat || e.isComposing ||
+!e.key || e.key.toLowerCase() !== k.toLowerCase() || _ssbHotkeyOff(e)) return;
 if (t && (t.tagName && /^(INPUT|TEXTAREA|SELECT)$/i.test(t.tagName) || t.isContentEditable)) return;
-if (e.key.toLowerCase() !== k.toLowerCase()) return;
 e.preventDefault();
 let o = document.getElementById("ssb-stats-overlay");
 if (o && o.classList.contains("open")) {
@@ -12974,6 +13998,7 @@ else continue;
 if (localStorage.getItem(key) !== value) { plan.set(key, value); count++; }
 }
 if (count) summary.push(group.label + ": " + count + " changed");
+if (group.id === "settings" && plan.get("tp-statsHideNames") === "true") summary.push("Note: turns on Hide Other Players' Names (copies/pictures only)");
 }
 if (selected("profiles")) {
 const current = parse(localStorage.getItem("ch2-profiles"), {}),
@@ -13637,10 +14662,12 @@ if (window.__ssbUI) window.__ssbUI.toast(
 let eW = () => {
 if (_ssbSettingsShadeSync.ready) _ssbSettingsShadeSync();
 if (!document.hidden && !document.pointerLockElement) {
+let mounted = false;
 try {
 ! function e() {
 let t = document.getElementById("settings_misc");
 if (!t || document.getElementById("mod-settings-section")) return;
+mounted = true;
 let o = {
 "Hide HP": "Hides the green health bar at the bottom center.",
 "Hide Ammo & Grenades": "Hides the bullet ammo counter and the grenade inventory.",
@@ -13693,6 +14720,8 @@ let o = {
 "Auto Fullscreen": "Goes fullscreen like F11 when you click into a match. In Chrome and Edge, Esc only pauses: hold Esc to leave fullscreen until the next match.",
 "Tab Out Key": "The keyboard key that releases pointer lock so you can tab away without snapping the camera. Clear removes the key.",
 "Hide HUD Key": "In a match, press this key to hide the whole HUD at once for clips and screenshots; press it again to bring it back. Your crosshair and the scope stay. Leaving the match turns it off. No key by default; Clear removes the key.",
+"Faster Map Drawing": "Draws only the parts of the map your screen can show, nearest first, so your graphics card has less to do and your FPS can go up. The picture looks the same.",
+"Faster Screen Clearing": "Leaves out clearing work that your graphics card does around every picture and that the next picture paints over anyway. Your FPS can go up, with no visible change in match testing. For NVIDIA cards on Windows; others aren't affected.",
 "Render Scale": "The resolution the game is drawn at. 1 is normal. Above 1 is a lower resolution for more FPS: 2 is half the width and height, and looks blurrier. Below 1 is a higher resolution for a sharper picture: 0.5 is twice the width and height, and costs a lot of FPS. Type any value from 0.25 to 4. The game's built-in Auto Detail can still lower the resolution when your FPS drops.",
 "GUI Scale": "Makes the game's HUD, menus, chat and scoreboard smaller or larger. 1 is the normal size and most of the range makes things smaller. The crosshair keeps its size. Applies when you let go of the slider.",
 "Coop Icon Size": "Makes the King of the Coop marker over the coop (its ring, crown and distance) smaller, so it covers less of the players on the coop. 1 is the game's size and 0.25 a quarter of it. Hide Game Stats still hides it completely.",
@@ -14615,6 +15644,8 @@ let kw = {
 "Hide HUD Key": "keybind hide everything whole hud clean screen screenshot clip recording video cinematic toggle",
 "Legacy Sounds": "classic old audio",
 "Auto Fullscreen": "full screen f11",
+"Faster Map Drawing": "map culling triangles hidden behind optimize performance smooth low fps lag weak graphics card gpu laptop",
+"Faster Screen Clearing": "clear wipe screen nvidia geforce rtx gtx optimize performance smooth low fps lag graphics card gpu 4k",
 "Render Scale": "resolution quality pixels hardware scaling blurry sharp lag low fps performance",
 "GUI Scale": "ui size zoom smaller bigger shrink resize text hud menus interface font 4k big screen",
 "Coop Icon Size": "king of the coop kotc capture ring crown marker icon hill zone smaller shrink resize size"
@@ -14952,7 +15983,8 @@ const keep = (preferred && vis.includes(preferred) && preferred) ||
 vis.find(b => b.classList.contains("active")) ||
 vis[0] || null;
 jb.querySelectorAll(".mod-jump-chip").forEach(b => {
-b.tabIndex = b === keep ? 0 : -1;
+const next = b === keep ? 0 : -1;
+if (b.tabIndex !== next) b.tabIndex = next;
 });
 }
 function paintPage() {
@@ -14960,8 +15992,8 @@ let id = i.dataset.page;
 jb.querySelectorAll(".mod-jump-chip").forEach(b => {
 let on = b.getAttribute("data-jump") === id;
 b.classList.toggle("active", on);
-b.setAttribute("aria-selected", on ? "true" :
-"false");
+const value = on ? "true" : "false";
+if (b.getAttribute("aria-selected") !== value) b.setAttribute("aria-selected", value);
 });
 syncTabStops();
 }
@@ -15169,14 +16201,18 @@ return r;
 },
 _sNear = (x, ws) => ws.some(y => _sOne(x, y) || (x.length >= 5 && y.length > x.length && (_sOne(x, y
 .slice(0, x.length)) || _sOne(x, y.slice(0, x.length + 1))))),
+_sDistance = [],
 _sLev = (a, b) => {
-let p = Array.from({
-length: b.length + 1
-}, (_, j) => j);
+const p = _sDistance;
+for (let j = 0; j <= b.length; j++) p[j] = j;
 for (let x = 1; x <= a.length; x++) {
-let q = [x];
-for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[x - 1] === b[j - 1] ? 0 : 1));
-p = q;
+let prev = p[0];
+p[0] = x;
+for (let j = 1; j <= b.length; j++) {
+const above = p[j];
+p[j] = Math.min(above + 1, p[j - 1] + 1, prev + (a[x - 1] === b[j - 1] ? 0 : 1));
+prev = above;
+}
 }
 return p[b.length];
 },
@@ -15267,9 +16303,19 @@ w = e.split(/\s+/).filter(Boolean),
 n = 0;
 kx.style.visibility = e ? "visible" : "hidden";
 i.classList.toggle("mod-searching", !!e);
-let rows = [],
+let rows = [], grids = i.querySelectorAll(".mod-grid"), tabs = jb.querySelectorAll("[data-jump]"),
 xh = e ? _xhList() : [];
-i.querySelectorAll(".mod-grid").forEach(o => {
+let shown = new Map();
+grids.forEach(o => {
+if (!e) {
+let total = 0;
+for (const t of o.children) if (t.id !== "ssb-inv-card") {
+if (t.style.display) t.style.display = "";
+total++;
+}
+shown.set(o, total);
+return;
+}
 let h = o.previousElementSibling,
 sec = h && h.classList.contains("mod-header") ? h.textContent : "";
 Array.from(o.children).forEach(t => {
@@ -15289,7 +16335,6 @@ xh.forEach(x => x.hay = (x.name + " " + x.where + " crosshair").toLowerCase());
 let all = rows.concat(xh),
 typo = w.filter(x => x.length >= 4 && !all.some(r => r.hay.includes(x))),
 match = r => w.every(x => r.hay.includes(x) || (typo.includes(x) && _sNear(x, _sWordsOf(r.hay))));
-let shown = new Map();
 rows.forEach(r => {
 let {
 o,
@@ -15307,20 +16352,20 @@ host
 .appendChild(tp);
 }
 }
-t.style.display = hit ? "" : "none";
+const value = hit ? "" : "none";
+if (t.style.display !== value) t.style.display = value;
 shown.set(o, (shown.get(o) || 0) + (hit ? 1 : 0));
 });
-i.querySelectorAll(".mod-grid").forEach(o => {
+grids.forEach(o => {
 let c = shown.get(o) || 0,
 h = o.previousElementSibling,
 v = c > 0;
-o.style.display = v ? "" : "none";
-jb.querySelectorAll("[data-jump]").forEach(
-b => {
-if (b.dataset.jump === o.dataset.section) b.disabled = !v;
+const value = v ? "" : "none", section = o.dataset.section;
+if (o.style.display !== value) o.style.display = value;
+tabs.forEach(b => {
+if (b.dataset.jump === section && b.disabled !== !v) b.disabled = !v;
 });
-if (h && h.classList.contains("mod-header")) h.style.display = v ?
-"" : "none";
+if (h && h.classList.contains("mod-header") && h.style.display !== value) h.style.display = value;
 n += c;
 });
 syncTabStops();
@@ -15379,9 +16424,19 @@ rows.map(r => _sName(r.t)).concat(xh.map(x => x.name)).forEach(nm => {
 let l = nm.toLowerCase();
 if (!l || seen.has(l)) return;
 seen.add(l);
-let lw = _sWords(l);
+let lw = _sWordsOf(l);
 if (!lw.length) return;
-let s = w.reduce((a, x) => a + Math.min(...lw.map(y => Math.min(_sLev(x, y), x.length < y.length ? _sLev(x, y.slice(0, x.length)) + 1 : 99))), 0);
+let s = 0;
+for (const x of w) {
+let nearest = Infinity;
+for (const y of lw) {
+if (x.length >= y.length && x.length - y.length >= nearest) continue;
+nearest = Math.min(nearest, _sLev(x, y), x.length < y.length ? _sLev(x, y.slice(0, x.length)) + 1 : 99);
+if (!nearest) break;
+}
+s += nearest;
+if (s >= bs) return;
+}
 if (s < bs) {
 bs = s;
 best = nm;
@@ -15715,6 +16770,8 @@ return row;
 let _tgC = _fpsRow("Target FPS", "tp-uncapTarget", "uncapTarget", "uncap.target");
 _ucSub.push(_tgC);
 _fpsRow("Menu FPS", "tp-menuFps", "menuFps", "menu.fps");
+s(T, "Faster Map Drawing", d.perf, "fastMap", "tp-fastMap");
+s(T, "Faster Screen Clearing", d.perf, "fastClear", "tp-fastClear");
 let _ucGear = document.createElement("button");
 _ucGear.type = "button";
 _ucGear.className = "ssb-uc-gear";
@@ -16045,7 +17102,10 @@ if (!engineReady) Object.assign(engineNa, {
 "tp-noParticles": fx,
 "tp-hideScopeLines": late || "Not available since Shell Shockers 1.1: the game's new engine draws the scope itself.",
 "tp-renderScale": late || "Not available since Shell Shockers 1.1: the game's new engine sets its own resolution.",
-"tp-noAA": late || "Not available since Shell Shockers 1.1: the game's new engine smooths edges itself."
+"tp-noAA": late || "Not available since Shell Shockers 1.1: the game's new engine smooths edges itself.",
+"tp-fastMap": late || "Not available in this browser: Better HUD can't reach the game's new engine here.",
+"tp-fastClear": late || "Not available in this browser: Better HUD can't reach the game's new engine here.",
+"tp-highPerfGpu": late || "Not available since Shell Shockers 1.1: the game's new engine opens its graphics context itself."
 });
 if (!(window.__ssbCoop && window.__ssbCoop.status().compatible)) {
 na["tp-statsKotc"] = late || "Not available on this version of Shell Shockers: Better HUD can't follow its King of the Coop rounds, so time on the coop can't be counted.";
@@ -16555,9 +17615,8 @@ type: "error"
 return
 }
 let diff = _ssbCodeChanges(o, code),
-shown = diff.names.slice(0, 8),
-more = diff.names.length - shown.length + diff.unnamed;
-if (!shown.length && !diff.unnamed) {
+listText = _ssbConfirmChanges(diff);
+if (!listText) {
 U.toast("That code matches your current settings. Nothing to change.", {
 type: "success"
 });
@@ -16565,8 +17624,7 @@ return
 }
 if (!(await U.confirm({
 title: "Import Settings",
-text: "This will change: " + shown.join(", ") + (more > 0 ? (
-shown.length ? " and " : "") + more + " more" : "") +
+text: "This will change: " + listText +
 ".\nYour crosshairs aren't affected.",
 ok: "Import",
 danger: true
@@ -16680,9 +17738,8 @@ type: "error"
 return
 }
 let diff = _ssbCodeChanges(o, code),
-shown = diff.names.slice(0, 8),
-more = diff.names.length - shown.length + diff.unnamed;
-if (!shown.length && !diff.unnamed) {
+listText = _ssbConfirmChanges(diff);
+if (!listText) {
 U.toast("Your settings already match " + name + ". Nothing to change.", {
 type: "success"
 });
@@ -16690,8 +17747,7 @@ return
 }
 if (!(await U.confirm({
 title: "Load " + name,
-text: "This will change: " + shown.join(", ") + (more > 0 ? (shown.length ? " and " : "") +
-more + " more" : "") + ".\nYour crosshairs aren't affected.",
+text: "This will change: " + listText + ".\nYour crosshairs aren't affected.",
 ok: "Load",
 danger: true
 }))) return;
@@ -16709,6 +17765,16 @@ U.toast("Couldn't load " + name + ": " + n.message, {
 type: "error"
 })
 }
+}
+function _ssbConfirmChanges(diff) {
+const names = diff.names || [],
+unnamed = diff.unnamed || 0;
+if (!names.length && !unnamed) return "";
+let shown = names.slice(0, 8);
+const pin = "Hide Other Players' Names";
+if (names.includes(pin) && !shown.includes(pin)) shown = names.slice(0, 7).concat(pin);
+const more = names.length - shown.length + unnamed;
+return shown.join(", ") + (more > 0 ? (shown.length ? " and " : "") + more + " more" : "");
 }
 let _ssbSearchBusy = false;
 k.addEventListener("keydown", async ev => {
@@ -16896,7 +17962,7 @@ type: "success"
 });
 _rebuild();
 });
-let _ssbOwnTp = new Set(("advancedSettings audioOptimized autoFullscreen autoPickBest autoPickHeld autoShow boxOpacity chatCountdown chatCrosshair chatFriends chatHistoryCap chatJoin chatLinks chatMentionAtOnly chatMentionHighlightMe chatMentionHighlightOthers chatMentionPing chatMentionTitle chatMentionVol chatMentions chatNoDup chatTimes chatWhileDead cleanLeave coopIconSize earlyRespawnGuard earlySpectate effects60FPS enabled explosionColor favFirst favItems favOnly fixChickenWinner fovResizeAll fovStretch friendAutoAccept friendInvites gameFixes guiScale hide hideAmmo hideBestStreak hideBox hideChallenges hideChat hideChickenWinner hideEggCount hideFPS hideGameStats hideGrenade hideHP hideHudKey hideKillFeed hideNametags hidePing hidePlayerList hideScopeLines hotkey infiniteChat instantChickenWinner inventoryCount language legacySkins legacySounds max min miniEggSize miniEggs mode noAA noBulletProjectiles noBulletSplats noChatCooldown noExplosionFire noParticles noPostProcess noScopeShake noShadows noShellBurst noSplats noToasts noYolk perfPriority personalRecords pinned preconnect presets quickQuit quickTeamSwitch random rejoinAfterLeave rejoinLast rejoinMatch renderScale schema sessionTimeFrom showChangedTab showFavIcon showFovSlider showMatchHistory showMs showServerList showSessionTime showVolumeSlider smartDetail smokeLogo smokeLogoImg spectateFix stackFpsPing statsAutoShow statsDebug statsEnabled statsGlass statsHideNames statsHighlightMe statsGameNo statsHistMetric statsHistRange statsHistView statsHistWarnedAt statsHistory statsHistoryLimit statsHotkey statsKillBars statsKotc statsKotcEnd statsLifetime statsPinned statsRecords statsSession statsStyle statsTimeMode statsShowFps statsShowGuns statsUnlimited tabOutKey ultraPerf uncap uncapControlled uncapFPS uncapMenu uncapTarget"
+let _ssbOwnTp = new Set(("advancedSettings audioOptimized autoFullscreen autoPickBest autoPickHeld autoShow boxOpacity chatCountdown chatCrosshair chatFriends chatHistoryCap chatJoin chatLinks chatMentionAtOnly chatMentionHighlightMe chatMentionHighlightOthers chatMentionPing chatMentionTitle chatMentionVol chatMentions chatNoDup chatTimes chatWhileDead cleanLeave coopIconSize earlyRespawnGuard earlySpectate effects60FPS enabled explosionColor favFirst favItems favOnly fastClear fastMap fixChickenWinner fovResizeAll fovStretch friendAutoAccept friendInvites gameFixes guiScale hide hideAmmo hideBestStreak hideBox hideChallenges hideChat hideChickenWinner hideEggCount hideFPS hideGameStats hideGrenade hideHP hideHudKey hideKillFeed hideNametags hidePing hidePlayerList hideScopeLines highPerfGpu hotkey infiniteChat instantChickenWinner inventoryCount language legacySkins legacySounds max min miniEggSize miniEggs mode noAA noBulletProjectiles noBulletSplats noChatCooldown noExplosionFire noParticles noPostProcess noScopeShake noShadows noShellBurst noSplats noToasts noYolk perfPriority personalRecords pinned preconnect presets quickQuit quickTeamSwitch random rejoinAfterLeave rejoinLast rejoinMatch renderScale schema sessionTimeFrom showChangedTab showFavIcon showFovSlider showMatchHistory showMs showServerList showSessionTime showVolumeSlider smartDetail smokeLogo smokeLogoImg spectateFix stackFpsPing statsAutoShow statsDebug statsEnabled statsGlass statsHideNames statsHighlightMe statsGameNo statsHistMetric statsHistRange statsHistView statsHistWarnedAt statsHistory statsHistoryLimit statsHotkey statsKillBars statsKotc statsKotcEnd statsLifetime statsPinned statsRecords statsSession statsStyle statsTimeMode statsShowFps statsShowGuns statsUnlimited tabOutKey ultraPerf uncap uncapControlled uncapFPS uncapMenu uncapTarget"
 + " statsAdmin adBypass chatBypass chwAuto chwAutoDay chwAutoMax chwAutoWins hideScopeFrame hideScopeFrameMigrated maxFPS maxPing menuFps minFPS minPing noExplosionSmoke randomFPS randomPing"
 ).split(" ")),
 _ssbIsOwnTp = k => k.slice(0, 3) === "tp-" && _ssbOwnTp.has(k.slice(3)),
@@ -18791,7 +19857,7 @@ if (t) t.remove();
 console.error("injectServerSelector error:", o)
 }
 try {
-if (window.__ssbLang && window.__ssbLang.get() !== "en") window.__ssbLang.applyAll();
+if (mounted && window.__ssbLang && window.__ssbLang.get() !== "en") window.__ssbLang.applyAll();
 } catch (o) {}
 }
 };
@@ -18820,8 +19886,8 @@ return search;
 function _ssbTypeToSearch(event) {
 const was = document.activeElement;
 if (was?.classList?.contains("mod-search") && !was.getClientRects().length) was.blur();
-if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.repeat || !/^[\p{L}\p{N}]$/u.test(event.key || "")) return;
 if (document.hidden || document.pointerLockElement) return;
+if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.repeat || !/^[\p{L}\p{N}]$/u.test(event.key || "")) return;
 const active = document.activeElement;
 if (active && (active.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))) return;
 const settings = document.getElementById("settings");
@@ -19032,7 +20098,7 @@ getComputedStyle(el).visibility !== "hidden" && Number(getComputedStyle(el).opac
 document.addEventListener("pointerdown", event => {
 const state = _ssbSettingsShadeState;
 state.down = null;
-if (event.button !== 0) return;
+if (event.button !== 0 || document.pointerLockElement) return;
 if (event.target?.closest?.("#ssb-toast-stack,#ssmm-root")) return;
 _ssbSettingsShadeSync();
 const current = _ssbSettingsSurface();
@@ -19059,6 +20125,7 @@ else window.vueApp?.hideSettingsPopup?.();
 _ssbSettingsShadeSync();
 }, true);
 document.addEventListener("click", event => {
+if (event.target === document.pointerLockElement) return;
 const popup = event.target?.closest?.(".popup_window");
 if (popup && _ssbSettingsLeaving(popup)) { event.preventDefault(); event.stopImmediatePropagation(); }
 }, true);
@@ -19170,7 +20237,10 @@ console.error("server inject error", i)
 let a = i(".mod-server-clone");
 if (a) {
 let r = a.querySelector("h3");
-if (r && r.textContent !== "Server") r.textContent = "Server";
+if (r) {
+const label = window.__ssbLang?.translate("Server") || "Server";
+if (r.textContent !== label) r.textContent = label;
+}
 let s = a.querySelector("p.game-mode-type") || a.querySelector("p[class*='game-mode']");
 if (s) {
 let l = " " + eT();
@@ -19317,19 +20387,18 @@ _ucQ = [],
 _ucGpu = 0,
 _ucDone = 0,
 _ucT = 0,
-_ucLast = -1e9,
+_ucDeadline = 0,
 _ucOwed = 0;
 function _ucClean(v) {
 v = +v;
 return Number.isFinite(v) && v > 0 ? Math.max(30, Math.min(1e3, Math.round(v))) : 0
 }
 d.hideFPS.uncapTarget = _ucClean(d.hideFPS.uncapTarget);
-let _ucWait = now => {
-let f = _ucClean(d.hideFPS.uncapTarget);
-return f ? _ucLast + 1e3 / f - now : 0
-};
+const _ucActive = () => d.hideFPS.uncap && !document.hidden && !!document.pointerLockElement &&
+!window.__ssbRustWorker();
+let _ucWait = now => d.hideFPS.uncapTarget && _ucDeadline - now >= .75 ? _ucDeadline - now : 0;
 let _ucPost = () => {
-if (!window._msgPending) {
+if (!window._msgPending && !_ucT) {
 window._msgPending = true;
 _ssbMC.port2.postMessage(0);
 }
@@ -19356,7 +20425,9 @@ _ucGl = gl && gl.fenceSync ? gl : null;
 }
 if (!_ucGl || _ucGl.isContextLost()) return;
 if (_ucQ.length > 1) _ucGl.deleteSync(_ucQ.shift()[0]);
-_ucQ.push([_ucGl.fenceSync(_ucGl.SYNC_GPU_COMMANDS_COMPLETE, 0), performance.now()]);
+const sync = _ucGl.fenceSync(_ucGl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+if (!sync) return;
+_ucQ.push([sync, performance.now()]);
 _ucGl.flush()
 } catch (e) {
 _ucQ = []
@@ -19381,7 +20452,10 @@ if (eV.size === 0) return;
 let now = performance.now(),
 fns = _ssbFB,
 i = 0;
-_ucLast = now;
+if (_ucT) clearTimeout(_ucT);
+_ucT = 0;
+const fps = d.hideFPS.uncap && d.hideFPS.uncapTarget;
+_ucDeadline = fps ? Math.max(now - 1.5, _ucDeadline) + 1e3 / fps : 0;
 _ucOwed = 0;
 for (let v of eV.values()) fns[i++] = v;
 eV.clear();
@@ -19393,7 +20467,7 @@ window.__ssbErr("frame#1", e)
 }
 }
 fns.length = 0;
-if (d.hideFPS.uncap && d.hideFPS.uncapCtl) _ucFence()
+if (d.hideFPS.uncapCtl && _ucActive()) _ucFence()
 };
 let _ucNat = () => {
 let now = performance.now();
@@ -19406,7 +20480,7 @@ _ucUpAt = now;
 _ucUp = now + _ucBack;
 }
 }
-if (eV.size && _ucWait(now) > 0) {
+if (eV.size && _ucActive() && _ucWait(now) > 0) {
 _ucOwed = 1;
 return _ucPost()
 }
@@ -19434,22 +20508,18 @@ _ucRun(t)
 };
 let _ssbFlush = () => {
 window._msgPending = false;
-if (eV.size === 0) return;
+if (eV.size === 0 || !_ucActive()) return;
 let now = performance.now(),
 w = _ucWait(now);
 if (w > 0) {
-if (w <= 2) _ucPost();
-else if (!_ucT) _ucT = setTimeout(_ucPoll, w - 2);
+if (!_ucT) _ucT = setTimeout(_ucPoll, Math.max(1, Math.floor(w)));
 return
 }
 if (_ucOwed || !d.hideFPS.uncapCtl) return _ucRun();
 if (!_ucLvl || _ucN && now - _ucAsk > 24) return;
 if (_ucBehind(now) >= Math.min(_ucLvl, _ucGpu < 1.5 ? 2 : 1)) {
 let age = now - _ucQ[0][1];
-if (age < 3) _ucPost();
-else {
 if (age < 100 && !_ucT) _ucT = setTimeout(_ucPoll, 1);
-}
 return
 }
 _ucRun()
@@ -19458,7 +20528,7 @@ _ssbMC.port1.onmessage = _ssbFlush;
 function _ucReset() {
 if (_ucT) clearTimeout(_ucT);
 _ucT = 0;
-_ucLast = -1e9;
+_ucDeadline = 0;
 _ucOwed = 0;
 try {
 if (_ucGl && !_ucGl.isContextLost()) _ucQ.forEach(q => _ucGl.deleteSync(q[0]));
@@ -19469,12 +20539,16 @@ _ucGpu = _ucDone = _ucUp = 0;
 _ucUpAt = -1e4;
 _ucBack = 2e3;
 _limC = 1;
-if (eV.size) _ucPost();
+if (eV.size) {
+if (_ucActive()) _ucPost();
+else if (!_ucN) _ucN = eK(_ucLim);
+}
 }
 function _installUncap() {
 if (window._ssbUncapInst) return;
 window._ssbUncapInst = 1;
 window.requestAnimationFrame = function(e) {
+if (window.__ssbEngineWorker === true) return eK(e);
 if ((d.hideFPS.uncap || d.hideFPS.uncapTarget) && !document.hidden && document.pointerLockElement && !window.__ssbRustWorker()) {
 let t = -1 - ++eY;
 eV.set(t, e);
@@ -19499,13 +20573,18 @@ return
 return eU(e)
 };
 window.addEventListener("mousemove", e => {
-if (e.isTrusted && d.hideFPS.uncap && d.hideFPS.uncapCtl && document.pointerLockElement) {
+if (window.__ssbEngineWorker !== true && e.isTrusted && d.hideFPS.uncapCtl && _ucActive()) {
 let now = performance.now();
 if (now - e.timeStamp > 40) _ucDown(now, 0);
 }
 }, true)
 }
 if (d.hideFPS.uncap || d.hideFPS.uncapTarget) _installUncap();
+function _ucReleasePage() {
+if ((eV.size || _ucT || _ucQ.length || _ucDeadline) && !_ucActive()) _ucReset();
+}
+document.addEventListener("pointerlockchange", _ucReleasePage);
+document.addEventListener("visibilitychange", _ucReleasePage);
 let _ucMode = [!!d.hideFPS.uncap, !!d.hideFPS.uncapCtl, d.hideFPS.uncapTarget];
 document.addEventListener("ssb:settings-change", () => {
 const next = [!!d.hideFPS.uncap, !!d.hideFPS.uncapCtl, _ucClean(d.hideFPS.uncapTarget)];
@@ -19596,6 +20675,7 @@ tooltipEl.style.top = (top - vb.top) / tz + "px";
 tooltipEl.style.opacity = "1"
 },
 hide = () => {
+if (!tipFor && !describedEl && tooltipEl.style.opacity === "0") return;
 tipFor = null;
 unlinkAria();
 tooltipEl.setAttribute("aria-hidden", "true");
@@ -20652,8 +21732,8 @@ if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true 
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = "6.9.15";
-const changelogVersion = "6.9.6";
+const displayVersion = "6.10.0";
+const changelogVersion = "6.10";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
 try {
@@ -20663,9 +21743,33 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v69Items = [{
+label: "King of the Coop takeover sound",
+text: "Restored the sound when a new team takes control and a delayed frame drops the audio cue.",
+group: "v6.10"
+}, {
 label: "Account Guard",
 text: "Enable it in MODS to block supported Firebase email and password changes in this tab. Confirm a temporary unlock for 1, 3 or 5 minutes. Scripts can bypass this protection. Never paste untrusted code into the console.",
 group: "v6.9.15"
+}, {
+label: "Faster Screen Clearing",
+text: "New and on by default, for NVIDIA cards on Windows: around every picture the game has your graphics card clear things that the next picture paints over anyway, and a GeForce loses a good part of its time with it. That is left out now, with no visible change in testing. The switch is in FPS & Ping.",
+group: "v6.10"
+}, {
+label: "Faster Map Drawing",
+text: "New and on by default: only the parts of the map your screen can show are drawn, nearest first. The game draws all of it every frame, wherever you look. The picture looks the same. The switch is in FPS & Ping.",
+group: "v6.10"
+}, {
+label: "HUD and settings",
+text: "Fewer page searches during play, less background work in menus, and faster updates for translated settings.",
+group: "v6.10"
+}, {
+label: "Frame pacing",
+text: "Controlled Uncap waits for the previous frame more efficiently. Uncap FPS uses a refresh heartbeat, direct timer hops, and an idle-GPU rescue with skipped-refresh backoff for coarse or spiking timers. Target FPS carries small timing errors forward.",
+group: "v6.10"
+}, {
+label: "Graphics & particles",
+text: "Added High-Performance GPU (MODS ▸ FPS & Ping, reload) to request discrete graphics on dual-GPU laptops, and vertex-stage culling for hidden particle effects (strictly limited to the verified particle atlas so 3D player nametags stay visible).",
+group: "v6.10"
 }, {
 label: "Stack FPS & Ping",
 text: "New in MODS ▸ HUD: puts Ping back under FPS in the in-game box, as before Shell Shockers 1.2, which shows them side by side. Off by default, and it works right away.",
@@ -20934,7 +22038,7 @@ group: "v6.8"
 }];
 const changelogHistory = [{
 version: displayVersion,
-intro: "Here's what's new in v6.9:",
+intro: "Here's what's new in v6.10:",
 items: v69Items
 }, {
 version: "6.8.0",
@@ -21317,13 +22421,13 @@ if (p && !style.isConnected) p.appendChild(style);
 const footerVersion = target => target && target.closest ? target.closest(
 "#mod-settings-footer .mod-footer-version") : null;
 document.addEventListener("click", event => {
-if (!footerVersion(event.target)) return;
+if (event.target === document.pointerLockElement || !footerVersion(event.target)) return;
 event.preventDefault();
 event.stopPropagation();
 showChangelog(true);
 }, true);
 document.addEventListener("keydown", event => {
-if (event.key !== "Enter" && event.key !== " ") return;
+if (event.key !== "Enter" && event.key !== " " || event.target === document.body) return;
 if (!footerVersion(event.target)) return;
 event.preventDefault();
 showChangelog(true);
@@ -22301,7 +23405,7 @@ document.addEventListener("fullscreenchange", requestLayout);
 if (document.fonts) document.fonts.ready.then(requestLayout);
 document.addEventListener("ssb:settings-change", requestLayout);
 document.addEventListener("click", e => {
-if (!e.target.closest?.(
+if (e.target === document.pointerLockElement || !e.target.closest?.(
 "#mod-settings-section,#mod-crosshair-section,#mod-top-bar,#mod-settings-tab,#mod-crosshair-tab"
 )) return;
 requestLayout();
@@ -22423,9 +23527,9 @@ obs.takeRecords();
 }
 function hook() {
 if (!needed()) return;
+if (hooked?.isConnected && hooked.id === "chatOut") return;
 const out = document.getElementById("chatOut");
 if (!out) return;
-if (hooked === out && out.isConnected) return;
 if (obs) obs.disconnect();
 if (history && history.onUnhook) {
 try {
@@ -23492,6 +24596,7 @@ const active = () => isOn() && (!window.__ssbGameFixesOn || window.__ssbGameFixe
 function onClick(ev) {
 try {
 const t = ev.target;
+if (t === document.pointerLockElement) return;
 const btn = t && t.closest && t.closest(".btn-respawn.btn_big");
 if (!btn || btn.classList.contains("btn_team_switch")) return;
 const v = window.vueApp,
@@ -23652,9 +24757,8 @@ if (window.__ssbErr) window.__ssbErr("chwinstant#1", e);
 };
 function onClick(ev) {
 try {
-if (!isOn()) return;
 const t = ev.target;
-if (!t || !t.classList || !t.classList.contains("incentivized-egg-chick")) return;
+if (!t?.classList?.contains("incentivized-egg-chick") || !isOn()) return;
 const v = window.vueApp,
 n = v && v.$refs && v.$refs.chickenNugget;
 if (!n || n.isMiniGameComplete || !Array.isArray(n.eggs))
@@ -24131,13 +25235,24 @@ function tick() {
 if (ticking) return;
 ticking = true;
 try {
+const enabled = level();
+if (!enabled && !run) {
+if (unwatch) {
+unwatch();
+unwatch = null;
+watchedApp = null;
+}
+const root = document.documentElement;
+if (root?.classList.contains(GONE)) root.classList.remove(GONE);
+return;
+}
 watchReady();
 const t = Date.now();
 if (lastTickAt) clk += Math.max(0, Math.min(t - lastTickAt, 1500));
 lastTickAt = t;
 const html = document.documentElement;
 unGone();
-if (!level()) {
+if (!enabled) {
 if (run) finish(false);
 html.classList.remove(GONE);
 return;
@@ -24338,6 +25453,7 @@ step: run.step
 }
 };
 function unGone() {
+if (!document.documentElement?.classList.contains(GONE)) return;
 const ids = window.vueData && Array.isArray(window.vueData.openPopupIds) ? window.vueData.openPopupIds : null;
 const otherPopup = !!(ids && ids.some(id => id && id !== "chicknWinnerPopup" && id !== "chicknWinner")) ||
 Array.from(document.querySelectorAll(".popup_window")).some(el => el.id !== "chicknWinner" && el.id !== "chicknWinnerPopup" &&
@@ -25211,16 +26327,18 @@ const codeEl = (e) => e.target && e.target.closest ? e.target.closest(".ssb-chat
 const act = (a) => a.hasAttribute("data-url") ? openUrl(a.getAttribute("data-url")) : a.hasAttribute("data-xh") ? saveXh(a.getAttribute("data-xh")) :
 a.hasAttribute("data-friend") ? addFriend(a.getAttribute("data-friend")) : join(a.getAttribute("data-code"));
 function onClick(e) {
+if (e.button || e.target === document.pointerLockElement) return;
 const a = codeEl(e);
-if (!a || e.button) return;
+if (!a) return;
 e.preventDefault();
 e
 .stopPropagation();
 act(a);
 }
 function onKey(e) {
+if ((e.key !== "Enter" && e.key !== " ") || e.target === document.pointerLockElement || e.target === document.body) return;
 const a = codeEl(e);
-if (!a || (e.key !== "Enter" && e.key !== " ")) return;
+if (!a) return;
 e.preventDefault();
 e.stopPropagation();
 act(a);
@@ -26046,7 +27164,8 @@ hideBox();
 unwatchLayout();
 return;
 }
-if (pb) watchLayout(pb);
+const locked = c > OPEN;
+if (pb && (locked || typing || waiting.length)) watchLayout(pb);
 const dead = isDead();
 if (dead && !wasDead && typing && !field.value) {
 wasDead = dead;
@@ -26063,7 +27182,6 @@ sendOne(pb);
 timer = setTimeout(update, 60);
 return;
 }
-const locked = c > OPEN;
 if (typing && !locked && !waiting.length && !field.value) {
 if (!dead && document.pointerLockElement && document.activeElement === field &&
 chatShown(pb) && window.extern && typeof window.extern.startChat === "function") {
@@ -26078,7 +27196,7 @@ return;
 closeField(false);
 return;
 }
-const show = chatShown(pb) && document.activeElement !== pb && (locked || waiting.length > 0 || typing);
+const show = (locked || waiting.length > 0 || typing) && document.activeElement !== pb && chatShown(pb);
 if (!show) {
 hideBox();
 if (!locked && !waiting.length && !typing) unwatchLayout();
@@ -27512,16 +28630,17 @@ window.__ssbErr("rejoin#watch", e)
 let lastBeat = 0;
 function beat(force) {
 const ex = window.extern;
-if (!ex || !ex.inGame || document.hidden || !isOn()) return;
+if (!ex || !ex.inGame || document.hidden) return;
 const code = shareCode(),
 now = Date.now();
 if (!code || (force !== true && code === cur && now - lastBeat < BEAT)) return;
-const r = read();
+if (!isOn()) return;
+const map = mapName(), r = map ? null : read();
 cur = code;
 lastBeat = now;
 write({
 code: code,
-map: mapName() || (r && r.code === code ? r.map : ""),
+map: map || (r && r.code === code ? r.map : ""),
 ts: now,
 state: "live",
 tab: TAB
@@ -27530,7 +28649,7 @@ tab: TAB
 function want() {
 const ex = window.extern,
 v = window.vueApp;
-if (!isOn() || !ex || !v || ex.inGame || !v.screens || v.showScreen !== v.screens.home) return null;
+if (!ex || !v || ex.inGame || !v.screens || v.showScreen !== v.screens.home || !isOn()) return null;
 let r = read();
 if (!r || r.state === "done") return null;
 if ((r.state === "live" || r.state === "away") && r.tab === TAB) {
@@ -27691,6 +28810,9 @@ set: (v) => {
 setOn(v);
 paint();
 }
+});
+document.addEventListener("pointerlockchange", () => {
+if (watch && document.pointerLockElement) paint();
 });
 window.__ssbMenuPoll(paint, 1000);
 window.__ssbMenuPoll(beat, 2000, {
@@ -28151,7 +29273,10 @@ exact: {
 "Target FPS": "目標 FPS",
 "Smart Auto Detail": "智慧自動畫質",
 "Render Scale": "渲染解析度",
+"Faster Screen Clearing": "加速畫面清除",
+"Faster Map Drawing": "加速地圖繪製",
 "Disable Anti-Aliasing": "停用反鋸齒",
+"High-Performance GPU": "高效能顯示卡",
 "Menu FPS": "選單幀率",
 "Hide FPS": "隱藏 FPS",
 "Hide Ping": "隱藏延遲 (Ping)",
@@ -28301,7 +29426,10 @@ exact: {
 "Limits the game to this many frames per second while you're spawned in. With Uncap FPS on, it's the most frames Uncap FPS runs, above your screen's refresh rate too. With it off, a number at or above your refresh rate changes nothing, and half or a third of it looks the most even. The slider goes from Off (far left) to 1000. Type any rate from 30 to 1000 in the box, or clear it for Off (no limit).": "在實際上場對戰時將幀率限制於指定數值。開啟解除幀率上限時，這是它最多會算的幀數，也可以高於螢幕更新率。未開啟時，設為螢幕更新率或更高不會有任何改變，設為更新率的一半或三分之一最平均。可輸入 30–1000，清空則不設上限。",
 "Frames per second while you aren't in play: in the pause menu, after you're eliminated and on the home screen. During a match Shell Shockers draws only every other screen refresh there, half your refresh rate; Off keeps the game's own rate. A number sets the rate, up to your screen's refresh rate (a higher number gives every refresh). The slider goes from Off (far left) to 1000. Type any rate from 30 to 1000 in the box, or clear it for Off.": "不在對戰中時（暫停選單、被淘汰後與主畫面）的每秒幀數。對戰中的這些畫面，Shell Shockers 只會每隔一次螢幕更新繪製一次，也就是更新率的一半；關閉則維持遊戲原本的幀率。設定數值即可指定幀率，最高為螢幕更新率（設得更高就是每次更新都繪製）。可輸入 30–1000，清空則為關閉。",
 "Takes over from the game's Auto Detail, which needs to stay on. When your FPS drops under 40, it lowers the resolution, keeps it lower only if that helps, and raises it again when your FPS recovers. Changes wait until you die or pause, so the game doesn't stall mid-fight (unless you've been under 25 FPS for a whole minute). Nothing is saved: the next match starts where this one ended, and a reload starts sharp.": "接管遊戲內建的自動畫質：當 FPS 低於 40 時降低解析度，回升後自動恢復，並等待陣亡或暫停時切換以避免交戰卡頓。",
+"Draws only the parts of the map your screen can show, nearest first, so your graphics card has less to do and your FPS can go up. The picture looks the same.": "只繪製螢幕上看得到的地圖部分，並由近到遠繪製，減輕顯示卡負擔，有助提升 FPS。畫面看起來不變。",
+"Leaves out clearing work that your graphics card does around every picture and that the next picture paints over anyway. Your FPS can go up, with no visible change in match testing. For NVIDIA cards on Windows; others aren't affected.": "略過顯示卡在每個畫面前後所做、反正會被下一個畫面蓋過的清除工作，有助提升 FPS，畫面看起來不變。適用於 Windows 上的 NVIDIA 顯示卡，其他顯示卡不受影響。",
 "Turns off the game's edge smoothing. Edges look more jagged, but your graphics card does less work, which can raise your FPS. Requires a page reload (F5) to take effect.": "關閉遊戲邊緣平滑（反鋸齒）以減輕顯示卡負擔並提升 FPS，需按 F5 重新整理生效。",
+"Asks the browser to use your faster discrete graphics card instead of built-in graphics. Helpful on dual-GPU laptops; no effect on single-GPU PCs. Requires a page reload (F5) to take effect.": "要求瀏覽器優先使用較快的獨立顯示卡而非內建顯示卡。對雙顯卡筆電有幫助，單顯卡電腦無影響，需按 F5 重新整理生效。",
 "Completely hides the FPS display from the in-game HUD.": "完全隱藏遊戲介面中的 FPS 顯示。",
 "Completely hides the ping display from the in-game HUD.": "完全隱藏遊戲介面中的延遲 (Ping) 顯示。",
 "Swaps standard FPS into milliseconds per frame (frametime) readout.": "將 FPS 切換為每幀耗時（毫秒）顯示。",
@@ -28755,24 +29883,27 @@ _gameLangSyncing = false;
 const origText = new WeakMap();
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "CODE", "PRE", "SVG", "PATH", "G", "CIRCLE", "LINE"]);
 const SKIP_SEL = ".ssb-name, .ssb-hr-name, .ssb-match-name, [data-match-code], .ch2-profile-select, #ssb-select-tp-language";
-function applyNode(root, lang) {
-if (!root || root.nodeType !== 1) return;
-const isEn = lang === "en";
-const els = [root];
-if (root.querySelectorAll) {
-const all = root.querySelectorAll("*");
-for (let i = 0; i < all.length; i++) els.push(all[i]);
-}
-for (let i = 0; i < els.length; i++) {
-const el = els[i];
-if (el.id === "ssb-select-tp-language") continue;
-for (const [attr, store] of [
+const textAttributes = [
 ["data-tooltip", "data-ssb-en-tip"],
 ["placeholder", "data-ssb-en-ph"],
 ["title", "data-ssb-en-title"]
-]) {
+];
+const translatedAttrs = "[data-ssb-en-tip],[data-ssb-en-ph],[data-ssb-en-title]",
+sourceAttrs = "[data-tooltip],[placeholder],[title]";
+function applyNode(root, lang) {
+if (!root || root.nodeType !== 1) return;
+const isEn = lang === "en";
+const els = root.querySelectorAll ? root.querySelectorAll(isEn ? translatedAttrs : sourceAttrs) : [];
+for (let i = -1; i < els.length; i++) {
+const el = i < 0 ? root : els[i];
+if (el.id === "ssb-select-tp-language") continue;
+for (const [attr, store] of textAttributes) {
 const cur = el.getAttribute(attr);
-const saved = el.getAttribute(store);
+let saved = el.getAttribute(store);
+if (saved !== null && cur !== translateText(saved, "zh-Hant")) {
+el.removeAttribute(store);
+saved = null;
+}
 if (isEn) {
 if (saved !== null) {
 el.setAttribute(attr, saved);
@@ -28793,18 +29924,21 @@ const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
 for (let n = walker.nextNode(); n; n = walker.nextNode()) {
 const p = n.parentElement;
 if (!p || SKIP_TAGS.has(p.tagName) || (p.closest && p.closest(SKIP_SEL))) continue;
+const old = origText.get(n);
+if (old && n.nodeValue !== old.tr) origText.delete(n);
+else if (old && !isEn) continue;
 if (isEn) {
 if (origText.has(n)) {
-const o = origText.get(n);
+const o = old.base;
 if (n.nodeValue !== o) n.nodeValue = o;
 origText.delete(n);
 }
 } else {
-const base = origText.has(n) ? origText.get(n) : n.nodeValue;
+const base = n.nodeValue;
 const tr = translateText(base, lang);
 if (tr !== base) {
 if (!origText.has(n)) {
-origText.set(n, base);
+origText.set(n, {base, tr});
 const row = p.closest && p.closest("[data-setting], .mod-item, .mod-slider-container, .mod-grid[data-section='manage'] > button, .ssb-om-card");
 if (row) {
 const kw = row.getAttribute("data-keywords") || "";
@@ -28836,12 +29970,16 @@ const ROOT_SELECTORS = [
 "#ssb-history-btn",
 ".mod-server-clone"
 ];
-let applying = false;
+const rootSelector = ROOT_SELECTORS.join(","), pending = new Set();
+let applying = false, applied = "en", discover = false;
 function applyAll() {
 if (applying) return;
 const lang = getLang();
 if (lang === "en") document.documentElement?.removeAttribute("data-ssb-lang");
-else document.documentElement?.setAttribute("data-ssb-lang", lang);
+else if (document.documentElement?.getAttribute?.("data-ssb-lang") !== lang)
+document.documentElement?.setAttribute("data-ssb-lang", lang);
+applied = lang;
+pending.clear();
 applying = true;
 try {
 for (let i = 0; i < ROOT_SELECTORS.length; i++) {
@@ -28849,6 +29987,7 @@ const el = document.querySelector(ROOT_SELECTORS[i]);
 if (el) applyNode(el, lang);
 }
 } finally {
+rootObs?.takeRecords?.();
 applying = false;
 }
 }
@@ -28856,14 +29995,49 @@ let rootObs = null,
 bodyObs = null,
 watched = new Set(),
 rafId = 0;
-function queueApply() {
-if (rafId || getLang() === "en") return;
+function collectChanges(records) {
+for (const rec of records) {
+if (rec.type === "childList" && !rec.addedNodes.length) continue;
+const el = rec.type === "characterData" ? rec.target.parentElement : rec.target;
+if (!el?.isConnected) continue;
+if (!el.closest(rootSelector)) {
+if (rec.type === "childList") discover = true;
+continue;
+}
+if (rec.type !== "childList") pending.add(el);
+else for (const node of rec.addedNodes) {
+if (node.nodeType === 1) pending.add(node);
+else if (node.nodeType === 3) pending.add(el);
+}
+}
+}
+function queueApply(records) {
+if (applying) return;
+collectChanges(records);
+if (rafId || (!pending.size && !discover)) return;
 rafId = requestAnimationFrame(() => {
 rafId = 0;
-applyAll();
+const lang = getLang();
+if (lang === "en" || document.hidden || document.pointerLockElement) return stopObservers();
+const extra = rootObs?.takeRecords?.();
+if (extra?.length) collectChanges(extra);
+if (discover) {
+discover = false;
+syncObservers();
+}
+for (const el of pending) {
+if (!el.isConnected || !el.closest(rootSelector)) continue;
+let parent = el.parentElement;
+while (parent && !pending.has(parent)) parent = parent.parentElement;
+if (!parent) applyNode(el, lang);
+}
+pending.clear();
+rootObs?.takeRecords?.();
 });
 }
 function stopObservers() {
+pending.clear();
+discover = false;
 if (rafId) {
 cancelAnimationFrame(rafId);
 rafId = 0;
@@ -28878,15 +30052,14 @@ bodyObs = null;
 }
 watched.clear();
 }
-function syncObservers() {
-if (getLang() === "en" || document.hidden || document.pointerLockElement) {
+function syncObservers(covered = false) {
+const lang = getLang();
+if (lang === "en" || document.hidden || document.pointerLockElement) {
 stopObservers();
 return;
 }
 if (!rootObs && typeof MutationObserver === "function") {
-rootObs = new MutationObserver(() => {
-if (!applying) queueApply();
-});
+rootObs = new MutationObserver(queueApply);
 }
 if (rootObs) {
 const want = new Set();
@@ -28906,14 +30079,18 @@ break;
 }
 }
 if (!same) {
+const old = watched;
 rootObs.disconnect();
-watched.clear();
+watched = want;
 for (const el of want) {
+if (!covered && !old.has(el) && el !== settings) applyNode(el, lang);
 rootObs.observe(el, {
 childList: true,
-subtree: true
+subtree: true,
+characterData: true,
+attributes: true,
+attributeFilter: ["data-tooltip", "placeholder", "title"]
 });
-watched.add(el);
 }
 }
 }
@@ -28925,7 +30102,6 @@ for (const n of r.addedNodes) {
 if (n.nodeType === 1 && typeof n.id === "string" && n.id.startsWith("ssb-")) {
 applyNode(n, getLang());
 syncObservers();
-return;
 }
 }
 }
@@ -28945,7 +30121,7 @@ localStorage.setItem(KEY, next);
 }
 applyAll();
 syncGameLanguage(next, true);
-syncObservers();
+syncObservers(true);
 document.dispatchEvent(new CustomEvent("ssb:lang-change", {
 detail: {
 lang: next
@@ -28971,7 +30147,7 @@ if (localStorage.getItem("languageSelected") !== "zh") localStorage.setItem("lan
 const start = () => {
 syncGameLanguage(initial, false);
 applyAll();
-syncObservers();
+syncObservers(true);
 setTimeout(() => { if (getLang() !== "en") { syncGameLanguage(getLang(), false); applyAll(); } }, 150);
 setTimeout(() => { if (getLang() !== "en") { syncGameLanguage(getLang(), false); applyAll(); } }, 450);
 };
@@ -28981,26 +30157,27 @@ once: true
 else start();
 }
 if (window.__ssbMenuPoll) window.__ssbMenuPoll(() => {
-if (getLang() !== "en") {
-syncGameLanguage(getLang(), false);
-syncObservers();
+const lang = getLang();
+if (lang !== "en") syncGameLanguage(lang, false);
+if (lang !== applied || (lang !== "en" && typeof MutationObserver !== "function")) {
 applyAll();
-}
+syncObservers(true);
+} else if (lang !== "en") syncObservers();
 }, 1000);
 document.addEventListener("pointerlockchange", () => {
 if (document.pointerLockElement) stopObservers();
 else if (getLang() !== "en") {
 syncGameLanguage(getLang(), false);
-syncObservers();
 applyAll();
+syncObservers(true);
 }
 });
 document.addEventListener("visibilitychange", () => {
 if (document.hidden) stopObservers();
 else if (getLang() !== "en" && !document.pointerLockElement) {
 syncGameLanguage(getLang(), false);
-syncObservers();
 applyAll();
+syncObservers(true);
 }
 });
 })();

@@ -1,5 +1,12 @@
 # Better HUD changelog: v6.6.3 and older
 
+## 6.10.0
+
+- Improved frame pacing with Uncap FPS, Controlled Uncap and Target FPS.
+- Added Faster Map Drawing, Faster Screen Clearing for NVIDIA on Windows, and the optional High-Performance GPU setting. High-Performance GPU takes effect after a reload.
+- Reduced background work in menus and during play. Particle rendering changes keep 3D player nametags visible.
+- Restored the King of the Coop takeover sound when a late frame drops the original cue.
+
 The changes in each Better HUD version up to v6.6.3. Newer versions are in the [README's changelog](./README.md#changelog).
 
 #### v6.6.3
