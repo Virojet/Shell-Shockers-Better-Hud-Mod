@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      6.10.0
+// @version      6.10.1
 // @description  Better HUD for Shell Shockers: FPS and ping counter, Uncap FPS, a custom crosshair editor, match stats with KDR history, HUD and effect toggles, chat tools and a server picker, in MODS and CROSSHAIR tabs styled like the game.
 // @description:es     Better HUD para Shell Shockers: contador de FPS y ping, Uncap FPS, editor de mira (crosshair), estadísticas de partidas con historial de KDR, opciones de HUD y efectos, herramientas de chat y selector de servidor. Menús en inglés.
 // @description:pt-BR  Better HUD para Shell Shockers: contador de FPS e ping, Uncap FPS, editor de mira (crosshair), estatísticas das partidas com histórico de KDR, opções de HUD e efeitos, ferramentas de chat e seletor de servidor. Menus em inglês.
@@ -108,11 +108,11 @@ verifyBeforeUpdateEmail: "email",
 updatePassword: "password"
 };
 const events = [], recent = new Map();
-let enabled = false, duration = 0, persistent = true;
+let enabled = true, duration = 0, persistent = true;
 try {
 const prefs = JSON.parse(localStorage.getItem(key) || "{}");
-enabled = prefs.enabled === true;
-duration = Math.max(0, minutes.indexOf(prefs.minutes));
+enabled = prefs?.enabled !== false;
+duration = Math.max(0, minutes.indexOf(prefs?.minutes));
 } catch (_) { persistent = false; }
 let auth, unsubscribe, user, timer, deadline = 0, monotonicEnd = 0, expiry, generation = 0;
 let hooks = [], status = "", paint = () => {}, pending = null;
@@ -304,6 +304,11 @@ if (unlocked()) lock();
 else ask("unlock");
 paint();
 });
+unlock.className = "mod-num-input mod-key-btn ssb-guard-unlock";
+unlock.style.cssText = "";
+unlock.innerHTML = "<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='5' y='10' width='14' height='11' rx='2'/><path d='M8 10V7a4 4 0 0 1 8 0v3M12 14v3'/></svg>";
+const unlockLabel = document.createTextNode("Temporary unlock");
+unlock.appendChild(unlockLabel);
 const cancel = button("Cancel", () => { pending = null; paint(); });
 const confirm = button("Confirm", () => {
 check();
@@ -353,7 +358,7 @@ if (button.style.display !== value) button.style.setProperty("display", value, "
 }
 show(unlock, enabled && hooks.length && !pending);
 const label = deadline ? "Relock now" : "Temporary unlock";
-if (unlock.textContent !== label) unlock.textContent = label;
+if (unlockLabel.data !== label) unlockLabel.data = label;
 show(cancel, pending);
 show(confirm, pending);
 };
@@ -393,7 +398,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.10.0";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.10.1";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -406,11 +411,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "6.10.0");
+.version) || "6.10.1");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.10.0",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.10.1",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -15055,6 +15060,15 @@ color:var(--ssb-ink) !important; font-size:14px; font-weight:800 !important; whi
 #mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]):not(:has(> .mod-key-clear)) > .mod-key-btn:hover:not(:disabled) { background:var(--ssb-surface,#ffffff) !important; box-shadow:inset 0 0 0 1.5px var(--ssb-ink,#0C576F) !important; }
 #mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]):not(:has(> .mod-key-clear)):has(> .mod-key-btn) { align-items:center; }
 #mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]):not(:has(> .mod-key-clear)):has(> .mod-key-btn) > .mod-slider-label[data-tooltip]::after { content:attr(data-tooltip); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:4px; font-size:12.5px; font-weight:600; line-height:1.35; color:var(--pm-sub); }
+#mod-settings-section.ssb-paged .ssb-guard-unlock {
+align-items:center; justify-content:center; gap:6px; width:auto; max-width:100%; height:32px; padding:0 14px;
+color:var(--ssb-ink) !important; background:var(--ssb-surface-soft,rgba(255,255,255,0.55)) !important;
+font-size:14px; font-weight:800; cursor:pointer;
+box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--ssb-ink,#0C576F) 45%, transparent);
+}
+#mod-settings-section.ssb-paged .ssb-guard-unlock:hover { background:var(--ssb-surface,#fff) !important; box-shadow:inset 0 0 0 1.5px var(--ssb-ink,#0C576F); }
+#mod-settings-section.ssb-paged .ssb-guard-unlock:focus-visible { outline:2px solid var(--ssb-blue,#0E7697); outline-offset:2px; }
+#mod-settings-section.ssb-paged .ssb-guard-unlock svg { flex:none; box-sizing:content-box; padding:2px; border-radius:4px; color:#fff; background:var(--ssb-blue,#0E7697); }
 /* List rows (Match Time, Stats Style, Saved Match Limit, Chat History Limit): the list across the line below. */
 #mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-style-select { grid-row:2; flex:none; width:100%; max-width:none; height:36px; }
 #mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-key-warn { grid-row:3; }
@@ -15961,6 +15975,7 @@ fps: "<svg class='pm-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' 
 menus: "<svg class='pm-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01'/></svg>",
 stats: "<svg class='pm-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 20h16'/><path d='M7 16v-5M12 16V6M17 16v-8'/></svg>",
 gameplay: "<svg class='pm-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M7 8h10a5 5 0 0 1 4.8 6.3l-.6 2.2a2.3 2.3 0 0 1-4 .8L15.5 15h-7l-1.7 2.3a2.3 2.3 0 0 1-4-.8l-.6-2.2A5 5 0 0 1 7 8z'/><path d='M8 10.5v3M6.5 12h3M15.5 11.5h.01M17.5 13h.01'/></svg>",
+guard: "<svg class='pm-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 11h18M6 11l1.7-5.3a1.8 1.8 0 0 1 2.5-1.1L12 5.5l1.8-.9a1.8 1.8 0 0 1 2.5 1.1L18 11M10.5 17a2 2 0 0 1 3 0'/><circle cx='7.5' cy='17.5' r='3'/><circle cx='16.5' cy='17.5' r='3'/></svg>",
 manage: "<svg class='pm-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 7h9M17 7h3M4 17h3M11 17h9'/><circle cx='15' cy='7' r='2'/><circle cx='9' cy='17' r='2'/></svg>",
 changed: "<svg class='pm-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 20h4L19 9l-4-4L4 16z'/><path d='M14 6l4 4'/></svg>"
 },
@@ -21732,7 +21747,7 @@ if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true 
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = "6.10.0";
+const displayVersion = "6.10.1";
 const changelogVersion = "6.10";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
@@ -21742,14 +21757,14 @@ window.BAWK?.play?.(name);
 window.__ssbErr("changelog.sound", err);
 }
 }
-const v69Items = [{
-label: "King of the Coop takeover sound",
-text: "Restored the sound when a new team takes control and a delayed frame drops the audio cue.",
-group: "v6.10"
-}, {
+const v610Items = [{
 label: "Account Guard",
-text: "Enable it in MODS to block supported Firebase email and password changes in this tab. Confirm a temporary unlock for 1, 3 or 5 minutes. Scripts can bypass this protection. Never paste untrusted code into the console.",
-group: "v6.9.15"
+text: "On by default. If you already turned it off, that choice is kept. Find the hat-and-glasses icon in MODS and use the compact Temporary unlock button to allow changes for 1, 3 or 5 minutes.",
+group: "v6.10.1"
+}, {
+label: "Performance optimizations",
+text: "Smoother frame pacing with Uncap FPS, Controlled Uncap and Target FPS. Menus and the HUD do less background work during play.",
+group: "v6.10"
 }, {
 label: "Faster Screen Clearing",
 text: "New and on by default, for NVIDIA cards on Windows: around every picture the game has your graphics card clear things that the next picture paints over anyway, and a GeForce loses a good part of its time with it. That is left out now, with no visible change in testing. The switch is in FPS & Ping.",
@@ -21759,17 +21774,17 @@ label: "Faster Map Drawing",
 text: "New and on by default: only the parts of the map your screen can show are drawn, nearest first. The game draws all of it every frame, wherever you look. The picture looks the same. The switch is in FPS & Ping.",
 group: "v6.10"
 }, {
-label: "HUD and settings",
-text: "Fewer page searches during play, less background work in menus, and faster updates for translated settings.",
-group: "v6.10"
-}, {
-label: "Frame pacing",
-text: "Controlled Uncap waits for the previous frame more efficiently. Uncap FPS uses a refresh heartbeat, direct timer hops, and an idle-GPU rescue with skipped-refresh backoff for coarse or spiking timers. Target FPS carries small timing errors forward.",
-group: "v6.10"
-}, {
 label: "Graphics & particles",
 text: "Added High-Performance GPU (MODS ▸ FPS & Ping, reload) to request discrete graphics on dual-GPU laptops, and vertex-stage culling for hidden particle effects (strictly limited to the verified particle atlas so 3D player nametags stay visible).",
 group: "v6.10"
+}, {
+label: "King of the Coop takeover sound",
+text: "Restored the sound when a new team takes control and a delayed frame drops the audio cue.",
+group: "v6.10"
+}, {
+label: "Account Guard",
+text: "Added in MODS to block supported Firebase email and password changes in this tab. Confirm a temporary unlock for 1, 3 or 5 minutes. Scripts can bypass this protection. Never paste untrusted code into the console.",
+group: "v6.9.15"
 }, {
 label: "Stack FPS & Ping",
 text: "New in MODS ▸ HUD: puts Ping back under FPS in the in-game box, as before Shell Shockers 1.2, which shows them side by side. Off by default, and it works right away.",
@@ -22038,8 +22053,8 @@ group: "v6.8"
 }];
 const changelogHistory = [{
 version: displayVersion,
-intro: "Here's what's new in v6.10:",
-items: v69Items
+intro: "What's new in v6.10.1 and v6.10",
+items: v610Items
 }, {
 version: "6.8.0",
 intro: "Previously in v6.8:",

@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-6.10.0-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-6.10.1-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -303,13 +303,19 @@ Your settings, saved presets, crosshairs, personal records and match history sta
 
 ## Changelog
 
-#### v6.10.0 — current
+#### v6.10.1 — current
+
+- **Account Guard** is on by default. If you previously turned it off, your saved choice carries over.
+- Added a hat-and-glasses icon beside **Account Guard** in MODS and a compact **Temporary unlock** button with a lock icon.
+- The in-game changelog now groups the **v6.10** performance optimizations together ahead of the takeover sound fix.
+
+#### v6.10.0
 
 See [what's new in v6.10](#whats-new-in-v610) for the performance updates and fixes.
 
 #### v6.9.15
 
-**Account Guard** is off by default. Turn it on in **Settings > MODS > Account Guard** to block supported Firebase email and password changes in this tab. Check the status and recent events there. Confirm a temporary unlock for 1, 3 or 5 minutes to make your own changes. Sign-in and password reset remain available.
+**Account Guard** was introduced in **Settings > MODS > Account Guard** to block supported Firebase email and password changes in this tab. Check the status and recent events there. Confirm a temporary unlock for 1, 3 or 5 minutes to make your own changes. Sign-in and password reset remain available.
 
 Only the switch and duration are saved locally by Account Guard. Events stay in memory. A warning means a monitored method changed. Other scripts can bypass this protection, including by sending requests directly. Never paste untrusted code into the console.
 
