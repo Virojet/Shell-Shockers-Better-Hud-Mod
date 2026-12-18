@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      6.10.2
+// @version      6.10.3
 // @description  Better HUD for Shell Shockers: FPS and ping counter, Uncap FPS, a custom crosshair editor, match stats with KDR history, HUD and effect toggles, chat tools and a server picker, in MODS and CROSSHAIR tabs styled like the game.
 // @description:es     Better HUD para Shell Shockers: contador de FPS y ping, Uncap FPS, editor de mira (crosshair), estadísticas de partidas con historial de KDR, opciones de HUD y efectos, herramientas de chat y selector de servidor. Menús en inglés.
 // @description:pt-BR  Better HUD para Shell Shockers: contador de FPS e ping, Uncap FPS, editor de mira (crosshair), estatísticas das partidas com histórico de KDR, opções de HUD e efeitos, ferramentas de chat e seletor de servidor. Menus em inglês.
@@ -421,7 +421,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.10.2";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.10.3";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -434,11 +434,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "6.10.2");
+.version) || "6.10.3");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.10.2",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "6.10.3",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -18271,7 +18271,6 @@ else window.__ssbLSWrite("tp-language", picked.id, "i18n.lang");
 return langList.indexOf(picked);
 }, "tp-language");
 et.appendChild(langRow);
-et.appendChild(_ssbStorageCard(_ssbOwnKey));
 et.appendChild(ec_code);
 et.appendChild(ei_code);
 et.appendChild(pr_load);
@@ -18284,6 +18283,7 @@ et
 .appendChild(es_intro);
 et.appendChild(es);
 et.appendChild(es_wipe);
+et.appendChild(_ssbStorageCard(_ssbOwnKey));
 let el = document.createElement("div");
 el.id = "mod-settings-footer";
 el.style.cssText =
@@ -21775,7 +21775,7 @@ if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true 
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = "6.10.2";
+const displayVersion = "6.10.3";
 const changelogVersion = "6.10";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
@@ -21786,6 +21786,10 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v610Items = [{
+label: "Local Storage",
+text: "Moved to the bottom of MODS ▸ Manage, below Remove All Mod Data.",
+group: "v6.10.3"
+}, {
 label: "Temporary unlock confirmation",
 text: "Account Guard now asks in a pop-up before unlocking. Check the duration, then choose Unlock or Cancel.",
 group: "v6.10.2"

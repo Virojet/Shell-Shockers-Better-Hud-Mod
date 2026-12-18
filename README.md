@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-6.10.2-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-6.10.3-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -303,7 +303,11 @@ Your settings, saved presets, crosshairs, personal records and match history sta
 
 ## Changelog
 
-#### v6.10.2 — current
+#### v6.10.3 — current
+
+- Moved **Local Storage** to the bottom of **MODS ▸ Manage**, below **Remove All Mod Data**.
+
+#### v6.10.2
 
 - **Account Guard** shows a confirmation pop-up when you choose **Temporary unlock**. Check the duration, then choose **Unlock** or **Cancel**.
 
