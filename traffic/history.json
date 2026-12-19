@@ -319,14 +319,18 @@
     "2026-12-17": {
       "count": 31,
       "uniques": 12
+    },
+    "2026-12-18": {
+      "count": 102,
+      "uniques": 39
     }
   },
   "popular_paths": [
     {
-      "count": 102,
+      "count": 109,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod",
       "title": "Overview",
-      "uniques": 57
+      "uniques": 63
     },
     {
       "count": 17,
@@ -347,16 +351,10 @@
       "uniques": 3
     },
     {
-      "count": 2,
+      "count": 3,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/tree/main/.github",
       "title": "/tree/main/.github",
-      "uniques": 2
-    },
-    {
-      "count": 2,
-      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/tree/main/.github/scripts",
-      "title": "/tree/main/.github/scripts",
-      "uniques": 2
+      "uniques": 3
     },
     {
       "count": 2,
@@ -381,23 +379,39 @@
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/114fec717ce932641ae5dddda446408ae75805d0/traffic/history.json",
       "title": "/blob/114fec717ce932641ae5dddda446408ae75805d0/traffic/history.json",
       "uniques": 1
+    },
+    {
+      "count": 1,
+      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/1a4cc658b303915ffe5c6e8bd95017eb1acd5098/README.md",
+      "title": "/blob/1a4cc658b303915ffe5c6e8bd95017eb1acd5098/README.md",
+      "uniques": 1
     }
   ],
   "referrers": [
     {
-      "count": 23,
+      "count": 26,
       "referrer": "Google",
-      "uniques": 15
+      "uniques": 18
     },
     {
-      "count": 11,
+      "count": 12,
+      "referrer": "github.com",
+      "uniques": 9
+    },
+    {
+      "count": 10,
       "referrer": "shellshock.io",
       "uniques": 7
     },
     {
-      "count": 9,
-      "referrer": "github.com",
-      "uniques": 8
+      "count": 4,
+      "referrer": "search.brave.com",
+      "uniques": 3
+    },
+    {
+      "count": 4,
+      "referrer": "chatgpt.com",
+      "uniques": 2
     },
     {
       "count": 3,
@@ -408,26 +422,16 @@
       "count": 3,
       "referrer": "youtube.com",
       "uniques": 2
-    },
-    {
-      "count": 3,
-      "referrer": "chatgpt.com",
-      "uniques": 1
-    },
-    {
-      "count": 2,
-      "referrer": "search.brave.com",
-      "uniques": 2
     }
   ],
   "totals": {
     "clones": {
-      "count": 1979,
-      "uniques": 965
+      "count": 2081,
+      "uniques": 1004
     },
     "views": {
-      "count": 716,
-      "uniques": 395
+      "count": 731,
+      "uniques": 404
     }
   },
   "views": {
@@ -750,6 +754,10 @@
     "2026-12-17": {
       "count": 10,
       "uniques": 6
+    },
+    "2026-12-18": {
+      "count": 15,
+      "uniques": 9
     }
   }
 }
