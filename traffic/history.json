@@ -323,14 +323,18 @@
     "2026-12-18": {
       "count": 102,
       "uniques": 39
+    },
+    "2026-12-19": {
+      "count": 54,
+      "uniques": 20
     }
   },
   "popular_paths": [
     {
-      "count": 109,
+      "count": 104,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod",
       "title": "Overview",
-      "uniques": 63
+      "uniques": 64
     },
     {
       "count": 17,
@@ -389,24 +393,19 @@
   ],
   "referrers": [
     {
-      "count": 26,
+      "count": 23,
       "referrer": "Google",
-      "uniques": 18
+      "uniques": 16
     },
     {
-      "count": 12,
+      "count": 11,
       "referrer": "github.com",
-      "uniques": 9
+      "uniques": 8
     },
     {
-      "count": 10,
+      "count": 8,
       "referrer": "shellshock.io",
-      "uniques": 7
-    },
-    {
-      "count": 4,
-      "referrer": "search.brave.com",
-      "uniques": 3
+      "uniques": 5
     },
     {
       "count": 4,
@@ -420,18 +419,23 @@
     },
     {
       "count": 3,
-      "referrer": "youtube.com",
+      "referrer": "search.brave.com",
       "uniques": 2
+    },
+    {
+      "count": 2,
+      "referrer": "youtube.com",
+      "uniques": 1
     }
   ],
   "totals": {
     "clones": {
-      "count": 2081,
-      "uniques": 1004
+      "count": 2135,
+      "uniques": 1024
     },
     "views": {
-      "count": 731,
-      "uniques": 404
+      "count": 741,
+      "uniques": 412
     }
   },
   "views": {
@@ -758,6 +762,10 @@
     "2026-12-18": {
       "count": 15,
       "uniques": 9
+    },
+    "2026-12-19": {
+      "count": 10,
+      "uniques": 8
     }
   }
 }
