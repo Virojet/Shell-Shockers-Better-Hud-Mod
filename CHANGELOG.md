@@ -1,5 +1,9 @@
 # Better HUD changelog
 
+## 7.0.1
+
+Open the speech bubble on [Shell Shockers](https://shellshock.io/) to join the Better HUD community server. A previously saved local or custom server still takes priority. Friend Chat remains optional.
+
 ## 7.0.0
 
 - **Friend Chat** adds direct conversations, unread badges, sounds, and an optional Global Chat room. You and your friends need access to the same compatible chat server.

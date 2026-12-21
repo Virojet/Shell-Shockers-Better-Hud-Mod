@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-7.0.0-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-7.0.1-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -70,7 +70,7 @@ Want it right now? Press **Update** (or the **Check for updates** arrows button)
 - **Friend Chat** adds direct conversations, unread badges, sounds, and an optional Global Chat room. You and your friends need access to the same compatible chat server.
 - **Match History and Friend Chat** appear with the other top-right buttons. Both start on and stay in place when you pause or resume. Use **MODS → Stats → Match History Button** or **MODS → Chat → Friend Chat → Enable Friend Chat** to hide either icon.
 - Turn off **MODS → Chat → Message Notification Sounds** to silence incoming chimes while keeping send sounds and unread badges. **Friend Chat Sounds** controls all chat audio.
-- **Share from chat** with **+ → Emoji**, **Stats**, or **Invite to Game**. Private invites appear in your conversation. Open a shared scoreboard with **View Stats**. Load link previews and YouTube videos when you choose.
+- **Share from chat** with **+ → Emoji**, **Stats**, or **Invite to Game**. Private invites appear in your conversation. Open a shared scoreboard with **View Stats**. Play YouTube videos when you choose. Link previews require a server that supports them.
 - **HUD Editor** lets you move, resize, or hide six HUD elements. Save up to ten layouts and settings combinations under **MODS → Manage → Settings Profiles**.
 - **Language** now changes the mod and game menus together. Choose English, Traditional Chinese, Spanish, Brazilian Portuguese, French, German, Russian, or Japanese.
 - **Hold to Open Stats Menu** keeps the scoreboard open while you hold the Stats Hotkey. The existing toggle remains available.
@@ -79,10 +79,10 @@ Want it right now? Press **Update** (or the **Check for updates** arrows button)
 
 ### Friend Chat
 
-**Chat requires a compatible Better HUD server.** The userscript includes the client only. HUD editing, stats, crosshairs, and the rest of the mod work without a chat server.
+**Friend Chat uses the community server by default on shellshock.io and www.shellshock.io.** The userscript includes the client only. HUD editing, stats, crosshairs, and the rest of the mod work without a chat server.
 
-1. Sign in to Shell Shockers and open the speech bubble at the top right. The first click tries the local address on your own device. If you see a local network prompt, allow access only if you trust the service.
-2. To chat across devices, enter the secure address supplied by your host in **Better HUD Chat Server** and choose **Connect**. Both players need the same server. The default address, `127.0.0.1`, always points to the device you are using.
+1. Sign in at [shellshock.io](https://shellshock.io/) and click the speech bubble. With no saved address, this connects to the community server through ngrok. A first-time player does not need a code or a server URL.
+2. Returning players reconnect to their last successful server on the same site. If you need to enter the community address in the **Better HUD Chat Server** field, use `wss://tassel-unknotted-object.ngrok-free.dev/chat` and select **Connect**. If the host PC is offline or its connection limit is reached, try again later.
 3. Once **Connected** appears, select a friend. For a new conversation, both people should be online and on each other’s in-game friend lists. **Global Chat** opens the shared room for that server. Everyone who joins can see recent posts there.
 4. In a match, use **+ → Invite to Game** in a friend’s conversation. Your friend sees **Join my game!** and accepts through the game’s usual invite. The message contains no game code.
 
@@ -325,15 +325,21 @@ The GitHub install badge uses a request to [Abacus](https://abacus.jasoncameron.
 
 ### Chat and shared content
 
+The default server is community-hosted. The connection uses a secure WebSocket through ngrok. The relay and server can process chat traffic. Messages are not end-to-end encrypted. Keep sensitive information out of chat. The mod does not send your game password or sign-in token.
+
 Only connect to a host you trust. After you connect, that server can see your player ID, browser public key, individual friend checks, messages, and shared scoreboards. Global Chat posts also include your public display name. The client keeps your friend list in the browser. The server can read direct messages. Server operators control access, moderation, and retention.
 
 The browser stores your chat key and last successful connection separately from HUD settings. Returning players can reconnect automatically on the same game site. A browser key identifies a returning browser and does not establish ownership of a Shell Shockers account. The server’s owner can see participant IDs and manage mutes and bans. Optional ban notes stay in the owner’s browser.
 
-**Load preview** asks your chat server to fetch the shared page and potentially an image. **Play video** contacts YouTube through its privacy-enhanced player. Opening a link sends your browser to that site. Game invites use Shell Shockers’ own invitation feature.
+On the community server, you can open links and play YouTube videos. The host does not fetch link previews. On other servers that support previews, **Load preview** asks the host to fetch the page and possibly an image. **Play video** contacts YouTube through its privacy-enhanced player. Opening a link sends your browser to that site. Game invites use Shell Shockers’ own invitation feature.
 
 ## Changelog
 
-#### v7.0.0 — current
+#### v7.0.1 — current
+
+Open the speech bubble on [Shell Shockers](https://shellshock.io/) to join the Better HUD community server. A previously saved local or custom server still takes priority. Friend Chat remains optional.
+
+#### v7.0.0
 
 See [what’s new in v7](#whats-new-in-v7) for the new controls, setup, and fixes.
 

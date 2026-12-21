@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      7.0.0
+// @version      7.0.1
 // @description  Customize the Shell Shockers HUD, crosshair and stats, switch languages, and use optional Friend Chat on a shared Better HUD server.
 // @description:ja     Shell Shockers の HUD、照準、戦績をカスタマイズ。言語を切り替え、共通の Better HUD サーバーでフレンドとチャットできます。
 // @description:zh-TW  Shell Shockers 的 Better HUD 模組，提供 FPS 與延遲顯示、介面與準星編輯、戰績、聊天工具和伺服器選擇。支援繁體中文。
@@ -103,7 +103,7 @@
 (function() {
 "use strict";
 if (window.SSB_VERSION) {
-if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.0.0"});
+if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.0.1"});
 return;
 }
 let friendChatStats;
@@ -411,7 +411,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.0.0";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.0.1";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -424,11 +424,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "7.0.0");
+.version) || "7.0.1");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.0.0",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.0.1",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -22736,8 +22736,8 @@ if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true 
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = window.__ssbUI.formatHudVersion("7.0.0");
-const changelogVersion = "7.0";
+const displayVersion = window.__ssbUI.formatHudVersion("7.0.1");
+const changelogVersion = "7.0.1";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
 try {
@@ -22747,7 +22747,7 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v7Items = [
-{ label: "Friend Chat", text: "Use the same chat server as your friends. Choose + to invite them, send emoji or share stats. Join Global Chat to talk to everyone in the room." },
+{ label: "Friend Chat", text: "The chat bubble now connects to the community server through ngrok unless you have a saved server. The host can read messages and shared stats." },
 { label: "Match History Button", text: "The clock is now at the top right. Switch it off in MODS → Stats. Find Enable Friend Chat in MODS → Chat. Both start on." },
 { label: "Pin Stats on Pause Menu", text: "Show Match Stats above the weapon selector. Click the panel to open the current match’s scoreboard." },
 { label: "Hold to Open Stats Menu", text: "Hold the Stats Hotkey to open the menu. Release to close." },
@@ -23226,7 +23226,7 @@ if (!archive.has(series)) archive.set(series, []);
 archive.get(series).push(item);
 }
 const changelogHistory = [{
-version: seriesOf(displayVersion),
+version: window.__ssbUI.formatHudVersion(seriesOf(displayVersion)+".0"),
 intro: "What’s new since v6.10.3",
 items: v7Items
 }, ...Array.from(archive, ([version, items]) => ({
@@ -32678,7 +32678,7 @@ return [
 ["Friend Chat · $1 unread", "好友聊天 · $1 則未讀", "Chat de amigos · $1 sin leer", "Chat de amigos · $1 não lidas", "Chat entre amis · $1 non lus", "Freundeschat · $1 ungelesen", "Чат с друзьями · непрочитанных: $1", "フレンドチャット · 未読 $1 件"],
 ["Enable Friend Chat", "啟用好友聊天", "Activar chat de amigos", "Ativar chat de amigos", "Activer le chat entre amis", "Freundeschat aktivieren", "Включить чат с друзьями", "フレンドチャットを有効にする"],
 ["Show the chat bubble at the top right. Turning this off hides the bubble and disconnects Friend Chat.", "在右上角顯示聊天按鈕。停用後會隱藏按鈕並中斷好友聊天連線。", "Muestra el chat arriba a la derecha. Al desactivarlo se oculta el botón y se desconecta el chat.", "Mostra o chat no canto superior direito. Desativar oculta o botão e desconecta o chat.", "Affiche la bulle en haut à droite. Désactiver cette option masque la bulle et déconnecte le chat.", "Zeigt die Sprechblase oben rechts. Ausschalten blendet sie aus und trennt den Chat.", "Показывает значок чата справа вверху. При отключении значок скрывается и чат отключается.", "右上に吹き出しを表示します。オフにすると吹き出しが消え、チャットの接続が切れます。"],
-["Use the same chat server as your friends. Choose + to invite them, send emoji or share stats. Join Global Chat to talk to everyone in the room.", "和好友連上同一個聊天伺服器。按 + 邀請好友、傳送表情或分享戰績。加入全域聊天即可和房間裡的所有人交談。", "Conéctate al mismo servidor de chat que tus amigos. Pulsa + para invitarlos, enviar emojis o compartir estadísticas. En el chat global puedes hablar con toda la sala.", "Use o mesmo servidor de chat dos seus amigos. Toque em + para convidar, enviar emojis ou compartilhar estatísticas. Entre no chat global para conversar com a sala toda.", "Rejoins le même serveur de discussion que tes amis. Avec +, invite-les, envoie des émojis ou partage tes statistiques. Le chat global réunit tout le salon.", "Nutze denselben Chatserver wie deine Freunde. Mit + kannst du sie einladen, Emojis senden oder Statistiken teilen. Im globalen Chat erreichst du alle im Raum.", "Подключись к тому же серверу чата, что и друзья. Нажми +, чтобы пригласить их, отправить эмодзи или поделиться статистикой. В общем чате можно общаться со всеми в комнате.", "フレンドと同じチャットサーバーに接続します。＋から招待、絵文字の送信、戦績の共有ができます。グローバルチャットに参加するとルーム全員と話せます。"],
+["The chat bubble now connects to the community server through ngrok unless you have a saved server. The host can read messages and shared stats.", "如未儲存其他伺服器，點選聊天圖示會透過 ngrok 連線至社群伺服器。主機管理員可讀取訊息和分享的戰績。", "El botón de chat te conecta al servidor de la comunidad a través de ngrok si no tienes uno guardado. El administrador puede leer los mensajes y las estadísticas compartidas.", "Sem servidor salvo, o botão de chat conecta ao servidor da comunidade via ngrok. O administrador pode ler mensagens e estatísticas compartilhadas.", "Sans serveur enregistré, la bulle de discussion te connecte au serveur communautaire via ngrok. L’hôte peut lire les messages et les statistiques partagées.", "Ohne gespeicherten Server verbindet dich die Sprechblase über ngrok mit dem Community-Server. Der Betreiber kann Nachrichten und geteilte Statistiken lesen.", "Если сервер не сохранён, кнопка чата подключит вас к общему серверу через ngrok. Администратор может читать сообщения и общую статистику.", "保存済みのサーバーがなければ、吹き出しから ngrok 経由でコミュニティサーバーに接続します。管理者はメッセージと共有された戦績を閲覧できます。"],
 ["Better HUD Chat Server", "Better HUD 聊天伺服器", "Servidor de chat de Better HUD", "Servidor de chat do Better HUD", "Serveur de chat Better HUD", "Better HUD Chatserver", "Чат-сервер Better HUD", "Better HUD チャットサーバー"],
 ["Use a server you trust. Its host can read player IDs, messages and shared stats.", "請使用信任的伺服器。主機管理員能讀取玩家 ID、訊息和分享的戰績。", "Usa un servidor de confianza. Su administrador puede leer los ID, mensajes y estadísticas compartidas.", "Use um servidor confiável. O administrador pode ler IDs, mensagens e estatísticas compartilhadas.", "Choisis un serveur fiable. Son hôte peut lire les identifiants, les messages et les stats partagées.", "Nutze einen vertrauenswürdigen Server. Der Betreiber kann Spieler-IDs, Nachrichten und geteilte Statistiken lesen.", "Выбирайте надёжный сервер. Владелец видит ID игроков, сообщения и отправленную статистику.", "信頼できるサーバーを使用してください。管理者はプレイヤーID、メッセージ、共有戦績を閲覧できます。"],
 ["Server address", "伺服器位址", "Dirección del servidor", "Endereço do servidor", "Adresse du serveur", "Serveradresse", "Адрес сервера", "サーバーアドレス"],
@@ -32747,7 +32747,7 @@ return [
 ["Message everyone…", "傳訊息給所有人…", "Mensaje para todos…", "Mensagem para todos…", "Message à tous…", "An alle schreiben…", "Написать всем…", "全員にメッセージを送る…"],
 ["Choose Global Chat or a friend to start chatting.", "選擇全域聊天或好友即可聊天。", "Elige el chat global o un amigo para empezar.", "Escolha o chat global ou um amigo para conversar.", "Choisis le chat global ou un ami pour discuter.", "Wähle den globalen Chat oder einen Freund aus.", "Выбери общий чат или друга, чтобы начать общение.", "全体チャットまたはフレンドを選んでください。"],
 ["Select Global Chat to try again.", "點選全域聊天以重試。", "Selecciona el chat global para volver a intentarlo.", "Selecione o chat global para tentar de novo.", "Sélectionne le chat global pour réessayer.", "Wähle den globalen Chat, um es erneut zu versuchen.", "Выбери общий чат, чтобы повторить попытку.", "全体チャットを選び直してください。"],
-["The default address connects to this device. To chat across devices, use the same server as your friends.", "預設位址會連到這台裝置。如要跨裝置聊天，請和好友使用相同的伺服器。", "La dirección predeterminada apunta a este dispositivo. Para chatear desde otros dispositivos, usa el mismo servidor que tus amigos.", "O endereço padrão conecta a este dispositivo. Para conversar entre dispositivos, use o mesmo servidor dos seus amigos.", "L’adresse par défaut pointe vers cet appareil. Pour discuter entre appareils, utilise le même serveur que tes amis.", "Die Standardadresse führt zu diesem Gerät. Für den Chat auf mehreren Geräten nutze denselben Server wie deine Freunde.", "Адрес по умолчанию ведёт на это устройство. Для общения с других устройств выбери тот же сервер, что и друзья.", "初期アドレスはこの端末に接続します。別の端末とチャットするには、フレンドと同じサーバーを使ってください。"],
+["Open Friend Chat to join the Better HUD community server through ngrok. Saved servers take priority.", "開啟好友聊天即可透過 ngrok 連線至 Better HUD 社群伺服器。已儲存的伺服器優先。", "Abre el chat de amigos para entrar al servidor de Better HUD a través de ngrok. Se da prioridad al servidor guardado.", "Abra o chat de amigos para entrar no servidor do Better HUD via ngrok. O servidor salvo tem prioridade.", "Ouvre la discussion entre amis pour rejoindre le serveur Better HUD via ngrok. Le serveur enregistré est prioritaire.", "Öffne den Freundeschat, um dich über ngrok mit dem Better HUD-Server zu verbinden. Gespeicherte Server haben Vorrang.", "Откройте чат друзей для подключения к серверу Better HUD через ngrok. Сохранённый сервер имеет приоритет.", "フレンドチャットを開くと、ngrok 経由で Better HUD のコミュニティサーバーに接続します。保存済みのサーバーが優先されます。"],
 ["Chat access is unavailable for this player.", "此玩家無法使用聊天。", "Este jugador no puede acceder al chat.", "O chat está indisponível para este jogador.", "Le chat est indisponible pour ce joueur.", "Der Chat ist für diesen Spieler nicht verfügbar.", "Этому игроку чат недоступен.", "このプレイヤーはチャットを利用できません。"],
 ["Close the panel to stay connected. Turn off Friend Chat in MODS to stop.", "關閉面板後仍會保持連線。在 MODS 關閉好友聊天即可停止。", "Cerrar el panel mantiene la conexión. Desactiva el chat de amigos en MODS para salir.", "Fechar o painel mantém a conexão. Desative o chat de amigos em MODS para sair.", "Fermer le panneau maintient la connexion. Désactive le chat entre amis dans MODS pour quitter.", "Beim Schließen bleibst du verbunden. Schalte den Freundeschat in MODS aus, um die Verbindung zu trennen.", "Закрытие окна сохраняет соединение. Для выхода отключи чат с друзьями в MODS.", "閉じても接続は続きます。切断するには MODS でフレンドチャットをオフにします。"],
 ["Chat options", "聊天選項", "Opciones de chat", "Opções de chat", "Options du chat", "Chatoptionen", "Параметры чата", "チャットオプション"],
@@ -34728,7 +34728,7 @@ const SOUND_KEY = "tp-friendChatSounds";
 const NOTIFICATION_KEY = "tp-friendChatNotifications";
 const GLOBAL_KEY = "tp-globalChat";
 const GLOBAL = "global";
-const LOCAL = "ws://127.0.0.1:8787/chat";
+const DEFAULT_SERVER = "wss://tassel-unknotted-object.ngrok-free.dev/chat";
 const MAX_TEXT = 4000;
 const INVITE_TEXT = "Join my game!";
 const LIMIT = 100;
@@ -35454,6 +35454,23 @@ reconnectEpoch++;
 const id=owner || currentId();
 attempted=id;
 if (id) deviceStore("delete","resume:"+id).catch(()=>{});
+}
+async function openDefaultServer() {
+const id=currentId(), epoch=++reconnectEpoch;
+attempted=id;
+const stillOpen=()=>epoch===reconnectEpoch && !session && lifetime && enabled &&
+id===currentId() && ui?.panel.open && ui.server.value===DEFAULT_SERVER;
+try {
+const saved=await deviceStore("get","resume:"+id);
+if (!stillOpen()) return;
+if (validAddress(saved)) ui.server.value=saved;
+connect();
+} catch (_) {
+if (stillOpen()) {
+notice="Allow browser storage for Friend Chat and try again.";
+renderState();
+}
+}
 }
 function resumeKnownPlayer() {
 const id=currentId();
@@ -36596,7 +36613,7 @@ if (ui.panel.open) return;
 if (session && verifySession()) syncContacts();
 ui.panel.showModal();
 if (trusted && !session && currentId() && !otherClient()) {
-if (ui.server.value===LOCAL) connect();
+if (ui.server.value===DEFAULT_SERVER) openDefaultServer();
 }
 if (selected) thread(selected).unread = 0;
 renderState();
@@ -36622,7 +36639,7 @@ panel.innerHTML = [
 '  <div class="ssb-fc-body">',
 '    <div class="ssb-fc-cards">',
 '      <div class="ssb-fc-card"><h3><span>Your player ID</span> · <bdi class="ssb-fc-player" translate="no"></bdi></h3>',
-'        <p>The default address connects to this device. To chat across devices, use the same server as your friends.</p></div>',
+'        <p>Open Friend Chat to join the Better HUD community server through ngrok. Saved servers take priority.</p></div>',
 '      <div class="ssb-fc-card ssb-fc-address"><h3>Better HUD Chat Server</h3>',
 '        <p>Use a server you trust. Its host can read player IDs, messages and shared stats.</p>',
 '        <input class="ssb-fc-server" type="text" aria-label="Server address" autocapitalize="none" spellcheck="false" autocomplete="off" maxlength="256"></div>',
@@ -36719,7 +36736,7 @@ window.__ssbUI.styleDialogButton(refs.connect, "green", true);
 window.__ssbUI.styleDialogButton(refs.send, "green", true);
 setupModeration(refs);
 refs.message.maxLength = MAX_TEXT;
-refs.server.value = LOCAL;
+refs.server.value = DEFAULT_SERVER;
 if (typeof ResizeObserver==="function") {
 const log=refs.log;
 let atEnd=true, height=0, width=0;
@@ -36904,7 +36921,7 @@ get: () => enabled,
 set: toggle
 };
 window.__ssbFriendChat = {
-build: "2026-12-21.6",
+build: "2026-12-21.7",
 version: window.SSB_VERSION,
 settings: () => ({ enabled, sounds, notificationSounds, globalChat:globalEnabled }),
 set: value => {
