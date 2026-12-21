@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-7.1.2-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-7.1.3-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -327,7 +327,7 @@ The GitHub install badge uses a request to [Abacus](https://abacus.jasoncameron.
 
 The default server is community-hosted. The connection uses a secure WebSocket through ngrok. The relay and server can process chat traffic. Messages are not end-to-end encrypted. Keep sensitive information out of chat. The mod does not send your game password or sign-in token.
 
-Only connect to a host you trust. After you connect, that server can see your player ID, browser public key, individual friend checks, messages, and shared scoreboards. Connecting shares your display name with Global Chat. The server saves up to 50 homepage names and 50 Friends display names per player with timestamps. The owner and admins can review these histories, including older names whose source is unknown. The server handles typing and read status in direct messages and remembers your block list. The game friend list stays in your browser. The server stores Better HUD friend requests and accepted contacts. The owner and admins see recent moderation actions and any code you share through the chat gear until you stop sharing or disconnect. The server can read direct messages. Server operators control access, moderation, and retention.
+Only connect to a host you trust. After you connect, that server can see your player ID, browser public key, individual friend checks, messages, and shared scoreboards. Connecting shares your Friends display name with Global Chat, or your in-game name if no display name is set. The server saves up to 50 homepage names and 50 Friends display names per player with timestamps. The owner and admins can review these histories, including older names whose source is unknown. The server handles typing and read status in direct messages and remembers your block list. The game friend list stays in your browser. The server stores Better HUD friend requests and accepted contacts. The owner and admins see recent moderation actions including temporary bans. The server can read direct messages. Server operators control access, moderation, and retention.
 
 The browser stores your chat key and last successful connection separately from HUD settings. Returning players can reconnect automatically on the same game site. A browser key identifies a returning browser and does not establish ownership of a Shell Shockers account. The server’s owner and admins can see participant IDs and manage mutes and bans. Optional ban notes stay in the owner’s browser.
 
@@ -335,7 +335,14 @@ On the community server, you can open links and play YouTube videos. The host do
 
 ## Changelog
 
-#### v7.1.2 — current
+#### v7.1.3 — current
+
+- Switch between **Friends** and **Requests** in one click. **Connected** sits to the left of Settings. Use the top-left arrow to return to chat.
+- **Global Chat** and direct messages use your Friends display name, or your in-game name if it is blank. Existing messages keep their original names and badges.
+- Open Settings to switch badges on or off. Name colors and optional friend code sharing have been removed. Right-click a player to block them and use **Unblock** on a folded message.
+- Moderators can mute or ban players for up to one week. Moderators and admins can open the shield for ban information. Player profiles now separate identity, history and actions.
+
+#### v7.1.2
 
 - **Friend Chat** uses your Friends display name. Change it with the gear in chat. New names and badge settings apply to future messages. Old messages keep their original names and badges while they remain in chat history.
 - **Add Friend** lets you enter a player ID. Open **Requests** under search to accept or decline. Click a name in Global Chat to message someone.

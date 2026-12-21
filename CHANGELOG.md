@@ -1,5 +1,12 @@
 # Better HUD changelog
 
+## 7.1.3
+
+- Switch between **Friends** and **Requests** in one click. **Connected** sits to the left of Settings. Use the top-left arrow to return to chat.
+- **Global Chat** and direct messages use your Friends display name, or your in-game name if it is blank. Existing messages keep their original names and badges.
+- Open Settings to switch badges on or off. Name colors and optional friend code sharing have been removed. Right-click a player to block them and use **Unblock** on a folded message.
+- Moderators can mute or ban players for up to one week. Moderators and admins can open the shield for ban information. Player profiles now separate identity, history and actions.
+
 ## 7.1.2
 
 - **Friend Chat** uses your Friends display name. Change it with the gear in chat. New names and badge settings apply to future messages. Old messages keep their original names and badges while they remain in chat history.
