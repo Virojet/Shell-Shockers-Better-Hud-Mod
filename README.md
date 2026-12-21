@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-7.1.4-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-7.1.8-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -81,10 +81,12 @@ Want it right now? Press **Update** (or the **Check for updates** arrows button)
 
 **Friend Chat uses the community server by default on shellshock.io and www.shellshock.io.** The userscript includes the client only. HUD editing, stats, crosshairs, and the rest of the mod work without a chat server.
 
-1. Sign in at [shellshock.io](https://shellshock.io/) and click the speech bubble. With no saved address, this connects to the community server through ngrok. A first-time player does not need a code or a server URL.
-2. Returning players reconnect to their last successful server on the same site. If you need to enter the community address in the **Better HUD Chat Server** field, use `wss://tassel-unknotted-object.ngrok-free.dev/chat` and select **Connect**. If the host PC is offline or its connection limit is reached, try again later.
-3. Connecting joins **Global Chat**. Click a player’s name and choose **Message**, or type their player ID into the sidebar to send a Better HUD friend request. Select **Accept** or **Decline** on incoming requests.
-4. In a match, use **+ → Invite to Game** in a friend’s conversation. Your friend sees **Join my game!** and accepts through the game’s usual invite. The message contains no game code.
+1. Sign in at [shellshock.io](https://shellshock.io/) and open the speech bubble. Friend Chat uses your last successful connection on this site or the default community connection. No address or code is needed.
+2. If the connection drops, chat retries automatically. If you see **Connect**, select it to retry. A red **Server down** indicator means the connection is unavailable.
+3. Right-click a name in **Global Chat** and choose **Direct Message**, or enter a player ID in the sidebar to send a Better HUD friend request. Use the **Requests** tab to accept or decline.
+4. To invite someone during a match, select **+ → Invite to Game**. If a room link is available, the recipient can use **Join Game** while the room is open. Invitations in Global Chat are visible to everyone there.
+
+You can send a message before a game friend first opens Friend Chat. Their browser must confirm the friendship before delivery. The community host holds unconfirmed conversations in memory for up to seven days from the first message. Restarting the host clears pending messages and chat history. Recent history is limited to 100 messages per conversation and may be shorter for large messages.
 
 Closing the panel keeps chat connected. The **Message Notification Sounds** switch starts on and remembers your choice after a reload. Find it alongside **Friend Chat Sounds** and **Enable Friend Chat** under **MODS → Chat → Friend Chat**. Turning off **Enable Friend Chat** hides the bubble, disconnects chat and stops automatic reconnects. On supported servers, ten messages in five seconds start a 30-second sending pause.
 
@@ -329,13 +331,20 @@ The default server is community-hosted. The connection uses a secure WebSocket t
 
 Only connect to a host you trust. After you connect, that server can see your player ID, browser public key, individual friend checks, messages, and shared scoreboards. Connecting shares your Friends display name with Global Chat, or your in-game name if no display name is set. The server keeps observed homepage and Friends display name changes with timestamps across updates, with no automatic expiration. The owner and admins can review these histories, including older names whose source is unknown. The server handles typing and read status in direct messages and remembers your block list. The game friend list stays in your browser. The server stores Better HUD friend requests and accepted contacts. The owner and admins see recent moderation actions including temporary bans. The server can read direct messages. Server operators control access, moderation, and retention.
 
-The browser stores your chat key and last successful connection separately from HUD settings. Returning players can reconnect automatically on the same game site. A browser key identifies a returning browser and does not establish ownership of a Shell Shockers account. The server’s owner and admins can see participant IDs and manage mutes and bans. Optional ban notes stay in the owner’s browser.
+The browser stores your chat key and last successful connection separately from HUD settings. Returning players can reconnect automatically on the same game site. A browser key identifies a returning browser and does not establish ownership of a Shell Shockers account. The owner and admins can see participant IDs and manage timeouts and bans. Ban reasons stay in the browser of the staff member who entered them.
 
 On the community server, you can open links and play YouTube videos. The host does not fetch link previews. On other servers that support previews, **Load preview** asks the host to fetch the page and possibly an image. **Play video** contacts YouTube through its privacy-enhanced player. Opening an external link sends your browser to that site. A supported Shell Shockers room link opens a join prompt in your game when **Join From Chat** is on. Game invites use Shell Shockers’ own invitation feature.
 
 ## Changelog
 
-#### v7.1.4 — current
+#### v7.1.8 — current
+
+- Right-click a name, message or friend for **Direct Message**, **Mute chat** and **Block player**. Staff can choose **Timeout** or **Ban**. Bans require a reason and confirmation.
+- Messages show the time they were sent in your local time zone. Badge switches apply immediately to new messages.
+- You can send a game friend their first message while they’re offline. It waits for their friends list to confirm the friendship. Returning players see unread counts and recent conversations first.
+- Friend Chat connects automatically. A red **Server down** indicator appears during outages. Bans have a separate notice. During a timeout you can read messages and keep your draft while the countdown runs.
+
+#### v7.1.4
 
 - Copy your player ID with the icon inside the right end of the Friends or Requests search box.
 - Type **@** and choose a display name to ping someone. Hover over a shield to see **Moderator** or **Admin**, or over the crown and creator badges to identify them. Moderators can hide their shield in Settings.

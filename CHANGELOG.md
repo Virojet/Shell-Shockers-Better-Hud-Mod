@@ -1,5 +1,12 @@
 # Better HUD changelog
 
+## 7.1.8
+
+- Right-click a name, message or friend for **Direct Message**, **Mute chat** and **Block player**. Staff can choose **Timeout** or **Ban**. Bans require a reason and confirmation.
+- Messages show the time they were sent in your local time zone. Badge switches apply immediately to new messages.
+- You can send a game friend their first message while they’re offline. It waits for their friends list to confirm the friendship. Returning players see unread counts and recent conversations first.
+- Friend Chat connects automatically. A red **Server down** indicator appears during outages. Bans have a separate notice. During a timeout you can read messages and keep your draft while the countdown runs.
+
 ## 7.1.4
 
 - Copy your player ID with the icon inside the right end of the Friends or Requests search box.
