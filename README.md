@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-7.1.1-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-7.1.2-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -327,15 +327,22 @@ The GitHub install badge uses a request to [Abacus](https://abacus.jasoncameron.
 
 The default server is community-hosted. The connection uses a secure WebSocket through ngrok. The relay and server can process chat traffic. Messages are not end-to-end encrypted. Keep sensitive information out of chat. The mod does not send your game password or sign-in token.
 
-Only connect to a host you trust. After you connect, that server can see your player ID, browser public key, individual friend checks, messages, and shared scoreboards. Connecting shares your display name with Global Chat. The server saves up to 50 recent names and timestamps per player for the owner. The server handles typing and read status in direct messages and remembers your block list. The game friend list stays in your browser. The server stores Better HUD friend requests and accepted contacts. The owner and admins see recent moderation actions and any code you share through the chat gear until you stop sharing or disconnect. The server can read direct messages. Server operators control access, moderation, and retention.
+Only connect to a host you trust. After you connect, that server can see your player ID, browser public key, individual friend checks, messages, and shared scoreboards. Connecting shares your display name with Global Chat. The server saves up to 50 homepage names and 50 Friends display names per player with timestamps. The owner and admins can review these histories, including older names whose source is unknown. The server handles typing and read status in direct messages and remembers your block list. The game friend list stays in your browser. The server stores Better HUD friend requests and accepted contacts. The owner and admins see recent moderation actions and any code you share through the chat gear until you stop sharing or disconnect. The server can read direct messages. Server operators control access, moderation, and retention.
 
-The browser stores your chat key and last successful connection separately from HUD settings. Returning players can reconnect automatically on the same game site. A browser key identifies a returning browser and does not establish ownership of a Shell Shockers account. The server’s owner can see participant IDs and manage mutes and bans. Optional ban notes stay in the owner’s browser.
+The browser stores your chat key and last successful connection separately from HUD settings. Returning players can reconnect automatically on the same game site. A browser key identifies a returning browser and does not establish ownership of a Shell Shockers account. The server’s owner and admins can see participant IDs and manage mutes and bans. Optional ban notes stay in the owner’s browser.
 
 On the community server, you can open links and play YouTube videos. The host does not fetch link previews. On other servers that support previews, **Load preview** asks the host to fetch the page and possibly an image. **Play video** contacts YouTube through its privacy-enhanced player. Opening an external link sends your browser to that site. A supported Shell Shockers room link opens a join prompt in your game when **Join From Chat** is on. Game invites use Shell Shockers’ own invitation feature.
 
 ## Changelog
 
-#### v7.1.1 — current
+#### v7.1.2 — current
+
+- **Friend Chat** uses your Friends display name. Change it with the gear in chat. New names and badge settings apply to future messages. Old messages keep their original names and badges while they remain in chat history.
+- **Add Friend** lets you enter a player ID. Open **Requests** under search to accept or decline. Click a name in Global Chat to message someone.
+- Right-click a chat to mute its alerts or a player to block them. Blocked messages appear as a silent count. Choose **Show messages** to read them.
+- Open the gear to show or hide badges. The owner and admins can see player IDs, the connected member list, and separate histories for homepage names and Friends display names. Admins cannot moderate the owner or other admins. Moderators cannot time out admins.
+
+#### v7.1.1
 
 - Connecting to Friend Chat now joins **Global Chat** automatically. Click a name to send a direct message. Enter a player ID in the sidebar to send a Better HUD friend request. Game friend codes still work separately.
 - Right-click a chat to mute its alerts. Press **Tab** to complete an @mention. Repeating the same message in one chat has a 30-second wait.
@@ -347,7 +354,7 @@ On the community server, you can open links and play YouTube videos. The host do
 - Select **•••** on a message to reply, react or block a player. You can edit your text messages and delete your own posts.
 - Direct messages show typing dots and **Sent**, **Delivered** or **Read**. The other player sees when you type and when the conversation is open.
 - Joining Global Chat shares your display name with the room. Type **@** and choose a player to mention them. The server owner can pin a message above the conversation.
-- Open the gear in Friend Chat to choose a color for new messages or unblock a player. Blocking hides their Global Chat posts and stops direct messages between you.
+- Open the gear in Friend Chat to choose a color for new messages or unblock a player. Blocking collapses their messages and silences alerts.
 
 These features require an updated chat server. Older clients may keep a copy of a message after you edit or delete it.
 

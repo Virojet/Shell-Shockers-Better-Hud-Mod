@@ -1,5 +1,12 @@
 # Better HUD changelog
 
+## 7.1.2
+
+- **Friend Chat** uses your Friends display name. Change it with the gear in chat. New names and badge settings apply to future messages. Old messages keep their original names and badges while they remain in chat history.
+- **Add Friend** lets you enter a player ID. Open **Requests** under search to accept or decline. Click a name in Global Chat to message someone.
+- Right-click a chat to mute its alerts or a player to block them. Blocked messages appear as a silent count. Choose **Show messages** to read them.
+- Open the gear to show or hide badges. The owner and admins can see player IDs, the connected member list, and separate histories for homepage names and Friends display names. Admins cannot moderate the owner or other admins. Moderators cannot time out admins.
+
 ## 7.1.1
 
 - Connecting to Friend Chat now joins **Global Chat** automatically. Click a name to send a direct message. Enter a player ID in the sidebar to send a Better HUD friend request. Game friend codes still work separately.

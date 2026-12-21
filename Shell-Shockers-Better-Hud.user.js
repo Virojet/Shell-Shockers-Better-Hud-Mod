@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      7.1.1
+// @version      7.1.2
 // @description  Customize the Shell Shockers HUD, crosshair and stats, switch languages, and use optional Friend Chat on a shared Better HUD server.
 // @description:ja     Shell Shockers の HUD、照準、戦績をカスタマイズ。言語を切り替え、共通の Better HUD サーバーでフレンドとチャットできます。
 // @description:zh-TW  Shell Shockers 的 Better HUD 模組，提供 FPS 與延遲顯示、介面與準星編輯、戰績、聊天工具和伺服器選擇。支援繁體中文。
@@ -103,7 +103,7 @@
 (function() {
 "use strict";
 if (window.SSB_VERSION) {
-if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.1.1"});
+if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.1.2"});
 return;
 }
 let friendChatStats;
@@ -412,7 +412,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.1";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.2";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -425,11 +425,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "7.1.1");
+.version) || "7.1.2");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.1",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.2",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -22738,8 +22738,8 @@ if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true 
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = window.__ssbUI.formatHudVersion("7.1.1");
-const changelogVersion = "7.1.1";
+const displayVersion = window.__ssbUI.formatHudVersion("7.1.2");
+const changelogVersion = "7.1.2";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
 try {
@@ -22749,7 +22749,7 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v7Items = [
-{ label: "Friend Chat", text: "Connecting joins Global Chat. Click a name to message, type a player ID in search to add a friend, or right-click a chat to mute it. Press Tab to complete a mention. Repeats wait 30 seconds." },
+{ label: "Friend Chat", text: "Chat and the friend list use Friends display names. Hover over a name to message someone. Right-click to block. Blocked messages stay silent and folded until you choose Show messages." },
 { label: "Friend Chat", text: "Use ••• to reply, react, edit, delete or block. Type @ in Global Chat to mention a player. Open the chat gear for name colors and blocked players. Direct messages show typing and read status." },
 { label: "Join From Chat", text: "Click a Shell Shockers game link in a direct message or Global Chat to join in the same tab. You can confirm or stay in your match." },
 { label: "Global Chat", text: "Global Chat now shows display names. If the Friends profile is blank, it uses the in-game name." },
@@ -34818,11 +34818,11 @@ gap:3px 14px; min-height:66px; margin:0; padding:12px 14px; overflow-wrap:anywhe
 margin:0 18px 16px; padding:10px; gap:8px; border-radius:14px; }
 #ssb-fc-panel :is(.ssb-fc-connect,.ssb-fc-send) { min-width:102px; min-height:36px; }
 #ssb-fc-panel .ssb-fc-notice.ssb-fc-error:not(:empty) { display:inline-block; margin-top:8px; padding:4px 10px; border-radius:6px; background:var(--ssb-dlg-red,#e81616); color:#fff; font-size:14px; font-weight:800; box-shadow:inset 0 -2px 0 rgba(0,0,0,0.18); }
-#ssb-fc-panel :is(.ssb-fc-modBtn,.ssb-fc-shield,.ssb-fc-membersOpen,.ssb-fc-close,.ssb-fc-add,.ssb-fc-dismiss,.ssb-fc-view,.ssb-fc-preview,.ssb-fc-tabs button,.ssb-fc-pick) { margin:0; font-family:inherit; line-height:1.2; text-transform:none; text-shadow:none; cursor:pointer; height:32px; padding:0 12px; border:1px solid var(--st-edge); border-radius:9px; background:var(--st-field); color:var(--st-ink); font-size:13px; font-weight:800; white-space:nowrap; box-shadow:0 2px 6px rgba(8,62,84,0.08); transition:background 0.15s, box-shadow 0.15s, transform 0.12s; }
-#ssb-fc-panel :is(.ssb-fc-modBtn,.ssb-fc-shield,.ssb-fc-membersOpen,.ssb-fc-close,.ssb-fc-add,.ssb-fc-dismiss,.ssb-fc-view,.ssb-fc-preview,.ssb-fc-tabs button,.ssb-fc-pick):hover { background:var(--st-solid); box-shadow:0 6px 14px rgba(8,62,84,0.14); }
-#ssb-fc-panel :is(.ssb-fc-modBtn,.ssb-fc-shield,.ssb-fc-membersOpen,.ssb-fc-close,.ssb-fc-add,.ssb-fc-dismiss,.ssb-fc-view,.ssb-fc-preview,.ssb-fc-tabs button,.ssb-fc-pick):active { transform:translateY(1px); }
-#ssb-fc-panel :is(.ssb-fc-shield,.ssb-fc-close,.ssb-fc-add,.ssb-fc-dismiss) { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; }
-#ssb-fc-panel :is(.ssb-fc-shield,.ssb-fc-add,.ssb-fc-dismiss,.ssb-fc-close) svg { flex:none; width:18px !important; height:18px !important; font-size:18px !important; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; shape-rendering:geometricPrecision; }
+#ssb-fc-panel :is(.ssb-fc-modBtn,.ssb-fc-prefs,.ssb-fc-newFriend,.ssb-fc-shield,.ssb-fc-membersOpen,.ssb-fc-close,.ssb-fc-add,.ssb-fc-dismiss,.ssb-fc-view,.ssb-fc-preview,.ssb-fc-tabs button,.ssb-fc-pick) { margin:0; font-family:inherit; line-height:1.2; text-transform:none; text-shadow:none; cursor:pointer; height:32px; padding:0 12px; border:1px solid var(--st-edge); border-radius:9px; background:var(--st-field); color:var(--st-ink); font-size:13px; font-weight:800; white-space:nowrap; box-shadow:0 2px 6px rgba(8,62,84,0.08); transition:background 0.15s, box-shadow 0.15s, transform 0.12s; }
+#ssb-fc-panel :is(.ssb-fc-modBtn,.ssb-fc-prefs,.ssb-fc-newFriend,.ssb-fc-shield,.ssb-fc-membersOpen,.ssb-fc-close,.ssb-fc-add,.ssb-fc-dismiss,.ssb-fc-view,.ssb-fc-preview,.ssb-fc-tabs button,.ssb-fc-pick):hover { background:var(--st-solid); box-shadow:0 6px 14px rgba(8,62,84,0.14); }
+#ssb-fc-panel :is(.ssb-fc-modBtn,.ssb-fc-prefs,.ssb-fc-newFriend,.ssb-fc-shield,.ssb-fc-membersOpen,.ssb-fc-close,.ssb-fc-add,.ssb-fc-dismiss,.ssb-fc-view,.ssb-fc-preview,.ssb-fc-tabs button,.ssb-fc-pick):active { transform:translateY(1px); }
+#ssb-fc-panel :is(.ssb-fc-prefs,.ssb-fc-newFriend,.ssb-fc-shield,.ssb-fc-close,.ssb-fc-add,.ssb-fc-dismiss) { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; }
+#ssb-fc-panel :is(.ssb-fc-prefs,.ssb-fc-newFriend,.ssb-fc-shield,.ssb-fc-add,.ssb-fc-dismiss,.ssb-fc-close) svg { flex:none; width:18px !important; height:18px !important; font-size:18px !important; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; shape-rendering:geometricPrecision; }
 #ssb-fc-panel .ssb-fc-status { display:inline-flex; align-items:center; height:28px; padding:0 10px; border:1px solid var(--st-edge); border-radius:999px; background:var(--st-chip); color:var(--st-sub); font-size:12px; font-weight:800; line-height:1; white-space:nowrap; background:var(--st-field); color:var(--st-ink); font-weight:900; box-shadow:inset 0 1px 0 var(--st-solid); }
 :is(#ssb-fc-launch, #ssb-fc-panel) .ssb-fc-badge { display:inline-flex; align-items:center; height:28px; padding:0 10px; border:1px solid var(--st-edge); border-radius:999px; background:var(--st-chip); color:var(--st-sub); font-size:12px; font-weight:800; line-height:1; white-space:nowrap; background:var(--st-field); color:var(--st-ink); font-weight:900; box-shadow:inset 0 1px 0 var(--st-solid); }
 #ssb-fc-panel .ssb-fc-sidebar { grid-column:1; grid-row:1; flex-direction:column; flex-wrap:nowrap; align-items:stretch; align-self:stretch; gap:14px; min-height:0; overflow:visible;
@@ -34928,6 +34928,13 @@ overflow:hidden; text-overflow:ellipsis; white-space:inherit; overflow-wrap:anyw
 text-decoration:underline dotted; text-decoration-thickness:1.5px; text-underline-offset:2px;
 }
 #ssb-fc-panel :is(.ssb-fc-person,.ssb-fc-whisperName):hover { text-decoration-style:solid; color:var(--st-accent); }
+#ssb-fc-panel .ssb-fc-whisperName {text-decoration:none;}
+#ssb-fc-panel .ssb-fc-whisperName:is(:hover,:focus-visible) {text-decoration:underline;}
+#ssb-fc-panel .ssb-fc-names {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;}
+#ssb-fc-panel .ssb-fc-namePanel,#ssb-fc-panel .ssb-fc-fold {padding:8px;border-radius:10px;border:1px solid var(--ssb-blue);background:rgba(255,255,255,.22);overflow-wrap:anywhere;}
+#ssb-fc-panel .ssb-fc-namePanel summary,#ssb-fc-panel .ssb-fc-legacy summary {cursor:pointer;}
+#ssb-fc-panel .ssb-fc-legacy {grid-column:1/-1;}
+#ssb-fc-panel .ssb-fc-fold {display:flex;align-items:center;justify-content:space-between;gap:8px;align-self:stretch;flex-wrap:wrap;}
 #ssb-fc-panel .ssb-fc-peer:has(.ssb-fc-person) { padding:3px; margin:-3px; }
 #ssb-fc-panel .ssb-fc-admin :is(.ssb-fc-modSearch,.ssb-fc-modReason) {
 width:100%; min-width:0; margin:0; height:44px; padding:0 10px; border-radius:12px; border:2px solid var(--st-input-edge);
@@ -34960,7 +34967,7 @@ box-shadow:inset 0 1px 0 var(--ssb-sheen),0 2px 6px var(--ssb-shadow-sm); text-a
 display:inline-block; flex:none; margin-inline-start:5px; width:1.16em; height:1.16em; vertical-align:-.15em;
 fill:#ffc434; stroke:#9c5603; stroke-width:1.4; stroke-linejoin:round; pointer-events:none;
 }
-#ssb-fc-panel .ssb-fc-admin .ssb-fc-crownToggle { display:flex; align-items:center; gap:8px; text-align:start; }
+#ssb-fc-panel .ssb-fc-preferences .ssb-fc-crownToggle { display:flex; align-items:center; gap:8px; text-align:start; }
 #ssb-fc-panel .ssb-fc-crownToggle span { font:inherit; flex:1; }
 #ssb-fc-panel .ssb-fc-crownToggle::after {
 content:""; width:38px; height:22px; flex:none; border-radius:20px;
@@ -35090,13 +35097,41 @@ width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-
 #ssb-fc-panel .ssb-fc-preferences {position:absolute;top:60px;right:16px;z-index:10;max-height:70%;width:min(292px,90%);padding:14px;overflow:auto;background:var(--st-solid);border:2px solid var(--st-ink);border-radius:14px;box-shadow:0 8px 28px var(--ssb-shadow-md);}
 #ssb-fc-panel .ssb-fc-preferences strong {width:100%;font-size:15px;}
 #ssb-fc-panel .ssb-fc-preferences input {width:60px;height:34px;cursor:pointer;}
+#ssb-fc-panel .ssb-fc-preferences {width:min(330px,92%);max-height:calc(100% - 90px);box-sizing:border-box;gap:8px;}
+#ssb-fc-panel .ssb-fc-preferences input:not([type=color]) {min-width:0;flex:1 1 65%;width:auto;cursor:text;background:var(--st-field);color:var(--st-ink);border:1px solid var(--st-edge);border-radius:8px;font:inherit;padding:0 9px;}
+#ssb-fc-panel .ssb-fc-nameResult {width:100%;}
+#ssb-fc-panel .ssb-fc-nameResult:empty {display:none;}
+#ssb-fc-panel .ssb-fc-requests {margin-inline-start:auto;font-size:12px;padding:3px 6px;}
+#ssb-fc-panel .ssb-fc-request {background:var(--pm-glass);border:1px solid var(--pm-edge);border-radius:10px;padding:10px;overflow-wrap:anywhere;}
+#ssb-fc-panel .ssb-fc-request>div {margin-bottom:8px;}
+#ssb-fc-panel .ssb-fc-accept {margin-right:5px;}
+#ssb-fc-panel .ssb-fc-actions {max-width:100%;gap:6px;flex-wrap:nowrap;}
+#ssb-fc-panel .ssb-fc-actions .ssb-fc-status {order:5;flex:none;}
+#ssb-fc-panel .ssb-fc-actions .ssb-fc-newFriend {order:4;}
+#ssb-fc-panel .ssb-fc-actions .ssb-fc-close {order:6;}
+#ssb-fc-panel .ssb-fc-head {flex-wrap:wrap;}
+#ssb-fc-panel .ssb-fc-actions>button {flex:none;}
+@keyframes ssb-fc-reveal {from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){
+#ssb-fc-panel :is(.ssb-fc-preferences,.ssb-fc-request,.ssb-fc-fold,.ssb-fc-quietMenu,.ssb-fc-addContact):not([hidden]) {animation:ssb-fc-reveal .14s ease-out;}
+#ssb-fc-panel :is(.ssb-fc-chip,.ssb-fc-actions>button) {transition:transform .12s ease,background .14s,color .14s;}
+#ssb-fc-panel .ssb-fc-chip:active {transform:translateY(1px);}
+}
 #ssb-fc-panel .ssb-fc-quote {font-size:13px;opacity:.85;padding:4px 8px;border-left:3px solid var(--st-accent);background:var(--pm-glass);overflow-wrap:anywhere;}
 #ssb-fc-panel .ssb-fc-mentioned {box-shadow:inset 4px 0 var(--pm-orange);}
 #ssb-fc-panel .ssb-fc-typing::after {content:"...";display:inline-block;overflow:hidden;vertical-align:bottom;animation:ssb-type 1s steps(4) infinite;}
 @keyframes ssb-type {from {width:0}to {width:1.2em}}
 @media (prefers-reduced-motion:reduce){#ssb-fc-panel .ssb-fc-typing::after {animation:none}}
-#ssb-fc-panel .ssb-fc-creator {display:inline-block;background:#d81924;color:white!important;padding:2px 5px;margin-inline-start:5px;font:bold 12px/1.1 system-ui;border-radius:5px;vertical-align:middle;text-decoration:none;}
-#ssb-fc-panel .ssb-fc-ttv {background:#7036cd;}
+#ssb-fc-panel .ssb-fc-adminBadge {width:1.18em;height:1.18em;vertical-align:middle;margin-inline-start:4px;}
+#ssb-fc-panel .ssb-fc-visibility {display:flex;gap:5px;flex-wrap:wrap;}
+#ssb-fc-panel .ssb-fc-visibility:empty {display:none;}
+#ssb-fc-panel .ssb-fc-author {display:inline-flex;align-items:center;flex-wrap:nowrap;white-space:nowrap;min-width:0;max-width:100%;}
+#ssb-fc-panel .ssb-fc-author :is(.ssb-fc-person,.ssb-fc-whisperName,.ssb-fc-authorText) {flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#ssb-fc-panel .ssb-fc-author :is(.ssb-fc-adminBadge,.ssb-fc-creator,.ssb-fc-crown) {flex:none; margin-inline-start:5px;}
+#ssb-fc-panel .ssb-fc-creator {display:inline-flex;align-items:center;justify-content:center;width:24px;height:20px;line-height:1;cursor:pointer;}
+#ssb-fc-panel .ssb-fc-ttv {width:18px;}
+#ssb-fc-panel .ssb-fc-creator svg {display:block;width:100%;height:auto;stroke:none;}
+
 #ssb-fc-panel .ssb-fc-suggestions {max-height:120px;overflow:auto;}
 #ssb-fc-panel .ssb-fc-suggestions kbd {font:inherit;font-size:11px;padding:1px 5px;margin-left:6px;border:1px solid currentColor;border-radius:5px;}
 #ssb-fc-panel .ssb-fc-quiet .ssb-fc-name::before { content:"🔕 "; font-size:.85em; }
@@ -35224,9 +35259,6 @@ return window.extern?.friends?.hasSession?.() ? playerId(window.vueData?.id) : 0
 return 0;
 }
 }
-function displayName(value, id) {
-return typeof value === "string" && value.trim() ? value.slice(0, 128) : String(id);
-}
 function publicLabel(value, id = 0) {
 if (typeof value !== "string") return "";
 const name=value.replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200e\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g," ")
@@ -35235,12 +35267,10 @@ if (!name || /^#\d+$/.test(name) || (id && playerId(name)===id)) return "";
 return Array.from(name).slice(0,48).join("").trim();
 }
 function myPublicName() {
-const data=window.vueData, app=window.vueApp;
-const profile=publicLabel(data?.friends?.profile?.display_name,owner);
-if (profile) return profile;
-const game=app?.game || data?.game;
-const activeName=(window.extern?.inGame || game?.on) && publicLabel(game?.myName,owner);
-return activeName || publicLabel(data?.playerName,owner) || publicLabel(app?.playerName,owner);
+return publicLabel(window.vueData?.friends?.profile?.display_name,owner);
+}
+function homeName(){
+return publicLabel(window.vueData?.playerName,owner) || publicLabel(window.vueApp?.playerName,owner);
 }
 function readFriends() {
 const rows = window.vueData?.friends?.friends;
@@ -35249,8 +35279,8 @@ if (!Array.isArray(rows)) return contacts;
 for (const row of rows) {
 const id = playerId(row?.friend_id);
 if (!id || id === owner || contacts.has(id)) continue;
-const name = displayName(row.display_name, id);
-const label = displayName(row.nickname, name);
+const name = publicLabel(row.display_name,id)||labelFor("Player");
+const label = name;
 contacts.set(id, { id, name, label, online: !!row.online });
 }
 return contacts;
@@ -35282,12 +35312,12 @@ return;
 }
 if (el.matches(".ssb-fc-crownToggle,.ssb-fc-match,.ssb-fc-pick,.ssb-fc-clear,.ssb-fc-invite,.ssb-fc-durations button"))
 return sound("ui_onchange");
-if (el.matches(".ssb-fc-person,.ssb-fc-modEntry,.ssb-fc-preview,.ssb-fc-scorecard button"))
+if (el.matches(".ssb-fc-newFriend,.ssb-fc-prefs,.ssb-fc-person,.ssb-fc-modEntry,.ssb-fc-preview,.ssb-fc-scorecard button"))
 return sound("ui_popupopen");
 if (el.closest(".ssb-fc-video") && el.tagName==="BUTTON")
 return sound(el.parentNode.querySelector("iframe")?"ui_popupclose":"ui_popupopen");
 if (el.matches(".ssb-fc-modBack,.ssb-fc-modListBack")) return sound("ui_popupclose");
-if (el.matches(".ssb-fc-row,.ssb-fc-membersOpen,.ssb-fc-add,.ssb-fc-tabs button,.ssb-fc-shield,.ssb-fc-modSections button"))
+if (el.matches(".ssb-fc-requests,.ssb-fc-row,.ssb-fc-membersOpen,.ssb-fc-add,.ssb-fc-tabs button,.ssb-fc-shield,.ssb-fc-modSections button"))
 return sound("ui_toggletab");
 sound("ui_click");
 }
@@ -35377,7 +35407,7 @@ catch (_) { pair=await deviceStore("get",key); }
 const device=encoded(await crypto.subtle.exportKey("raw",pair.publicKey));
 const payload=new TextEncoder().encode("Better HUD Chat v1\n"+id+"\n"+challenge);
 const signature=encoded(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},pair.privateKey,payload));
-if (ws===socket && session===state && verifySession()) writeFrame({type:"device",playerId:id,device,signature,social:true,privateChat:true});
+if (ws===socket && session===state && verifySession()) writeFrame({type:"device",playerId:id,device,signature,social:true,privateChat:true,split:true});
 } catch (_) {
 if (ws===socket && session===state) disconnect("Allow browser storage for Friend Chat and try again.");
 }
@@ -35419,8 +35449,8 @@ t.history="loading";
 t.denied=false;
 t.error="";
 t.requested=Date.now();
-if(id===GLOBAL) t.announced=myPublicName();
-return writeFrame(id===GLOBAL ? {type:"joinGlobal",name:session.social?myPublicName():undefined} : {type:"getHistory",receiverId:id});
+if(id===GLOBAL){t.announced=myPublicName();t.home=homeName();}
+return writeFrame(id===GLOBAL ? {type:"joinGlobal",name:session.social?t.announced:undefined,home:session.community?t.home:undefined} : {type:"getHistory",receiverId:id});
 }
 function reading(id) {
 return id === selected && ui?.panel.open && ui.admin.hidden && ui.panel.isConnected && !document.hidden && !document.pointerLockElement;
@@ -35647,8 +35677,9 @@ session.isOwner=data.moderator===true;
 session.moderator=session.isOwner || data.admin===true;
 session.community=data.community===true;
 session.admins=data.admins||[];
-session.requests=[];
+session.requests=[];session.match=null;session.viewRequests=false;
 session.shared="";
+session.badgeOptions=data.badgeOptions||{};
 session.social=data.social===true;
 session.allowPrivate=Array.isArray(data.chats);
 session.privateChats=new Map();
@@ -35681,21 +35712,42 @@ if (reading(selected)) (selected ? ui.message : ui.filter).focus();
 if(!storePrivate(data.card)) return;
 syncContacts();
 if(data.open && reading(GLOBAL)) selectConversation(data.card.ref);
-} else if(phase==="ready" && session.isOwner && data.type==="nameChanged"){
+} else if(phase==="ready" && session.moderator && data.type==="nameChanged"){
 const row=modView?.rows.find(r=>r.id===data.id);
 if(row){
 row.name=publicLabel(data.name);
 if(!modView.target) showRestrictions();
 else if(modView.target===row.id && !modPending) showModeration();
 }
-} else if(phase==="ready" && session.isOwner && data.type==="nameHistory"){
-if(modView?.target===data.id && Array.isArray(data.names)){
-ui.names.replaceChildren(node("strong","","Name history"));
-for(const n of data.names.slice(0,50)) ui.names.append(playerText("div","",new Date(n.at).toLocaleString()+" · "+n.label));
-if(!data.names.length) ui.names.append(node("div","","No names recorded."));
+} else if(phase==="ready" && session.moderator && data.type==="nameHistory"){
+if(modView?.target===data.id){
+ui.names.replaceChildren();
+for(const [kind,title] of [["home","In-game name"],["friends","Friends display name"]]){
+const history=Array.isArray(data[kind])?data[kind].slice(0,50):[];
+const card=node("section","ssb-fc-namePanel ssb-fc-"+kind+"Names");
+card.append(node("strong","",title),playerText("div","",history[0]?.label||"Not recorded"));
+if(history.length){
+const details=node("details");
+details.open=modView.lookup?.history===true;
+details.append(node("summary","","History ("+history.length+")"));
+for(const n of history) details.append(playerText("div","",new Date(n.at).toLocaleString()+" · "+n.label));
+card.append(details);
 }
+ui.names.append(card);
+}
+if(session.moderator && data.legacy?.length){
+const legacy=node("details","ssb-fc-legacy");
+legacy.append(node("summary","","Earlier names · source unknown"));
+for(const n of data.legacy) legacy.append(playerText("div","",new Date(n.at).toLocaleString()+" · "+n.label));
+ui.names.append(legacy);
+}
+}
+} else if(phase==="ready" && data.type==="contactMatch"){
+if(playerId(ui.filter.value.trim())===data.id){session.match=data;renderList();}
 } else if(phase==="ready" && data.type==="contacts"){
+const hadRequests=session.requests?.length;
 session.requests=data.requests||[];
+if(session.viewRequests && hadRequests && !session.requests.length){session.viewRequests=false;ui.filter.value="";ui.filter.placeholder="Name or player ID";}
 for(const card of data.cards||[]) storePrivate(card);
 syncContacts();renderList();
 } else if(phase==="ready" && data.type==="contactSent"){
@@ -35709,10 +35761,9 @@ renderState();
 if(reading(selected)) drawConversation(false);
 } else if(phase==="ready" && data.type==="badgeResult"){
 ui.feedback.textContent=data.ok?"Badge updated.":"Badge update denied.";
-} else if(phase==="ready" && data.type==="creator"){
-const mids=new Set(data.mids);
-for(const t of threads.values()) for(const m of t.messages) if(mids.has(m.mid)){m.badges=data.badges;m.bubble=null;}
-if(reading(selected)) drawConversation(false);
+} else if(phase==="ready" && data.type==="badgeOptions"){
+session.badgeOptions=data.choices||{};
+if(!ui.preferences.hidden) badgeControls(ui.preferences.querySelector(".ssb-fc-visibility"));
 } else if(phase==="ready" && data.type==="privateUnavailable"){
 if(ui) ui.feedback.textContent=labelFor("Private chat unavailable. Both players must be in Global Chat.");
 } else if(phase==="ready" && session.rolesEnabled && (data.type==="timeoutRole" || data.type==="roleResult")){
@@ -35722,6 +35773,7 @@ if(session.isOwner && Array.isArray(data.roles)) session.roles=data.roles;
 const t=threads.get(GLOBAL);
 if(t){
 t.error=data.type==="timeoutRole" ? (session.canTimeout?"Moderator enabled. Use /timeout @player 5m.":"Moderator access removed.") :
+data.reason==="protected"?"You cannot time out someone with the same or higher role.":
 !data.ok?"Action denied. Check the player, permissions and duration.":
 data.adminAction?(data.action==="mod"?"Admin granted.":"Admin removed."):data.action==="timeout"?"Timeout applied.":data.action==="mod"?"Moderator granted.":"Moderator removed.";
 if(reading(GLOBAL)) updateComposer();
@@ -35829,9 +35881,48 @@ function colorKey(){return "ssb-chat-color-"+owner;}
 function chosenColor(){
 try {return localStorage.getItem(colorKey())||"";} catch {return "";}
 }
+function badgeControls(box){
+if(!box) return;
+box.replaceChildren();
+for(const [kind,label] of [["admin","Admin"],["yt","YouTube"],["ttv","Twitch"]]){
+const shown=session.badgeOptions?.[kind];
+if(typeof shown!=="boolean") continue;
+const button=extra("ssb-fc-toggle-"+kind,(shown?"Hide ":"Show ")+label+" badge",()=>{
+writeFrame({type:"showBadge",kind,shown:!shown});
+});
+button.setAttribute("aria-pressed",String(shown));
+box.append(button);
+}
+}
 function socialPrefs(){
 const box=ui.preferences;
 box.replaceChildren();
+const visibility=node("div","ssb-fc-visibility");
+badgeControls(visibility);
+const input=node("input","ssb-fc-displayInput");
+input.type="text";input.maxLength=24;input.value=myPublicName();
+input.placeholder="Friends display name";input.setAttribute("aria-label",input.placeholder);
+const feedback=node("span","ssb-fc-nameResult");
+feedback.setAttribute("role","status");
+const save=extra("ssb-fc-saveName","Save",async button=>{
+const name=input.value.trim(),state=session;
+if(!publicLabel(name,owner)) {feedback.textContent="Enter a display name.";return;}
+const friends=window.extern?.friends;
+if(typeof friends?.setDisplayName!=="function"){feedback.textContent="Open the game’s Friends list and sign in first.";return;}
+button.disabled=true;feedback.textContent="Saving…";
+try{
+const status=await friends.setDisplayName(name);
+if(state!==session || !verifySession()) return;
+if(status!=="ok") throw Error();
+const current=myPublicName();
+if(current) writeFrame({type:"displayName",name:current});
+feedback.textContent="Saved in Friends.";sound("ui_equip");
+}catch{feedback.textContent="Could not save. Check the name and try again.";}
+finally{button.disabled=false;}
+});
+box.append(node("strong","","Friends display name"),input,save,feedback);
+if(!ui.crownToggle.hidden || visibility.childElementCount) box.append(node("strong","","Badges on new messages"));
+box.append(ui.crownToggle,visibility);
 const picker=node("input");
 picker.type="color";
 picker.value=chosenColor()||"#14607a";
@@ -35862,7 +35953,7 @@ box.append(extra("","Unblock "+label,()=>social("unblock",{ref:entry.ref})));
 box.append(extra("","Done",()=>box.hidden=true));
 }
 function summary(m) {
-return !m?"Message unavailable":m.stats?"Shared stats":m.content.slice(0,90);
+return !m?"Message unavailable":m.collapsed?"Blocked message":m.stats?"Shared stats":m.content.slice(0,90);
 }
 function showActions(t,m){
 const box=ui.actionsMenu;
@@ -35903,7 +35994,7 @@ const box=ui.contextBar;
 box.replaceChildren();
 const pin=t.messages.find(m=>m.mid && m.mid===t.pin);
 ui.pinned.replaceChildren();
-if(pin) ui.pinned.append(extra("","📌 "+summary(pin),()=>pin.bubble?.scrollIntoView({block:"nearest"})));
+if(pin && !pin.collapsed) ui.pinned.append(extra("","📌 "+summary(pin),()=>pin.bubble?.scrollIntoView({block:"nearest"})));
 const ref=t.edit||t.reply;
 if(ref) box.append(playerText("span","",(t.edit?"Editing · ":"Reply · ")+summary(t.messages.find(m=>m.mid===ref))),
 extra("","Cancel",()=>cancelMode(t)));
@@ -35922,11 +36013,12 @@ const t=threads.get(selected);
 if(!t) return;
 const box=ui.suggestions;
 box.replaceChildren();
-if(session.isOwner && /^\/[a-z]*$/i.test(t.draft)){
-const commands=selected===GLOBAL?["mod","unmod","admin","unadmin","yt","ttv"]:["yt","ttv"];
+if(session.moderator && /^\/[a-z]*$/i.test(t.draft)){
+const commands=["members","id","oldnames"];
+if(session.isOwner) commands.push(...(selected===GLOBAL?["mod","unmod","admin","unadmin","yt","ttv"]:["yt","ttv"]));
 for(const c of commands.filter(c=>("/"+c).startsWith(t.draft.toLowerCase()))){
-box.append(extra("","/"+c+(/^(yt|ttv)$/.test(c)?" @player link":" @player"),()=>{
-ui.message.value="/"+c+" @";
+box.append(extra("","/"+c+(c==="members"?"":/^(yt|ttv)$/.test(c)?" @player link":" @player"),()=>{
+ui.message.value="/"+c+(c==="members"?" ":" @");
 ui.message.oninput();ui.message.focus();
 }));
 }
@@ -35934,7 +36026,7 @@ return;
 }
 const match=/(?:^|\s)@([^@\s]*)$/.exec(t.draft);
 if(!match) return;
-const command=/^\/(mod|unmod|timeout|admin|unadmin|yt|ttv)\s+/i.exec(t.draft)?.[1]?.toLowerCase();
+const command=/^\/(mod|unmod|timeout|admin|unadmin|yt|ttv|members|id|oldnames)\s+/i.exec(t.draft)?.[1]?.toLowerCase();
 const people=command==="unadmin" ? session.admins.map(r=>({name:r.label,id:r.id})) : command==="unmod" ? session.roles.map(r=>({name:r.label,id:r.id})) : t.people||[];
 for(const p of people.filter(p=>p.name.toLowerCase().startsWith(match[1].toLowerCase())).slice(0,8)){
 const suffix=command && session.isOwner?" · ID "+p.id:command && people.some(other=>other!==p&&other.name===p.name)?" · #"+p.number:"";
@@ -35958,10 +36050,19 @@ box.append(option);
 }
 }
 function roleCommand(t,text){
-const command=/^\/(mod|unmod|timeout|admin|unadmin|yt|ttv)(?:\s|$)/i.exec(text)?.[1]?.toLowerCase();
+const command=/^\/(mod|unmod|timeout|admin|unadmin|yt|ttv|members|id|oldnames)(?:\s|$)/i.exec(text)?.[1]?.toLowerCase();
 if(!command) return false;
 const fail=message=>{t.error=message;updateComposer();return true;};
 const badge=command==="yt"||command==="ttv";
+if(["members","id","oldnames"].includes(command)){
+if(!session.moderator) return fail("Only the owner and admins can use this command.");
+const p=t.picked,list=command==="members";
+if(list ? text.toLowerCase()!=="/members" : !p?.number || text.slice(command.length+1).trim()!=="@"+p.name)
+return fail(list?"Use /members.":"Type @ and select a player.");
+t.draft=t.error=ui.message.value="";t.picked=t.mention=null;ui.suggestions.replaceChildren();
+updateComposer();openModeration(ui.message,list?null:{number:p.number,history:command==="oldnames"},"members");
+return true;
+}
 if(!badge && selected!==GLOBAL) return fail("Use this command in Global Chat.");
 if(!session.rolesEnabled) return fail("Moderator commands need the updated server.");
 if(command==="timeout"?!session.canTimeout:!session.isOwner) return fail("You do not have permission.");
@@ -35989,7 +36090,7 @@ return true;
 function receipt(id,t){
 if(!session?.social || id===GLOBAL || !id) return;
 const m=t.messages.findLast(x=>!x.own && x.mid);
-if(!m) return;
+if(!m || m.collapsed) return;
 const value=reading(id)?"Read":"Delivered";
 if(m.ack===value || m.ack==="Read") return;
 if(social("receipt",{value,mid:m.mid},id)) m.ack=value;
@@ -36001,10 +36102,14 @@ session.blocks=data.blocks||[];
 if(ui) ui.preferences.hidden=true;
 for(const [id,t] of threads){
 if(id===data.friendId || (data.number && id===GLOBAL)){
-t.messages=t.messages.filter(m=>m.own || (id===GLOBAL && m.number!==data.number));
+for(const m of t.messages){
+if(!m.own && (id!==GLOBAL || m.number===data.number)) m.collapsed=true;
+m.bubble=null;
+}
+t.reply=null;
 t.unread=0;t.typing=0;t.notify=false;
 }
-if(t.history==="loaded" && (id===GLOBAL || id===data.friendId || id===selected)) {
+if(t.history==="loaded" && (id===GLOBAL || id===data.friendId || id===selected || t.messages.some(m=>m.collapsed))) {
 t.fresh=[];
 requestHistory(id);
 }
@@ -36097,7 +36202,7 @@ if (value.receiverId != null && playerId(value.receiverId) !== (own ? id : owner
 const stats = friendChatStats.parse(value.content);
 if (!stats && value.content.length > MAX_TEXT) return null;
 const invite=id!==GLOBAL && value.kind==="gameInvite" && value.content===INVITE_TEXT;
-const item={ own, content:value.content, stats, invite, crown:value.ownerCrown===true };
+const item={ own, author:publicLabel(value.authorLabel), collapsed:!own && value.collapsed===true, content:value.content, stats, invite, crown:value.ownerCrown===true };
 if(session?.social && typeof value.mid==="string"){
 for(const k of ["badges","mid","seq","reply","receipt","mine","edited","mention","counts"]) item[k]=value[k];
 if(/^#[a-f0-9]{6}$/i.test(value.color)) item.color=value.color;
@@ -36138,7 +36243,6 @@ if (t.history!=="loading" || !Array.isArray(data.messages) || !playerId(data.num
 t.number=data.number;t.pin=data.pin;
 t.count=data.count;
 t.messages=data.messages.slice(-LIMIT).map(m=>parseMessage(m,GLOBAL,m?.number===t.number)).filter(Boolean);
-if (playerId(data.crownNumber)) for (const m of t.messages) m.crown=m.number===data.crownNumber;
 t.fresh=null;
 t.history="loaded";
 t.error="";
@@ -36179,17 +36283,17 @@ t.pending = null;
 } else if (t.uncertain === item.content) {
 t.uncertain = "";
 } else return;
-} else if (!reading(id)) {
+} else if (!item.collapsed && !reading(id)) {
 t.unread = Math.min(100, t.unread + 1);
 paintUnread();
 }
-if (!global && newer(id,data.activity ?? Math.max(lastSeenOrder+1,Date.now()))) {
+if (!item.collapsed && !global && newer(id,data.activity ?? Math.max(lastSeenOrder+1,Date.now()))) {
 renderList();
 if (ui?.panel.open && !ui.filter.value) ui.list.scrollTop=0;
 }
 if(own) item.sentAt=Date.now();
 t.messages.push(item);
-if(!own){
+if(!own && !item.collapsed){
 t.typing=0;
 if(item.mention && !session?.quiet?.has(id)) {t.notify=true;paintUnread();}
 receipt(id,t);
@@ -36198,7 +36302,7 @@ if (t.fresh) {
 t.fresh.push(item);
 if (t.fresh.length > LIMIT) t.fresh.shift();
 }
-if (own ? !item.invite : !session?.quiet?.has(id)) chime(!own,item.mention);
+if (!item.collapsed && (own ? !item.invite : !session?.quiet?.has(id))) chime(!own,item.mention);
 if (t.messages.length > LIMIT) t.messages.splice(t.pin && t.messages[0].mid===t.pin?1:0,1);
 if (reading(id)) drawConversation(own);
 }
@@ -36207,6 +36311,7 @@ if (phase !== "ready" || !verifySession() || !ui?.panel.open || document.pointer
 syncContacts();
 if (id===GLOBAL ? !roomAvailable() : !contacts.has(id)) return;
 closePicker(false);
+if(selected!==id) for(const m of threads.get(selected)?.messages||[]) m.revealed=false;
 selected = id;
 ui.actionsMenu.replaceChildren();ui.suggestions.replaceChildren();ui.preferences.hidden=true;
 const t = thread(id);
@@ -36231,7 +36336,7 @@ if (inviteTo && (global || inviteTo!==selected || t.history!=="loaded")) return;
 const content = attachment || ui.message.value.trim();
 if (!content || content.length > (attachment ? 64000 : MAX_TEXT) || t.pending) return;
 if(!attachment && roleCommand(t,content)) return;
-if(!attachment && session.isOwner && /^\/[a-z]*$/i.test(content)) return;
+if(!attachment && session.moderator && /^\/[a-z]*$/i.test(content)) return;
 if(!session.rolesEnabled){
 const normalize=s=>s.normalize("NFKC").replace(/[\u200b\u2060\ufeff]/gu,"").trim().replace(/\s+/gu," ").toLowerCase();
 const key=normalize(content);
@@ -36251,7 +36356,7 @@ return;
 const fields=session.social?{reply:t.reply||undefined,color:chosenColor()||undefined,mention:t.mention||undefined}:{};
 if (global) {
 if (!writeFrame({type:"sendGlobal",content,name:myPublicName(),...fields})) return;
-} else if (!writeFrame({ type: "sendMessage", content, receiverId: selected,...fields,
+} else if (!writeFrame({ type: "sendMessage", content, name:session.community?myPublicName():undefined, receiverId: selected,...fields,
 ...(inviteTo ? {kind:"gameInvite"} : {}) })) return;
 t.mention=t.reply=null;t.notify=false;ui.suggestions.replaceChildren();socialBar(t);
 t.pending = { time: Date.now(), content, attachment: !!attachment };
@@ -36340,18 +36445,28 @@ function renderList() {
 if (!ui?.panel.open || phase !== "ready") return;
 const query = ui.filter.value.trim().toLowerCase();
 const rows = [...contacts.values()].filter(row => !query ||
-row.label.toLowerCase().includes(query) || row.name.toLowerCase().includes(query));
+(!row.privateChat && row.id===playerId(query)) || (session.match?.id===playerId(query) && session.match.ref===row.id) || row.label.toLowerCase().includes(query) || row.name.toLowerCase().includes(query));
 rows.sort((a,b)=>(activity.get(b.id)||0)-(activity.get(a.id)||0) ||
 Number(b.online)-Number(a.online) || a.label.localeCompare(b.label));
 const focused = document.activeElement?.dataset?.contact;
 const scrollTop = ui.list.scrollTop;
 ui.list.replaceChildren();
-if(session.community && playerId(query) && Number(query)!==owner) ui.list.append(extra("ssb-fc-addContact","Add by ID · "+query,()=>writeFrame({type:"addContact",id:Number(query)})));
-if(!query) for(const r of session.requests||[]){
+const match=session.match?.id===playerId(query)?session.match:null;
+ui.requests.textContent="Requests ("+(session.requests?.length||0)+")";
+ui.requests.setAttribute("aria-pressed",String(!!session.viewRequests));
+if(!session.viewRequests && !match?.ref && session.community && playerId(query) && Number(query)!==owner) ui.list.append(extra("ssb-fc-addContact","Add by ID · "+query,()=>writeFrame({type:"addContact",id:Number(query)})));
+if(session.viewRequests) for(const r of session.requests||[]){
+if(query && !r.name.toLowerCase().includes(query) && r.token!==match?.token) continue;
 const row=node("div","ssb-fc-request");
 row.append(playerText("div","","Friend request · "+r.name));
 for(const accept of [true,false]) row.append(extra(accept?"ssb-fc-accept":"ssb-fc-decline",accept?"Accept":"Decline",()=>writeFrame({type:"contactReply",token:r.token,accept})));
 ui.list.append(row);
+}
+if(session.viewRequests){
+ui.count.parentNode.firstChild.nodeValue="Friends ";
+ui.count.textContent=String(contacts.size);
+if(!ui.list.childElementCount) ui.list.append(node("div","ssb-fc-hint",query?"No matching requests.":"No pending requests."));
+return;
 }
 const heading=labelFor(session.privateChats?.size?"Chats":"Friends")+" ";
 if(ui.count.parentNode.firstChild.nodeValue!==heading) ui.count.parentNode.firstChild.nodeValue=heading;
@@ -36568,6 +36683,7 @@ closePicker(false);
 stopPlayers();
 modView={origin,lookup,rows:[],target:0,seconds:60,confirm:false,fromList:false,
 tab,expires:Infinity,notes:new Map(),noteKey:"banNotes:"+owner+":"+session.address};
+ui.preferences.hidden=true;
 ui.shield.setAttribute("aria-pressed","true");
 ui.admin.hidden=false;
 ui.profile.hidden=ui.modDirectory.hidden=true;
@@ -36627,10 +36743,10 @@ ui.modSearch.hidden=!rows.length && !query;
 ui.modList.replaceChildren();
 for (const row of rows) {
 const name=modName(row);
-if (query && !name.toLowerCase().includes(query) && !(session.isOwner && String(row.id).includes(query))) continue;
+if (query && !name.toLowerCase().includes(query) && !String(row.playerId||row.id).includes(query)) continue;
 const entry=control("ssb-fc-modEntry");
 const identity=node("span","ssb-fc-identityText");
-identity.append(playerText("bdi","",name)); if(session.isOwner) identity.append(playerText("span","","ID "+row.id));
+identity.append(playerText("bdi","",name)); identity.append(playerText("span","","ID "+(row.playerId||row.id)));
 entry.disabled=row.id===owner;
 entry.append(identity,directory?node("span","",row.id===owner?"You":row.until>now?"Muted":"Online"):banned ? node("span","","Permanent") : playerText("span","",new Date(row.until).toLocaleString()));
 entry.onclick=e=>{
@@ -36657,15 +36773,16 @@ ui.modHeading.textContent=labelFor(!v.target && v.tab==="members"?"Global Chat":
 ui.modDirectory.hidden=!!v.target;
 ui.profile.hidden=!v.target;
 if (!v.target) return showRestrictions();
-const locked=!!modPending;
+const locked=!!modPending || !!row?.protected;
+if(row?.protected) ui.modInfo.textContent="You cannot moderate someone with the same or higher role.";
 v.expires=muted?row.until:Infinity;
 ui.modMessage.hidden=!session.allowPrivate || !v.lookup?.item || v.confirm || banned || !row;
 ui.modListBack.hidden=!v.fromList;
 ui.modListBack.disabled=locked;
 ui.profileName.textContent=row ? modName(row) : contacts.get(v.target)?.label || labelFor("Player");
-ui.profileId.textContent=session.isOwner?String(v.target):"";
+ui.profileId.textContent=String(row?.playerId||(session.isOwner?v.target:""));
 ui.names.replaceChildren();
-if(session.isOwner && session.community && row && !modPending) writeFrame({type:"nameHistory",id:row.id});
+if(session.moderator && session.community && row && !modPending) writeFrame({type:"nameHistory",id:row.id});
 ui.record.replaceChildren(playerText("div","","Friend code (self-reported) · "+(row?.code||"Not shared")),node("strong","","Recent moderation"));
 for(const r of row?.events||[]) ui.record.append(playerText("div","",new Date(r.at).toLocaleString()+" · "+r.action+(r.seconds?" · "+r.seconds/60+" min":"")));
 if(!row?.events?.length) ui.record.append(node("div","","No recorded bans or mutes."));
@@ -36696,7 +36813,7 @@ function moderationRequest(action="") {
 const v=modView;
 if (!v || modPending || !session?.moderator || phase!=="ready" || !ui?.panel.open || !verifySession()) return;
 const target=v.target, row=v.rows.find(p=>p.id===target);
-if (action && (!row || target===owner || (action==="ban" && !v.confirm))) return;
+if (action && (!row || row.protected || target===owner || (action==="ban" && !v.confirm))) return;
 modPending={view:v,action,target,deadline:Date.now()+TIMEOUT,
 record:action==="ban"?{name:modName(row),reason:ui.modReason.value.trim().slice(0,160)}:null};
 if (action) {
@@ -36743,7 +36860,7 @@ ui.modReason.value="";
 if (!ok) {
 if (action) sound("ui_click");
 v.expires=Infinity;
-ui.modInfo.textContent=labelFor("Could not update moderation. Reopen to check.");
+ui.modInfo.textContent=labelFor(data.reason==="protected"?"You cannot moderate someone with the same or higher role.":"Could not update moderation. Reopen to check.");
 ui.profile.hidden=ui.modDirectory.hidden=true;
 ui.modBack.focus();
 return;
@@ -36785,7 +36902,7 @@ const crown=crownIcon();
 crown.setAttribute("aria-hidden","true");
 refs.crownToggle.prepend(crown);
 refs.crownToggle.onclick=e=>{
-if (e.isTrusted && phase==="ready" && modView && session?.moderator && typeof session.showCrown==="boolean")
+if (e.isTrusted && phase==="ready" && !refs.preferences.hidden && session?.isOwner && typeof session.showCrown==="boolean")
 writeFrame({type:"setCrown",visible:!session.showCrown});
 };
 refs.modBack.onclick=()=>closeModeration(true);
@@ -36804,10 +36921,10 @@ closeModeration(true);requestPrivate(item);
 };
 refs.modCopy.onclick=async e=>{
 const view=modView;
-if (!e.isTrusted || !view?.target || !session?.isOwner || !verifySession()) return;
+if (!e.isTrusted || !view?.target || !session?.moderator || !verifySession()) return;
 const id=view.target;
 let copied=false;
-try {await navigator.clipboard.writeText(String(id));copied=true;} catch (_) {}
+try {await navigator.clipboard.writeText(refs.profileId.textContent);copied=true;} catch (_) {}
 if (modView===view && view.target===id)
 refs.modInfo.textContent=labelFor(copied?"ID copied.":"Select the player ID to copy it.");
 };
@@ -37044,10 +37161,38 @@ return u.href;
 }catch{return "";}
 }
 function creatorIcons(label,item){
+if(item.badges?.admin===true){
+const ns="http://www.w3.org/2000/svg",shield=document.createElementNS(ns,"svg");
+shield.setAttribute("viewBox","0 0 24 24");shield.setAttribute("class","ssb-fc-adminBadge");
+shield.setAttribute("aria-label","Admin");shield.setAttribute("role","img");
+const title=document.createElementNS(ns,"title");title.textContent="Admin";
+const shape=document.createElementNS(ns,"path");
+shape.setAttribute("d","M12 1 22 5v6q0 8-10 12Q2 19 2 11V5Z");shape.setAttribute("fill","#1260aa");
+const check=document.createElementNS(ns,"path");check.setAttribute("d","m7 11 3.5 3.5L17 8");
+check.setAttribute("fill","none");check.setAttribute("stroke","white");check.setAttribute("stroke-width","2.5");
+shield.append(title,shape,check);label.append(shield);
+}
 for(const kind of ["yt","ttv"]){
 const url=creatorURL(kind,item.badges?.[kind]);
 if(!url) continue;
-const link=node("a","ssb-fc-creator ssb-fc-"+kind,kind==="yt"?"▶":"TTV");
+const link=node("a","ssb-fc-creator ssb-fc-"+kind);
+const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+svg.setAttribute("aria-hidden","true");
+const path=(fill,d)=>{
+const part=document.createElementNS(ns,"path");
+part.setAttribute("fill",fill);part.setAttribute("d",d);svg.append(part);
+};
+if(kind==="yt"){
+svg.setAttribute("viewBox","0 0 90 63");
+path("#ff0033","M88.1 9.8A11.3 11.3 0 0 0 80.2 1.9C73.2 0 45 0 45 0S16.8 0 9.8 1.9a11.3 11.3 0 0 0-7.9 7.9C0 16.8 0 31.5 0 31.5s0 14.7 1.9 21.7a11.3 11.3 0 0 0 7.9 7.9C16.8 63 45 63 45 63s28.2 0 35.2-1.9a11.3 11.3 0 0 0 7.9-7.9C90 46.2 90 31.5 90 31.5s0-14.7-1.9-21.7Z");
+path("#fff","M36 45V18l23.4 13.5Z");
+}else{
+svg.setAttribute("viewBox","0 0 20 21");
+path("#9146ff","M5 0 0 5v13h5v3l3-3h4l7-7V0Z");
+path("#fff","M6 1.5h11.5V10l-3.5 3.5h-3L8 16.5v-3H6Z");
+path("#9146ff","M10 4h1.5v5H10zm4 0h1.5v5H14z");
+}
+link.append(svg);
 link.href=url;link.target="_blank";link.rel="noopener noreferrer nofollow";
 link.title=(kind==="yt"?"YouTube":"Twitch")+" · "+url;
 link.setAttribute("aria-label",link.title);
@@ -37072,14 +37217,7 @@ if (data.self===true) {
 if (!session?.moderator) return;
 session.showCrown=data.visible;
 if (ui) ui.crownToggle.setAttribute("aria-checked",String(data.visible));
-for (const t of threads.values()) for (const m of t.messages) if (m.own) m.crown=data.visible;
-} else {
-const global=!!playerId(data.number), id=global ? GLOBAL : playerId(data.friendId);
-const t=threads.get(id);
-if (!t || (!global && !contacts.has(id))) return;
-for (const m of t.messages) if (!m.own && (!global || m.number===data.number)) m.crown=data.visible;
 }
-if (reading(selected)) drawConversation(false);
 }
 function drawConversation(follow) {
 if (!ui?.panel.open || phase !== "ready") return;
@@ -37112,15 +37250,30 @@ if (!t.messages.length && t.history !== "loading" && !t.denied) {
 nodes.push(node("div", "ssb-fc-hint", t.history === "timeout" ?
 "No recent messages available." : "No messages yet. Say hello!"));
 }
-const known=global ? new Map() : null;
-if (global) for (const m of t.messages) if (m.author) known.set(m.number,m.author);
 const canJoin=chatGameLinks?.enabled()===true;
-let last,lastName,lastColor;
-for (const item of t.messages) {
+let last,lastName,lastColor,lastBadges;
+for (let i=0;i<t.messages.length;i++) {
+const item=t.messages[i];
+if(item.collapsed && (i===0 || !t.messages[i-1].collapsed || t.messages[i-1].number!==item.number)){
+let end=i+1;
+while(end<t.messages.length && t.messages[end].collapsed && t.messages[end].number===item.number) end++;
+const count=end-i,group=t.messages.slice(i,end);
+const shown=group.every(m=>m.revealed);
+const fold=node("div","ssb-fc-fold");
+fold.append(node("span","",count+(count===1?" blocked message":" blocked messages")),
+extra("ssb-fc-showBlocked",shown?"Hide messages":"Show messages",()=>{
+for(const m of group) m.revealed=!shown;
+drawConversation(false);
+}));
+nodes.push(fold);last=undefined;
+if(!shown){i=end-1;continue;}
+}
 const author=global ? item.number : item.own;
 const name=item.own ? "You" : global ?
-item.author || known.get(item.number) || labelFor("Player") : row.label;
-const showAuthor=author!==last || name!==lastName || lastColor!==item.color;
+item.author || labelFor("Player") : item.author || row.label;
+const signature=JSON.stringify([item.crown,item.badges,item.author]);
+const showAuthor=author!==last || name!==lastName || lastColor!==item.color || lastBadges!==signature;
+lastBadges=signature;
 lastColor=item.color;
 last=author;
 lastName=name;
@@ -37129,7 +37282,7 @@ const clickable=!!(session?.moderator || (global && session?.allowPrivate && ite
 if (prior && prior.parentNode===log && item.showAuthor===showAuthor && item.clickable===clickable &&
 (item.joinEnabled===undefined || item.joinEnabled===canJoin)) {
 if (showAuthor && item.label!==name && !item.own) {
-const label=prior.querySelector(clickable ? ".ssb-fc-person,.ssb-fc-whisperName" : ".ssb-fc-author");
+const label=prior.querySelector(clickable ? ".ssb-fc-person,.ssb-fc-whisperName" : ".ssb-fc-authorText");
 if (label) label.textContent=name;
 }
 if (showAuthor && (item.drawnCrown!==item.crown || item.label!==name)) {
@@ -37140,7 +37293,7 @@ const target=label.firstElementChild||label;
 target.style.color=item.color;
 target.style.textShadow="0 0 2px white,0 0 3px #123";
 }
-if (item.crown) label.append(crownIcon());
+if (item.crown) label.insertBefore(crownIcon(),label.children[1]||null);
 item.drawnCrown=item.crown;
 }
 item.label=name;
@@ -37154,13 +37307,14 @@ item.label=name;
 item.bubble=bubble;
 if (showAuthor) {
 const label=item.own ? node("bdi","ssb-fc-author","You") : playerText("bdi","ssb-fc-author",name);
+if(!clickable) label.replaceChildren(playerText("span","ssb-fc-authorText",name));
 if (clickable) label.replaceChildren(playerLink(name,global ? {number:item.number,item} : {id:row.ownerViewId||row.id}));
 if(item.color){
 const target=label.firstElementChild||label;
 target.style.color=item.color;
 target.style.textShadow="0 0 2px white,0 0 3px #123";
 }
-if (item.crown) label.append(crownIcon());
+if (item.crown) label.insertBefore(crownIcon(),label.children[1]||null);
 item.drawnCrown=item.crown;
 creatorIcons(label,item);
 bubble.append(label);
@@ -37205,12 +37359,13 @@ ui.shield.hidden=!ready || session?.moderator!==true;
 ui.crownToggle.hidden=ui.shield.hidden || typeof session?.showCrown!=="boolean";
 ui.crownToggle.setAttribute("aria-checked",String(session?.showCrown===true));
 ui.global.disabled=retrying;
-ui.membersOpen.hidden=ui.members.hidden=!ready||!session?.isOwner;
-ui.modSearch.placeholder=session?.isOwner?"Search by name or ID":"Search by name";
-ui.modCopy.hidden=ui.profileId.parentElement.hidden=!session?.isOwner;
+ui.membersOpen.hidden=ui.members.hidden=!ready||!session?.moderator;
+ui.modSearch.placeholder="Search by name or ID";
+ui.modCopy.hidden=ui.profileId.parentElement.hidden=!session?.moderator;
 const empty=roomAvailable() ? "Choose Global Chat or a friend to start chatting." : "Choose a friend to start chatting.";
 if (ui.empty.textContent!==labelFor(empty)) ui.empty.textContent=empty;
 if (retrying) updateComposer();
+ui.newFriend.hidden=ui.requests.hidden=!ready || !session?.community;
 ui.prefs.hidden=!ready || !session?.social;
 ui.status.hidden=!session;
 ui.status.classList.toggle("ssb-fc-online",ready);
@@ -37233,6 +37388,7 @@ drawConversation(true);
 }
 }
 function closePanel() {
+for(const m of threads.get(selected)?.messages||[]) m.revealed=false;
 if (!ui?.panel.open) return;
 if(threads.has(GLOBAL)) threads.get(GLOBAL).tabDraft=null;
 closeModeration();
@@ -37268,8 +37424,9 @@ panel.innerHTML = [
 '<div class="ssb-fc-head">',
 '  <div><div class="ssb-fc-kicker">Better HUD</div><h2 id="ssb-fc-heading">Friend Chat</h2></div>',
 '  <div class="ssb-fc-actions">',
-'    <button type="button" hidden class="ssb-fc-chip ssb-fc-prefs" aria-label="Chat preferences" title="Chat preferences">⚙</button>',
-'    <div class="ssb-fc-preferences" hidden></div>',
+'    <button type="button" hidden class="ssb-fc-prefs" aria-label="Chat settings" title="Chat settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 2.7 2 .9L19 4.2 22 9l-2.3 1.8v2.4L22 15l-3 4.8-2.4-1.4-2 .9L14 22h-4l-.6-2.7-2-.9L5 19.8 2 15l2.3-1.8v-2.4L2 9l3-4.8 2.4 1.4 2-.9Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>',
+'    <div class="ssb-fc-preferences" hidden><button type="button" class="ssb-fc-modBtn ssb-fc-crownToggle" role="switch" aria-checked="false" hidden><span>Show my crown in chat</span></button></div>',
+'    <button class="ssb-fc-newFriend" type="button" title="Add friend by player ID" aria-label="Add friend by player ID" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2M19 7v6m-3-3h6"/></svg></button>',
 '    <span class="ssb-fc-status" role="status"></span>',
 '    <button type="button" class="ssb-fc-shield" aria-label="Ban information" title="Ban information" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3.5 5.5v6C3.5 16 8 20.5 12 22c4-1.5 8.5-6 8.5-10.5v-6Z"/><path d="m8.5 12 2.5 2.5 5-5"/></svg></button>',
 '    <button type="button" class="ssb-fc-close" aria-label="Close Friend Chat" autofocus><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>',
@@ -37281,7 +37438,7 @@ panel.innerHTML = [
 '      <div class="ssb-fc-card"><h3><span>Your player ID</span> · <bdi class="ssb-fc-player" translate="no"></bdi></h3>',
 '        <p>Open Friend Chat to join the Better HUD community server through ngrok. Saved servers take priority.</p></div>',
 '      <div class="ssb-fc-card ssb-fc-address"><h3>Better HUD Chat Server</h3>',
-'        <p>Connecting joins Global Chat. The owner can see display name history and IDs. The host can read messages and shared stats.</p>',
+'        <p>Connecting joins Global Chat. The owner and admins can see IDs and your homepage and Friends name histories. The host can read messages and shared stats.</p>',
 '        <input class="ssb-fc-server" type="text" aria-label="Server address" autocapitalize="none" spellcheck="false" autocomplete="off" maxlength="256"></div>',
 '    </div>',
 '    <div class="ssb-fc-notice" role="alert"></div>',
@@ -37295,7 +37452,6 @@ panel.innerHTML = [
 '  <section class="ssb-fc-admin" aria-label="Moderation" hidden>',
 '    <div class="ssb-fc-modTitle"><strong class="ssb-fc-modHeading" tabindex="-1">Ban information</strong><button type="button" class="ssb-fc-modBtn ssb-fc-modBack">Back to chat</button></div>',
 '    <div class="ssb-fc-modDirectory" hidden>',
-'      <button type="button" class="ssb-fc-modBtn ssb-fc-crownToggle" role="switch" aria-checked="false" hidden><span>Show my crown in chat</span></button>',
 '      <div class="ssb-fc-modSections">',
 '        <button type="button" class="ssb-fc-modBtn ssb-fc-members"><span>Members</span><bdi class="ssb-fc-memberCount" translate="no"></bdi></button>',
 '        <button type="button" class="ssb-fc-modBtn ssb-fc-bans"><span>Banned</span><bdi class="ssb-fc-banCount" translate="no"></bdi></button>',
@@ -37309,7 +37465,7 @@ panel.innerHTML = [
 '        <div><span>Player ID</span> <span class="ssb-fc-profileId" translate="no"></span></div></div>',
 '        <button type="button" class="ssb-fc-modBtn ssb-fc-modCopy">Copy ID</button></div>',
 '      <button type="button" class="ssb-fc-modBtn ssb-fc-modMessage" hidden>Message</button>',
-'      <div style="max-height:110px;overflow:auto;font-size:15px" translate="no"><div class="ssb-fc-names"></div><div class="ssb-fc-record"></div></div>',
+'      <div style="max-height:165px;overflow:auto;font-size:15px" translate="no"><div class="ssb-fc-names"></div><div class="ssb-fc-record"></div></div>',
 '      <div class="ssb-fc-modState"><span class="ssb-fc-modLabel"></span><bdi class="ssb-fc-modTime" translate="no"></bdi>',
 '        <button type="button" class="ssb-fc-modClear" hidden></button></div>',
 '      <div class="ssb-fc-banDetails" hidden>',
@@ -37333,7 +37489,7 @@ panel.innerHTML = [
 '      <input type="text" class="ssb-fc-filter" aria-label="Find a friend" placeholder="Name or player ID" maxlength="128" autocomplete="off">',
 '      <button type="button" class="ssb-fc-clear" aria-label="Clear search" title="Clear search">×</button>',
 '    </div>',
-'    <div class="ssb-fc-label">Friends <span class="ssb-fc-count"></span></div>',
+'    <div class="ssb-fc-label">Friends <span class="ssb-fc-count"></span><button class="ssb-fc-requests ssb-fc-chip" type="button" hidden>Requests</button></div>',
 '    <div class="ssb-fc-list" role="group" aria-label="Friends"></div>',
 '  </div>',
 '  <div class="ssb-fc-empty">Choose a friend to start chatting.</div>',
@@ -37392,7 +37548,21 @@ paintUnread();
 try{await deviceStore("put",state.quietKey,[...state.quiet]);}
 catch {if(state===session) refs.feedback.textContent="Mute setting could not be saved.";}
 });
-quietMenu.replaceChildren(toggle);quietMenu.hidden=false;
+quietMenu.replaceChildren(toggle);
+const bubble=e.target.closest(".ssb-fc-bubble");
+const target=threads.get(id)?.messages.find(m=>m.bubble===bubble);
+if(state.social && (id!==GLOBAL || (target?.mid && !target.own)) && !target?.collapsed){
+const block=extra("ssb-fc-contextBlock","Block player",()=>{
+block.textContent="Confirm block";
+block.onclick=ev=>{
+if(!ev.isTrusted || session!==state || !block.isConnected || quietMenu.hidden) return;
+quietMenu.hidden=true;
+social("block",id===GLOBAL?{mid:target.mid}:{},id);
+};
+});
+quietMenu.append(block);
+}
+quietMenu.hidden=false;
 const r=panel.getBoundingClientRect();
 const x=(e.clientX-r.left)*panel.offsetWidth/r.width;
 const y=(e.clientY-r.top)*panel.offsetHeight/r.height;
@@ -37401,7 +37571,7 @@ quietMenu.style.top=Math.max(4,Math.min(y,panel.clientHeight-quietMenu.offsetHei
 toggle.focus({preventScroll:true});
 });
 for (const name of ["start", "workspace", "status", "connect", "close", "notice", "count",
-"prefs","preferences","pinned","actionsMenu","suggestions","contextBar","waitLabel","shield","crownToggle","admin","modBack","modLabel","modTime","modLength","durations","modMute","modBan","modActions","modClear","modInfo","modPrompt",
+"prefs","preferences","newFriend","requests","pinned","actionsMenu","suggestions","contextBar","waitLabel","shield","crownToggle","admin","modBack","modLabel","modTime","modLength","durations","modMute","modBan","modActions","modClear","modInfo","modPrompt",
 "modHeading","modDirectory","modSearch","modList","modEmpty","modListBack","members","memberCount","bans","mutes","banCount","muteCount",
 "profile","profileName","profileId","names","record","modMessage","modCopy","banDetails","banDate","banReason","modNote","modReason",
 "server","address","wait","waitTime","player", "filter", "clear", "list", "conversation", "empty", "peer", "presence",
@@ -37410,8 +37580,22 @@ refs[name] = panel.querySelector(".ssb-fc-" + name);
 }
 window.__ssbUI.styleDialogButton(refs.connect, "green", true);
 window.__ssbUI.styleDialogButton(refs.send, "green", true);
+refs.newFriend.onclick=e=>{
+if(!e.isTrusted || !session?.community) return;
+if(modView) closeModeration(false);
+refs.preferences.hidden=true;session.viewRequests=false;
+refs.filter.value="";refs.filter.placeholder="Enter player ID";renderList();refs.filter.focus();
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches) refs.filter.animate?.([{opacity:.55},{opacity:1}],{duration:160});
+};
+refs.requests.onclick=e=>{
+if(!e.isTrusted || !session?.community) return;
+session.viewRequests=!session.viewRequests;refs.filter.value="";session.match=null;
+refs.filter.placeholder=session.viewRequests?"Search requests":"Name or player ID";
+renderList();refs.filter.focus();
+};
 refs.prefs.onclick=e=>{
 if(!e.isTrusted || !session?.social) return;
+if(modView) closeModeration(false);
 refs.preferences.hidden=!refs.preferences.hidden;
 if(!refs.preferences.hidden) socialPrefs();
 };
@@ -37450,7 +37634,15 @@ refs.list.onclick = event => {
 const row = event.target.closest("button[data-contact]");
 if (row && event.isTrusted) selectConversation(Number(row.dataset.contact));
 };
-refs.filter.oninput = renderList;
+let searchDelay;
+refs.filter.oninput = ()=>{
+clearTimeout(searchDelay);
+session.match=null;renderList();
+const id=playerId(refs.filter.value.trim());
+if(id && session.community) searchDelay=setTimeout(()=>{
+if(phase==="ready" && playerId(refs.filter.value.trim())===id) writeFrame({type:"findContact",id});
+},300);
+};
 refs.clear.onclick = () => {
 refs.filter.value = "";
 renderList();
@@ -37460,11 +37652,11 @@ refs.message.oninput = () => {
 if (!selected) return;
 const t=thread(selected);
 t.draft = refs.message.value;
-if(selected!==GLOBAL && session.isOwner && /^\/[a-z]*$/i.test(t.draft)) suggest();
-else if(selected!==GLOBAL && !/^\/(?:yt|ttv)\s/i.test(t.draft)) ui.suggestions.replaceChildren();
+if(selected!==GLOBAL && session.moderator && /^\/[a-z]*$/i.test(t.draft)) suggest();
+else if(selected!==GLOBAL && !/^\/(?:yt|ttv|id|oldnames)\s/i.test(t.draft)) ui.suggestions.replaceChildren();
 if(t.error===labelFor("Already sent. Wait 30 seconds between identical messages.")) t.error="";
 if(session?.social){
-const badge=session.isOwner && /^\/(?:yt|ttv)\s/i.test(t.draft);
+const badge=session.moderator && /^\/(?:yt|ttv|id|oldnames)\s/i.test(t.draft);
 if(selected===GLOBAL || badge){
 t.tabDraft=null;
 if(/(?:^|\s)@\S*$/.test(t.draft) && (t.draft.endsWith("@") || (!t.people || t.selfSuggest!==badge) && !t.loadingPeople)){
@@ -37562,7 +37754,10 @@ checkTimeouts();
 if(phase==="ready" && session?.community && Date.now()>(session.nameCheck||0)){
 session.nameCheck=Date.now()+2000;
 const t=threads.get(GLOBAL),name=myPublicName();
-if(t && name && name!==t.announced && writeFrame({type:"displayName",name})) t.announced=name;
+const home=homeName();
+if(t && (name && name!==t.announced || home && home!==t.home) && writeFrame({type:"displayName",name,home})){
+t.announced=name;t.home=home;
+}
 }
 if (phase === "ready" && !document.pointerLockElement) syncContacts();
 }
@@ -37638,7 +37833,7 @@ get: () => enabled,
 set: toggle
 };
 window.__ssbFriendChat = {
-build: "2026-12-21.11",
+build: "2026-12-21.12",
 version: window.SSB_VERSION,
 settings: () => ({ enabled, sounds, notificationSounds, globalChat:true }),
 set: value => {
