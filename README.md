@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-7.1.8-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-7.1.9-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -85,6 +85,8 @@ Want it right now? Press **Update** (or the **Check for updates** arrows button)
 2. If the connection drops, chat retries automatically. If you see **Connect**, select it to retry. A red **Server down** indicator means the connection is unavailable.
 3. Right-click a name in **Global Chat** and choose **Direct Message**, or enter a player ID in the sidebar to send a Better HUD friend request. Use the **Requests** tab to accept or decline.
 4. To invite someone during a match, select **+ → Invite to Game**. If a room link is available, the recipient can use **Join Game** while the room is open. Invitations in Global Chat are visible to everyone there.
+
+**Private nicknames** are saved in this browser for your account and chat connection. Right-click a friend and select **Add nickname**. To undo it, right-click again and choose **Reset nickname**. You can search for either name. A nickname for a Better HUD-only conversation may need to be set again if the host restarts and assigns it a new reference.
 
 You can send a message before a game friend first opens Friend Chat. Their browser must confirm the friendship before delivery. The community host holds unconfirmed conversations in memory for up to seven days from the first message. Restarting the host clears pending messages and chat history. Recent history is limited to 100 messages per conversation and may be shorter for large messages.
 
@@ -337,7 +339,12 @@ On the community server, you can open links and play YouTube videos. The host do
 
 ## Changelog
 
-#### v7.1.8 — current
+#### v7.1.9 — current
+
+- Right-click a friend or their direct conversation and choose **Add nickname**. Use **Edit nickname** to change it or **Reset nickname** to restore their display name.
+- Search by nickname or display name. Nicknames appear in your Friends list, conversation header and direct messages. Global Chat and mentions keep public names.
+
+#### v7.1.8
 
 - Right-click a name, message or friend for **Direct Message**, **Mute chat** and **Block player**. Staff can choose **Timeout** or **Ban**. Bans require a reason and confirmation.
 - Messages show the time they were sent in your local time zone. Badge switches apply immediately to new messages.

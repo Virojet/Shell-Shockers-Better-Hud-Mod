@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      7.1.8
+// @version      7.1.9
 // @description  Customize the Shell Shockers HUD, crosshair and stats, switch languages, and use optional Friend Chat on a shared Better HUD server.
 // @description:ja     Shell Shockers の HUD、照準、戦績をカスタマイズ。言語を切り替え、共通の Better HUD サーバーでフレンドとチャットできます。
 // @description:zh-TW  Shell Shockers 的 Better HUD 模組，提供 FPS 與延遲顯示、介面與準星編輯、戰績、聊天工具和伺服器選擇。支援繁體中文。
@@ -103,7 +103,7 @@
 (function() {
 "use strict";
 if (window.SSB_VERSION) {
-if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.1.8"});
+if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.1.9"});
 return;
 }
 let friendChatStats;
@@ -412,7 +412,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.8";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.9";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -425,11 +425,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "7.1.8");
+.version) || "7.1.9");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.8",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.9",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -22738,8 +22738,8 @@ if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true 
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = window.__ssbUI.formatHudVersion("7.1.8");
-const changelogVersion = "7.1.8";
+const displayVersion = window.__ssbUI.formatHudVersion("7.1.9");
+const changelogVersion = "7.1.9";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
 try {
@@ -22749,6 +22749,7 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v7Items = [
+{ label: "Friend Chat", text: "Right-click a friend to add, edit or reset a private nickname. Search by nickname or display name." },
 { label: "Friend Chat", text: "Connect without entering a server address. Timeouts lock the message box. Badge changes apply immediately. On the test host, game friends can receive messages when they return." },
 { label: "Friend Chat", text: "Messages show local time. Staff can right-click a player to choose Timeout or Ban. Mute chat still silences your own notifications." },
 { label: "Direct Message", text: "Right-click a Global Chat message or a friend to start a private conversation. Direct Message, Mute chat and Block player appear in a vertical menu." },
@@ -32692,6 +32693,12 @@ patterns: [
 function translations() {
 return [
 ["Private chat", "私人聊天", "Chat privado", "Chat privado", "Discussion privée", "Privater Chat", "Личный чат", "プライベートチャット"],
+["Add nickname", "新增暱稱", "Añadir apodo", "Adicionar apelido", "Ajouter un surnom", "Spitznamen hinzufügen", "Добавить прозвище", "ニックネームを追加"],
+["Edit nickname", "編輯暱稱", "Editar apodo", "Editar apelido", "Modifier le surnom", "Spitznamen ändern", "Изменить прозвище", "ニックネームを編集"],
+["Reset nickname", "重設暱稱", "Restablecer apodo", "Redefinir apelido", "Réinitialiser le surnom", "Spitznamen zurücksetzen", "Сбросить прозвище", "ニックネームをリセット"],
+["Only you can see this nickname.", "只有你能看到這個暱稱。", "Solo tú puedes ver este apodo.", "Só você pode ver este apelido.", "Ce surnom n’est visible que par toi.", "Nur du siehst diesen Spitznamen.", "Это прозвище видно только вам.", "このニックネームは自分にだけ表示されます。"],
+["Try again", "重試", "Reintentar", "Tentar de novo", "Réessayer", "Erneut versuchen", "Повторить", "再試行"],
+["Right-click a friend to add, edit or reset a private nickname. Search by nickname or display name.", "在好友上按右鍵來新增、編輯或重設私人暱稱。可用暱稱或顯示名稱搜尋。", "Haz clic derecho en un amigo para añadir, editar o restablecer un apodo privado. Busca por apodo o nombre visible.", "Clique com o botão direito em um amigo para adicionar, editar ou redefinir um apelido privado. Busque pelo apelido ou nome de exibição.", "Fais un clic droit sur un ami pour ajouter, modifier ou réinitialiser son surnom privé. Recherche par surnom ou nom affiché.", "Per Rechtsklick auf einen Freund kannst du einen privaten Spitznamen vergeben, ändern oder zurücksetzen. Suche nach Spitznamen oder Anzeigenamen.", "Щёлкните по другу правой кнопкой, чтобы добавить, изменить или сбросить личное прозвище. Ищите по прозвищу или отображаемому имени.", "フレンドを右クリックして自分用のニックネームを追加、編集、リセットできます。ニックネームと表示名の両方で検索できます。"],
 ["Chats", "聊天", "Chats", "Conversas", "Discussions", "Chats", "Чаты", "チャット"],
 ["Private chat unavailable. Both players must be in Global Chat.", "目前無法私聊。雙方都必須在全球聊天中。", "Ambos jugadores deben estar en el chat global.", "Os dois jogadores precisam estar no chat global.", "Les deux joueurs doivent être dans le chat global.", "Beide Spieler müssen im globalen Chat sein.", "Оба игрока должны быть в общем чате.", "両方のプレイヤーがグローバルチャットにいる必要があります。"],
 ["Mute chat", "靜音聊天", "Silenciar chat", "Silenciar conversa", "Mettre en sourdine", "Chat stummschalten", "Отключить уведомления", "チャットをミュート"],
@@ -35172,6 +35179,15 @@ width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-
 #ssb-fc-panel .ssb-fc-quietMenu:not([hidden]) {display:flex;flex-direction:column;align-items:stretch;gap:2px;}
 #ssb-fc-panel .ssb-fc-quietMenu .ssb-fc-chip {flex:none;text-align:start;white-space:nowrap;overflow-wrap:normal;padding:9px 13px;line-height:1.2;font-size:14px;}
 #ssb-fc-panel .ssb-fc-quietMenu .ssb-fc-chip:focus-visible {outline:2px solid var(--st-ink);outline-offset:-2px;}
+#ssb-fc-panel .ssb-fc-nicknameEditor { display:grid; gap:8px; width:256px; max-width:100%; min-width:0; padding:8px; box-sizing:border-box; color:var(--st-ink); text-align:start; font:800 14px/1.3 "Nunito",system-ui,sans-serif; text-transform:none; }
+#ssb-fc-panel .ssb-fc-nicknameEditor bdi { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:var(--st-sub); }
+#ssb-fc-panel .ssb-fc-nicknameInput { width:100%; min-width:0; height:38px; box-sizing:border-box; border-radius:10px; background:var(--st-field); border:2px solid var(--st-input-edge); color:var(--st-ink); padding:0 9px; font:inherit; text-transform:none; }
+#ssb-fc-panel .ssb-fc-nicknameInput:focus { border-color:var(--st-input-hi); outline:none; }
+#ssb-fc-panel .ssb-fc-nicknameEditor small { font:700 12px/1.3 "Nunito",system-ui,sans-serif; color:var(--st-sub); }
+#ssb-fc-panel .ssb-fc-nicknameButtons { display:flex; gap:6px; }
+#ssb-fc-panel .ssb-fc-nicknameButtons .ssb-fc-chip { flex:1; text-align:center; padding:9px 5px; }
+#ssb-fc-panel .ssb-fc-nicknameButtons .ssb-fc-nicknameSave { background:var(--pm-orange); color:white; }
+#ssb-fc-panel .ssb-fc-nicknameSave:disabled { opacity:.55; cursor:default; }
 #ssb-fc-panel .ssb-fc-quietMenu .ssb-fc-contextBlock:is(:hover,:focus-visible) {background:#bd2934;color:white;}
 #ssb-fc-panel .ssb-fc-quietMenu {position:absolute;z-index:40;width:max-content;max-width:calc(100% - 8px);max-height:calc(100% - 8px);overflow:auto;padding:5px;border:2px solid var(--st-ink);background:var(--st-solid);border-radius:13px;box-shadow:0 5px 15px var(--ssb-shadow-md);}
 #ssb-fc-panel .ssb-fc-link:hover { color:var(--st-accent); }
@@ -35304,6 +35320,8 @@ const name=value.replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200e\u200f\u2028-\u
 if (!name || /^#\d+$/.test(name) || (id && playerId(name)===id)) return "";
 return Array.from(name).slice(0,48).join("").trim();
 }
+const nicknameKey=row=>(row.privateChat?"chat:":"game:")+row.id;
+const cleanNickname=value=>Array.from(publicLabel(value)).slice(0,24).join("").trim();
 function myPublicName(){return friendsDisplayName() || homeName();}
 function friendsDisplayName() {
 return publicLabel(window.vueData?.friends?.profile?.display_name,owner);
@@ -35436,6 +35454,16 @@ try {
 if(!state.quiet) {
 state.quietKey="quiet:"+id+":"+state.address;
 state.quiet=new Set(await deviceStore("get",state.quietKey)||[]);
+}
+if(!state.nicknames) {
+state.nicknameKey="nicknames:"+id+":"+state.address;
+const saved=await deviceStore("get",state.nicknameKey).catch(()=>null);
+state.nicknames=new Map();
+if(Array.isArray(saved)) for(const entry of saved){
+if(!Array.isArray(entry) || typeof entry[0]!=="string" || !/^(game|chat):[1-9]\d{0,15}$/.test(entry[0])) continue;
+const name=cleanNickname(entry[1]);
+if(name) state.nicknames.set(entry[0],name);
+}
 }
 let pair=await deviceStore("get",key);
 if (!pair) {
@@ -36456,6 +36484,67 @@ closePicker(false);
 updateComposer();
 ui.message.focus();
 }
+function addNicknameActions(menu,peer,position){
+const state=session, key=nicknameKey(peer), original=peer.nickname;
+const valid=()=>state===session && phase==="ready" && !menu.hidden &&
+contacts.has(peer.id) && nicknameKey(contacts.get(peer.id))===key;
+function close(){
+menu.hidden=true;
+const origin=ui.list.querySelector('[data-contact="'+peer.id+'"]');
+(origin||ui.filter).focus({preventScroll:true});
+}
+async function commit(name,button){
+if(!valid() || state.savingNickname) return;
+const next=new Map(state.nicknames);
+if(name) next.set(key,name);
+else next.delete(key);
+button.disabled=state.savingNickname=true;
+try{
+await deviceStore(next.size?"put":"delete",state.nicknameKey,[...next]);
+if(session!==state) return;
+state.nicknames=next;
+if(phase!=="ready") return;
+const query=ui.filter.value.trim().toLowerCase();
+if(query && original.toLowerCase().includes(query) && !name.toLowerCase().includes(query) &&
+!peer.name.toLowerCase().includes(query)) ui.filter.value="";
+syncContacts();
+if(menu.contains(button) && !menu.hidden) close();
+sound("ui_equip");
+}catch{
+if(valid() && menu.contains(button)){
+button.disabled=false;
+button.textContent=labelFor("Try again");
+position();
+}
+}finally{state.savingNickname=false;}
+}
+const title=labelFor(original?"Edit nickname":"Add nickname");
+menu.append(extra("ssb-fc-nicknameEdit",title,()=>{
+if(!valid()) return;
+const box=node("div","ssb-fc-nicknameEditor");
+const input=node("input","ssb-fc-nicknameInput");
+input.type="text";input.maxLength=24;input.autocomplete="off";input.spellcheck=false;
+input.value=original;input.setAttribute("aria-label",title);
+const buttons=node("div","ssb-fc-nicknameButtons");
+const save=extra("ssb-fc-nicknameSave",labelFor("Save"),button=>{
+const value=cleanNickname(input.value);
+if(value && value!==original) commit(value,button);
+});
+const update=()=>{
+const value=cleanNickname(input.value);
+save.disabled=!value || value===original || !!state.savingNickname;
+};
+input.oninput=update;
+update();
+buttons.append(extra("ssb-fc-nicknameCancel",labelFor("Cancel"),close),save);
+box.append(node("strong","",title),playerText("bdi","",peer.name),input,
+node("small","",labelFor("Only you can see this nickname.")),buttons);
+menu.replaceChildren(box);
+position();
+input.focus({preventScroll:true});input.select();
+}));
+if(original) menu.append(extra("ssb-fc-nicknameReset",labelFor("Reset nickname"),button=>commit("",button)));
+}
 function contactStatus(row){
 if(row.chatOnline) return "Online in Better HUD Chat";
 if(row.privateChat) return "Offline in Better HUD Chat";
@@ -36473,6 +36562,8 @@ if(!writeFrame({type:"friendReply",friendId:id,check:q.check,ok:contacts.has(id)
 }
 for(const [id,row] of session.privateChats||[]) if(!contacts.has(id)) contacts.set(id,{...row});
 for(const row of contacts.values()){
+row.nickname=session.nicknames.get(nicknameKey(row))||"";
+row.label=row.nickname || row.name;
 row.chatOnline=session.onlineChat?.has(row.id)===true;
 row.online=row.chatOnline || !!row.online;
 }
@@ -36594,7 +36685,7 @@ const status = contactStatus(row);
 const name = playerText("bdi", "ssb-fc-name", row.label);
 const dot = node("span", row.online ? "ssb-fc-dot ssb-fc-online" : "ssb-fc-dot");
 dot.title = status;
-button.title = row.label + " · " + labelFor(status);
+button.title = (row.nickname ? row.name : row.label) + " · " + labelFor(status);
 button.setAttribute("aria-description", status);
 button.append(dot, name, node("span", "ssb-fc-badge"));
 ui.list.append(button);
@@ -36852,7 +36943,7 @@ ui[modView.tab].focus();
 } else closeModeration(true);
 }
 function modName(row) {
-return publicLabel(row.name,row.id) || publicLabel(contacts.get(row.id)?.label,row.id) ||
+return publicLabel(row.name,row.id) || publicLabel(contacts.get(row.id)?.name,row.id) ||
 publicLabel(modView.notes.get(row.id)?.name,row.id) || labelFor("Player");
 }
 function showRestrictions() {
@@ -36921,7 +37012,7 @@ v.expires=muted?row.until:banned && row.expiresAt?row.expiresAt:Infinity;
 ui.modMessage.hidden=!!v.task || !session.allowPrivate || !v.lookup?.item || v.confirm || banned || !row;
 ui.modListBack.hidden=!v.fromList;
 ui.modListBack.disabled=!!modPending;
-ui.profileName.textContent=row ? modName(row) : contacts.get(v.target)?.label || labelFor("Player");
+ui.profileName.textContent=row ? modName(row) : contacts.get(v.target)?.name || labelFor("Player");
 ui.profileId.textContent=String(row?.playerId||(session.isOwner?v.target:""));
 ui.names.replaceChildren();
 if(!v.task && session.moderator && session.community && row && !modPending) writeFrame({type:"nameHistory",id:row.id});
@@ -37422,7 +37513,7 @@ if (ui.peer.textContent!==row.label || ui.peer.dataset.peer!==String(row.id) ||
 ui.peer.dataset.peer=String(row.id);
 ui.peer.replaceChildren(canReview() ? playerLink(row.label,{id:row.ownerViewId||row.id}) : row.label);
 }
-ui.peer.title = row.label;
+ui.peer.title = row.name;
 ui.presence.classList.toggle("ssb-fc-online", !!row.online);
 ui.presence.textContent = labelFor(contactStatus(row));
 }
@@ -37455,7 +37546,7 @@ if(!shown){i=end-1;continue;}
 }
 const author=global ? item.number : item.own;
 const name=item.own ? "You" : global ?
-item.author || labelFor("Player") : item.author || row.label;
+item.author || labelFor("Player") : row.nickname || item.author || row.name;
 const signature=JSON.stringify([item.crown,item.badges,item.author]);
 const showAuthor=author!==last || name!==lastName || lastBadges!==signature;
 lastBadges=signature;
@@ -37727,6 +37818,8 @@ else selectConversation(id);
 });
 quietMenu.prepend(direct);
 }
+const peer=contacts.get(id);
+if(!member && peer && !target?.collapsed) addNicknameActions(quietMenu,peer,positionMenu);
 if(!member && state.social && (id!==GLOBAL || (target?.mid && !target.own)) && !target?.collapsed){
 const block=extra("ssb-fc-contextBlock","Block player",()=>{
 block.textContent="Confirm block";
@@ -37739,7 +37832,6 @@ social("block",id===GLOBAL?{mid:target.mid}:{},id);
 });
 quietMenu.append(block);
 }
-const peer=contacts.get(id);
 if(canReview() && (member || (!target?.own && (id===GLOBAL ? target?.number : peer)))){
 const group=node("div","ssb-fc-staffOptions");
 const launch=task=>{
@@ -37944,6 +38036,11 @@ else if(t.loadingPeople) {
 event.preventDefault();
 t.tabDraft=t.draft;t.tabUntil=performance.now()+1500;
 }
+} else if(event.key==="Enter" && event.target.classList?.contains("ssb-fc-nicknameInput")){
+event.preventDefault();
+const button=ui.quietMenu.querySelector(".ssb-fc-nicknameSave");
+if(event.isTrusted && !event.repeat && button && !button.disabled && !ui.quietMenu.hidden)
+button.onclick(event);
 } else if (event.key === "Enter" && event.target === ui.message) {
 event.preventDefault();
 if (event.isTrusted && !event.repeat) send();
@@ -38053,7 +38150,7 @@ get: () => enabled,
 set: toggle
 };
 window.__ssbFriendChat = {
-build: "2026-12-21.18",
+build: "2026-12-21.19",
 version: window.SSB_VERSION,
 settings: () => ({ enabled, sounds, notificationSounds, globalChat:true }),
 set: value => {

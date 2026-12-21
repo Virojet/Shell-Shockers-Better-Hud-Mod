@@ -1,5 +1,10 @@
 # Better HUD changelog
 
+## 7.1.9
+
+- Right-click a friend or their direct conversation and choose **Add nickname**. Use **Edit nickname** to change it or **Reset nickname** to restore their display name.
+- Search by nickname or display name. Nicknames appear in your Friends list, conversation header and direct messages. Global Chat and mentions keep public names.
+
 ## 7.1.8
 
 - Right-click a name, message or friend for **Direct Message**, **Mute chat** and **Block player**. Staff can choose **Timeout** or **Ban**. Bans require a reason and confirmation.
