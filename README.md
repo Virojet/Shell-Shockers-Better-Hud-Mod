@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-7.1.0-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-7.1.1-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -67,7 +67,7 @@ Want it right now? Press **Update** (or the **Check for updates** arrows button)
 
 ## What's new in v7
 
-- **Friend Chat** adds direct conversations, unread badges, sounds, and an optional Global Chat room. You and your friends need access to the same compatible chat server.
+- **Friend Chat** adds direct conversations, unread badges, sounds, and a shared Global Chat room. You and your friends need access to the same compatible chat server.
 - **Match History and Friend Chat** appear with the other top-right buttons. Both start on and stay in place when you pause or resume. Use **MODS → Stats → Match History Button** or **MODS → Chat → Friend Chat → Enable Friend Chat** to hide either icon.
 - Turn off **MODS → Chat → Message Notification Sounds** to silence incoming chimes while keeping send sounds and unread badges. **Friend Chat Sounds** controls all chat audio.
 - **Share from chat** with **+ → Emoji**, **Stats**, or **Invite to Game**. Private invites appear in your conversation. Open a shared scoreboard with **View Stats**. Play YouTube videos when you choose. Link previews require a server that supports them.
@@ -83,10 +83,10 @@ Want it right now? Press **Update** (or the **Check for updates** arrows button)
 
 1. Sign in at [shellshock.io](https://shellshock.io/) and click the speech bubble. With no saved address, this connects to the community server through ngrok. A first-time player does not need a code or a server URL.
 2. Returning players reconnect to their last successful server on the same site. If you need to enter the community address in the **Better HUD Chat Server** field, use `wss://tassel-unknotted-object.ngrok-free.dev/chat` and select **Connect**. If the host PC is offline or its connection limit is reached, try again later.
-3. Once **Connected** appears, select a friend. For a new conversation, both people should be online and on each other’s in-game friend lists. **Global Chat** opens the shared room for that server. Everyone who joins can see recent posts there.
+3. Connecting joins **Global Chat**. Click a player’s name and choose **Message**, or type their player ID into the sidebar to send a Better HUD friend request. Select **Accept** or **Decline** on incoming requests.
 4. In a match, use **+ → Invite to Game** in a friend’s conversation. Your friend sees **Join my game!** and accepts through the game’s usual invite. The message contains no game code.
 
-Closing the panel keeps chat connected. The **Message Notification Sounds** switch starts on and remembers your choice after a reload. Find it alongside **Friend Chat Sounds**, **Global Chat**, and **Enable Friend Chat** under **MODS → Chat → Friend Chat**. Turning off **Enable Friend Chat** hides the bubble, disconnects chat and stops automatic reconnects. On supported servers, ten messages in five seconds start a 30-second sending pause.
+Closing the panel keeps chat connected. The **Message Notification Sounds** switch starts on and remembers your choice after a reload. Find it alongside **Friend Chat Sounds** and **Enable Friend Chat** under **MODS → Chat → Friend Chat**. Turning off **Enable Friend Chat** hides the bubble, disconnects chat and stops automatic reconnects. On supported servers, ten messages in five seconds start a 30-second sending pause.
 
 ### What's new in v6.10
 
@@ -327,7 +327,7 @@ The GitHub install badge uses a request to [Abacus](https://abacus.jasoncameron.
 
 The default server is community-hosted. The connection uses a secure WebSocket through ngrok. The relay and server can process chat traffic. Messages are not end-to-end encrypted. Keep sensitive information out of chat. The mod does not send your game password or sign-in token.
 
-Only connect to a host you trust. After you connect, that server can see your player ID, browser public key, individual friend checks, messages, and shared scoreboards. Joining Global Chat shares your public display name for mentions. The server handles typing and read status in direct messages and remembers your block list. The client keeps your friend list in the browser. The server can read direct messages. Server operators control access, moderation, and retention.
+Only connect to a host you trust. After you connect, that server can see your player ID, browser public key, individual friend checks, messages, and shared scoreboards. Connecting shares your display name with Global Chat. The server saves up to 50 recent names and timestamps per player for the owner. The server handles typing and read status in direct messages and remembers your block list. The game friend list stays in your browser. The server stores Better HUD friend requests and accepted contacts. The owner and admins see recent moderation actions and any code you share through the chat gear until you stop sharing or disconnect. The server can read direct messages. Server operators control access, moderation, and retention.
 
 The browser stores your chat key and last successful connection separately from HUD settings. Returning players can reconnect automatically on the same game site. A browser key identifies a returning browser and does not establish ownership of a Shell Shockers account. The server’s owner can see participant IDs and manage mutes and bans. Optional ban notes stay in the owner’s browser.
 
@@ -335,7 +335,14 @@ On the community server, you can open links and play YouTube videos. The host do
 
 ## Changelog
 
-#### v7.1 — current
+#### v7.1.1 — current
+
+- Connecting to Friend Chat now joins **Global Chat** automatically. Click a name to send a direct message. Enter a player ID in the sidebar to send a Better HUD friend request. Game friend codes still work separately.
+- Right-click a chat to mute its alerts. Press **Tab** to complete an @mention. Repeating the same message in one chat has a 30-second wait.
+- Creator badges open YouTube or Twitch. The server owner can assign roles and badges. Moderators can issue timeouts of up to a week. Admins can manage bans and longer mutes.
+- The owner can see connected members, player IDs and recent display names. Staff with admin access can see moderation records and any friend code you choose to share in Chat settings.
+
+#### v7.1
 
 - Select **•••** on a message to reply, react or block a player. You can edit your text messages and delete your own posts.
 - Direct messages show typing dots and **Sent**, **Delivered** or **Read**. The other player sees when you type and when the conversation is open.

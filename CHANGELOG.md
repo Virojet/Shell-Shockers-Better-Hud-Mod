@@ -1,5 +1,12 @@
 # Better HUD changelog
 
+## 7.1.1
+
+- Connecting to Friend Chat now joins **Global Chat** automatically. Click a name to send a direct message. Enter a player ID in the sidebar to send a Better HUD friend request. Game friend codes still work separately.
+- Right-click a chat to mute its alerts. Press **Tab** to complete an @mention. Repeating the same message in one chat has a 30-second wait.
+- Creator badges open YouTube or Twitch. The server owner can assign roles and badges. Moderators can issue timeouts of up to a week. Admins can manage bans and longer mutes.
+- The owner can see connected members, player IDs and recent display names. Staff with admin access can see moderation records and any friend code you choose to share in Chat settings.
+
 ## 7.1.0
 
 - Select **•••** on a message to reply, react or block a player. You can edit your text messages and delete your own posts.
