@@ -327,26 +327,30 @@
     "2026-12-19": {
       "count": 54,
       "uniques": 20
+    },
+    "2026-12-20": {
+      "count": 41,
+      "uniques": 17
     }
   },
   "popular_paths": [
     {
-      "count": 104,
+      "count": 94,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod",
       "title": "Overview",
-      "uniques": 64
+      "uniques": 59
     },
     {
-      "count": 17,
+      "count": 18,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/Shell-Shockers-Better-Hud.user.js",
       "title": "/blob/main/Shell-Shockers-Better-Hud.user.js",
-      "uniques": 11
+      "uniques": 12
     },
     {
-      "count": 12,
+      "count": 13,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/Shell-Shockers-Better-Hud.meta.js",
       "title": "/blob/main/Shell-Shockers-Better-Hud.meta.js",
-      "uniques": 7
+      "uniques": 8
     },
     {
       "count": 4,
@@ -393,9 +397,9 @@
   ],
   "referrers": [
     {
-      "count": 23,
+      "count": 21,
       "referrer": "Google",
-      "uniques": 16
+      "uniques": 15
     },
     {
       "count": 11,
@@ -403,14 +407,9 @@
       "uniques": 8
     },
     {
-      "count": 8,
-      "referrer": "shellshock.io",
-      "uniques": 5
-    },
-    {
-      "count": 4,
+      "count": 5,
       "referrer": "chatgpt.com",
-      "uniques": 2
+      "uniques": 3
     },
     {
       "count": 3,
@@ -423,6 +422,11 @@
       "uniques": 2
     },
     {
+      "count": 3,
+      "referrer": "shellshock.io",
+      "uniques": 2
+    },
+    {
       "count": 2,
       "referrer": "youtube.com",
       "uniques": 1
@@ -430,12 +434,12 @@
   ],
   "totals": {
     "clones": {
-      "count": 2135,
-      "uniques": 1024
+      "count": 2176,
+      "uniques": 1041
     },
     "views": {
-      "count": 741,
-      "uniques": 412
+      "count": 748,
+      "uniques": 416
     }
   },
   "views": {
@@ -766,6 +770,10 @@
     "2026-12-19": {
       "count": 10,
       "uniques": 8
+    },
+    "2026-12-20": {
+      "count": 7,
+      "uniques": 4
     }
   }
 }
