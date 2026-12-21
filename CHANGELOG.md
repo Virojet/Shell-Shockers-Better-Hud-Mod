@@ -1,5 +1,14 @@
 # Better HUD changelog
 
+## 7.1.0
+
+- Select **•••** on a message to reply, react or block a player. You can edit your text messages and delete your own posts.
+- Direct messages show typing dots and **Sent**, **Delivered** or **Read**. The other player sees when you type and when the conversation is open.
+- Joining Global Chat shares your display name with the room. Type **@** and choose a player to mention them. The server owner can pin a message above the conversation.
+- Open the gear in Friend Chat to choose a color for new messages or unblock a player. Blocking hides their Global Chat posts and stops direct messages between you.
+
+These features require an updated chat server. Older clients may keep a copy of a message after you edit or delete it.
+
 ## 7.0.3
 
 Open a Shell Shockers room link in a direct message or Global Chat and choose **Join Game** to play in the same tab. If you're already in a match, choose **Join** to switch or **Stay** to return to your conversation. Manage this in **MODS → Chat → Join From Chat**.

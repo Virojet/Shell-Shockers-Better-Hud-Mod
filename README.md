@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-7.0.3-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-7.1.0-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -327,7 +327,7 @@ The GitHub install badge uses a request to [Abacus](https://abacus.jasoncameron.
 
 The default server is community-hosted. The connection uses a secure WebSocket through ngrok. The relay and server can process chat traffic. Messages are not end-to-end encrypted. Keep sensitive information out of chat. The mod does not send your game password or sign-in token.
 
-Only connect to a host you trust. After you connect, that server can see your player ID, browser public key, individual friend checks, messages, and shared scoreboards. Global Chat posts also include your public display name. The client keeps your friend list in the browser. The server can read direct messages. Server operators control access, moderation, and retention.
+Only connect to a host you trust. After you connect, that server can see your player ID, browser public key, individual friend checks, messages, and shared scoreboards. Joining Global Chat shares your public display name for mentions. The server handles typing and read status in direct messages and remembers your block list. The client keeps your friend list in the browser. The server can read direct messages. Server operators control access, moderation, and retention.
 
 The browser stores your chat key and last successful connection separately from HUD settings. Returning players can reconnect automatically on the same game site. A browser key identifies a returning browser and does not establish ownership of a Shell Shockers account. The server’s owner can see participant IDs and manage mutes and bans. Optional ban notes stay in the owner’s browser.
 
@@ -335,7 +335,16 @@ On the community server, you can open links and play YouTube videos. The host do
 
 ## Changelog
 
-#### v7.0.3 — current
+#### v7.1 — current
+
+- Select **•••** on a message to reply, react or block a player. You can edit your text messages and delete your own posts.
+- Direct messages show typing dots and **Sent**, **Delivered** or **Read**. The other player sees when you type and when the conversation is open.
+- Joining Global Chat shares your display name with the room. Type **@** and choose a player to mention them. The server owner can pin a message above the conversation.
+- Open the gear in Friend Chat to choose a color for new messages or unblock a player. Blocking hides their Global Chat posts and stops direct messages between you.
+
+These features require an updated chat server. Older clients may keep a copy of a message after you edit or delete it.
+
+#### v7.0.3
 
 Open a Shell Shockers room link in a direct message or Global Chat and choose **Join Game** to play in the same tab. If you're already in a match, choose **Join** to switch or **Stay** to return to your conversation. Manage this in **MODS → Chat → Join From Chat**.
 
