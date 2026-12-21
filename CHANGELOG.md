@@ -1,5 +1,10 @@
 # Better HUD changelog
 
+## 7.0.2
+
+- Global Chat shows player names without the number suffix. If a friends profile has no name, Better HUD looks for the player's in-game name. Messages with no available name show **Player**.
+- A gold crown beside a name in Global Chat or a direct message identifies the verified owner of the community server. The owner can turn it on or off in Friend Chat.
+
 ## 7.0.1
 
 Open the speech bubble on [Shell Shockers](https://shellshock.io/) to join the Better HUD community server. A previously saved local or custom server still takes priority. Friend Chat remains optional.
