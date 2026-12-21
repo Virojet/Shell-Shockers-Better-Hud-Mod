@@ -1,5 +1,13 @@
 # Better HUD changelog
 
+## 7.1.4
+
+- Copy your player ID with the icon inside the right end of the Friends or Requests search box.
+- Type **@** and choose a display name to ping someone. Hover over a shield to see **Moderator** or **Admin**, or over the crown and creator badges to identify them. Moderators can hide their shield in Settings.
+- Use **+ → Invite to Game** to share your room privately or with everyone in **Global Chat**. Open **Join Game** in the message to return while the room is available.
+- Accepted Better HUD friends can receive messages and game links while offline. These remain in recent chat history until the server restarts or the messages age out. Online indicators now reflect chat connections too.
+- The typing indicator stays on one line. The owner and admins can page through recorded names. The server keeps new name changes across updates without the previous 50-name limit.
+
 ## 7.1.3
 
 - Switch between **Friends** and **Requests** in one click. **Connected** sits to the left of Settings. Use the top-left arrow to return to chat.
