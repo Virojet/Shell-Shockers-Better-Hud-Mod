@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      7.0.2
+// @version      7.0.3
 // @description  Customize the Shell Shockers HUD, crosshair and stats, switch languages, and use optional Friend Chat on a shared Better HUD server.
 // @description:ja     Shell Shockers の HUD、照準、戦績をカスタマイズ。言語を切り替え、共通の Better HUD サーバーでフレンドとチャットできます。
 // @description:zh-TW  Shell Shockers 的 Better HUD 模組，提供 FPS 與延遲顯示、介面與準星編輯、戰績、聊天工具和伺服器選擇。支援繁體中文。
@@ -103,10 +103,11 @@
 (function() {
 "use strict";
 if (window.SSB_VERSION) {
-if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.0.2"});
+if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.0.3"});
 return;
 }
 let friendChatStats;
+let chatGameLinks;
 (function() {
 "use strict";
 if (window.__ssbAccountGuard) return;
@@ -411,7 +412,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.0.2";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.0.3";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -424,11 +425,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "7.0.2");
+.version) || "7.0.3");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.0.2",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.0.3",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -1865,6 +1866,7 @@ styleDialogButton: styleDialogButton,
 confirm: function(o) {
 o = o || {};
 return dialog({
+trusted: o.trusted===true,
 title: o.title,
 text: o.text,
 cancel: false,
@@ -22736,8 +22738,8 @@ if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true 
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = window.__ssbUI.formatHudVersion("7.0.2");
-const changelogVersion = "7.0.2";
+const displayVersion = window.__ssbUI.formatHudVersion("7.0.3");
+const changelogVersion = "7.0.3";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
 try {
@@ -22747,6 +22749,7 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v7Items = [
+{ label: "Join From Chat", text: "Click a Shell Shockers game link in a direct message or Global Chat to join in the same tab. You can confirm or stay in your match." },
 { label: "Global Chat", text: "Global Chat now shows display names. If the Friends profile is blank, it uses the in-game name." },
 { label: "Friend Chat", text: "The chat bubble now connects to the community server through ngrok unless you have a saved server. The host can read messages and shared stats." },
 { label: "Match History Button", text: "The clock is now at the top right. Switch it off in MODS → Stats. Find Enable Friend Chat in MODS → Chat. Both start on." },
@@ -26754,7 +26757,7 @@ update();
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot, {once:true});
 else boot();
 })();
-(function() {
+chatGameLinks = (function() {
 "use strict";
 const KEY = "tp-chatJoin";
 const LKEY = "tp-chatLinks";
@@ -26945,7 +26948,7 @@ return true;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const roomCode = () => {
 try {
-return String(window.vueData.game.shareLinkPopup.code || "").toLowerCase();
+return String(window.vueData?.game?.shareLinkPopup?.code || window.__ssbGameCode || "").toLowerCase();
 } catch {
 return "";
 }
@@ -27026,11 +27029,11 @@ a.replaceWith(document.createTextNode(a.textContent));
 hosts.forEach((h) => h.normalize());
 }
 let busy = false;
-async function join(code) {
+async function join(code, stillCurrent) {
 const ui = window.__ssbUI,
 v = window.vueApp,
 ex = window.extern;
-if (busy || !ui || !v || !ex) return;
+if (busy || !ui || !v || !ex) return false;
 const inGame = !!ex.inGame;
 if (inGame && roomCode() === code) {
 ui.toast("You're already in " + code + ".");
@@ -27042,9 +27045,10 @@ const go = await ui.confirm({
 title: "Join Game",
 text: (inGame ? "Leave this match and join " : "Join ") + code + "?",
 ok: "Join",
-cancelLabel: "Stay"
+cancelLabel: "Stay",
+trusted: !!stillCurrent
 });
-if (!go) return;
+if (!go || (stillCurrent && (!stillCurrent() || !!ex.inGame!==inGame))) return false;
 if (ex.inGame) {
 v.onLeaveGameConfirm();
 for (let t = 0; t < 80 && (ex.inGame || v.showScreen !== v.screens.home); t++) await sleep(100);
@@ -27388,6 +27392,15 @@ sync();
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
 else boot();
+return {
+enabled:isOn,
+current:()=>window.extern?.inGame ? roomCode() : "",
+codeFor(url) {
+if (url.port || url.pathname!=="/" || !SHELL_DOMAINS.has(url.hostname.replace(/^www\./,""))) return "";
+return shellJoinCode(url);
+},
+join
+};
 })();
 (function() {
 "use strict";
@@ -32671,6 +32684,7 @@ patterns: [
 };
 function translations() {
 return [
+["Click a Shell Shockers game link in a direct message or Global Chat to join in the same tab. You can confirm or stay in your match.", "點擊私訊或全球聊天中的 Shell Shockers 遊戲連結，即可在同一分頁加入。你可以確認加入或留在目前的對戰。", "Haz clic en un enlace de partida de Shell Shockers en un mensaje directo o en el chat global para unirte en la misma pestaña. Puedes confirmar o seguir en tu partida.", "Clique no link de uma partida de Shell Shockers em uma mensagem direta ou no chat global para entrar na mesma aba. Você pode confirmar ou ficar na partida atual.", "Cliquez sur un lien de partie Shell Shockers dans un message privé ou le chat global pour la rejoindre dans le même onglet. Vous pouvez confirmer ou rester dans votre partie.", "Klicke in einer Direktnachricht oder im globalen Chat auf einen Shell Shockers-Spiellink. Du kannst im selben Tab beitreten oder im aktuellen Spiel bleiben.", "Нажмите на ссылку на игру Shell Shockers в личном сообщении или общем чате. Можно подтвердить переход в той же вкладке или остаться в матче.", "ダイレクトメッセージやグローバルチャットの Shell Shockers の試合リンクを押すと、同じタブで参加できます。参加するか今の試合に残るかを選べます。"],
 ["Chat owner", "聊天室擁有者", "Propietario del chat", "Dono do chat", "Propriétaire du chat", "Chat-Inhaber", "Владелец чата", "チャットのオーナー"],
 ["Show my crown in chat", "在聊天中顯示我的皇冠", "Mostrar mi corona en el chat", "Mostrar minha coroa no chat", "Afficher ma couronne dans le chat", "Meine Krone im Chat anzeigen", "Показывать мою корону в чате", "チャットに自分の王冠を表示"],
 ["Global Chat now shows display names. If the Friends profile is blank, it uses the in-game name.", "全球聊天現在會顯示玩家名稱。若好友個人檔案未設定名稱，則使用遊戲中的名稱。", "El chat global ahora muestra los nombres. Si el perfil de amigos está vacío, usa el nombre del juego.", "O chat global agora exibe os nomes. Se o perfil de amigos estiver vazio, usa o nome do jogo.", "Le chat global affiche les pseudos. Si le profil des amis est vide, le nom en jeu est utilisé.", "Der globale Chat zeigt jetzt Anzeigenamen. Fehlt der Name im Freundesprofil, wird der Spielname verwendet.", "В общем чате теперь видны имена игроков. Если в профиле друзей нет имени, используется имя в игре.", "グローバルチャットに表示名が出るようになりました。フレンドのプロフィールが空の場合はゲーム内の名前を使います。"],
@@ -33689,6 +33703,7 @@ return [
 ["Duplicate chat message skipped.", "已略過重複訊息。", "Mensaje duplicado omitido.", "Mensagem repetida ignorada.", "Message en double ignoré.", "Doppelte Nachricht übersprungen.", "Повтор пропущен.", "重複したメッセージをスキップしました。"],
 ["Players to mention", "可提及的玩家", "Jugadores para mencionar", "Jogadores para mencionar", "Joueurs à mentionner", "Spieler erwähnen", "Кого упомянуть", "メンションする相手"],
 ["There's no chat to copy yet.", "尚無可複製的聊天。", "No hay mensajes para copiar.", "Nenhuma mensagem para copiar.", "Aucun message à copier.", "Noch keine Nachrichten zum Kopieren.", "Пока нечего копировать.", "コピーできるチャットはありません。"],
+["You're already in $1.", "你已經在 $1 中。", "Ya estás en $1.", "Você já está em $1.", "Vous êtes déjà dans $1.", "Du bist schon in $1.", "Вы уже в игре $1.", "すでに $1 に参加しています。"],
 ["Click to join $1", "點擊加入 $1", "Pulsa para unirte a $1", "Clique para entrar em $1", "Cliquez pour rejoindre $1", "Klicken, um $1 beizutreten", "Нажмите для входа в $1", "クリックして $1 に参加"],
 ["Click to open $1", "點擊開啟 $1", "Pulsa para abrir $1", "Clique para abrir $1", "Cliquez pour ouvrir $1", "Klicken, um $1 zu öffnen", "Нажмите, чтобы открыть $1", "クリックして $1 を開く"],
 ["Join $1?", "要加入 $1 嗎？", "¿Unirte a $1?", "Entrar em $1?", "Rejoindre $1 ?", "$1 beitreten?", "Войти в $1?", "$1 に参加しますか？"],
@@ -35058,6 +35073,16 @@ width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-
 #ssb-fc-panel .ssb-fc-tray[data-tab="menu"] .ssb-fc-tabs button:not(.ssb-fc-dismiss) { flex:auto; }
 #ssb-fc-panel .ssb-fc-link { color:var(--st-ink); font-weight:900; text-decoration:underline; overflow-wrap:anywhere; }
 #ssb-fc-panel .ssb-fc-link:hover { color:var(--st-accent); }
+#ssb-fc-panel button.ssb-fc-joinLink {
+appearance:none; display:inline; width:auto; max-width:100%; height:auto; margin:0; padding:0;
+background:none; border:0; border-radius:0; box-shadow:none; text-shadow:none; cursor:pointer;
+text-align:inherit; font:inherit; font-weight:900; white-space:normal; overflow-wrap:anywhere;
+}
+#ssb-fc-panel .ssb-fc-linkCard.ssb-fc-gameCard {
+display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
+}
+#ssb-fc-panel .ssb-fc-gameCard > div { display:grid; min-width:0; gap:4px; }
+#ssb-fc-panel .ssb-fc-gameCard .ssb-fc-joinGame { height:auto; min-height:34px; white-space:normal; max-width:100%; }
 #ssb-fc-panel .ssb-fc-linked { width:min(430px,93%); max-width:93%; gap:7px; }
 #ssb-fc-panel .ssb-fc-linkCard {
 width:100%; display:grid; min-width:0; gap:6px; padding:10px 12px; border:1px solid var(--st-edge);
@@ -36480,6 +36505,36 @@ card.append(load);
 }
 return card;
 }
+async function joinFromMessage(event,code) {
+const source=event.currentTarget, recipient=selected, active=session;
+if (!event.isTrusted || !source.isConnected || !reading(recipient) || !chatGameLinks.enabled() ||
+phase!=="ready" || !verifySession()) return;
+if (chatGameLinks.current()===code) {
+ui.feedback.textContent=labelFor("You're already in "+code+".");
+return;
+}
+const current=()=>enabled && session===active && selected===recipient && chatGameLinks.enabled() && verifySession();
+const scroll=ui.log.scrollTop;
+closePanel();
+if (await chatGameLinks.join(code,current)===false && current()) {
+openPanel();
+if (ui?.panel.open) {
+ui.log.scrollTop=scroll;
+if (source.isConnected) source.focus({preventScroll:true});
+}
+}
+}
+function gameCard(code) {
+const card=node("div","ssb-fc-linkCard ssb-fc-gameCard");
+const info=node("div"), site=playerText("span","ssb-fc-site","");
+site.append(ui.invite.querySelector("svg").cloneNode(true),"Shell Shockers");
+info.append(site,playerText("strong","",code));
+const button=control("ssb-fc-joinGame",labelFor("Join Game"));
+button.onclick=e=>joinFromMessage(e,code);
+window.__ssbUI.styleDialogButton(button,"green",true);
+card.append(info,button);
+return card;
+}
 function chatDestination(raw) {
 if (typeof raw!=="string" || !raw || raw.length>2048 ||
 /[\s\\<>"\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/.test(raw)) return null;
@@ -36505,7 +36560,7 @@ const url=chatDestination(raw);
 if (url) yield {raw,url,start};
 }
 }
-function renderLinkedText(bubble,item) {
+function renderLinkedText(bubble,item,canJoin) {
 const body=playerText("span","ssb-fc-text","");
 body.dir="auto";
 bubble.append(body);
@@ -36513,15 +36568,25 @@ const seen=new Set();
 let end=0;
 for (const {raw,url,start} of chatLinks(item.content)) {
 body.append(item.content.slice(end,start));
+const code=chatGameLinks?.codeFor(url);
+if (code) item.joinEnabled=canJoin;
+if (code && canJoin) {
+const button=control("ssb-fc-link ssb-fc-joinLink",raw);
+button.title=labelFor("Click to join "+code);
+button.setAttribute("aria-label",labelFor("Join game "+code+"."));
+button.onclick=e=>joinFromMessage(e,code);
+body.append(button);
+} else {
 const anchor=externalLink(url);
 anchor.className="ssb-fc-link";
 anchor.textContent=raw;
 body.append(anchor);
+}
 end=start+raw.length;
 if (seen.size<3 && !seen.has(url.href)) {
 seen.add(url.href);
 bubble.classList.add("ssb-fc-linked");
-bubble.append(linkCard(raw,url,selected));
+bubble.append(code && canJoin ? gameCard(code) : linkCard(raw,url,selected));
 }
 }
 body.append(item.content.slice(end));
@@ -36585,6 +36650,7 @@ nodes.push(node("div", "ssb-fc-hint", t.history === "timeout" ?
 }
 const known=global ? new Map() : null;
 if (global) for (const m of t.messages) if (m.author) known.set(m.number,m.author);
+const canJoin=chatGameLinks?.enabled()===true;
 let last,lastName;
 for (const item of t.messages) {
 const author=global ? item.number : item.own;
@@ -36595,7 +36661,8 @@ last=author;
 lastName=name;
 const prior=item.bubble;
 const clickable=!!session?.moderator && !item.own;
-if (prior && prior.parentNode===log && item.showAuthor===showAuthor && item.clickable===clickable) {
+if (prior && prior.parentNode===log && item.showAuthor===showAuthor && item.clickable===clickable &&
+(item.joinEnabled===undefined || item.joinEnabled===canJoin)) {
 if (showAuthor && item.label!==name && !item.own) {
 const label=prior.querySelector(clickable ? ".ssb-fc-person" : ".ssb-fc-author");
 if (label) label.textContent=name;
@@ -36633,7 +36700,7 @@ const view = control("ssb-fc-view","View Stats");
 view.onclick = () => showStats(item.stats);
 bubble.append(node("span","ssb-fc-tag","Shared stats"),scoreInfo(item.stats),view);
 } else {
-renderLinkedText(bubble,item);
+renderLinkedText(bubble,item,canJoin);
 }
 nodes.push(bubble);
 }
@@ -37009,7 +37076,7 @@ get: () => enabled,
 set: toggle
 };
 window.__ssbFriendChat = {
-build: "2026-12-21.8",
+build: "2026-12-21.9",
 version: window.SSB_VERSION,
 settings: () => ({ enabled, sounds, notificationSounds, globalChat:globalEnabled }),
 set: value => {

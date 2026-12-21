@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-7.0.2-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-7.0.3-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -138,7 +138,7 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - **Hide individual HUD elements**: chat, kill feed, egg count, player list, ammo, grenade count, HP bar, scope lines, best-streak counters, challenges, the Chick'n Winner button
 - **Long Chat History**: keeps older chat lines up to your **Chat History Limit** (500, 1,000 or 2,000 lines); pause or open chat and scroll back. Off keeps the game's newest 5 messages
 - **Copy Chat**: a button under **MODS ▸ Chat** that copies the chat the game still has as plain text
-- **Join From Chat**: click a game code said in chat to leave the match and join that game
+- **Join From Chat** lets you confirm a room code in game chat or a Shell Shockers room link in game chat, direct messages or Global Chat.
 - **Crosshair Codes in Chat**: a crosshair code said in chat is underlined; hover it to see the crosshair, click it to save it as a profile. On by default
 - **Clickable Links in Chat**: web links said in chat (`https://`, `http://`, `www.`, or `discord.gg/...`) are underlined; click to confirm the exact address and open in a new tab. On by default
 - **Friend Codes in Chat**: a friend code said in chat (like `ABC-123-DEF`) is underlined; click it and confirm to send that player a friend request. On by default
@@ -331,11 +331,15 @@ Only connect to a host you trust. After you connect, that server can see your pl
 
 The browser stores your chat key and last successful connection separately from HUD settings. Returning players can reconnect automatically on the same game site. A browser key identifies a returning browser and does not establish ownership of a Shell Shockers account. The server’s owner can see participant IDs and manage mutes and bans. Optional ban notes stay in the owner’s browser.
 
-On the community server, you can open links and play YouTube videos. The host does not fetch link previews. On other servers that support previews, **Load preview** asks the host to fetch the page and possibly an image. **Play video** contacts YouTube through its privacy-enhanced player. Opening a link sends your browser to that site. Game invites use Shell Shockers’ own invitation feature.
+On the community server, you can open links and play YouTube videos. The host does not fetch link previews. On other servers that support previews, **Load preview** asks the host to fetch the page and possibly an image. **Play video** contacts YouTube through its privacy-enhanced player. Opening an external link sends your browser to that site. A supported Shell Shockers room link opens a join prompt in your game when **Join From Chat** is on. Game invites use Shell Shockers’ own invitation feature.
 
 ## Changelog
 
-#### v7.0.2 — current
+#### v7.0.3 — current
+
+Open a Shell Shockers room link in a direct message or Global Chat and choose **Join Game** to play in the same tab. If you're already in a match, choose **Join** to switch or **Stay** to return to your conversation. Manage this in **MODS → Chat → Join From Chat**.
+
+#### v7.0.2
 
 - Global Chat shows player names without the number suffix. If a friends profile has no name, Better HUD looks for the player's in-game name. Messages with no available name show **Player**.
 - A gold crown beside a name in Global Chat or a direct message identifies the verified owner of the community server. The owner can turn it on or off in Friend Chat.

@@ -1,5 +1,9 @@
 # Better HUD changelog
 
+## 7.0.3
+
+Open a Shell Shockers room link in a direct message or Global Chat and choose **Join Game** to play in the same tab. If you're already in a match, choose **Join** to switch or **Stay** to return to your conversation. Manage this in **MODS → Chat → Join From Chat**.
+
 ## 7.0.2
 
 - Global Chat shows player names without the number suffix. If a friends profile has no name, Better HUD looks for the player's in-game name. Messages with no available name show **Player**.
