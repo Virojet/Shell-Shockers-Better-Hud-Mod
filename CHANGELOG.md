@@ -1,4 +1,18 @@
-# Better HUD changelog: v6.6.3 and older
+# Better HUD changelog
+
+## 7.0.0
+
+- **Friend Chat** adds direct conversations, unread badges, sounds, and an optional Global Chat room. You and your friends need access to the same compatible chat server.
+- **Match History and Friend Chat** appear with the other top-right buttons. Both start on and stay in place when you pause or resume. Use **MODS → Stats → Match History Button** or **MODS → Chat → Friend Chat → Enable Friend Chat** to hide either icon.
+- Turn off **MODS → Chat → Message Notification Sounds** to silence incoming chimes while keeping send sounds and unread badges. **Friend Chat Sounds** controls all chat audio.
+- **Share from chat** with **+ → Emoji**, **Stats**, or **Invite to Game**. Private invites appear in your conversation. Open a shared scoreboard with **View Stats**. Load link previews and YouTube videos when you choose.
+- **HUD Editor** lets you move, resize, or hide six HUD elements. Save up to ten layouts and settings combinations under **MODS → Manage → Settings Profiles**.
+- **Language** now changes the mod and game menus together. Choose English, Traditional Chinese, Spanish, Brazilian Portuguese, French, German, Russian, or Japanese.
+- **Hold to Open Stats Menu** keeps the scoreboard open while you hold the Stats Hotkey. The existing toggle remains available.
+- **Match Stats** above the weapon selector opens your current scoreboard when you click it. Enable **Stats Tracker** and **Pin Stats on Pause Menu** under **MODS → Stats**. Press Esc to close.
+- Fixed double-counted kills, match history gaps, crosshair profile switching, server list updates, and FPS reports. Improved the Welcome Guide, motion settings, and Account Guard prompts.
+
+See the [chat setup](./README.md#friend-chat) and [privacy notes](./README.md#privacy). The [full recent history](./README.md#changelog) includes the 6.10 patch releases.
 
 ## 6.10.0
 
@@ -7,7 +21,7 @@
 - Reduced background work in menus and during play. Particle rendering changes keep 3D player nametags visible.
 - Restored the King of the Coop takeover sound when a late frame drops the original cue.
 
-The changes in each Better HUD version up to v6.6.3. Newer versions are in the [README's changelog](./README.md#changelog).
+## Archive through v6.6.3
 
 #### v6.6.3
 

@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-6.10.3-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-7.0.0-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -16,7 +16,7 @@
 [![YouTube](https://img.shields.io/badge/YouTube-Better_HUD-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.com/invite/yWnDAYKA9n)
 
-[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v610) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
+[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v7) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 
 </div>
 
@@ -65,7 +65,30 @@ Want it right now? Press **Update** (or the **Check for updates** arrows button)
 
 ---
 
-## What's new in v6.10
+## What's new in v7
+
+- **Friend Chat** adds direct conversations, unread badges, sounds, and an optional Global Chat room. You and your friends need access to the same compatible chat server.
+- **Match History and Friend Chat** appear with the other top-right buttons. Both start on and stay in place when you pause or resume. Use **MODS → Stats → Match History Button** or **MODS → Chat → Friend Chat → Enable Friend Chat** to hide either icon.
+- Turn off **MODS → Chat → Message Notification Sounds** to silence incoming chimes while keeping send sounds and unread badges. **Friend Chat Sounds** controls all chat audio.
+- **Share from chat** with **+ → Emoji**, **Stats**, or **Invite to Game**. Private invites appear in your conversation. Open a shared scoreboard with **View Stats**. Load link previews and YouTube videos when you choose.
+- **HUD Editor** lets you move, resize, or hide six HUD elements. Save up to ten layouts and settings combinations under **MODS → Manage → Settings Profiles**.
+- **Language** now changes the mod and game menus together. Choose English, Traditional Chinese, Spanish, Brazilian Portuguese, French, German, Russian, or Japanese.
+- **Hold to Open Stats Menu** keeps the scoreboard open while you hold the Stats Hotkey. The existing toggle remains available.
+- **Match Stats** above the weapon selector opens your current scoreboard when you click it. Enable **Stats Tracker** and **Pin Stats on Pause Menu** under **MODS → Stats**. Press Esc to close.
+- Fixed double-counted kills, match history gaps, crosshair profile switching, server list updates, and FPS reports. Improved the Welcome Guide, motion settings, and Account Guard prompts.
+
+### Friend Chat
+
+**Chat requires a compatible Better HUD server.** The userscript includes the client only. HUD editing, stats, crosshairs, and the rest of the mod work without a chat server.
+
+1. Sign in to Shell Shockers and open the speech bubble at the top right. The first click tries the local address on your own device. If you see a local network prompt, allow access only if you trust the service.
+2. To chat across devices, enter the secure address supplied by your host in **Better HUD Chat Server** and choose **Connect**. Both players need the same server. The default address, `127.0.0.1`, always points to the device you are using.
+3. Once **Connected** appears, select a friend. For a new conversation, both people should be online and on each other’s in-game friend lists. **Global Chat** opens the shared room for that server. Everyone who joins can see recent posts there.
+4. In a match, use **+ → Invite to Game** in a friend’s conversation. Your friend sees **Join my game!** and accepts through the game’s usual invite. The message contains no game code.
+
+Closing the panel keeps chat connected. The **Message Notification Sounds** switch starts on and remembers your choice after a reload. Find it alongside **Friend Chat Sounds**, **Global Chat**, and **Enable Friend Chat** under **MODS → Chat → Friend Chat**. Turning off **Enable Friend Chat** hides the bubble, disconnects chat and stops automatic reconnects. On supported servers, ten messages in five seconds start a 30-second sending pause.
+
+### What's new in v6.10
 
 - Improved frame pacing with Uncap FPS, Controlled Uncap and Target FPS.
 - Added Faster Map Drawing, Faster Screen Clearing for NVIDIA on Windows, and the optional High-Performance GPU setting. High-Performance GPU takes effect after a reload.
@@ -122,7 +145,6 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - **Chat Mentions**: type @ in chat to pick a player's name from a list. When someone says your name, you hear a ping (with adjustable **Ping Volume**) and get an unread `(N) ` tab-title badge while in another tab. The gear toggles ping, `@`-only mode, volume, and tab-title badge. On by default
 - **Chat Countdown**: shows how long the game makes you wait before your next chat message, and lets you type ahead: up to 3 lines wait and send themselves as soon as the game allows. Backspace in an empty box takes the last waiting line back; **Shift+Backspace** drops them all. Off by default
 - **Skip Duplicate Messages**: stops a chat message that repeats the one you sent right before it, since the game filters repeats out. Capital letters count, as in the game. On by default
-- **Match History button**: a round clock button on the home screen, beside Game Mode
 - **Rejoin Last Game**: left a match, lost your connection, got kicked or closed the tab? For 5 minutes a **Rejoin** button next to Play shows that match's map and takes you back into it, also after a reload. Its x hides it. On by default (**MODS ▸ Menus ▸ Rejoin Button**)
 - **Auto-Accept Friend Requests**: accepts every friend request you get, the same as **Accept** in the game's Friends window, and shows who was added. It checks once a minute on the home screen, never during a match. Off by default (**MODS ▸ Menus**)
 - **Instant Chick'n Winner**: one click cracks the egg in the Chick'n Winner egg game instead of six. On for new installs (**MODS ▸ Menus**)
@@ -159,6 +181,8 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - Audio thread optimization (reduces GC sweeps and audio-thread stutter)
 
 #### Stats tracker
+- **Match History Button** shows the clock at the top right. Click it to open saved matches. Hiding the clock keeps your history intact.
+- **Hold to Open Stats Menu** is under **MODS → Stats**. Release the Stats Hotkey to close the menu.
 - Local K / D / KDR session tracking with an end-of-match overlay
 - **Match History** saves your matches with scoreboards, maps, modes, servers and durations. **Saved Match Limit** keeps the last 40 (the default), 100, 250, 500 or 1000, or Unlimited; matches you keep always stay. Search player names, match names, maps, servers, codes or dates, filter by mode, map and a day or date range, and click a match's name to rename it. Tick matches to keep, unkeep, delete or export them together. Export JSON / CSV, and **Import Stats** brings an export back without touching the matches you have. The match you're playing is the first row. **Show Match FPS** adds measured performance; **Personal Records** shows your best kills and KDR
 - **Progress**: the chart button in Match History shows your KDR or kills over your last 50, 100 or 250 matches, or All, with a 5-match average (click a dot to open that match) and your last 10 matches against the 10 before. Below it: your matches, average kills and KDR by map, by mode and **By session** (matches played without a break of more than 30 minutes). It follows the filters
@@ -169,7 +193,7 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - **Hide Other Players' Names** (off by default, **MODS ▸ Stats**, or the eye button next to Download): Copy Image, Copy as Text and Download show everyone else as Player 1, Player 2 and so on. Your own name, the teams and your Match History keep the real names
 - **King of the Coop Stats** (off by default, **MODS ▸ Stats**): each player's time on the coop, captures and takeovers in the King of the Coop scoreboard, match history and CSV export. Matches saved before show a dash. Needs Stats Tracker on
 - **When King of the Coop Ends** (off by default, **MODS ▸ Stats**): when a team wins a King of the Coop game, copy the scoreboard picture to the clipboard or download it. Needs Stats Tracker on
-- Pinned compact stats above the pause weapon select
+- Click **Match Stats** above the weapon selector to open the live scoreboard. You can also focus its title and press Enter or Space.
 - Configurable hotkey
 
 #### Visual & audio
@@ -179,7 +203,7 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - Export / import settings as shareable codes
 - **Backup File**: save settings, crosshairs, favorites and match history to one file and load it in another browser. Loading asks what to bring back (MODS settings, your current crosshair, each profile, favorites, match history and records) and shows the changes before anything is saved
 - **Local Storage**: a card in **MODS ▸ Manage** that shows how much of your browser's storage Better HUD, Match History and your crosshairs use
-- **Remove All Mod Data**: delete everything Better HUD saved in this browser and start fresh (**MODS ▸ Manage**)
+- **Remove All Mod Data** clears local HUD settings and match history under **MODS → Manage**. Chat keys, server records, and the install count marker are separate.
 - **Favorites First**: the inventory items you've starred come first, ahead of the rest. Off by default (**MODS ▸ Menus**)
 - **Inventory Count**: a card with how many hats, stamps, guns, grenades and melee weapons you own, out of everything the game lists. Off by default (**MODS ▸ Menus**)
 - Searchable settings, with a sidebar of sections (HUD, Chat, FPS & Ping, Menus, Stats, Other Mods, Manage). **Effects** and **Gameplay** appear once **MODS ▸ Menus ▸ Advanced Settings** is on, and **Changed** once **Show Changed Tab** is. Open Settings and just start typing to search; search also finds settings on hidden tabs, forgives typos ("crosshiar"), offers "Did you mean…?", and lists the Crosshair editor's own switches and sliders
@@ -291,19 +315,29 @@ Works on **shellshock.io and 70+ mirror domains**, in any browser that runs Tamp
 
 ## Privacy
 
-Better HUD makes five kinds of request, and sends nothing about you or your settings in any of them:
+Better HUD stores HUD settings, crosshairs, presets, and match history in your browser. Sharing stats sends the selected scoreboard to the conversation you choose. Check the player names before sharing. HUD backups omit chat keys, messages, and moderation notes.
 
-- **Install count:** the first time it runs, one anonymous hit goes to a public counter ([Abacus](https://abacus.jasoncameron.dev)) so the installs badge above stays current. No settings, stats, names or IDs. It's sent once per browser; the `ssb-install-counted` key in site storage remembers it
-- **Update check:** it reads the small version file from this repo on GitHub, at most every 30 minutes, to tell you when a new version is out
-- **Mod versions:** at most once a day it reads the Mod Hub's list of mods ([catalog.json](https://github.com/Virojet/virojet.github.io/blob/main/site/catalog.json), on GitHub), so **MODS ▸ Other Mods** can say when one of your installed mods has an update
-- **Pictures:** the first time you take a stats screenshot or an FPS Check picture, it loads the SRI-verified html-to-image library from cdnjs (falling back to jsDelivr if cdnjs is unavailable)
-- **Fonts:** the pictures, including the league styles, use fonts from Google Fonts
+The mod can read game scripts and language resources from the game site. **Legacy Sounds** downloads audio from a pinned GitHub revision when enabled. Stats and FPS report images can use Google Fonts.
 
-Your settings, saved presets, crosshairs, personal records and match history stay in your browser. **MODS ▸ Manage ▸ Remove All Mod Data** deletes all of it (Better HUD's own `tp-` settings, everything under the `ch2-` and `ssb-` names, and the server list) and reloads the page. Other userscripts that also save under `tp-` names keep their data, and backup files leave it out too. It keeps the `ssb-install-counted` key, so starting fresh isn't counted as a new install.
+The GitHub edition gets version information from this repository and the [Mod Hub catalog](https://github.com/Virojet/virojet.github.io/blob/main/site/catalog.json). These requests can use jsDelivr as a fallback. Automatic checks cache successful results for 30 minutes and one day respectively. The first stats screenshot or FPS Check picture loads the integrity-checked html-to-image library from cdnjs or jsDelivr.
+
+The GitHub install badge uses a request to [Abacus](https://abacus.jasoncameron.dev). It omits credentials and the referrer and includes no player ID, settings, or stats. After a successful request, the site’s `ssb-install-counted` setting prevents another count. **Remove All Mod Data** preserves that setting. Chat browser keys are stored separately in IndexedDB.
+
+### Chat and shared content
+
+Only connect to a host you trust. After you connect, that server can see your player ID, browser public key, individual friend checks, messages, and shared scoreboards. Global Chat posts also include your public display name. The client keeps your friend list in the browser. The server can read direct messages. Server operators control access, moderation, and retention.
+
+The browser stores your chat key and last successful connection separately from HUD settings. Returning players can reconnect automatically on the same game site. A browser key identifies a returning browser and does not establish ownership of a Shell Shockers account. The server’s owner can see participant IDs and manage mutes and bans. Optional ban notes stay in the owner’s browser.
+
+**Load preview** asks your chat server to fetch the shared page and potentially an image. **Play video** contacts YouTube through its privacy-enhanced player. Opening a link sends your browser to that site. Game invites use Shell Shockers’ own invitation feature.
 
 ## Changelog
 
-#### v6.10.3 — current
+#### v7.0.0 — current
+
+See [what’s new in v7](#whats-new-in-v7) for the new controls, setup, and fixes.
+
+#### v6.10.3
 
 - Moved **Local Storage** to the bottom of **MODS ▸ Manage**, below **Remove All Mod Data**.
 
@@ -470,7 +504,7 @@ Older versions (v6.6.3 back to v4.6) are in **[CHANGELOG.md](./CHANGELOG.md)**.
 
 ## Development
 
-The userscript is a single self-contained file. Since v6.2 it is stored compact (the same code without comments or indentation), so it's smaller to download. The [Greasy Fork edition](https://greasyfork.org/scripts/599225) is a readable copy that leaves out the GitHub-only parts, such as the install counter and the update check.
+The mod installs as a single userscript. Optional chat needs a separate compatible server. Since v6.2 it is stored compact (the same code without comments or indentation), so it's smaller to download. The [Greasy Fork edition](https://greasyfork.org/scripts/599225) is a readable copy that leaves out the GitHub-only parts, such as the install counter and the update check.
 
 The release file is generated from maintained source fragments; do not edit the generated release by hand.
 For local experiments, use a separate userscript-manager copy and reload the game after changing it. Startup patches require a reload.
@@ -495,4 +529,4 @@ Shell Shockers gameplay, montages and mod content.
 
 [MIT](./LICENSE) © ViroGear.
 
-A client-side cosmetic and quality-of-life mod. It does **not** modify game logic, give unfair advantages, or interact with the server beyond what the official client does. Use at your own discretion; moderators may still act against use of any third-party scripts.
+Better HUD is a third-party cosmetic and quality-of-life mod. Optional chat runs on a separate service. Follow the game’s rules and use third-party scripts at your own discretion.
