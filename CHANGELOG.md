@@ -1,5 +1,11 @@
 # Better HUD changelog
 
+## 7.1.17
+
+- **Friend Chat** — Right-click a message to reply in Global Chat or a direct conversation. If your name is blank or Player, you can choose a Friends display name when you join.
+- **Badges** — The chat owner can award a gold VIP badge. Show or hide it in Chat settings. The crown now lines up with the other badges.
+- **Members** — The member list fills the chat window. Use Back to chat to return to your conversation.
+
 ## 7.1.15
 
 - **Global Chat → Members** groups online and offline members. The owner and admins can search by player ID, Friends display name or in-game name and open a profile even if the player never posted. Offline names come from the last chat connection.
