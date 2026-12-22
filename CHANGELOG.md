@@ -1,5 +1,10 @@
 # Better HUD changelog
 
+## 7.1.15
+
+- **Global Chat → Members** groups online and offline members. The owner and admins can search by player ID, Friends display name or in-game name and open a profile even if the player never posted. Offline names come from the last chat connection.
+- **Account Guard** waits for Shell Shockers to sign in before attaching. Friend Chat retries when a previous connection is still closing and resumes after returning to a cached game tab.
+
 ## 7.1.14
 
 - Choose **Join chat** on the home screen to connect automatically. Members refreshes while open. Declining keeps you offline until you open chat yourself.

@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      7.1.14
+// @version      7.1.15
 // @description  Customize the Shell Shockers HUD, crosshair and stats, switch languages, and use optional Friend Chat on a shared Better HUD server.
 // @description:ja     Shell Shockers の HUD、照準、戦績をカスタマイズ。言語を切り替え、共通の Better HUD サーバーでフレンドとチャットできます。
 // @description:zh-TW  Shell Shockers 的 Better HUD 模組，提供 FPS 與延遲顯示、介面與準星編輯、戰績、聊天工具和伺服器選擇。支援繁體中文。
@@ -103,7 +103,7 @@
 (function() {
 "use strict";
 if (window.SSB_VERSION) {
-if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.1.14"});
+if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.1.15"});
 return;
 }
 let friendChatStats;
@@ -198,6 +198,7 @@ if (!/^9\./.test(sdk.SDK_VERSION) || typeof sdk.auth !== "function") {
 if (auth) disconnect();
 return "Unsupported Firebase SDK";
 }
+if (!auth && !(window.vueApp?.firebaseId && window.extern?.account)) return "Waiting for sign-in";
 const next = sdk.auth();
 if (next !== auth) {
 disconnect();
@@ -412,7 +413,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.14";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.15";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -425,11 +426,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "7.1.14");
+.version) || "7.1.15");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.14",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.15",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -22738,8 +22739,8 @@ if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true 
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = window.__ssbUI.formatHudVersion("7.1.14");
-const changelogVersion = "7.1.14";
+const displayVersion = window.__ssbUI.formatHudVersion("7.1.15");
+const changelogVersion = "7.1.15";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
 try {
@@ -22749,6 +22750,8 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v7Items = [
+{ label: "Global Chat", text: "Members groups online and offline players. Owners and admins can open a saved profile even if the player never posted." },
+{ label: "Account Guard", text: "Waits for the game to sign in before attaching." },
 { label: "Global Chat", text: "Join from the home screen to appear in Members automatically. Guests can read Global Chat. Owners and admins can click visible creator badges." },
 { label: "Friend Chat", text: "Keep your browser link after turning chat off. Lost the original browser? Request a link and contact the chat owner for approval." },
 { label: "Friend Chat", text: "The owner and admins can right-click an online player in Global Chat → Members and choose Direct Message, even before the player posts." },
@@ -34964,6 +34967,11 @@ background:var(--st-solid); color:var(--st-ink); font:800 15px "Nunito",system-u
 #ssb-fc-panel .ssb-fc-admin input:focus-visible { outline:0; border-color:var(--st-input-hi); }
 #ssb-fc-panel :is(.ssb-fc-profile,.ssb-fc-modDirectory,.ssb-fc-modList,.ssb-fc-banDetails) { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
 #ssb-fc-panel .ssb-fc-modList { max-height:282px; overflow:auto; overscroll-behavior:contain; padding:3px; gap:7px; }
+#ssb-fc-panel .ssb-fc-memberGroup {display:flex;align-items:center;gap:7px;font-size:14px;font-weight:900;color:var(--st-ink);padding:3px 2px;}
+#ssb-fc-panel .ssb-fc-memberGroup::after {content:"";height:1px;background:var(--st-ink-28);flex:1;}
+#ssb-fc-panel .ssb-fc-memberGroup bdi {border-radius:12px;font:inherit;font-size:12px;background:var(--pm-glass-hi);padding:2px 8px;}
+#ssb-fc-panel .ssb-fc-memberState {display:inline-flex;align-items:center;gap:7px;flex:none;}
+#ssb-fc-panel .ssb-fc-memberState .ssb-fc-dot:not(.ssb-fc-online)::before {background:#70838d;box-shadow:0 0 0 2px rgba(255,255,255,.72);}
 #ssb-fc-panel .ssb-fc-modList:empty { display:none; }
 #ssb-fc-panel :is(.ssb-fc-identity,.ssb-fc-modEntry) {
 min-width:0; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px;
@@ -35636,6 +35644,7 @@ renderState();
 function verifySession() {
 if (!session) return false;
 if (!owner || owner !== currentId() || otherClient()) {
+attempted=0;
 disconnect("Your session changed. Connect again to chat.");
 return false;
 }
@@ -35646,6 +35655,7 @@ if (!(session?.joined || session?.returning) || socket || !lifetime || !enabled)
 clearTimeout(retryTimer);
 retryTimer = 0;
 if (!currentId() || currentId() !== owner || otherClient()) {
+attempted=0;
 disconnect("Your session changed. Connect again to chat.");
 return;
 }
@@ -35823,7 +35833,7 @@ return;
 }
 if (data.type === "error") {
 if (data.reason==="banned" && phase==="ready" && ui?.panel.open) sound("ui_popupclose");
-if (data.reason === "duplicate" && session.joined && failures < 7) {
+if (data.reason === "duplicate" && (session.joined || session.returning) && failures < 7) {
 lostConnection("This player is connected in another tab.",false);
 return;
 }
@@ -37074,7 +37084,7 @@ ui[modView.tab].focus();
 } else closeModeration(true);
 }
 function modName(row) {
-return publicLabel(row.name,row.id) || publicLabel(contacts.get(row.id)?.name,row.id) ||
+return publicLabel(row.name,row.id) || publicLabel(row.home,row.playerId||row.id) || publicLabel(contacts.get(row.id)?.name,row.id) ||
 publicLabel(modView.notes.get(row.id)?.name,row.id) || labelFor("Player");
 }
 function reviewName(name,row,line=node("span","ssb-fc-reviewName")) {
@@ -37102,7 +37112,9 @@ v.refreshAt=now+10000;
 const bans=v.rows.filter(row=>row.until===-1 && (!row.expiresAt || row.expiresAt>now));
 const mutes=v.rows.filter(row=>row.until>now);
 const banned=v.tab==="bans", directory=v.tab==="members";
-const members=[{id:owner,name:myPublicName()||"You",assigned:v.selfAssigned,links:v.selfLinks},...v.rows.filter(p=>p.online)];
+const online=[{id:owner,online:true,name:myPublicName()||"You",home:homeName(),assigned:v.selfAssigned,links:v.selfLinks},...v.rows.filter(p=>p.online)];
+const offline=v.rows.filter(p=>!p.online && p.known===true).sort((a,b)=>modName(a).localeCompare(modName(b)));
+const members=online.concat(offline);
 ui.members.setAttribute("aria-pressed",String(directory));
 ui.memberCount.textContent=String(members.length);
 ui.banCount.textContent=String(bans.length);
@@ -37114,9 +37126,21 @@ const rows=directory?members:banned?bans:mutes;
 const query=ui.modSearch.value.trim().toLowerCase();
 ui.modSearch.hidden=!rows.length && !query;
 ui.modList.replaceChildren();
-for (const row of rows) {
+const visible=rows.filter(row=>!query || modName(row).toLowerCase().includes(query) ||
+(session.moderator && (String(row.playerId||row.id).includes(query) || publicLabel(row.home).toLowerCase().includes(query))));
+const connected=visible.filter(row=>row.online).length;
+let group;
+for (const row of visible) {
 const name=modName(row);
-if (query && !name.toLowerCase().includes(query) && !(session.moderator && String(row.playerId||row.id).includes(query))) continue;
+if(directory && group!==row.online){
+group=row.online;
+const heading=node("div","ssb-fc-memberGroup");
+heading.setAttribute("role","heading");
+heading.setAttribute("aria-level","3");
+heading.append(node("span","",labelFor(group?"Online":"Offline")),
+playerText("bdi",group?"ssb-fc-onlineCount":"ssb-fc-offlineCount",String(group?connected:visible.length-connected)));
+ui.modList.append(heading);
+}
 const entry=node("div","ssb-fc-modEntry");
 memberTargets.set(entry,row);
 const identity=node("span","ssb-fc-identityText");
@@ -37125,7 +37149,9 @@ open.disabled=row.id===owner;
 open.append(playerText("bdi","",name));
 identity.append(reviewName(open,row)); if(session.moderator) identity.append(playerText("span","","ID "+(row.playerId||row.id)));
 if(open.disabled) entry.classList.add("ssb-fc-selfRow");
-entry.append(identity,directory?node("span","",row.id===owner?"You":"Online"):banned && !row.expiresAt ? node("span","","Permanent") : playerText("span","",new Date(row.expiresAt||row.until).toLocaleString()));
+const status=node("span","ssb-fc-memberState",labelFor(row.id===owner?"You":row.online?"Online":"Offline"));
+status.prepend(node("i","ssb-fc-dot"+(row.online?" ssb-fc-online":"")));
+entry.append(identity,directory?status:banned && !row.expiresAt ? node("span","","Permanent") : playerText("span","",new Date(row.expiresAt||row.until).toLocaleString()));
 entry.onclick=e=>{
 if (!e.isTrusted || open.disabled || e.target.closest("a") || modPending || modView!==v || !entry.isConnected) return;
 v.target=row.id;
@@ -37223,8 +37249,8 @@ if (action) {
 ui.modInfo.textContent="";
 showModeration();
 }
-writeFrame(action?{type:session.isOwner?"moderate":"staffAct",target,action,inspectBadges:session.moderator,badgeLinks:session.moderator,seconds:v.seconds}:
-{type:session.isOwner?"moderationList":"staffList",inspectBadges:session.moderator,badgeLinks:session.moderator,number:v.lookup?.number,peer:v.lookup?.id});
+writeFrame(action?{type:session.isOwner?"moderate":"staffAct",target,action,inspectBadges:session.moderator,badgeLinks:session.moderator,memberStatus:session.moderator,seconds:v.seconds}:
+{type:session.isOwner?"moderationList":"staffList",inspectBadges:session.moderator,badgeLinks:session.moderator,memberStatus:session.moderator,number:v.lookup?.number,peer:v.lookup?.id});
 }
 async function receiveModeration(data) {
 const request=modPending;
@@ -38369,6 +38395,7 @@ window.addEventListener("online", retryNow, { signal });
 window.addEventListener("offline", () => {
 if (session?.joined && socket && session.address.startsWith("wss:")) lostConnection("Reconnecting…");
 }, { signal });
+window.addEventListener("pageshow",e=>{if(e.persisted){attempted=0;tick();}}, {signal});
 window.addEventListener("pagehide", () => {
 closePanel();
 disconnect();
@@ -38414,7 +38441,7 @@ get: () => enabled,
 set: toggle
 };
 window.__ssbFriendChat = {
-build: "2026-12-22.5",
+build: "2026-12-22.6",
 version: window.SSB_VERSION,
 settings: () => ({ enabled, sounds, notificationSounds, globalChat:true }),
 set: value => {
