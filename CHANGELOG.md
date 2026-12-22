@@ -1,5 +1,9 @@
 # Better HUD changelog
 
+## 7.1.12
+
+- In Global Chat, the owner and admins can right-click an online player in **Members** and choose **Direct Message**. It works even if the player has never posted. Opening the conversation sends nothing.
+
 ## 7.1.11
 
 - The owner and admins can see all assigned badges in the Global Chat directory and player profiles, including badges hidden from public messages. Active timeouts have a clock and an end time.

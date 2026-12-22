@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-7.1.11-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-7.1.12-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -339,7 +339,11 @@ On the community server, you can open links and play YouTube videos. The host do
 
 ## Changelog
 
-#### v7.1.11 — current
+#### v7.1.12 — current
+
+- In Global Chat, the owner and admins can right-click an online player in **Members** and choose **Direct Message**. It works even if the player has never posted. Opening the conversation sends nothing.
+
+#### v7.1.11
 
 - The owner and admins can see all assigned badges in the Global Chat directory and player profiles, including badges hidden from public messages. Active timeouts have a clock and an end time.
 - **/dev @player** now accepts GitHub profile and repository links alongside Greasy Fork profile and script links. Developers can show both badges and switch them on or off separately.

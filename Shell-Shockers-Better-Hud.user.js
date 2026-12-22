@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      7.1.11
+// @version      7.1.12
 // @description  Customize the Shell Shockers HUD, crosshair and stats, switch languages, and use optional Friend Chat on a shared Better HUD server.
 // @description:ja     Shell Shockers の HUD、照準、戦績をカスタマイズ。言語を切り替え、共通の Better HUD サーバーでフレンドとチャットできます。
 // @description:zh-TW  Shell Shockers 的 Better HUD 模組，提供 FPS 與延遲顯示、介面與準星編輯、戰績、聊天工具和伺服器選擇。支援繁體中文。
@@ -103,7 +103,7 @@
 (function() {
 "use strict";
 if (window.SSB_VERSION) {
-if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.1.11"});
+if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.1.12"});
 return;
 }
 let friendChatStats;
@@ -412,7 +412,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.11";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.12";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -425,11 +425,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "7.1.11");
+.version) || "7.1.12");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.11",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.12",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -22738,8 +22738,8 @@ if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true 
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = window.__ssbUI.formatHudVersion("7.1.11");
-const changelogVersion = "7.1.11";
+const displayVersion = window.__ssbUI.formatHudVersion("7.1.12");
+const changelogVersion = "7.1.12";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
 try {
@@ -22749,6 +22749,7 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v7Items = [
+{ label: "Friend Chat", text: "The owner and admins can right-click an online player in Global Chat → Members and choose Direct Message, even before the player posts." },
 { label: "Friend Chat", text: "Developers can show a GitHub badge alongside Greasy Fork. The owner and admins can see all assigned badges, including hidden ones, and active timeouts in player info." },
 { label: "Friend Chat", text: "Discord server owners and Shell Shockers mod developers can show a badge beside their name. Hide or show your badges in Chat settings." },
 { label: "Friend Chat", text: "Right-click a friend to add, edit or reset a private nickname. Search by nickname or display name." },
@@ -37881,6 +37882,17 @@ catch {if(state===session) refs.feedback.textContent="Mute setting could not be 
 quietMenu.replaceChildren(...(member?[]:[toggle]));
 const bubble=e.target.closest(".ssb-fc-bubble");
 const target=bubble && threads.get(id)?.messages.find(m=>m.bubble===bubble);
+if(member && modView.tab==="members" && state.moderator && state.allowPrivate && member.online && member.number && member.until!==-1){
+const view=modView;
+quietMenu.append(extra("ssb-fc-contextDirect","Direct Message",()=>{
+if(quietMenu.hidden || session!==state || !state.moderator || !state.allowPrivate || phase!=="ready" ||
+modPending || modView!==view || view.tab!=="members" || !view.rows.includes(member) || !entry.isConnected || !verifySession()) return;
+quietMenu.hidden=true;
+closeModeration(true);
+if(selected!==GLOBAL) selectConversation(GLOBAL);
+if(reading(GLOBAL)) writeFrame({type:"openPrivate",member:member.id,number:member.number});
+}));
+}
 if(!member && !target?.collapsed && (id===GLOBAL ? state.allowPrivate && target?.mid && !target.own : contacts.has(id))){
 const direct=extra("ssb-fc-contextDirect","Direct Message",()=>{
 if(state!==session || quietMenu.hidden || phase!=="ready") return;
@@ -38222,7 +38234,7 @@ get: () => enabled,
 set: toggle
 };
 window.__ssbFriendChat = {
-build: "2026-12-22.2",
+build: "2026-12-22.3",
 version: window.SSB_VERSION,
 settings: () => ({ enabled, sounds, notificationSounds, globalChat:true }),
 set: value => {
