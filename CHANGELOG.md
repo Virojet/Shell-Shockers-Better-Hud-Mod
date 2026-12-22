@@ -1,5 +1,11 @@
 # Better HUD changelog
 
+## 7.1.11
+
+- The owner and admins can see all assigned badges in the Global Chat directory and player profiles, including badges hidden from public messages. Active timeouts have a clock and an end time.
+- **/dev @player** now accepts GitHub profile and repository links alongside Greasy Fork profile and script links. Developers can show both badges and switch them on or off separately.
+- The owner can remove GitHub with **/dev @player github off** or Greasy Fork with **/dev @player off**.
+
 ## 7.1.10
 
 - Discord server owners and Shell Shockers mod developers can display badges next to their names in Global Chat and direct messages.
