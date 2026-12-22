@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      7.1.13
+// @version      7.1.14
 // @description  Customize the Shell Shockers HUD, crosshair and stats, switch languages, and use optional Friend Chat on a shared Better HUD server.
 // @description:ja     Shell Shockers の HUD、照準、戦績をカスタマイズ。言語を切り替え、共通の Better HUD サーバーでフレンドとチャットできます。
 // @description:zh-TW  Shell Shockers 的 Better HUD 模組，提供 FPS 與延遲顯示、介面與準星編輯、戰績、聊天工具和伺服器選擇。支援繁體中文。
@@ -103,7 +103,7 @@
 (function() {
 "use strict";
 if (window.SSB_VERSION) {
-if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.1.13"});
+if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.1.14"});
 return;
 }
 let friendChatStats;
@@ -412,7 +412,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.13";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.14";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -425,11 +425,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "7.1.13");
+.version) || "7.1.14");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.13",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.14",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -22738,8 +22738,8 @@ if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true 
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = window.__ssbUI.formatHudVersion("7.1.13");
-const changelogVersion = "7.1.13";
+const displayVersion = window.__ssbUI.formatHudVersion("7.1.14");
+const changelogVersion = "7.1.14";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
 try {
@@ -22749,6 +22749,7 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v7Items = [
+{ label: "Global Chat", text: "Join from the home screen to appear in Members automatically. Guests can read Global Chat. Owners and admins can click visible creator badges." },
 { label: "Friend Chat", text: "Keep your browser link after turning chat off. Lost the original browser? Request a link and contact the chat owner for approval." },
 { label: "Friend Chat", text: "The owner and admins can right-click an online player in Global Chat → Members and choose Direct Message, even before the player posts." },
 { label: "Friend Chat", text: "Developers can show a GitHub badge alongside Greasy Fork. The owner and admins can see all assigned badges, including hidden ones, and active timeouts in player info." },
@@ -34970,7 +34971,10 @@ border:1px solid var(--pm-edge); border-radius:14px; background:var(--pm-glass-h
 box-shadow:inset 0 1px 0 var(--ssb-sheen),0 2px 6px var(--ssb-shadow-sm); text-align:left; color:var(--st-ink);
 }
 #ssb-fc-panel .ssb-fc-modEntry { width:100%; cursor:pointer; margin:0; text-shadow:none; }
-#ssb-fc-panel .ssb-fc-modEntry:hover { background:var(--st-solid); }
+#ssb-fc-panel .ssb-fc-modEntry:not(.ssb-fc-selfRow):hover { background:var(--st-solid); }
+#ssb-fc-panel .ssb-fc-selfRow {cursor:default;}
+#ssb-fc-panel .ssb-fc-modEntry .ssb-fc-memberName {font:inherit;min-width:0;text-align:left;color:inherit;background:none;border:0;box-shadow:none;margin:0;padding:0;text-shadow:none;cursor:inherit;}
+#ssb-fc-panel .ssb-fc-reviewBadges a:hover {filter:brightness(.82);}
 #ssb-fc-panel .ssb-fc-identityText { flex:1; min-width:0; display:grid; gap:4px; font-weight:900; }
 #ssb-fc-panel .ssb-fc-identityText div { font-size:14px; line-height:1.25; }
 #ssb-fc-panel .ssb-fc-identityText bdi { font-size:17px; line-height:1.25; overflow-wrap:anywhere; white-space:normal; }
@@ -35017,6 +35021,16 @@ background:radial-gradient(circle at 27px 50%,white 7px,transparent 8px),#079955
 #ssb-fc-panel .ssb-fc-admin button:disabled { opacity:.55; cursor:default; }
 #ssb-fc-panel .ssb-fc-admin .ssb-fc-modPrompt { color:var(--st-ink); background:var(--pm-glass-hi); padding:10px; border-radius:12px; }
 #ssb-fc-panel .ssb-fc-small { flex:1 1 62%; }
+#ssb-fc-offer {position:fixed;z-index:10001;top:clamp(72px,10vh,110px);right:2vw;box-sizing:border-box;width:min(352px,96vw);text-align:left;text-transform:none;font:800 15px/1.35 Nunito,sans-serif;color:#0c576f;background:linear-gradient(#e7f9ff,#a5dfee);border:2px solid #0c576f;border-radius:14px;padding:16px;box-shadow:0 8px 22px #06455d44;}
+#ssb-fc-offer strong {font-size:18px;font-weight:1000;}
+#ssb-fc-offer p {margin:6px 0 14px;font:inherit;color:inherit;}
+#ssb-fc-offer button {cursor:pointer;box-sizing:border-box;width:48%;margin:0;background:white;color:#0c576f;border-radius:10px;border:1px solid #86bfd3;box-shadow:0 3px 0 #70bad0;padding:8px;font:900 15px Nunito,sans-serif;}
+#ssb-fc-offer button:last-child {margin-left:4%;background:linear-gradient(#ffb23f,#ff961d);border-color:#cf700c;box-shadow:0 3px 0 #cf700c;color:#462804;}
+#ssb-fc-offer button:hover {filter:brightness(1.06);}
+#ssb-fc-panel .ssb-fc-guest {display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:16px 20px;min-height:0;text-align:left;color:var(--st-ink);font-size:16px;line-height:1.4;}
+#ssb-fc-panel .ssb-fc-guestLog {height:min(47vh,460px);max-height:100%;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain;}
+#ssb-fc-panel .ssb-fc-guestLog .ssb-fc-author {display:block;white-space:normal;overflow-wrap:anywhere;}
+#ssb-fc-panel .ssb-fc-guestCode {font-size:14px;overflow-wrap:anywhere;user-select:text;}
 #ssb-fc-panel .ssb-fc-linkBox {display:grid;gap:8px;margin-top:10px;font-size:14px;color:var(--st-ink);font-weight:800;}
 #ssb-fc-panel .ssb-fc-linkCode {padding:10px 12px;background:var(--st-solid);border-radius:10px;user-select:text;cursor:text;overflow-wrap:anywhere;line-height:1.35;}
 #ssb-fc-panel .ssb-fc-linkRequest {justify-self:start;}
@@ -35189,7 +35203,7 @@ width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-
 #ssb-fc-panel .ssb-fc-reviewName bdi {min-width:0;max-width:100%;}
 #ssb-fc-panel .ssb-fc-reviewBadges {display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;}
 #ssb-fc-panel .ssb-fc-reviewBadges > * {margin:0;flex:none;}
-#ssb-fc-panel .ssb-fc-reviewBadges .ssb-fc-creator {height:17px;width:17px;cursor:inherit;}
+#ssb-fc-panel .ssb-fc-reviewBadges .ssb-fc-creator {height:17px;width:17px;}
 #ssb-fc-panel .ssb-fc-reviewBadges :is(.ssb-fc-yt,.ssb-fc-dc) {width:21px;}
 #ssb-fc-panel .ssb-fc-reviewBadges .ssb-fc-ttv {width:16px;}
 #ssb-fc-panel .ssb-fc-identityText .ssb-fc-timeoutBadge {display:inline-flex;align-items:center;gap:5px;border-radius:8px;background:#ffdf9b;color:#743800;border:1px solid #db831a;padding:3px 7px;line-height:1.1;font-size:12px;font-weight:900;white-space:nowrap;}
@@ -35383,7 +35397,7 @@ if (fallbackNotes[key]) tones(fallbackNotes[key],.035,.036,.085);
 }
 function actionSound(event) {
 if (!event.isTrusted || !sounds) return;
-const el=event.target.closest("button,a[href],input");
+const el=event.target.closest("button,a[href],input,.ssb-fc-modEntry");
 if (!el || el.disabled || el===ui.close || el===ui.send || el===ui.share || el===ui.modClear) return;
 if (el===ui.modBan || el===ui.modMute) {
 if (el===ui.modBan && !modView?.confirm) sound("ui_popupopen");
@@ -35392,7 +35406,7 @@ return;
 }
 if (el.matches(".ssb-fc-crownToggle,.ssb-fc-match,.ssb-fc-pick,.ssb-fc-clear,.ssb-fc-invite,.ssb-fc-durations button"))
 return sound("ui_onchange");
-if (el.matches(".ssb-fc-newFriend,.ssb-fc-prefs,.ssb-fc-person,.ssb-fc-modEntry,.ssb-fc-quickTimeout,.ssb-fc-quickBan,.ssb-fc-preview,.ssb-fc-scorecard button"))
+if (el.matches(".ssb-fc-newFriend,.ssb-fc-prefs,.ssb-fc-person,.ssb-fc-memberName,.ssb-fc-modEntry,.ssb-fc-quickTimeout,.ssb-fc-quickBan,.ssb-fc-preview,.ssb-fc-scorecard button"))
 return sound("ui_popupopen");
 if (el.closest(".ssb-fc-video") && el.tagName==="BUTTON")
 return sound(el.parentNode.querySelector("iframe")?"ui_popupclose":"ui_popupopen");
@@ -35497,7 +35511,7 @@ catch (_) { pair=await deviceStore("get",key); }
 const device=encoded(await crypto.subtle.exportKey("raw",pair.publicKey));
 const payload=new TextEncoder().encode("Better HUD Chat v1\n"+id+"\n"+challenge);
 const signature=encoded(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},pair.privateKey,payload));
-if (ws===socket && session===state && verifySession()) writeFrame({type:"device",playerId:id,device,signature,...(state.requestLink?{requestLink:true}:{}),social:true,privateChat:true,split:true,presence:true});
+if (ws===socket && session===state && verifySession()) writeFrame({type:"device",playerId:id,device,signature,readGlobal:true,...(state.requestLink?{requestLink:true}:{}),social:true,privateChat:true,split:true,presence:true});
 } catch (_) {
 if (ws===socket && session===state) disconnect("Allow browser storage for Friend Chat and try again.");
 }
@@ -35508,7 +35522,31 @@ let stopPoll, lifetime, launcher, style, ui;
 let serverDown=false;
 let socket = null, owner = 0, phase = "offline", notice = "", deadline = 0;
 let session = null, retryTimer = 0, failures = 0, lastHeartbeat = 0;
-let relink=null;
+let relink=null, offer, offerId=0;
+function dismissOffer(){
+offer?.remove();
+offer=null;
+offerId=0;
+}
+function showOffer(id){
+if(!launcher?.getClientRects().length || window.extern?.inGame || ui?.panel.open || document.querySelector("dialog[open]")) return;
+offerId=id;
+offer=node("aside");
+offer.id="ssb-fc-offer";
+const yes=control("","Join chat"),no=control("","No thanks");
+offer.append(node("strong","","Join Better HUD Chat?"),node("p","","Connect automatically and appear in Global Chat. Staff can see your player ID and name history. The host can read messages and shared stats."),no,yes);
+document.body.append(offer);
+for(const b of [yes,no]) b.onclick=e=>{
+if(!e.isTrusted || !enabled || currentId()!==id || session || offerId!==id) return;
+sound("ui_click");
+dismissOffer();
+deviceStore("put","offer:"+id,b===yes).catch(()=>{});
+if(b===yes){
+if(!ui) ui=createPanel();
+connect(DEFAULT_SERVER,true);
+}
+};
+}
 let attempted = 0, reconnectEpoch = 0, blockedUntil = 0, mutedUntil = 0, lastSecond = 0;
 const links = new Set();
 let contacts = new Map(), selected = 0, rosterKey = "", rosterLoaded = false;
@@ -35590,6 +35628,7 @@ ui.message.value = ui.filter.value = ui.peer.textContent = ui.feedback.textConte
 ui.peer.removeAttribute("title");
 ui.presence.textContent = ui.count.textContent = "";
 ui.log.replaceChildren();
+ui.guestLog.replaceChildren();ui.guestCode.textContent="";
 ui.list.replaceChildren();
 }
 renderState();
@@ -35637,7 +35676,7 @@ renderState();
 }
 function writeFrame(data) {
 try {
-if (!verifySession()) return false;
+if (!verifySession() || phase==="guest") return false;
 if (socket.readyState !== 1) throw new Error();
 const ref=data.receiverId??data.friendId;
 if(session.privateChats?.has(ref) && ["sendMessage","getHistory","social"].includes(data.type)){
@@ -35692,12 +35731,25 @@ renderState();
 }
 function resumeKnownPlayer() {
 const id=currentId();
+if(offer && (offerId!==id || session || document.pointerLockElement || window.extern?.inGame || ui?.panel.open || !launcher?.getClientRects().length)){
+dismissOffer(); attempted=0;
+}
 if (!id) { attempted=0; return; }
 if (session || attempted===id || !enabled || otherClient() || document.hidden || document.pointerLockElement) return;
 attempted=id;
 const epoch=++reconnectEpoch;
-deviceStore("get","resume:"+id).then(address=>{
-if (epoch!==reconnectEpoch || id!==currentId() || session || !lifetime || !enabled || !validAddress(address)) return;
+Promise.all(["resume:","linked:","offer:"].map(k=>deviceStore("get",k+id))).then(([address,linked,answer])=>{
+if (epoch!==reconnectEpoch || id!==currentId() || session || !lifetime || !enabled || otherClient()) return;
+if(!validAddress(address)){
+if(validAddress(linked) || answer===false) return;
+if(answer!==true){
+if(!document.hidden && !document.pointerLockElement) showOffer(id);
+if(!offer) attempted=0;
+return;
+}
+address=DEFAULT_SERVER;
+}
+if(document.pointerLockElement || document.hidden){attempted=0;return;}
 if (!ui) ui=createPanel();
 connect(address,true);
 }).catch(()=>{});
@@ -35709,6 +35761,7 @@ renderState();
 return;
 }
 if (!validAddress(address)) return;
+dismissOffer();
 attempted=id;
 reconnectEpoch++;
 owner = id;
@@ -35741,7 +35794,30 @@ if (typeof event.data !== "string" || event.data.length > 2000000) return;
 let data;
 try { data = JSON.parse(event.data); } catch (_) { return; }
 if (!data || typeof data !== "object") return;
-if (data.type === "heartbeat" && phase === "ready") {
+if(data.type==="globalHistory" && data.guest===true && phase==="registering" && Array.isArray(data.messages)){
+if(session.joined){disconnect("Open Friend Chat again.");return;}
+const requested=session.requestLink;
+session.requestLink=false;
+session.returning=true;
+session.posts=new Map();
+relink=null;
+phase="guest";deadline=failures=0;lastHeartbeat=Date.now();serverDown=false;
+deviceStore("put","resume:"+owner,session.address).catch(()=>{});
+for(const m of data.messages.slice(-LIMIT)) guestPost(m);
+ui.guestCode.hidden=!requested;
+ui.guestRequest.hidden=requested;
+ui.guestCode.textContent=!requested?"":/^[A-F0-9]{12}$/.test(data.requestCode||"")?
+"Send privately to the chat owner within 10 minutes. Player ID "+owner+" · "+data.requestCode.match(/.{4}/g).join("-"):"Request unavailable. Try again later.";
+session.codeUntil=Date.now()+600000;
+renderState();
+return;
+}
+if(phase==="guest" && (data.type==="publicPost" || data.type==="change")){
+guestPost(data.post);
+if(ui.panel.open) drawGuest();
+return;
+}
+if (data.type === "heartbeat" && (phase === "ready" || phase==="guest")) {
 lastHeartbeat = Date.now();
 return;
 }
@@ -36655,6 +36731,11 @@ paintUnread();
 function checkTimeouts() {
 const now = Date.now();
 finishPreviews(now);
+if(modView?.tab==="members" && !modView.target && !modView.lookup && !modPending && ui?.panel.open &&
+!document.hidden && ui.quietMenu.hidden && now>=(modView.refreshAt||Infinity) && !ui.modList.contains(document.activeElement)){
+modView.refreshAt=now+10000;
+moderationRequest();
+}
 if (modPending && modPending.deadline<now) receiveModeration({});
 if (modView && modView.expires<=now && !modPending) {modView.expires=Infinity;moderationRequest();}
 if (lastSecond!==secondsLeft() || (ui && selected && ui.message.disabled!==timedOut())) {
@@ -37001,6 +37082,8 @@ line.replaceChildren(name);
 const badges=node("span","ssb-fc-reviewBadges");
 if(session.moderator && Array.isArray(row?.assigned)){
 const assigned=Object.fromEntries(row.assigned.slice(0,8).filter(k=>typeof k==="string").map(k=>[k,true]));
+for(const k of ["yt","ttv","dc","dev","gh"])
+if(assigned[k]) assigned[k]=creatorURL(k,row.links?.[k])||true;
 if(assigned.owner) badges.append(crownIcon());
 creatorIcons(badges,{badges:assigned},true);
 }
@@ -37015,10 +37098,11 @@ return line;
 }
 function showRestrictions() {
 const v=modView, now=Date.now();
+v.refreshAt=now+10000;
 const bans=v.rows.filter(row=>row.until===-1 && (!row.expiresAt || row.expiresAt>now));
 const mutes=v.rows.filter(row=>row.until>now);
 const banned=v.tab==="bans", directory=v.tab==="members";
-const members=[{id:owner,name:myPublicName()||"You",assigned:v.selfAssigned},...v.rows.filter(p=>p.online)];
+const members=[{id:owner,name:myPublicName()||"You",assigned:v.selfAssigned,links:v.selfLinks},...v.rows.filter(p=>p.online)];
 ui.members.setAttribute("aria-pressed",String(directory));
 ui.memberCount.textContent=String(members.length);
 ui.banCount.textContent=String(bans.length);
@@ -37033,14 +37117,17 @@ ui.modList.replaceChildren();
 for (const row of rows) {
 const name=modName(row);
 if (query && !name.toLowerCase().includes(query) && !(session.moderator && String(row.playerId||row.id).includes(query))) continue;
-const entry=control("ssb-fc-modEntry");
+const entry=node("div","ssb-fc-modEntry");
 memberTargets.set(entry,row);
 const identity=node("span","ssb-fc-identityText");
-identity.append(reviewName(playerText("bdi","",name),row)); if(session.moderator) identity.append(playerText("span","","ID "+(row.playerId||row.id)));
-entry.disabled=row.id===owner;
+const open=control("ssb-fc-memberName");
+open.disabled=row.id===owner;
+open.append(playerText("bdi","",name));
+identity.append(reviewName(open,row)); if(session.moderator) identity.append(playerText("span","","ID "+(row.playerId||row.id)));
+if(open.disabled) entry.classList.add("ssb-fc-selfRow");
 entry.append(identity,directory?node("span","",row.id===owner?"You":"Online"):banned && !row.expiresAt ? node("span","","Permanent") : playerText("span","",new Date(row.expiresAt||row.until).toLocaleString()));
 entry.onclick=e=>{
-if (!e.isTrusted || modPending || modView!==v || !entry.isConnected) return;
+if (!e.isTrusted || open.disabled || e.target.closest("a") || modPending || modView!==v || !entry.isConnected) return;
 v.target=row.id;
 v.fromList=true;
 v.seconds=60;
@@ -37136,8 +37223,8 @@ if (action) {
 ui.modInfo.textContent="";
 showModeration();
 }
-writeFrame(action?{type:session.isOwner?"moderate":"staffAct",target,action,inspectBadges:session.moderator,seconds:v.seconds}:
-{type:session.isOwner?"moderationList":"staffList",inspectBadges:session.moderator,number:v.lookup?.number,peer:v.lookup?.id});
+writeFrame(action?{type:session.isOwner?"moderate":"staffAct",target,action,inspectBadges:session.moderator,badgeLinks:session.moderator,seconds:v.seconds}:
+{type:session.isOwner?"moderationList":"staffList",inspectBadges:session.moderator,badgeLinks:session.moderator,number:v.lookup?.number,peer:v.lookup?.id});
 }
 async function receiveModeration(data) {
 const request=modPending;
@@ -37145,10 +37232,22 @@ if (!canReview() || !request) return;
 const {view:v,action,target,record}=request;
 const ok=Array.isArray(data.rows) && data.changed===(action?target:0);
 if (ok) {
+const previous=v.rows;
+const same=v.selfAssigned && JSON.stringify([v.selfAssigned,v.selfLinks,previous])===JSON.stringify([data.selfAssigned,data.selfLinks,data.rows]);
 v.selfAssigned=data.selfAssigned;
+v.selfLinks=data.selfLinks;
 v.rows=data.rows.slice(0,1024).filter(p=>p && playerId(p.id)===p.id && p.id!==owner &&
 Number.isSafeInteger(p.until) && p.until>=-1 && p.until<=8640000000000000 &&
 typeof p.name==="string" && p.name.length<=96 && (p.number===0 || playerId(p.number)===p.number));
+if(!action && !v.target && !v.lookup && v.tab==="members" && v===modView && !ui.modDirectory.hidden){
+modPending=null;
+if(!same){
+const scroll=ui.modList.scrollTop;
+showRestrictions();
+ui.modList.scrollTop=scroll;
+}
+return;
+}
 if (!action) {
 let saved;
 try { saved=await deviceStore("get",v.noteKey); } catch (_) {}
@@ -37568,7 +37667,7 @@ link.href=url;link.target="_blank";link.rel="noopener noreferrer nofollow";
 } else link.setAttribute("role","img");
 link.title=({yt:"YouTuber",ttv:"Twitch Streamer",dc:"Discord server owner",dev:"Shell Shockers mod developer · Greasy Fork",gh:"GitHub developer"})[kind];
 link.setAttribute("aria-label",link.title);
-if(!review) link.onclick=e=>e.stopPropagation();
+if(url || !review) link.onclick=e=>e.stopPropagation();
 label.append(link);
 }
 }
@@ -37705,9 +37804,37 @@ socialBar(t);receipt(selected,t);
 log.scrollTop = follow || nearEnd ? log.scrollHeight : previous;
 updateComposer();
 }
+function guestPost(m){
+if(!Number.isSafeInteger(m?.seq)) return;
+const posts=session.posts;
+if(typeof m.text!=="string") posts.delete(m.seq);
+else posts.set(m.seq,m);
+if(posts.size>LIMIT) posts.delete(posts.keys().next().value);
+}
+function drawGuest(){
+const log=ui.guestLog, follow=log.scrollHeight-log.scrollTop-log.clientHeight<60;
+const rows=[];
+for(const m of session.posts.values()){
+const row=node("div","ssb-fc-bubble");
+const time=new Date(m.at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+row.append(playerText("bdi","ssb-fc-author",(publicLabel(m.name)||"Player")+" · "+time),
+playerText("div","ssb-fc-text",m.text.startsWith("[Better HUD Stats v1]")?"Shared match stats":m.text));
+rows.push(row);
+}
+log.replaceChildren(...(rows.length?rows:[node("div","ssb-fc-hint","No messages yet.")]));
+if(follow) log.scrollTop=log.scrollHeight;
+}
 function renderState() {
 paintUnread();
 if (!ui?.panel.open) return;
+const guest=phase==="guest";
+ui.guest.hidden=!guest;
+if(guest){
+ui.workspace.hidden=ui.start.hidden=ui.status.hidden=ui.shield.hidden=ui.prefs.hidden=ui.newFriend.hidden=true;
+ui.close.setAttribute("aria-label","Close Friend Chat");
+drawGuest();
+return;
+}
 const ready = phase === "ready";
 const duplicate = otherClient();
 const signedIn = !!currentId();
@@ -37768,6 +37895,7 @@ function openPanel(trusted=false) {
 if (!lifetime || document.pointerLockElement || document.hidden || !document.body) return;
 if (!ui) ui = createPanel();
 if (!ui.panel.isConnected) document.body.append(ui.panel);
+dismissOffer();
 if (ui.panel.open) return;
 if (session && verifySession()) syncContacts();
 ui.panel.showModal();
@@ -37797,6 +37925,10 @@ panel.innerHTML = [
 '    <button type="button" class="ssb-fc-close" aria-label="Close Friend Chat" autofocus><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>',
 '  </div>',
 '</div>',
+'<section class="ssb-fc-guest" hidden><strong>Global Chat · Read only</strong>',
+'<div class="ssb-fc-guestLog" role="log"></div>',
+'<div class="ssb-fc-recoverGuest"><button class="ssb-fc-guestRequest ssb-fc-modBtn" type="button">Recover chat access</button>',
+'<strong class="ssb-fc-guestCode" translate="no" hidden></strong></div></section>',
 '<div class="ssb-fc-start">',
 '  <div class="ssb-fc-body">',
 '    <div class="ssb-fc-notice" role="alert"></div>',
@@ -37896,12 +38028,13 @@ quietMenu.setAttribute("aria-label","Chat actions");
 const refs = { panel,quietMenu };
 panel.addEventListener("pointerdown",e=>{if(!quietMenu.contains(e.target)) quietMenu.hidden=true;},true);
 panel.addEventListener("contextmenu",e=>{
+if(e.target.closest("a.ssb-fc-creator")) return;
 const entry=e.target.closest(".ssb-fc-modEntry");
 const member=memberTargets.get(entry);
 const row=e.target.closest(".ssb-fc-global,[data-contact]");
 const id=row===refs.global?GLOBAL:row?Number(row.dataset.contact):e.target.closest(".ssb-fc-log,.ssb-fc-peer,.ssb-fc-roomBar")?selected:0;
 if(!e.isTrusted || (!id && !member) || phase!=="ready" || !session?.quiet) return;
-if(member && (!canReview() || !modView || entry.disabled || modPending)) return;
+if(member && (!canReview() || !modView || member.id===owner || modPending)) return;
 e.preventDefault();e.stopPropagation();
 const state=session,off=state.quiet.has(id);
 const toggle=extra("",labelFor(off?"Unmute chat":"Mute chat"),async()=>{
@@ -37987,7 +38120,7 @@ positionMenu();
 quietMenu.querySelector("button")?.focus({preventScroll:true});
 });
 for (const name of ["start", "workspace", "status", "connect", "close", "notice", "count",
-"linkBox","linkRequest","linkCode","prefs","preferences","newFriend","requests","friendsTab","pinned","actionsMenu","suggestions","contextBar","waitLabel","shield","crownToggle","admin","modBack","modLabel","modTime","modLength","durations","modMute","modBan","modActions","modClear","modInfo","modPrompt",
+"guest","guestLog","guestCode","guestRequest","linkBox","linkRequest","linkCode","prefs","preferences","newFriend","requests","friendsTab","pinned","actionsMenu","suggestions","contextBar","waitLabel","shield","crownToggle","admin","modBack","modLabel","modTime","modLength","durations","modMute","modBan","modActions","modClear","modInfo","modPrompt",
 "modHeading","modDirectory","modSearch","modList","modEmpty","modListBack","members","memberCount","bans","mutes","banCount","muteCount",
 "profile","profileName","profileId","names","record","modMessage","modCopy","banDetails","banDate","banReason","modNote","modReason",
 "wait","waitTime", "filter", "clear", "copyMine", "list", "conversation", "empty", "peer", "presence",
@@ -38060,7 +38193,13 @@ refs.invite.onclick = inviteToGame;
 refs.stats.onclick = () => openPicker("stats");
 refs.dismiss.onclick = () => closePicker();
 refs.close.onclick = closePanel;
-refs.linkRequest.onclick=e=>{
+refs.guestRequest.onclick=refs.linkRequest.onclick=e=>{
+if(e.isTrusted && phase==="guest" && verifySession()){
+const address=session.address;
+disconnect();
+connect(address,true,true);
+return;
+}
 if(e.isTrusted && !session && relink && currentId()===relink.id && !relink.code) connect(relink.address,false,true);
 };
 refs.connect.onclick = event => { if (event.isTrusted) openDefaultServer(); };
@@ -38200,9 +38339,10 @@ t.announced=name;t.home=home;t.fallback=!friendsDisplayName();
 }
 if (phase === "ready" && !document.pointerLockElement) syncContacts();
 }
-if (document.pointerLockElement) return;
+if(phase==="guest" && ui && Date.now()>session.codeUntil && !ui.guestCode.hidden){ui.guestCode.hidden=true;ui.guestCode.textContent="";ui.guestRequest.hidden=false;}
+if (document.pointerLockElement) { if(offer){dismissOffer();attempted=0;} return; }
 resumeKnownPlayer();
-if (ui?.panel.open && phase !== "ready") renderState();
+if (ui?.panel.open && phase !== "ready" && phase!=="guest") renderState();
 }
 function start() {
 if (lifetime) return;
@@ -38239,6 +38379,7 @@ setCornerShortcut("ssb-fc-launch", chatButton);
 function stop() {
 if (!lifetime) return;
 pauseAutomatic();
+dismissOffer();
 relink=null;
 lifetime.abort();
 lifetime = null;
@@ -38273,7 +38414,7 @@ get: () => enabled,
 set: toggle
 };
 window.__ssbFriendChat = {
-build: "2026-12-22.4",
+build: "2026-12-22.5",
 version: window.SSB_VERSION,
 settings: () => ({ enabled, sounds, notificationSounds, globalChat:true }),
 set: value => {

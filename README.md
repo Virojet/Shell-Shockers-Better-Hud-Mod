@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-7.1.13-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-7.1.14-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -339,7 +339,13 @@ On the community server, you can open links and play YouTube videos. The host do
 
 ## Changelog
 
-#### v7.1.13 — current
+#### v7.1.14 — current
+
+- Choose **Join chat** on the home screen to connect automatically. Members refreshes while open. Declining keeps you offline until you open chat yourself.
+- A browser without the original key opens Global Chat in read-only guest mode. Guests cannot post, read direct messages or appear as the account holder. Choose **Recover chat access** for optional owner verification. The approved browser reconnects automatically.
+- In Global Chat, the owner and admins can click a visible YouTube, Twitch, Discord, Greasy Fork or GitHub badge in **Members** or a player profile to open its link in a new tab. Hidden badges and badges without links still show their icons.
+
+#### v7.1.13
 
 - Friend Chat remembers your last successful connection when you switch it off. Open the bubble to reconnect after switching it back on.
 - Lost access to your original browser? Choose **Request new browser link**. Send your player ID and the 10-minute code privately to the chat owner. Click **Connect** after approval.

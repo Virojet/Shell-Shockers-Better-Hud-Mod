@@ -1,5 +1,11 @@
 # Better HUD changelog
 
+## 7.1.14
+
+- Choose **Join chat** on the home screen to connect automatically. Members refreshes while open. Declining keeps you offline until you open chat yourself.
+- A browser without the original key opens Global Chat in read-only guest mode. Guests cannot post, read direct messages or appear as the account holder. Choose **Recover chat access** for optional owner verification. The approved browser reconnects automatically.
+- In Global Chat, the owner and admins can click a visible YouTube, Twitch, Discord, Greasy Fork or GitHub badge in **Members** or a player profile to open its link in a new tab. Hidden badges and badges without links still show their icons.
+
 ## 7.1.13
 
 - Friend Chat remembers your last successful connection when you switch it off. Open the bubble to reconnect after switching it back on.
