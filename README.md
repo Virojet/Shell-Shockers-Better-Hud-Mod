@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-7.1.9-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-7.1.10-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -339,7 +339,13 @@ On the community server, you can open links and play YouTube videos. The host do
 
 ## Changelog
 
-#### v7.1.9 — current
+#### v7.1.10 — current
+
+- Discord server owners and Shell Shockers mod developers can display badges next to their names in Global Chat and direct messages.
+- The chat owner uses **/dc @player** or **/dev @player**. Add a Discord invite or Greasy Fork profile or script link to make it clickable. Add **off** to remove a badge.
+- Switch each badge on or off in Chat settings. Changes apply to new messages.
+
+#### v7.1.9
 
 - Right-click a friend or their direct conversation and choose **Add nickname**. Use **Edit nickname** to change it or **Reset nickname** to restore their display name.
 - Search by nickname or display name. Nicknames appear in your Friends list, conversation header and direct messages. Global Chat and mentions keep public names.

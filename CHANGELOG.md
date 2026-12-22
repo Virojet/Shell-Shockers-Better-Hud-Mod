@@ -1,5 +1,11 @@
 # Better HUD changelog
 
+## 7.1.10
+
+- Discord server owners and Shell Shockers mod developers can display badges next to their names in Global Chat and direct messages.
+- The chat owner uses **/dc @player** or **/dev @player**. Add a Discord invite or Greasy Fork profile or script link to make it clickable. Add **off** to remove a badge.
+- Switch each badge on or off in Chat settings. Changes apply to new messages.
+
 ## 7.1.9
 
 - Right-click a friend or their direct conversation and choose **Add nickname**. Use **Edit nickname** to change it or **Reset nickname** to restore their display name.

@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      7.1.9
+// @version      7.1.10
 // @description  Customize the Shell Shockers HUD, crosshair and stats, switch languages, and use optional Friend Chat on a shared Better HUD server.
 // @description:ja     Shell Shockers の HUD、照準、戦績をカスタマイズ。言語を切り替え、共通の Better HUD サーバーでフレンドとチャットできます。
 // @description:zh-TW  Shell Shockers 的 Better HUD 模組，提供 FPS 與延遲顯示、介面與準星編輯、戰績、聊天工具和伺服器選擇。支援繁體中文。
@@ -103,7 +103,7 @@
 (function() {
 "use strict";
 if (window.SSB_VERSION) {
-if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.1.9"});
+if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.1.10"});
 return;
 }
 let friendChatStats;
@@ -412,7 +412,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.9";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.10";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -425,11 +425,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "7.1.9");
+.version) || "7.1.10");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.9",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.10",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -22738,8 +22738,8 @@ if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true 
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = window.__ssbUI.formatHudVersion("7.1.9");
-const changelogVersion = "7.1.9";
+const displayVersion = window.__ssbUI.formatHudVersion("7.1.10");
+const changelogVersion = "7.1.10";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
 try {
@@ -22749,6 +22749,7 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v7Items = [
+{ label: "Friend Chat", text: "Discord server owners and Shell Shockers mod developers can show a badge beside their name. Hide or show your badges in Chat settings." },
 { label: "Friend Chat", text: "Right-click a friend to add, edit or reset a private nickname. Search by nickname or display name." },
 { label: "Friend Chat", text: "Connect without entering a server address. Timeouts lock the message box. Badge changes apply immediately. On the test host, game friends can receive messages when they return." },
 { label: "Friend Chat", text: "Messages show local time. Staff can right-click a player to choose Timeout or Ban. Mute chat still silences your own notifications." },
@@ -35171,6 +35172,10 @@ width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-
 #ssb-fc-panel .ssb-fc-author :is(.ssb-fc-adminBadge,.ssb-fc-creator,.ssb-fc-crown) {flex:none; margin-inline-start:5px;}
 #ssb-fc-panel .ssb-fc-creator {display:inline-flex;align-items:center;justify-content:center;width:24px;height:20px;line-height:1;cursor:pointer;}
 #ssb-fc-panel .ssb-fc-ttv {width:18px;}
+#ssb-fc-panel .ssb-fc-dc {width:23px;}
+#ssb-fc-panel .ssb-fc-dev {width:19px;}
+#ssb-fc-panel span.ssb-fc-creator {cursor:help;}
+#ssb-fc-panel a.ssb-fc-creator:focus-visible {outline:2px solid var(--st-ink);outline-offset:2px;border-radius:4px;}
 #ssb-fc-panel .ssb-fc-creator svg {display:block;width:100%;height:auto;stroke:none;}
 
 #ssb-fc-panel .ssb-fc-suggestions {max-height:120px;overflow:auto;}
@@ -35999,12 +36004,12 @@ function canReview(){return !!(session?.moderator || session?.canTimeout);}
 function badgeControls(box){
 if(!box) return;
 box.replaceChildren();
-for(const [kind,label] of [["admin","Admin"],["mod","Moderator"],["yt","YouTube"],["ttv","Twitch"]]){
+for(const [kind,label] of [["admin","Admin"],["mod","Moderator"],["yt","YouTube"],["ttv","Twitch"],["dc","Discord"],["dev","Greasy Fork"]]){
 const shown=session.badgeOptions?.[kind];
 if(typeof shown!=="boolean") continue;
 const button=control("ssb-fc-modBtn ssb-fc-crownToggle ssb-fc-toggle-"+kind);
 const icon=node("span");
-creatorIcons(icon,{badges:{[kind]:(kind==="admin"||kind==="mod")?true:kind==="yt"?"https://www.youtube.com/@channel":"https://www.twitch.tv/channel"}});
+creatorIcons(icon,{badges:{[kind]:kind==="yt"?"https://www.youtube.com/@channel":kind==="ttv"?"https://www.twitch.tv/channel":true}});
 const svg=icon.querySelector("svg");
 if(svg) button.append(svg);
 button.append(node("span","","Show "+label+" badge"));
@@ -36112,9 +36117,9 @@ box.replaceChildren();
 if(canReview() && /^\/[a-z]*$/i.test(t.draft)){
 const commands=session.moderator?["members","id","oldnames"]:[];
 if(selected===GLOBAL) commands.push("timeout");
-if(session.isOwner) commands.push(...(selected===GLOBAL?["mod","unmod","admin","unadmin","yt","ttv"]:["yt","ttv"]));
+if(session.isOwner) commands.push(...(selected===GLOBAL?["mod","unmod","admin","unadmin","yt","ttv","dc","dev"]:["yt","ttv","dc","dev"]));
 for(const c of commands.filter(c=>("/"+c).startsWith(t.draft.toLowerCase()))){
-box.append(extra("","/"+c+(c==="members"?"":/^(yt|ttv)$/.test(c)?" @player link":" @player"),()=>{
+box.append(extra("","/"+c+(c==="members"?"":/^(yt|ttv)$/.test(c)?" @player link":/^(dc|dev)$/.test(c)?" @player [link]":" @player"),()=>{
 ui.message.value="/"+c+(c==="members"?" ":" @");
 ui.message.oninput();ui.message.focus();
 }));
@@ -36123,7 +36128,7 @@ return;
 }
 const match=/(?:^|\s)@([^@\n]*)$/.exec(t.draft);
 if(!match) return;
-const command=/^\/(mod|unmod|timeout|admin|unadmin|yt|ttv|members|id|oldnames)\s+/i.exec(t.draft)?.[1]?.toLowerCase();
+const command=/^\/(mod|unmod|timeout|admin|unadmin|yt|ttv|dc|dev|members|id|oldnames)\s+/i.exec(t.draft)?.[1]?.toLowerCase();
 const roleName=r=>({name:t.people?.find(p=>p.id===r.id)?.name||r.label,id:r.id});
 const people=command==="unadmin" ? session.admins.map(roleName) : command==="unmod" ? session.roles.map(roleName) : t.people||[];
 for(const p of people.filter(p=>p.name.toLowerCase().startsWith(match[1].toLowerCase())).slice(0,8)){
@@ -36148,10 +36153,10 @@ box.append(option);
 }
 }
 function roleCommand(t,text){
-const command=/^\/(mod|unmod|timeout|admin|unadmin|yt|ttv|members|id|oldnames)(?:\s|$)/i.exec(text)?.[1]?.toLowerCase();
+const command=/^\/(mod|unmod|timeout|admin|unadmin|yt|ttv|dc|dev|members|id|oldnames)(?:\s|$)/i.exec(text)?.[1]?.toLowerCase();
 if(!command) return false;
 const fail=message=>{t.error=message;updateComposer();return true;};
-const badge=command==="yt"||command==="ttv";
+const badge=["yt","ttv","dc","dev"].includes(command);
 if(["members","id","oldnames"].includes(command)){
 if(!session.moderator) return fail("Only the owner and admins can use this command.");
 const p=t.picked,list=command==="members";
@@ -36170,7 +36175,12 @@ if(!p || !tail.startsWith("@"+p.name)) return fail("Type @ and select a player f
 const rest=tail.slice(1+p.name.length);
 if(badge){
 const url=rest.trim();
-if(!/^\s/.test(rest) || (url!=="off" && !creatorURL(command,url))) return fail("Use a valid "+(command==="yt"?"YouTube":"Twitch")+" HTTPS link or off.");
+const iconOnly=(command==="dc"||command==="dev") && !url;
+if(!iconOnly && (!/^\s/.test(rest) || (url!=="off" && !creatorURL(command,url)))){
+if(command==="dc") return fail("Use a Discord invite link, leave it blank or type off.");
+if(command==="dev") return fail("Use a Greasy Fork profile or script link, leave it blank or type off.");
+return fail("Use a valid "+(command==="yt"?"YouTube":"Twitch")+" HTTPS link or off.");
+}
 if(!writeFrame({type:"badge",kind:command,id:p.id,number:p.number,name:p.name,url})) return true;
 }else if(command==="timeout"){
 const match=/^\s+(\d{1,6})([mhdw])$/i.exec(rest);
@@ -37424,6 +37434,15 @@ function creatorURL(kind,value){
 if(typeof value!=="string" || value.length>300 || !/^https:\/\/[a-z0-9.]+\//i.test(value) || /[\s\\]/.test(value)) return "";
 try {
 const u=new URL(value), host=u.hostname.replace(/^www\./,"");
+if(kind==="dc"){
+if(!((host==="discord.gg" && /^\/[A-Za-z0-9_-]{2,100}\/?$/.test(u.pathname)) ||
+(host==="discord.com" && /^\/invite\/[A-Za-z0-9_-]{2,100}\/?$/.test(u.pathname)))) return "";
+return u.origin+u.pathname;
+}
+if(kind==="dev"){
+if(host!=="greasyfork.org" || !/^\/(?:[a-z]{2,3}(?:-[a-z]{2,8})?\/)?(?:users|scripts)\/[1-9]\d*(?:-[^/]+)?\/?$/i.test(u.pathname)) return "";
+return u.origin+u.pathname;
+}
 if(kind==="yt"){
 if(host==="youtu.be" && /^\/[\w-]{11}$/.test(u.pathname)) return u.href;
 if(!["youtube.com","m.youtube.com"].includes(host)) return "";
@@ -37446,10 +37465,11 @@ const check=document.createElementNS(ns,"path");check.setAttribute("d","m7 11 3.
 check.setAttribute("fill","none");check.setAttribute("stroke","white");check.setAttribute("stroke-width","2.5");
 shield.append(title,shape,check);label.append(shield);
 }
-for(const kind of ["yt","ttv"]){
-const url=creatorURL(kind,item.badges?.[kind]);
-if(!url) continue;
-const link=node("a","ssb-fc-creator ssb-fc-"+kind);
+for(const kind of ["yt","ttv","dc","dev"]){
+const value=item.badges?.[kind];
+const url=creatorURL(kind,value);
+if(!url && !(value===true && (kind==="dc" || kind==="dev"))) continue;
+const link=node(url?"a":"span","ssb-fc-creator ssb-fc-"+kind);
 const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
 svg.setAttribute("aria-hidden","true");
 const path=(fill,d)=>{
@@ -37460,6 +37480,15 @@ if(kind==="yt"){
 svg.setAttribute("viewBox","0 0 90 63");
 path("#ff0033","M88.1 9.8A11.3 11.3 0 0 0 80.2 1.9C73.2 0 45 0 45 0S16.8 0 9.8 1.9a11.3 11.3 0 0 0-7.9 7.9C0 16.8 0 31.5 0 31.5s0 14.7 1.9 21.7a11.3 11.3 0 0 0 7.9 7.9C16.8 63 45 63 45 63s28.2 0 35.2-1.9a11.3 11.3 0 0 0 7.9-7.9C90 46.2 90 31.5 90 31.5s0-14.7-1.9-21.7Z");
 path("#fff","M36 45V18l23.4 13.5Z");
+}else if(kind==="dc"){
+svg.setAttribute("viewBox","0 0 24 24");
+path("#5865F2","M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z");
+}else if(kind==="dev"){
+svg.setAttribute("viewBox","0 0 32 32");
+const fork=document.createElementNS(ns,"image");
+fork.setAttribute("width","32");fork.setAttribute("height","32");
+fork.setAttribute("href","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABmJLR0QAAAAAAAD5Q7t/AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH3gYRAyknYA+GfAAAAuFJREFUWMPNl81K41AUx/9pE3FTpPQFBgxFUWpHpdTunJ3duBHcVKq1T+Bb6M6NXyvdKYLL2ahVXIowMA+g47Yi6TVEsUn7n8W0pTExTZMyMwfOJvfj/G7uPV8S/EsMQB7ANwBfAXwBEG+NaQB+AfgBoALgOwAdAxIVwAEAAwB9qtFao4YxPAxgE0C9D8Mftd7aY7hf46MAfgLg2NgYFxcXGQKCrb1G/RpPA6i2Fy8tLdGyLJbL5bAQ1dbePU9e/bh4Y2ODlmVxfX19EBCjXnf+EwATiQTv7++ZyWQcEKVSaRDX4fomNtuTJEnizs4OhRCcnZ11QKytrYWF2HRztXoymWQymfQFsbq6ypDeYXPRAwDc3t6mpmlMp9MdiN3dXb68vHB6etoBUSwWw0AcdEc4AwCHhoZ4fn7OWq3GqakpB0QbTFVVvr+/s9FocGVlJSiA0bKN5e4BRVF4cXHBWq3GVCr157skcW9vj7quc2FhgYZhsC2NRoP5fD4oxDIA7H8cUBSFl5eXFEJwcnKy8yeOj4/pJo+Pj0EB9gHg1m1QURRWKhUKITgxMUFVVW0n75aHh4egALdwCzzdEFdXV9R1/VPjJMNEySoAmF6TFEXh9fU1veT5+ZmJRCIIgNkToA1xc3PjCaFpGuPxeCCAqp/Jsizz7OyMQgg+PT1xa2uLpmnaIIQQHBkZ6fsKboMGk1wu54DQdZ2xWKyvR7gfJq5ns1lalmWDME2T4+PjlCTJlxsuh0wszGQyDohms8lUKsVIJNIzEMX6rPdctVAoOB5ms9nkzMwMo9GoZyjuJKMwKkkSy+Wyq4fkcjnKsvxpMuqk47AQkUiEpVLJ9U9ks1nPdGwrSMJoNBplsVi0Aby9vfH09NSzILGVZGFVlmUWCgXe3d2xXq/z9fWVJycnPUuyT4vSoBBzc3M8PDzk0dER5+fnexalrmX5ANVXWe5oTAakfTUm/0Vr9teaU+lft+e/AYffn0YKcRChAAAAAElFTkSuQmCC");
+svg.append(fork);
 }else{
 svg.setAttribute("viewBox","0 0 20 21");
 path("#9146ff","M5 0 0 5v13h5v3l3-3h4l7-7V0Z");
@@ -37467,8 +37496,10 @@ path("#fff","M6 1.5h11.5V10l-3.5 3.5h-3L8 16.5v-3H6Z");
 path("#9146ff","M10 4h1.5v5H10zm4 0h1.5v5H14z");
 }
 link.append(svg);
+if(url){
 link.href=url;link.target="_blank";link.rel="noopener noreferrer nofollow";
-link.title=kind==="yt"?"YouTuber":"Twitch Streamer";
+} else link.setAttribute("role","img");
+link.title=({yt:"YouTuber",ttv:"Twitch Streamer",dc:"Discord server owner",dev:"Shell Shockers mod developer · Greasy Fork"})[kind];
 link.setAttribute("aria-label",link.title);
 link.onclick=e=>e.stopPropagation();
 label.append(link);
@@ -37968,10 +37999,10 @@ const previous=t.draft;
 t.draft = refs.message.value;
 if(!/(?:^|\s)@[^@\s]*$/.test(previous||"") && /(?:^|\s)@[^@\s]*$/.test(t.draft)) t.people=null;
 if(selected!==GLOBAL && session.moderator && /^\/[a-z]*$/i.test(t.draft)) suggest();
-else if(selected!==GLOBAL && !/^\/(?:yt|ttv|id|oldnames)\s/i.test(t.draft)) ui.suggestions.replaceChildren();
+else if(selected!==GLOBAL && !/^\/(?:yt|ttv|dc|dev|id|oldnames)\s/i.test(t.draft)) ui.suggestions.replaceChildren();
 if(t.error===labelFor("Already sent. Wait 30 seconds between identical messages.")) t.error="";
 if(session?.social){
-const badge=session.moderator && /^\/(?:yt|ttv|id|oldnames)\s/i.test(t.draft);
+const badge=session.moderator && /^\/(?:yt|ttv|dc|dev|id|oldnames)\s/i.test(t.draft);
 if(selected===GLOBAL || badge){
 t.tabDraft=null;
 if(/(?:^|\s)@\S*$/.test(t.draft) && (t.draft.endsWith("@") || (!t.people || t.selfSuggest!==badge) && !t.loadingPeople)){
@@ -38150,7 +38181,7 @@ get: () => enabled,
 set: toggle
 };
 window.__ssbFriendChat = {
-build: "2026-12-21.19",
+build: "2026-12-22.1",
 version: window.SSB_VERSION,
 settings: () => ({ enabled, sounds, notificationSounds, globalChat:true }),
 set: value => {
