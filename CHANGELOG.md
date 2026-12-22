@@ -1,5 +1,11 @@
 # Better HUD changelog
 
+## 7.1.13
+
+- Friend Chat remembers your last successful connection when you switch it off. Open the bubble to reconnect after switching it back on.
+- Lost access to your original browser? Choose **Request new browser link**. Send your player ID and the 10-minute code privately to the chat owner. Click **Connect** after approval.
+- The owner must verify the player independently. Approval replaces the old browser and clears its temporary private conversations. Friends, badges, name history and moderation records stay on the server. Staff accounts are excluded.
+
 ## 7.1.12
 
 - In Global Chat, the owner and admins can right-click an online player in **Members** and choose **Direct Message**. It works even if the player has never posted. Opening the conversation sends nothing.

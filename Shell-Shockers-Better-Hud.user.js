@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      7.1.12
+// @version      7.1.13
 // @description  Customize the Shell Shockers HUD, crosshair and stats, switch languages, and use optional Friend Chat on a shared Better HUD server.
 // @description:ja     Shell Shockers の HUD、照準、戦績をカスタマイズ。言語を切り替え、共通の Better HUD サーバーでフレンドとチャットできます。
 // @description:zh-TW  Shell Shockers 的 Better HUD 模組，提供 FPS 與延遲顯示、介面與準星編輯、戰績、聊天工具和伺服器選擇。支援繁體中文。
@@ -103,7 +103,7 @@
 (function() {
 "use strict";
 if (window.SSB_VERSION) {
-if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.1.12"});
+if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.1.13"});
 return;
 }
 let friendChatStats;
@@ -412,7 +412,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.12";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.13";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -425,11 +425,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "7.1.12");
+.version) || "7.1.13");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.12",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.13",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -22738,8 +22738,8 @@ if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true 
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = window.__ssbUI.formatHudVersion("7.1.12");
-const changelogVersion = "7.1.12";
+const displayVersion = window.__ssbUI.formatHudVersion("7.1.13");
+const changelogVersion = "7.1.13";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
 try {
@@ -22749,6 +22749,7 @@ window.__ssbErr("changelog.sound", err);
 }
 }
 const v7Items = [
+{ label: "Friend Chat", text: "Keep your browser link after turning chat off. Lost the original browser? Request a link and contact the chat owner for approval." },
 { label: "Friend Chat", text: "The owner and admins can right-click an online player in Global Chat → Members and choose Direct Message, even before the player posts." },
 { label: "Friend Chat", text: "Developers can show a GitHub badge alongside Greasy Fork. The owner and admins can see all assigned badges, including hidden ones, and active timeouts in player info." },
 { label: "Friend Chat", text: "Discord server owners and Shell Shockers mod developers can show a badge beside their name. Hide or show your badges in Chat settings." },
@@ -35016,6 +35017,10 @@ background:radial-gradient(circle at 27px 50%,white 7px,transparent 8px),#079955
 #ssb-fc-panel .ssb-fc-admin button:disabled { opacity:.55; cursor:default; }
 #ssb-fc-panel .ssb-fc-admin .ssb-fc-modPrompt { color:var(--st-ink); background:var(--pm-glass-hi); padding:10px; border-radius:12px; }
 #ssb-fc-panel .ssb-fc-small { flex:1 1 62%; }
+#ssb-fc-panel .ssb-fc-linkBox {display:grid;gap:8px;margin-top:10px;font-size:14px;color:var(--st-ink);font-weight:800;}
+#ssb-fc-panel .ssb-fc-linkCode {padding:10px 12px;background:var(--st-solid);border-radius:10px;user-select:text;cursor:text;overflow-wrap:anywhere;line-height:1.35;}
+#ssb-fc-panel .ssb-fc-linkRequest {justify-self:start;}
+#ssb-fc-panel .ssb-fc-linkCode[hidden]+span {display:none;}
 #ssb-fc-panel .ssb-fc-start { display:flex; flex-direction:column; min-height:0; }
 #ssb-fc-panel .ssb-fc-notice { margin:0; }
 #ssb-fc-panel .ssb-fc-body:has(.ssb-fc-notice:empty) { display:none; }
@@ -35492,7 +35497,7 @@ catch (_) { pair=await deviceStore("get",key); }
 const device=encoded(await crypto.subtle.exportKey("raw",pair.publicKey));
 const payload=new TextEncoder().encode("Better HUD Chat v1\n"+id+"\n"+challenge);
 const signature=encoded(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},pair.privateKey,payload));
-if (ws===socket && session===state && verifySession()) writeFrame({type:"device",playerId:id,device,signature,social:true,privateChat:true,split:true,presence:true});
+if (ws===socket && session===state && verifySession()) writeFrame({type:"device",playerId:id,device,signature,...(state.requestLink?{requestLink:true}:{}),social:true,privateChat:true,split:true,presence:true});
 } catch (_) {
 if (ws===socket && session===state) disconnect("Allow browser storage for Friend Chat and try again.");
 }
@@ -35503,6 +35508,7 @@ let stopPoll, lifetime, launcher, style, ui;
 let serverDown=false;
 let socket = null, owner = 0, phase = "offline", notice = "", deadline = 0;
 let session = null, retryTimer = 0, failures = 0, lastHeartbeat = 0;
+let relink=null;
 let attempted = 0, reconnectEpoch = 0, blockedUntil = 0, mutedUntil = 0, lastSecond = 0;
 const links = new Set();
 let contacts = new Map(), selected = 0, rosterKey = "", rosterLoaded = false;
@@ -35665,8 +35671,17 @@ attempted=id;
 const stillOpen=()=>epoch===reconnectEpoch && !session && lifetime && enabled &&
 id===currentId() && ui?.panel.open;
 try {
-const saved=await deviceStore("get","resume:"+id);
+if(relink?.id===id) return connect(relink.address);
+let saved=await deviceStore("get","resume:"+id);
 if (!stillOpen()) return;
+if(!validAddress(saved)) saved=await deviceStore("get","linked:"+id);
+if(!stillOpen()) return;
+if(!validAddress(saved)){
+const local="ws://127.0.0.1:8787/chat";
+const pair=await deviceStore("get","device:"+id+":"+local);
+if(!stillOpen()) return;
+if(pair?.privateKey && pair?.publicKey) saved=local;
+}
 connect(validAddress(saved) ? saved : DEFAULT_SERVER);
 } catch (_) {
 if (stillOpen()) {
@@ -35687,7 +35702,7 @@ if (!ui) ui=createPanel();
 connect(address,true);
 }).catch(()=>{});
 }
-function connect(address,returning=false) {
+function connect(address,returning=false,requestLink=false) {
 const id = currentId();
 if (!id || session || !enabled || (!returning && !ui?.panel.open) || otherClient() || document.pointerLockElement) {
 renderState();
@@ -35699,7 +35714,7 @@ reconnectEpoch++;
 owner = id;
 notice = "";
 serverDown=false;
-session = {address, returning, joined:false};
+session = {address, returning, requestLink, joined:false};
 openSocket();
 }
 function openSocket() {
@@ -35736,9 +35751,17 @@ if (data.reason === "duplicate" && session.joined && failures < 7) {
 lostConnection("This player is connected in another tab.",false);
 return;
 }
-if (["access","denied","device"].includes(data.reason)) pauseAutomatic();
+if(data.reason==="device" || data.reason==="linkUnavailable"){
+if(relink?.id!==owner || relink.address!==session.address) relink={id:owner,address:session.address};
+if(session.requestLink && typeof data.requestCode==="string" && /^[A-F0-9]{12}$/.test(data.requestCode)){
+relink.code=data.requestCode.match(/.{4}/g).join("-");
+relink.until=Date.now()+600000;
+}
+}
+if (["access","denied","device","linkUnavailable"].includes(data.reason)) pauseAutomatic();
 disconnect(data.reason === "banned" ? "You are banned from chatting." :
-data.reason === "device" ? "Another browser is linked to this player." :
+data.reason === "linkUnavailable" ? "Request unavailable. Try again later or contact the chat owner." :
+data.reason === "device" ? relink.code ? "Waiting for owner approval" : "Use the same browser profile and game site as before, or request a new link." :
 data.reason === "access" || data.reason === "denied" ? "Chat access is unavailable for this player." :
 data.reason === "duplicate" ? "This player is connected in another tab." :
 "Unable to connect. Check history before resending.");
@@ -35771,12 +35794,14 @@ session.roles=Array.isArray(data.roles)?data.roles:[];
 session.blocks=data.blocks||[];
 session.showCrown=session.isOwner && typeof data.showCrown==="boolean" ? data.showCrown : null;
 setMute(data.mutedFor);
+relink=null;
 session.joined = true;
 session.waitingChecks=new Map();
 session.offlineUnread=new Map();
 if (Array.isArray(data.recent)) for (const item of data.recent.slice(0,128)) {
 if (Array.isArray(item)) newer(playerId(item[0]),item[1]);
 }
+deviceStore("put","linked:"+owner,session.address).catch(()=>{});
 deviceStore("put","resume:"+owner,session.address).catch(()=>{});
 serverDown=false;
 phase = "ready";
@@ -37686,6 +37711,14 @@ if (!ui?.panel.open) return;
 const ready = phase === "ready";
 const duplicate = otherClient();
 const signedIn = !!currentId();
+if(relink && relink.id!==currentId()){ relink=null; notice=""; }
+const recover=relink && signedIn && !session && !duplicate;
+if(relink?.code && relink.until<=Date.now()){relink.code="";notice="Request expired. Request a new code.";}
+ui.linkBox.hidden=!recover;
+ui.linkRequest.hidden=!recover || !!relink.code;
+ui.linkCode.hidden=!recover || !relink.code;
+const prompt=recover && relink.code ? "Player ID "+relink.id+"  ·  "+relink.code : "";
+if(ui.linkCode.textContent!==prompt) ui.linkCode.textContent=prompt;
 const retrying = !!session?.joined && !ready;
 ui.panel.classList.toggle("ssb-fc-ready", ready || retrying);
 ui.start.hidden = ready || retrying;
@@ -37706,13 +37739,13 @@ if (retrying) updateComposer();
 ui.newFriend.hidden=ui.requests.hidden=!ready || !session?.community;
 ui.prefs.hidden=!ready || !session?.social;
 ui.status.hidden=!serverDown || ready || duplicate || !signedIn;
-ui.close.title = session?.joined ? "Close and stay connected" : "Close";
+ui.close.setAttribute("aria-label",session?.joined ? "Close and stay connected" : "Close Friend Chat");
 ui.connect.disabled = !!session || duplicate || !signedIn;
 ui.connect.hidden = !!session || duplicate || !signedIn;
 ui.connect.textContent = retrying ? "Reconnecting…" : socket ? "Connecting…" : "Connect";
 const message = duplicate ? "Disable the standalone Friends script and reload to avoid two connections." :
 !signedIn ? "Sign in to Shell Shockers to connect." : serverDown ? "" : session ? "Connecting…" : notice;
-ui.notice.classList.toggle("ssb-fc-error", !!(duplicate || (signedIn && notice && !session)));
+ui.notice.classList.toggle("ssb-fc-error", !!(duplicate || (signedIn && notice && !session && !recover)));
 if (ui.notice.textContent !== labelFor(message)) ui.notice.textContent = message;
 if (ready) {
 renderList();
@@ -37738,7 +37771,7 @@ if (!ui.panel.isConnected) document.body.append(ui.panel);
 if (ui.panel.open) return;
 if (session && verifySession()) syncContacts();
 ui.panel.showModal();
-if (trusted && !session && currentId() && !otherClient()) {
+if (trusted && !session && currentId() && !otherClient() && !relink?.code) {
 openDefaultServer();
 }
 if (selected) thread(selected).unread = 0;
@@ -37767,6 +37800,8 @@ panel.innerHTML = [
 '<div class="ssb-fc-start">',
 '  <div class="ssb-fc-body">',
 '    <div class="ssb-fc-notice" role="alert"></div>',
+'    <div class="ssb-fc-linkBox" hidden><button class="ssb-fc-linkRequest ssb-fc-modBtn" type="button">Request new browser link</button>',
+'      <strong class="ssb-fc-linkCode" translate="no" hidden></strong><span>Send your ID and code privately to the chat owner within 10 minutes. After approval, press Connect.</span></div>',
 '  </div>',
 '  <div class="ssb-fc-foot">',
 '    <div class="ssb-fc-small">Global Chat is public. Staff can see player IDs and name histories. The host can read messages and shared stats.</div>',
@@ -37952,7 +37987,7 @@ positionMenu();
 quietMenu.querySelector("button")?.focus({preventScroll:true});
 });
 for (const name of ["start", "workspace", "status", "connect", "close", "notice", "count",
-"prefs","preferences","newFriend","requests","friendsTab","pinned","actionsMenu","suggestions","contextBar","waitLabel","shield","crownToggle","admin","modBack","modLabel","modTime","modLength","durations","modMute","modBan","modActions","modClear","modInfo","modPrompt",
+"linkBox","linkRequest","linkCode","prefs","preferences","newFriend","requests","friendsTab","pinned","actionsMenu","suggestions","contextBar","waitLabel","shield","crownToggle","admin","modBack","modLabel","modTime","modLength","durations","modMute","modBan","modActions","modClear","modInfo","modPrompt",
 "modHeading","modDirectory","modSearch","modList","modEmpty","modListBack","members","memberCount","bans","mutes","banCount","muteCount",
 "profile","profileName","profileId","names","record","modMessage","modCopy","banDetails","banDate","banReason","modNote","modReason",
 "wait","waitTime", "filter", "clear", "copyMine", "list", "conversation", "empty", "peer", "presence",
@@ -38025,6 +38060,9 @@ refs.invite.onclick = inviteToGame;
 refs.stats.onclick = () => openPicker("stats");
 refs.dismiss.onclick = () => closePicker();
 refs.close.onclick = closePanel;
+refs.linkRequest.onclick=e=>{
+if(e.isTrusted && !session && relink && currentId()===relink.id && !relink.code) connect(relink.address,false,true);
+};
 refs.connect.onclick = event => { if (event.isTrusted) openDefaultServer(); };
 refs.list.onclick = event => {
 const row = event.target.closest("button[data-contact]");
@@ -38201,6 +38239,7 @@ setCornerShortcut("ssb-fc-launch", chatButton);
 function stop() {
 if (!lifetime) return;
 pauseAutomatic();
+relink=null;
 lifetime.abort();
 lifetime = null;
 stopPoll?.();
@@ -38234,7 +38273,7 @@ get: () => enabled,
 set: toggle
 };
 window.__ssbFriendChat = {
-build: "2026-12-22.3",
+build: "2026-12-22.4",
 version: window.SSB_VERSION,
 settings: () => ({ enabled, sounds, notificationSounds, globalChat:true }),
 set: value => {
