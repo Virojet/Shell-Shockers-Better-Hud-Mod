@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      7.1.17
+// @version      7.2.0
 // @description  Customize the Shell Shockers HUD, crosshair and stats, switch languages, and use optional Friend Chat on a shared Better HUD server.
 // @description:ja     Shell Shockers の HUD、照準、戦績をカスタマイズ。言語を切り替え、共通の Better HUD サーバーでフレンドとチャットできます。
 // @description:zh-TW  Shell Shockers 的 Better HUD 模組，提供 FPS 與延遲顯示、介面與準星編輯、戰績、聊天工具和伺服器選擇。支援繁體中文。
@@ -103,7 +103,7 @@
 (function() {
 "use strict";
 if (window.SSB_VERSION) {
-if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.1.17"});
+if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.2.0"});
 return;
 }
 let friendChatStats;
@@ -413,7 +413,7 @@ once: true
 });
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.17";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.2.0";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -426,11 +426,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "7.1.17");
+.version) || "7.2.0");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.1.17",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.2.0",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -1537,6 +1537,10 @@ window.__ssbEatKeyUp("Escape");
 finish(o.cancel);
 } else if (e.key === "Enter" && !e.isComposing) {
 if (o.trusted) {
+if (e.isTrusted && !e.repeat && input && e.target===input && o.onInputEnter) {
+e.preventDefault();
+o.onInputEnter();
+}
 if (e.repeat) e.preventDefault();
 return;
 }
@@ -1571,7 +1575,8 @@ downOnBackdrop = e.target === ov;
 ov.addEventListener("click", function(e) {
 if (e.target === ov && downOnBackdrop) finish(o.cancel);
 });
-document.body.appendChild(ov);
+(o.parent || document.body).appendChild(ov);
+if (o.onOpen) o.onOpen({overlay:ov,panel,input,err,foot,finish});
 panel.querySelectorAll(".ssb-dlg-report").forEach(function(el) {
 if (!el.hasAttribute("tabindex") && el.scrollHeight > el.clientHeight + 1) el.tabIndex = 0;
 });
@@ -1862,6 +1867,7 @@ formatHudVersion: function(version) {
 return String(version).replace(/^(\d+)\.0\.0$/, "$1").replace(/^(\d+\.\d+)\.0$/, "$1");
 },
 dialog: dialog,
+mountedDialog: dialog,
 dialogButton: dialogButton,
 styleDialogButton: styleDialogButton,
 confirm: function(o) {
@@ -2666,6 +2672,65 @@ window.__ssbErr("aa#1", e)
 onToggle: function(v) {
 window.__ssbUI.toast("Disable Anti-Aliasing is " + (v ? "on" : "off") +
 ". Press F5 to apply it.");
+},
+onMount: function(row, grid) {
+var gear = document.createElement("button");
+gear.type = "button";
+gear.className = "ssb-uc-gear";
+gear.setAttribute("aria-label", "Anti-Aliasing options");
+gear.setAttribute("data-tooltip", "Light Anti-Aliasing");
+gear.setAttribute("aria-expanded", "false");
+gear.setAttribute("aria-controls", "ssb-aa-sub");
+gear.addEventListener("click", function(ev) {
+ev.preventDefault();
+ev.stopPropagation();
+try {
+if (window.BAWK && window.BAWK.play) window.BAWK.play("ui_click");
+} catch (e) {
+window.__ssbErr("aa#3", e)
+}
+var open = grid.classList.toggle("ssb-aa-open");
+gear.setAttribute("aria-expanded", String(open));
+var light = grid.querySelector(".ssb-aa-sub");
+if (open && light) light.scrollIntoView({
+block: "nearest",
+behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+});
+});
+row.classList.add("ssb-uc-has-gear");
+row.appendChild(gear);
+}
+});
+}();
+! function() {
+var KEY = "tp-lightAA";
+window.__ssbSettings.add({
+key: KEY,
+section: "fps",
+after: "tp-noAA",
+cls: "ssb-aa-sub",
+label: "Light Anti-Aliasing",
+code: "El",
+def: false,
+requiresReload: true,
+tip: "Smooths edges with 2 samples per pixel instead of the 4 the game uses at Graphics Detail Ultra. Edges look a little rougher, but your graphics card does less work. Adds no delay. Does nothing at lower Graphics Detail levels or while Disable Anti-Aliasing is on. Requires a page reload (F5) to take effect.",
+keywords: "aa msaa 2x antialiasing smoothing jagged edges graphics gpu performance boost",
+get: function() {
+return readStoredFlag(KEY, false);
+},
+set: function(v) {
+try {
+localStorage.setItem(KEY, JSON.stringify(!!v));
+} catch (e) {
+window.__ssbErr("aa#2", e)
+}
+},
+onToggle: function(v) {
+window.__ssbUI.toast("Light Anti-Aliasing is " + (v ? "on" : "off") +
+". Press F5 to apply it.");
+},
+onMount: function(row) {
+row.id = "ssb-aa-sub";
 }
 });
 }();
@@ -2702,7 +2767,7 @@ if (typeof OffscreenCanvas !== "undefined") wrapCtx(OffscreenCanvas.prototype);
 window.__ssbSettings.add({
 key: KEY,
 section: "fps",
-after: "tp-noAA",
+after: "tp-lightAA",
 label: "High-Performance GPU",
 code: "Eg",
 def: false,
@@ -3334,13 +3399,9 @@ label: "The game lowered its Graphics Detail",
 text: "Shell Shockers' Graphics Detail is on Auto, and it is at " + detailName(rung) +
 " now. Auto steps down after slow moments, keeps that level for your next match and climbs back slowly. To keep the best picture, set Graphics Detail to Ultra in the game's Settings."
 });
-if (slow && scale() < 1) tips.push({
-label: "Set Render Scale back to 1",
-text: "It's above, in FPS & Ping, at " + scale() + ". Below 1 the game draws more pixels than your screen has, which costs a lot of FPS."
-});
 if (slow && scale() === 1) tips.push({
-label: "Raise Render Scale",
-text: "It's above, in FPS & Ping. At 1.5 the game draws two-thirds of the width and height: a softer picture, but far fewer pixels to draw."
+label: "3D Resolution & Ultrawide Scaler",
+text: "Try 75% in FPS & Ping to draw fewer pixels. The HUD stays sharp."
 });
 if (gl.aa && !soft && (slow || builtIn(renderer))) tips.push({
 label: "Turn on Disable Anti-Aliasing",
@@ -3402,8 +3463,8 @@ label: "Graphics Detail",
 text: ad ? "Auto" + (rung >= 0 ? ", now at " + detailName(rung) : "") : detailName(fixedDetail())
 });
 if (scale() !== 1) facts.push({
-label: "Render Scale",
-text: String(scale())
+label: "3D Resolution (%)",
+text: Math.round(100/scale()) + "%"
 });
 if (gl.aa !== null) facts.push({
 label: "Anti-aliasing",
@@ -3595,7 +3656,7 @@ if (!enabled) { installStyle("ssb-hud-layout-style", ""); return; }
 const css = Object.entries(saved).map(([name, [x, y, size]]) => {
 const scale = size / 100;
 return "#game_screen " + fields[name].target +
-"{position:fixed!important;inset:auto!important;left:" + x + "vw!important;top:" + y +
+"{position:fixed!important;inset:auto!important;left:calc(" + x + "vw + " + (1 - x / 50) + " * var(--ssb-wide-inset,0px))!important;top:" + y +
 "vh!important;margin:0!important;transform:none!important;translate:-" + x + "% -" +
 y + "%;transform-origin:" + x + "% " + y + "%;scale:" + scale +
 ";max-inline-size:" + 96 / scale + "vw!important;max-block-size:" + 96 / scale + "vh!important}";
@@ -4042,11 +4103,14 @@ const _ssbCore = [
 ["gameplay", "legacySounds", "tp-legacySounds", "Go", false, "b", "Legacy Sounds"],
 ["perf", "noBulletProjectiles", "tp-noBulletProjectiles", "Eb", false, "b", "Hide Bullets"],
 ["perf", "noParticles", "tp-noParticles", "Et", false, "b", "Disable All Particles"],
-["perf", "renderScale", "tp-renderScale", "Er", 1, "n", "Render Scale"],
-["perf", "fastMap", "tp-fastMap", "Em", true, "b", "Faster Map Drawing"],
-["perf", "fastClear", "tp-fastClear", "Ec", true, "b", "Faster Screen Clearing"],
 ["perf", "frameSync", "tp-frameSync", "Ew", false, "b", "GPU Fence Reuse"],
 ["perf", "earlyGpu", "tp-earlyGpu", "Ex", false, "b", "Early GPU Check"],
+["perf", "steady", "tp-steadyFrames", "Ed", true, "b", "Steady Frames"],
+["perf", "saver", "tp-bgSaver", "Za", true, "b", "RAM & Background GPU Optimizer"],
+["perf", "heapMb", "tp-heapMb", "Zb", 2048, "n1", "Cleanup Threshold (MB)"],
+["perf", "scaler", "tp-scaler", "Zc", true, "b", "3D Resolution & Ultrawide Scaler"],
+["perf", "pct", "tp-worldPct", "Zd", 0, "n1", "3D Resolution (%)"],
+["perf", "center", "tp-wideHud", "Ze", true, "b", "Center Ultrawide HUD"],
 ["stats", "enabled", "tp-statsEnabled", "Se", true, "b", "Stats Tracker"],
 ["stats", "kotc", "tp-statsKotc", "Sk", false, "b", "King of the Coop Stats"],
 ["stats", "killBars", "tp-statsKillBars", "Sb", false, "b", "Kill Bars"],
@@ -4081,6 +4145,7 @@ if (sc < 8) {
 if (localStorage.getItem("tp-uncapFPS") !== "true") localStorage.removeItem("tp-uncapTarget");
 localStorage.setItem("tp-schema", "8");
 }
+["tp-fastMap", "tp-fastClear", "tp-hudRate", "tp-maxRes", "tp-autoRes", "tp-renderScale"].forEach(k => localStorage.removeItem(k));
 const um = localStorage.getItem("tp-uncapMenu");
 if (um !== null) {
 if (um === "true" && localStorage.getItem("tp-menuFps") === null) localStorage.setItem("tp-menuFps", "1000");
@@ -4413,10 +4478,80 @@ scene._ch2PML = meshes.length;
 for (const mesh of scene._ch2PM) mesh.isVisible = !hide;
 }
 let watchedScene = null, sceneTimer = null;
-window.__ssbRenderScale = () => {
-let v = +modSettings.perf.renderScale;
-return v >= .25 && v <= 4 ? v : 1
-};
+function _worldPct(n) {
+return Number.isFinite(n) && n > 0 ? Math.min(100, Math.max(50, Math.round(n/5)*5)) : 0;
+}
+function _heapTop() {
+return Math.min(131072, Math.max(1024, Math.round((Number(navigator.deviceMemory)||8)*1024)));
+}
+function _heapMb(n) {
+return Math.min(_heapTop(), Number.isFinite(n) && n > 0 ? Math.max(300, Math.round(n)) : 2048);
+}
+modSettings.perf.pct = _worldPct(modSettings.perf.pct);
+modSettings.perf.heapMb = _heapMb(modSettings.perf.heapMb);
+function _worldShare() {
+const p = modSettings.perf;
+if (!p.scaler) return 1;
+if (p.pct) return _worldPct(p.pct) / 100;
+const pixels = innerWidth * innerHeight * (window.devicePixelRatio || 1) ** 2;
+return pixels > 2600000 ? Math.max(.65, Math.sqrt(2073600 / pixels)) : 1;
+}
+window.__ssbRenderScale = () => 1 / _worldShare();
+(function setupPerfOptions() {
+const wideCss = "@media (min-aspect-ratio:20/9){" +
+":root{--ssb-wide-inset:max(0px,calc(50vw - 95vh))}" +
+"html:where(:not(.touch-mode)) :is(#inGameUI,#weaponBox,#killTicker){margin-right:var(--ssb-wide-inset)!important}" +
+"#pausePopupWrap,.home-screen-ui{max-width:190vh!important;margin-inline:auto!important}}";
+let timer = 0, above = false, lastLimit = 0, trims = 0;
+function trim() {
+for (const [key, el] of elementsById) if (el.tagName !== "STYLE") elementsById.delete(key);
+elementsBySelector.clear();
+document.getElementById("mod-settings-section")?.__ssbTrimSearch?.();
+document.dispatchEvent(new Event("ssb:trim-caches"));
+trims++;
+}
+function check() {
+if (!modSettings.perf.saver || document.hidden || document.pointerLockElement) return;
+try {
+const used = performance.memory?.usedJSHeapSize;
+if (!Number.isFinite(used)) return;
+const share = used / (1048576 * modSettings.perf.heapMb);
+if (share < .85) above = false;
+if (share >= .92 && !above) { above = true; trim(); }
+} catch (e) { window.__ssbErr("perf.memory", e); }
+}
+function stop() {
+if (timer) clearInterval(timer);
+timer = 0;
+}
+function sync() {
+const p = modSettings.perf;
+toggleStyleSheet("ssb-wide-hud", wideCss, p.scaler && p.center);
+if (!p.saver || document.hidden) {
+stop();
+if (!p.saver) above = false;
+return;
+}
+if (!timer || lastLimit !== p.heapMb) {
+above = false;
+lastLimit = p.heapMb;
+check();
+}
+if (!timer && typeof performance.memory?.usedJSHeapSize === "number") timer = setInterval(check, 30000);
+}
+function visibility() {
+sync();
+if (document.hidden && modSettings.perf.saver) trim();
+}
+document.addEventListener("visibilitychange", visibility);
+document.addEventListener("ssb:settings-change", sync);
+window.addEventListener("pagehide", stop);
+window.addEventListener("pageshow", sync);
+window.__ssbPerfStatus = () => ({share:_worldShare(), centered:modSettings.perf.scaler && modSettings.perf.center &&
+matchMedia("(min-aspect-ratio:20/9)").matches, saver:modSettings.perf.saver, hidden:document.hidden,
+monitoring:!!timer, heapMb:modSettings.perf.heapMb, trims});
+sync();
+})();
 window.__ssbGuiScale =
 () => {
 let v = +modSettings.ui.guiScale;
@@ -7131,6 +7266,7 @@ scaled: false,
 uncapped: 0,
 extras: 0,
 aa: "game",
+steady: 0,
 clears: "as the game does",
 map: "not seen",
 mapDrawn: 0,
@@ -7143,16 +7279,15 @@ const W2 = G.WebGL2RenderingContext && G.WebGL2RenderingContext.prototype;
 if (!W2) return null;
 const clean = c => {
 c = c && typeof c === "object" ? c : {};
-const s = +c.scale,
-t = +c.target,
-m = +c.menu;
+const t = +c.target, m = +c.menu, share = +c.share;
 return {
 hide: Array.isArray(c.hide) ? c.hide.filter(n => CELLS.has(n)) : [],
 bullets: !!c.bullets,
 fire: !!c.fire,
 puffs: !!c.puffs,
 scopeLines: !!c.scopeLines,
-scale: s >= .25 && s <= 4 ? s : 1,
+share: share >= .5 && share <= 1 ? share : 1,
+vw: +c.vw || 0, vh: +c.vh || 0,
 uncap: !!c.uncap,
 ctl: !!c.ctl,
 target: Number.isFinite(t) && t >= 30 && t <= 1e3 ? t : 0,
@@ -7162,7 +7297,10 @@ fastClear: c.fastClear !== false,
 frameSync: c.frameSync === true,
 earlyGpu: c.earlyGpu === true,
 highPerfGpu: !!c.highPerfGpu,
-locked: !!c.locked,
+steady: c.steady === true,
+lightAA: c.lightAA === true,
+background: c.background === true,
+locked: !!c.locked && !c.background,
 menu: Number.isFinite(m) && m >= 30 && m <= 1e3 ? m : 0
 };
 };
@@ -8022,13 +8160,17 @@ if (cfg.noAA && samples > 0) {
 status.aa = "off";
 return f0.call(this, target, 0, fmt, w, h);
 }
+if (cfg.lightAA && samples > 2) {
+status.aa = "2x";
+return f0.call(this, target, 2, fmt, w, h);
+}
 return f0.apply(this, arguments);
 });
 const CP = inWorker ? G.OffscreenCanvas && G.OffscreenCanvas.prototype : G.HTMLCanvasElement && G
 .HTMLCanvasElement.prototype,
 asked = new WeakMap(),
 canvases = [];
-const sized = v => cfg.scale === 1 ? v : Math.max(1, Math.min(8192, Math.round(v / cfg.scale)));
+const sized = v => Math.max(1, Math.min(8192, Math.round(v * cfg.share)));
 if (CP && typeof CP.getContext === "function") {
 const gc0 = CP.getContext;
 CP.getContext = function(type, attrs) {
@@ -8060,8 +8202,9 @@ if (typeof G.WeakRef === "function") canvases.push(new G.WeakRef(this));
 } catch {}
 return c;
 };
+const dims = ["width", "height"].map(dim => Object.getOwnPropertyDescriptor(CP, dim));
 ["width", "height"].forEach((dim, i) => {
-const desc = Object.getOwnPropertyDescriptor(CP, dim);
+const desc = dims[i];
 if (!desc || !desc.get || !desc.set || !desc.configurable) return;
 Object.defineProperty(CP, dim, {
 configurable: true,
@@ -8071,15 +8214,15 @@ set(v) {
 const l = asked.get(this);
 if (!l) return desc.set.call(this, v);
 l[i] = v;
+if (cfg.share === 1) return desc.set.call(this, v);
 const want = sized(+v);
-if (want === +v && cfg.scale === 1) return desc.set.call(this, v);
-status.scaled = true;
+if (want !== +v) status.scaled = true;
 if (desc.get.call(this) !== want) desc.set.call(this, want);
 }
 });
 });
 }
-const rescale = () => {
+const rescale = was => {
 for (const ref of canvases.slice()) {
 const c = ref.deref(),
 l = c && asked.get(c);
@@ -8087,8 +8230,13 @@ if (!l) {
 canvases.splice(canvases.indexOf(ref), 1);
 continue;
 }
-c.width = l[0];
-c.height = l[1];
+const resize = (dim, i, oldSize, newSize) => {
+if (oldSize > 0 && newSize > 0 && oldSize !== newSize && l[i] !== c[dim] &&
+Math.round(l[i] * newSize / oldSize) === c[dim]) l[i] = c[dim];
+if (was.share !== cfg.share || (cfg.share < 1 && c[dim] !== sized(l[i]))) c[dim] = l[i];
+};
+resize("width", 0, was.vw, cfg.vw);
+resize("height", 1, was.vh, cfg.vh);
 }
 };
 let flushFrames = null, frameSample = null, pipelineStatus = null, pipelineChange = null;
@@ -8103,10 +8251,54 @@ tickAt = -1, period = 0, gapIndex = 0, nGaps = 0,
 last = 0, next = 0, deadline = 0, slowUntil = 0, nesting = 0,
 missed = 0, freeUntil = 0, freeFor = 2000,
 tickDrawn = -1, rescued = false, retryAfter = 0, retryFor = 2000;
-const on = () => cfg.locked ? cfg.uncap || cfg.target > 0 : cfg.menu > 0,
+const on = () => cfg.background || (cfg.locked ? cfg.uncap || cfg.target > 0 || cfg.steady : cfg.menu > 0),
 limit = () => cfg.locked ? cfg.target : cfg.menu,
 fast = () => !!mc && cfg.locked && cfg.uncap &&
 (!cfg.target || period && 1e3 / cfg.target <= period * .98);
+const steady = () => cfg.steady && cfg.locked && !cfg.uncap && !cfg.target;
+let hold = 1, shownAt = -1, spanAt = -1, shownN = 0, lateN = 0, badSpans = 0,
+tryAt = 0, triedAt = -1, tryFor = 1e4;
+function steadyRest(all) {
+shownAt = spanAt = -1;
+shownN = lateN = badSpans = 0;
+if (all) {
+hold = 1;
+tryAt = 0;
+triedAt = -1;
+tryFor = 1e4;
+}
+status.steady = steady() ? hold : 0;
+}
+function steadyDrew(t) {
+const gap = t - shownAt;
+if (shownAt >= 0 && gap < 250) {
+shownN++;
+if (Math.round(gap / period) > hold) lateN++;
+}
+shownAt = t;
+if (spanAt < 0) spanAt = t;
+const trying = triedAt >= 0 && t - triedAt < 2e3;
+if (t - spanAt < (trying ? 250 : 1e3)) return;
+const late = shownN >= 12 ? lateN / shownN : 0;
+spanAt = t;
+shownN = lateN = 0;
+if (late > .08) {
+if ((++badSpans >= 2 || late > .25 || trying) && (hold + 1) * period <= 17.5) {
+tryFor = triedAt >= 0 && t - triedAt < 5e3 ? Math.min(12e4, tryFor * 2) : 1e4;
+tryAt = t + tryFor;
+hold++;
+badSpans = 0;
+}
+} else {
+badSpans = 0;
+if (hold > 1 && late < .01 && t >= tryAt) {
+hold--;
+triedAt = t;
+tryAt = t + 1e4;
+}
+}
+status.steady = hold;
+}
 let bins = null, startAt = -1, lastAt = 0, worst = 0, intervals = 0, previous = null;
 function recordDraw(at) {
 if (startAt < 0) {
@@ -8164,6 +8356,12 @@ raf0(tick);
 function tick(t) {
 due = false;
 if (!pending.length) return;
+if (cfg.background) {
+if (t < next) return ask();
+next = t + 500;
+run(t, false);
+return schedule();
+}
 const gap = t - tickAt;
 if (tickAt >= 0 && gap >= .8 && gap < 100) {
 gaps[gapIndex++ & 15] = gap;
@@ -8223,6 +8421,13 @@ cancelWait();
 return post();
 }
 cancelWait();
+if (steady()) {
+if (period && shownAt >= 0 && t > shownAt && t - shownAt < (hold - .5) * period) return ask();
+const had = drawn;
+run(t, false);
+if (period && drawn !== had) steadyDrew(t);
+return schedule();
+}
 const ms = limit() ? 1e3 / limit() : 0;
 let at = t;
 if (period && ms > period * 1.02) {
@@ -8490,8 +8695,8 @@ post();
 }
 if (mc) mc.port1.onmessage = fastRun;
 flushFrames = was => {
-if (was && was.locked === cfg.locked && (cfg.locked ?
-was.uncap === cfg.uncap && was.ctl === cfg.ctl && was.target === cfg.target :
+if (was && was.background === cfg.background && was.locked === cfg.locked && (cfg.locked ?
+was.steady === cfg.steady && was.uncap === cfg.uncap && was.ctl === cfg.ctl && was.target === cfg.target :
 was.menu === cfg.menu)) return;
 if (was && startAt >= 0 && (!cfg.locked || !cfg.uncap || was.ctl !== cfg.ctl || was.target !== cfg.target)) {
 previous = frameSample(was);
@@ -8500,6 +8705,7 @@ startAt = -1;
 lastAt = worst = intervals = 0;
 }
 cancelWait();
+if (was) steadyRest(!cfg.steady);
 deadline = 0;
 slowUntil = missed = freeUntil = nesting = retryAfter = 0;
 freeFor = retryFor = 2000;
@@ -8531,7 +8737,12 @@ set(c) {
 const was = cfg;
 cfg = clean(c);
 hideMask = maskOf(cfg.hide);
-if (was.scale !== cfg.scale) rescale();
+if (was.share !== cfg.share || ((was.share < 1 || cfg.share < 1) &&
+(was.vw !== cfg.vw || was.vh !== cfg.vh))) rescale(was);
+if (!was.background && cfg.background && expireUploads) {
+clearTimeout(expireUploads);
+forgetUploads();
+}
 paintAll();
 if (pipelineChange) pipelineChange();
 if (flushFrames) flushFrames(was);
@@ -8590,9 +8801,23 @@ finishStatus(null);
 }
 return promise;
 }
+function fastDrawing() {
+try {
+return localStorage.getItem("ssb-fastDrawing") !== "off"
+} catch {
+return true
+}
+}
 function noAA() {
 try {
 return JSON.parse(localStorage.getItem("tp-noAA") || "false") === true
+} catch {
+return false
+}
+}
+function lightAA() {
+try {
+return localStorage.getItem("tp-lightAA") === "true"
 } catch {
 return false
 }
@@ -8619,16 +8844,21 @@ bullets: all || !!modSettings.perf.noBulletProjectiles,
 fire: all || !!modSettings.gameplay.noExplosionFire,
 puffs: all || !!modSettings.gameplay.noBulletSplats,
 scopeLines: !!modSettings.gameplay.hideScopeLines,
-scale: window.__ssbRenderScale(),
+share: _worldShare(),
+vw: Math.round(innerWidth * (window.devicePixelRatio || 1)),
+vh: Math.round(innerHeight * (window.devicePixelRatio || 1)),
 uncap: !!modSettings.hideFPS.uncap,
 ctl: !!modSettings.hideFPS.uncapCtl,
 target: Number.isFinite(t) && t > 0 ? Math.max(30, Math.min(1e3, Math.round(t))) : 0,
 noAA: noAA(),
-fastMap: modSettings.perf.fastMap !== false,
-fastClear: modSettings.perf.fastClear !== false,
+fastMap: fastDrawing(),
+fastClear: fastDrawing(),
 frameSync: modSettings.perf.frameSync === true,
 earlyGpu: modSettings.perf.earlyGpu === true,
 highPerfGpu: highPerfGpu(),
+steady: modSettings.perf.steady === true,
+lightAA: lightAA(),
+background: modSettings.perf.saver === true && document.hidden,
 locked: !!document.pointerLockElement && !document.hidden,
 menu: Number.isFinite(m) && m > 0 ? Math.max(30, Math.min(1e3, Math.round(m))) : 0
 }
@@ -8702,6 +8932,7 @@ gl: () => local ? local.gl() : null
 };
 document.addEventListener("ssb:settings-change", send);
 document.addEventListener("pointerlockchange", send);
+window.addEventListener("resize", send);
 document.addEventListener("visibilitychange", send);
 })();
 window.__ssbPatches.add("engine-worker", src => {
@@ -9619,6 +9850,21 @@ window.__ssbErr("stats.inGame", x)
 }
 return true
 }
+function _stLocalRecord(seen) {
+const local = seen.find(([, player]) => player.isMe === true);
+if (local) return local[0];
+if (!seen.length || seen[0][1].__ssbTally) return null;
+const game = (window.vueApp?.$data || window.vueApp)?.game;
+const slot = Number.isInteger(window.myPlayerIdx) && window.myPlayerIdx >= 0 ?
+window.myPlayerIdx : game?.myPlayerIdx;
+if (Number.isInteger(slot) && slot >= 0)
+return seen.find(([rec]) => rec._slot === slot)?.[0] || null;
+const marked = seen.find(([, player]) => player.isLocalPlayer || player.me);
+if (marked) return marked[0];
+if (!game?.myName) return null;
+const matches = seen.filter(([, player]) => player.name === game.myName);
+return matches.length === 1 ? matches[0][0] : null;
+}
 function updateMatchStats() {
 _stTimeTick();
 if (!modSettings.stats.enabled || document.hidden) return;
@@ -9853,15 +10099,6 @@ if (rec._ret) rec._ret = 0;
 if (rec._q && !matchState._seedQ) rec._q = 0;
 rec._slot = l;
 rec.team = h;
-rec.isMe = (typeof window.myPlayerIdx == "number" && l === window
-.myPlayerIdx) || (window.vueApp && window.vueApp.game && l === window.vueApp.game
-.myPlayerIdx) || c.isLocalPlayer || c.me || c.isMe || (c.name && window.vueApp && window.vueApp
-.game && c.name === window.vueApp.game.myName) || rec.isMe;
-if (rec.isMe && matchState._meRec !== rec) {
-if (matchState._meRec && matchState._meRec.isMe) matchState._meRec.isMe = false;
-matchState._meRec = rec;
-_dlog("me-row -> " + rec.name + " slot" + l)
-}
 let _dv = rec.kills < u ? rec.kills - u : 0;
 if (_dv !== rec._dvK) {
 rec._dvK = _dv;
@@ -9869,10 +10106,12 @@ if (_dv) _dlog("diverge " + rec.name + " mod=" + rec.kills + " raw=" + u + " slo
 }
 }
 matchState._seen = _seenNow;
+const localRecord = _stLocalRecord(_seenNow);
 _stCoop.sweep(_pl ? e : null);
 let _nowTs = Date.now();
 for (let _nm of Object.keys(matchState.byName)) {
 let matchPlayer = matchState.byName[_nm];
+matchPlayer.isMe = matchPlayer === localRecord;
 if (_presentKeys.has(_nm)) {
 matchPlayer._absentTs = 0;
 continue
@@ -9984,11 +10223,7 @@ let i = e.closest(".ss_box") || e.closest(".pause-game-container") || e.parentNo
 if (i && i.parentNode && pinnedStatsPanel.parentNode !== i.parentNode) i.parentNode.insertBefore(pinnedStatsPanel, i);
 }
 pinnedStatsPanel.style.display = e ? "flex" : "none";
-let snap = matchState.snapshot || [],
-me = snap.find(e => e.isMe) || {
-kills: 0,
-deaths: 0
-};
+const me = _stMe();
 let _kS = String(me.kills || 0),
 _dS = String(me.deaths || 0),
 _rS = ((me.kills || 0) / Math.max(1, me.deaths || 0)).toFixed(2);
@@ -14387,12 +14622,14 @@ case "tp-uncapTarget":
 return _ucClean(n);
 case "tp-menuFps":
 return n === 1 ? 1e3 : _ucClean(n);
+case "tp-worldPct":
+return _worldPct(n);
+case "tp-heapMb":
+return _heapMb(n);
 case "tp-coopIconSize":
 return Number.isFinite(n) && n > 0 ? Math.max(.25, Math.min(1, Math.round(20 * n) / 20)) : 1;
 case "tp-guiScale":
 return Number.isFinite(n) && n > 0 ? Math.max(.4, Math.min(1.2, Math.round(20 * n) / 20)) : 1;
-case "tp-renderScale":
-return Number.isFinite(n) && n > 0 ? Math.max(.25, Math.min(4, Math.round(100 * n) / 100)) : 1;
 case "tp-statsStyle": {
 const max = (typeof _lgNames !== "undefined" ? _lgNames.length : 1) - 1;
 return Number.isInteger(n) && n >= 0 && n <= max ? n : 0;
@@ -15420,7 +15657,7 @@ let settingHelp = {
 "Hide Shell Burst": "Hides the pieces of shell that fly out when an egg is cracked.",
 "Hide Bullets": "Hides the physical bullet tracer meshes to improve focus and frame rate.",
 "Disable All Particles": "Hides everything on this page at once. Smoke stays visible.",
-"Uncap FPS": "Runs the game's frames as fast as your graphics card allows while you're spawned in, never on the home screen or in menus, so the FPS counter can go well above your screen's refresh rate. Your screen still shows one picture per refresh, so the game doesn't look smoother, it can stutter or feel laggy, and your CPU and graphics card work harder. The gear opens Controlled Uncap and Target FPS.",
+"Uncap FPS": "Runs the game's frames as fast as your graphics card allows while you're spawned in, never on the home screen or in menus, so the FPS counter can go well above your screen's refresh rate. Your screen still shows one picture per refresh, so the game doesn't look smoother, it can stutter or feel laggy, and your CPU and graphics card work harder. The gear opens Controlled Uncap, Target FPS and two GPU timing options.",
 "Controlled Uncap": "With Uncap FPS on, runs extra frames only while your graphics card keeps up, and holds them back when your mouse would lag. Needs Uncap FPS on.",
 "Target FPS": "Limits the game to this many frames per second while you're spawned in. With Uncap FPS on, it's the most frames Uncap FPS runs, above your screen's refresh rate too. With it off, a number at or above your refresh rate changes nothing, and half or a third of it looks the most even. The slider goes from Off (far left) to 1000. Type any rate from 30 to 1000 in the box, or clear it for Off (no limit).",
 "Menu FPS": "Frames per second while you aren't in play: in the pause menu, after you're eliminated and on the home screen. During a match Shell Shockers draws only every other screen refresh there, half your refresh rate; Off keeps the game's own rate. A number sets the rate, up to your screen's refresh rate (a higher number gives every refresh). The slider goes from Off (far left) to 1000. Type any rate from 30 to 1000 in the box, or clear it for Off.",
@@ -15435,7 +15672,7 @@ let settingHelp = {
 "Pause-Menu Volume Slider": "Adds an extra master volume slider directly under the pause weapon selection.",
 "Pause-Menu FOV Slider": "Adds a Field of View slider with a Reset FOV button to the pause menu, under the volume slider when both are on. It changes the game's own FOV setting (60 to 90, default 72), and the match shows the change as you drag.",
 "Show Changed Tab": "Shows the Changed tab in the MODS sidebar, listing settings that differ from their defaults with a Reset for each. Off by default.",
-"Advanced Settings": "Shows the Effects and Gameplay tabs in the MODS sidebar, and what each Manage button does under it. Off by default. The settings on the hidden tabs keep working, and searching still finds them.",
+"Advanced Settings": "Show technical controls, Effects, Gameplay and more Manage tools. Hidden settings keep working. Search finds them in either view.",
 "Language": "Choose a language for Better HUD and the game. Menus and controls switch together.",
 "King of the Coop Stats": "Adds each player's time on the coop, captures and takeovers to the King of the Coop scoreboard and match history. Needs Stats Tracker on.",
 "Show Guns": "Shows each player's gun by their name in the stats window, Match History and the pictures (Copy Image, Download, every Stats Style): the primary they got the most kills with. Pistol, grenade and melee kills don't count. Before their first kill with a primary, it's the primary they last held; a dash when that isn't known (matches saved by older versions).",
@@ -15453,11 +15690,14 @@ let settingHelp = {
 "Auto Fullscreen": "Goes fullscreen like F11 when you click into a match. In Chrome and Edge, Esc only pauses: hold Esc to leave fullscreen until the next match.",
 "Tab Out Key": "The keyboard key that releases pointer lock so you can tab away without snapping the camera. Clear removes the key.",
 "Hide HUD Key": "In a match, press this key to hide the whole HUD at once for clips and screenshots; press it again to bring it back. Your crosshair and the scope stay. Leaving the match turns it off. No key by default; Clear removes the key.",
+"Steady Frames": "Keeps motion even when your PC can't fill every screen refresh. If frames keep missing refreshes, each one stays up equally long, such as 160 FPS on a 320 Hz screen, and it goes back up when your PC can keep up. While it holds a lower rate, your aim shows a few milliseconds later. Never goes under about 60 FPS, so it does nothing on a 60 Hz screen. Works with Uncap FPS and Target FPS off.",
+"3D Resolution & Ultrawide Scaler": "Auto reduces 3D resolution on large or high-DPI screens. Use the gear for 50–100%. Find Center Ultrawide HUD in the HUD tab.",
+"RAM & Background GPU Optimizer": "Clears temporary caches and limits hidden rendering to 2 FPS. Chrome controls total RAM.",
+"Cleanup Threshold (MB)": "Clear caches near this JS heap size when available. Saved data stays intact.",
+"3D Resolution (%)": "Use Auto or set 50–100%. Lower values soften the game and leave the HUD sharp.",
+"Center Ultrawide HUD": "Move HUD elements closer to the center on 21:9 and 32:9 screens. Requires the 3D scaler in FPS & Ping.",
 "GPU Fence Reuse": "Reuses the game’s GPU completion signal before refresh. Requires regular Uncap FPS with Target FPS off.",
 "Early GPU Check": "Checks for GPU readiness between timer ticks. Uses more CPU. Requires regular Uncap FPS with Target FPS off.",
-"Faster Map Drawing": "Draws only the parts of the map your screen can show, nearest first, so your graphics card has less to do and your FPS can go up. The picture looks the same.",
-"Faster Screen Clearing": "Leaves out clearing work that your graphics card does around every picture and that the next picture paints over anyway. Your FPS can go up, with no visible change in match testing. For NVIDIA cards on Windows; others aren't affected.",
-"Render Scale": "The resolution the game is drawn at. 1 is normal. Above 1 is a lower resolution for more FPS: 2 is half the width and height, and looks blurrier. Below 1 is a higher resolution for a sharper picture: 0.5 is twice the width and height, and costs a lot of FPS. Type any value from 0.25 to 4. The game's built-in Auto Detail can still lower the resolution when your FPS drops.",
 "GUI Scale": "Makes the game's HUD, menus, chat and scoreboard smaller or larger. 1 is the normal size and most of the range makes things smaller. The crosshair keeps its size. Applies when you let go of the slider.",
 "Coop Icon Size": "Makes the King of the Coop marker over the coop (its ring, crown and distance) smaller, so it covers less of the players on the coop. 1 is the game's size and 0.25 a quarter of it. Hide Game Stats still hides it completely.",
 "Reset All Mod Settings": "Restore every MODS setting to its default, including Long Chat History, the Match History button and the favorites options. Your crosshairs aren't affected."
@@ -15917,7 +16157,12 @@ color:var(--ssb-ink) !important; font-size:14px; font-weight:800 !important; whi
 
 /* Uncap FPS: the gear on its card shows Controlled Uncap right after it, and hides it again.
 While searching and on Changed they show like any other card, and the gear goes. */
-#mod-settings-section:not(.mod-searching):not([data-page="changed"]) .mod-grid:not(.ssb-uc-open) > .ssb-uc-sub { display:none; }
+#mod-settings-section:not(.mod-searching):not([data-page="changed"]) .mod-grid:not(.ssb-heap-open) > .ssb-heap-sub,
+#mod-settings-section:not(.mod-searching):not([data-page="changed"]) .mod-grid:not(.ssb-world-open) > .ssb-world-sub,
+#mod-settings-section:not(.mod-searching):not([data-page="changed"]) .mod-grid:not(.ssb-uc-open) > .ssb-uc-sub,
+#mod-settings-section:not(.mod-searching):not([data-page="changed"]) .mod-grid:not(.ssb-aa-open) > .ssb-aa-sub { display:none; }
+/* Light Anti-Aliasing looks off while Disable Anti-Aliasing is on: there is nothing left to smooth */
+#mod-settings-section .mod-grid:has(> [data-setting="tp-noAA"] input:checked) > .ssb-aa-sub { opacity:0.55; }
 #mod-settings-section:is(.mod-searching, [data-page="changed"]) .ssb-uc-gear:not(.ssb-hud-gear) { display:none; }
 #mod-settings-section .mod-item:has(> input:not(:checked)) > .ssb-hud-gear { display:none; }
 #mod-settings-section.ssb-paged .mod-item[data-setting="tp-hudEditor"]:has(input:checked), #mod-settings-section.ssb-paged:not(.mod-searching):not([data-page="changed"]) .mod-item.ssb-uc-has-gear:not([data-setting="tp-hudEditor"]) { grid-template-columns:minmax(0,1fr) auto auto; grid-template-areas:"name gear box" "desc gear box"; }
@@ -15935,13 +16180,13 @@ transition:background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1
 #mod-settings-section .ssb-uc-gear:focus-visible { outline:2px solid var(--ssb-blue); outline-offset:2px; }
 #mod-settings-section .ssb-uc-gear[aria-expanded="true"] { background:var(--ssb-tint-hover,rgba(12,87,111,0.12)); border-color:var(--ssb-field-edge,rgba(12,87,111,0.22)); box-shadow:inset 0 1px 3px var(--ssb-inset-shadow,rgba(8,62,84,0.22)); }
 #mod-settings-section .ssb-uc-gear[aria-expanded="true"]::before { transform:rotate(90deg); }
-#mod-settings-section .ssb-uc-open > .ssb-uc-sub { animation:ssb-uc-in 0.2s ease-out; }
+#mod-settings-section :is(.ssb-uc-open > .ssb-uc-sub, .ssb-aa-open > .ssb-aa-sub) { animation:ssb-uc-in 0.2s ease-out; }
 /* Session Time Counts From only shows while Show Session Time is on (it always shows on the Changed page) */
 #mod-settings-section:not([data-page="changed"]) .mod-grid:has(> [data-setting="tp-showSessionTime"] input:not(:checked)) > [data-setting="tp-sessionTimeFrom"] { display:none !important; }
 @keyframes ssb-uc-in { from { opacity:0; transform:translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) {
 #mod-settings-section .ssb-uc-gear::before { transition:none; }
-#mod-settings-section .ssb-uc-open > .ssb-uc-sub { animation:none; }
+#mod-settings-section :is(.ssb-uc-open > .ssb-uc-sub, .ssb-aa-open > .ssb-aa-sub) { animation:none; }
 /* MODS and Crosshair pages appear in place instead of sliding in */
 #mod-settings-section.ssb-paged.pm-enter > .mod-header, #mod-settings-section.ssb-paged.pm-enter > .mod-grid,
 #popupInnards > #mod-crosshair-section.pm-enter .ch2-preview-col, #popupInnards > #mod-crosshair-section.pm-enter .ch2-right-col { animation:none; }
@@ -15992,6 +16237,15 @@ box-shadow:inset 0 1px 0 var(--ssb-sheen),0 2px 6px var(--ssb-shadow-sm) !import
 #mod-settings-section.ssb-paged .mod-grid[data-section="manage"] > button.ch2-reset-btn::after { color:var(--ssb-ink); opacity:1; }
 #mod-settings-section.ssb-paged :is(.mod-grid[data-section="manage"],.ssb-preset-grid) > button::before { content:""; flex:none; width:22px; height:22px; margin-bottom:3px; background:currentColor; -webkit-mask:var(--pm-mask) center / contain no-repeat; mask:var(--pm-mask) center / contain no-repeat; }
 #mod-settings-section.ssb-paged :is(.mod-grid[data-section="manage"],.ssb-preset-grid) > button::after { content:attr(data-tooltip); font-size:12.5px; font-weight:700; line-height:1.35; opacity:0.88; text-shadow:none; white-space:normal; }
+/* Basic view changes presentation only. Search and Changed still reach every card,
+including registry rows added after the initial mount. */
+#mod-settings-section.ssb-paged:not(.ssb-adv,.mod-searching,[data-page="changed"]) > .mod-grid[data-section="hud"] > :is([data-setting="tp-hideTeamScore"],[data-setting="tp-hideCoopStatus"],[data-setting="tp-hideEggCount"],[data-setting="tp-hideBestStreak"],[data-setting="tp-hideGameStats"],[data-setting="tp-hideChallenges"],[data-setting="tp-hideChickenWinner"],[data-setting="tp-hideScopeLines"],[data-setting="tp-stackFpsPing"],[data-setting="tp-coopIconSize"],[data-setting="tp-hideHudKey"]),
+#mod-settings-section.ssb-paged:not(.ssb-adv,.mod-searching,[data-page="changed"]) > .mod-grid[data-section="chat"] > :is([data-setting="tp-chatCountdown"],[data-setting="tp-chatNoDup"],[data-setting="tp-chatMentionTitle"],[data-setting="tp-chatMentionAtOnly"],[data-setting="tp-chatCrosshair"],[data-setting="tp-chatLinks"],[data-setting="tp-chatFriends"],[data-setting="tp-chatHistoryCap"],[data-setting="ssb-copyChat"]),
+#mod-settings-section.ssb-paged:not(.ssb-adv,.mod-searching,[data-page="changed"]) > .mod-grid[data-section="fps"] > :is([data-setting="tp-frameSync"],[data-setting="tp-earlyGpu"],[data-setting="tp-noAA"],[data-setting="tp-lightAA"],[data-setting="tp-highPerfGpu"],[data-setting="tp-steadyFrames"],[data-setting="tp-bgSaver"],[data-setting="tp-heapMb"],[data-setting="tp-scaler"],[data-setting="tp-worldPct"],[data-setting="tp-sessionTimeFrom"],[data-setting="tp-hideBox"],[data-setting="ssb-fpsCheck"]),
+#mod-settings-section.ssb-paged:not(.ssb-adv,.mod-searching,[data-page="changed"]) > .mod-grid[data-section="menus"] > :is([data-setting="tp-friendAutoAccept"],[data-setting="tp-favOnly"],[data-setting="tp-favFirst"],[data-setting="tp-inventoryCount"],[data-setting="tp-noToasts"],[data-setting="tp-instantChickenWinner"],[data-setting="tp-quickQuit"],[data-setting="tp-quickTeamSwitch"],#ssb-inv-card),
+#mod-settings-section.ssb-paged:not(.ssb-adv,.mod-searching,[data-page="changed"]) > .mod-grid[data-section="stats"] > :is([data-setting="tp-statsHoldToOpen"],[data-setting="tp-statsKillBars"],[data-setting="tp-statsHighlightMe"],[data-setting="tp-statsShowFps"],[data-setting="tp-statsKotcEnd"],[data-setting="tp-statsTimeMode"],[data-setting="tp-statsStyle"],[data-setting="tp-statsHistoryLimit"]),
+#mod-settings-section.ssb-paged:not(.ssb-adv,.mod-searching,[data-page="changed"]) > .mod-grid[data-section="guard"] > :is([data-setting="ssb-guard-duration"]),
+#mod-settings-section.ssb-paged:not(.ssb-adv,.mod-searching,[data-page="changed"]) > .mod-grid[data-section="manage"] > :is([data-pm="support"],[data-pm="wipe"],#ssb-storage-card,.ssb-storage-card) { display:none !important; }
 /* Without Advanced Settings the Manage tiles are an icon and a title; hovering one still shows what it does */
 #mod-settings-section.ssb-paged:not(.ssb-adv) :is(.mod-grid[data-section="manage"],.ssb-preset-grid) > button { min-height:76px; justify-content:center !important; }
 #mod-settings-section.ssb-paged:not(.ssb-adv) :is(.mod-grid[data-section="manage"],.ssb-preset-grid) > button[data-pm="support"],
@@ -16601,7 +16855,7 @@ let searchKeywords = {
 "Pause-Menu Volume Slider": "show volume slider sound audio",
 "Pause-Menu FOV Slider": "show fov field of view slider zoom wide pause",
 "Show Changed Tab": "changed settings modified defaults reset sidebar tab optional",
-"Advanced Settings": "advanced extra effects gameplay game fixes sidebar tabs pages explanations manage show hide more options",
+"Advanced Settings": "basic simple full technical advanced extra effects gameplay game fixes sidebar tabs pages explanations manage show hide more options",
 "Language": "language locale translate chinese traditional zh hant 語言 繁體中文 中文 翻譯",
 "Stats Tracker": "enable stats kdr kills deaths",
 "Kill Bars": "scoreboard row fill kills team bar graph",
@@ -16619,10 +16873,13 @@ let searchKeywords = {
 "Legacy Sounds": "classic old audio",
 "Auto Fullscreen": "full screen f11",
 "GPU Fence Reuse": "gpu sync fence worker performance graphics refresh timing",
+"Steady Frames": "smooth even stutter judder frame pacing time vsync fps lag consistent",
+"3D Resolution & Ultrawide Scaler": "auto resolution 3d render scale ultrawide monitor hidpi gpu pixels sharp",
+"RAM & Background GPU Optimizer": "memory background gpu minimized inactive ram saver",
+"Cleanup Threshold (MB)": "memory ram cache optimizer",
+"3D Resolution (%)": "auto percent 3d render scale dpi",
+"Center Ultrawide HUD": "wide safe zone monitor 21:9 32:9 layout widescreen",
 "Early GPU Check": "gpu polling timer worker graphics performance delay frame",
-"Faster Map Drawing": "map culling triangles hidden behind optimize performance smooth low fps lag weak graphics card gpu laptop",
-"Faster Screen Clearing": "clear wipe screen nvidia geforce rtx gtx optimize performance smooth low fps lag graphics card gpu 4k",
-"Render Scale": "resolution quality pixels hardware scaling blurry sharp lag low fps performance",
 "GUI Scale": "ui size zoom smaller bigger shrink resize text hud menus interface font 4k big screen",
 "Coop Icon Size": "king of the coop kotc capture ring crown marker icon hill zone smaller shrink resize size"
 };
@@ -17003,6 +17260,7 @@ const own = modsPanel.dataset.page === "changed" ? "tp-showChangedTab" : "tp-adv
 setPage("menus");
 modsPanel.querySelector('[data-setting="' + own + '"] input')?.focus({preventScroll: true});
 } else syncTabStops();
+window.__ssbRequestLayout?.();
 }
 function jump(id) {
 if (id === "changed") {
@@ -17197,6 +17455,7 @@ _sName = t => {
 let l = t.querySelector(".mod-label, .mod-slider-label") || t;
 return (Array.from(l.childNodes).filter(x => x.nodeType === 3).map(x => x.textContent).join("").trim() || l.textContent).trim();
 };
+modsPanel.__ssbTrimSearch = () => { _sWc.clear(); _sDistance.length = 0; };
 const _xhList = () => {
 let ep = document.getElementById("mod-crosshair-section"),
 out = [];
@@ -17477,6 +17736,7 @@ playInterfaceSound("ui_click");
 window.__ssbHudLayout.open();
 });
 editorRow.append(editorGear);
+appendSettingToggle(hudSection, "Center Ultrawide HUD", modSettings.perf, "center", "tp-wideHud");
 appendSettingToggle(hudSection, "Hide FPS, Ping & Server", modSettings.ui, "hideReadouts", "tp-hideReadouts", syncHudVisibility);
 appendSettingToggle(hudSection, "Hide Team Score", modSettings.ui, "hideTeamScore", "tp-hideTeamScore", syncHudVisibility);
 appendSettingToggle(hudSection, "Hide Coop Status", modSettings.ui, "hideCoopStatus", "tp-hideCoopStatus", syncHudVisibility);
@@ -17703,31 +17963,32 @@ _ucReset();
 if (modSettings.hideFPS.uncap) _installUncap();
 });
 let _ucSub = [appendSettingToggle(fpsSection, "Controlled Uncap", modSettings.hideFPS, "uncapCtl", "tp-uncapControlled", _ucReset)];
-let _fpsRow = (name, key, prop, tag) => {
+let _fpsRow = (name, key, prop, tag, group = modSettings.hideFPS, low = 30, top = 1000, most = top, clean = _ucClean,
+unit = " frames per second") => {
 let { row, range, box } = _modSlider({
 name,
 key,
 keywords: searchKeywords[name],
-min: "29",
-max: "1000",
+min: String(low - 1),
+max: String(top),
 minLabel: "Off",
-maxLabel: "1000",
+maxLabel: String(top),
 step: "1",
-numMin: "30",
-numMax: "1000",
+numMin: String(low),
+numMax: String(most),
 placeholder: "Off",
-boxAriaLabel: name + ", 30 to 1000, empty for Off"
+boxAriaLabel: name + ", " + low + " to " + most + ", empty for Off"
 });
 let paint = () => {
-let v = modSettings.hideFPS[prop];
-range.value = String(v || 29);
-range.setAttribute("aria-valuetext", v ? v + " frames per second" : "Off");
+let v = group[prop];
+range.value = String(v || low - 1);
+range.setAttribute("aria-valuetext", v ? v + unit : "Off");
 box.value = v ? String(v) : "";
 },
 set = v => {
-v = _ucClean(v);
-if (v !== modSettings.hideFPS[prop]) {
-modSettings.hideFPS[prop] = v;
+v = clean(v);
+if (v !== group[prop]) {
+group[prop] = v;
 window.__ssbLSWrite(key, JSON.stringify(v), tag);
 document.dispatchEvent(new Event("ssb:settings-change"));
 }
@@ -17736,14 +17997,13 @@ paint();
 commit = () => {
 let t = box.value.trim(),
 n = t === "" ? 0 : Number(t);
-if (!(box.validity && box.validity.badInput) && Number.isFinite(n) && _ucClean(n) !== modSettings
-.hideFPS[prop]) {
+if (!(box.validity && box.validity.badInput) && Number.isFinite(n) && clean(n) !== group[prop]) {
 set(n);
 playInterfaceSound("ui_onchange");
 } else paint();
 };
 paint();
-range.addEventListener("input", () => set(+range.value === 29 ? 0 : +range.value));
+range.addEventListener("input", () => set(+range.value === low - 1 ? 0 : +range.value));
 range.addEventListener("change", () => playInterfaceSound("ui_onchange"));
 box.addEventListener("change", commit);
 box.addEventListener("keydown", e => {
@@ -17767,29 +18027,97 @@ return row;
 };
 let _tgC = _fpsRow("Target FPS", "tp-uncapTarget", "uncapTarget", "uncap.target");
 _ucSub.push(_tgC);
+_ucSub.push(appendSettingToggle(fpsSection, "GPU Fence Reuse", modSettings.perf, "frameSync", "tp-frameSync"),
+appendSettingToggle(fpsSection, "Early GPU Check", modSettings.perf, "earlyGpu", "tp-earlyGpu"));
 _fpsRow("Menu FPS", "tp-menuFps", "menuFps", "menu.fps");
-appendSettingToggle(fpsSection, "Faster Map Drawing", modSettings.perf, "fastMap", "tp-fastMap");
-appendSettingToggle(fpsSection, "Faster Screen Clearing", modSettings.perf, "fastClear", "tp-fastClear");
-appendSettingToggle(fpsSection, "GPU Fence Reuse", modSettings.perf, "frameSync", "tp-frameSync");
-appendSettingToggle(fpsSection, "Early GPU Check", modSettings.perf, "earlyGpu", "tp-earlyGpu");
+appendSettingToggle(fpsSection, "Steady Frames", modSettings.perf, "steady", "tp-steadyFrames");
+function perfGear(card, name, which, rows) {
+const gear = document.createElement("button"), cls = "ssb-" + which;
+gear.type = "button";
+gear.className = "ssb-uc-gear";
+gear.setAttribute("aria-label", name);
+gear.setAttribute("data-tooltip", name);
+gear.setAttribute("aria-expanded", "false");
+rows.forEach((row,i) => {
+row.id = cls + "-sub-" + i;
+row.classList.add(cls + "-sub");
+});
+gear.setAttribute("aria-controls", rows.map(row => row.id).join(" "));
+gear.addEventListener("click", e => {
+e.preventDefault();
+e.stopPropagation();
+const open = fpsSection.classList.toggle(cls + "-open");
+gear.setAttribute("aria-expanded", String(open));
+playInterfaceSound("ui_click");
+if (open) rows[rows.length-1].scrollIntoView({block:"nearest"});
+});
+card.classList.add("ssb-uc-has-gear");
+card.appendChild(gear);
+}
+function perfSlider(name, key, prop, clean, auto) {
+const p = modSettings.perf;
+const top = auto ? 100 : _heapTop();
+const {row,range,box} = _modSlider({
+name, key, keywords:searchKeywords[name],
+min:auto ? 45 : 300, minLabel:auto ? "Auto" : "300", max:top, step:auto ? 5 : 1,
+numMin:0, numStep:1, placeholder:auto ? "Auto" : "2048",
+value:p[prop] || (auto ? 45 : 2048),
+fallback:() => p[prop] || "",
+apply(n) {
+const v = clean(n);
+if (p[prop] !== v) {
+p[prop] = v;
+window.__ssbLSWrite(key, JSON.stringify(v), "perf." + prop);
+document.dispatchEvent(new Event("ssb:settings-change"));
+playInterfaceSound("ui_onchange");
+}
+paint();
+}
+});
+function paint() {
+range.value = String(p[prop] || 45);
+range.setAttribute("aria-valuetext", p[prop] ? p[prop] + (auto ? "%" : " MB") : "Auto");
+box.value = p[prop] || "";
+}
+if (auto) {
+range.addEventListener("input", () => {
+if (+range.value === 45) box.value = "";
+range.setAttribute("aria-valuetext", box.value ? box.value + "%" : "Auto");
+});
+range.addEventListener("change", e => {
+if (+range.value === 45) { e.stopImmediatePropagation(); row.__ssbSet(0); }
+}, true);
+}
+paint();
+fpsSection.appendChild(row);
+return row;
+}
+const saverCard = appendSettingToggle(fpsSection, "RAM & Background GPU Optimizer", modSettings.perf, "saver", "tp-bgSaver");
+perfGear(saverCard, "Cleanup Threshold (MB)", "heap", [
+perfSlider("Cleanup Threshold (MB)", "tp-heapMb", "heapMb", _heapMb, false)
+]);
+const scalerCard = appendSettingToggle(fpsSection, "3D Resolution & Ultrawide Scaler", modSettings.perf, "scaler", "tp-scaler");
+perfGear(scalerCard, "3D Resolution (%)", "world", [
+perfSlider("3D Resolution (%)", "tp-worldPct", "pct", _worldPct, true)
+]);
 let _ucGear = document.createElement("button");
 _ucGear.type = "button";
 _ucGear.className = "ssb-uc-gear";
 _ucGear.setAttribute("aria-label", "Uncap FPS options");
-_ucGear.setAttribute("data-tooltip", "Controlled Uncap and Target FPS");
+_ucGear.setAttribute("data-tooltip", "More Uncap FPS options");
 _ucGear.setAttribute("aria-expanded", "false");
 _ucSub.forEach((el, k) => {
 el.classList.add("ssb-uc-sub");
 el.id = "ssb-uc-sub" + k;
 });
-_ucGear.setAttribute("aria-controls", "ssb-uc-sub0 ssb-uc-sub1");
+_ucGear.setAttribute("aria-controls", _ucSub.map(el => el.id).join(" "));
 _ucGear.addEventListener("click", ev => {
 ev.preventDefault();
 ev.stopPropagation();
 playInterfaceSound("ui_click");
 let open = fpsSection.classList.toggle("ssb-uc-open");
 _ucGear.setAttribute("aria-expanded", String(open));
-if (open) _tgC.scrollIntoView({
+if (open) _ucSub[_ucSub.length - 1].scrollIntoView({
 block: "nearest",
 behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
 });
@@ -17811,27 +18139,9 @@ return modSettings.hideFPS.sessionFrom;
 }, "tp-sessionTimeFrom"));
 appendSettingToggle(fpsSection,
 "Hide Box Background", modSettings.hideFPS, "hideBox", "tp-hideBox", syncReadouts);
-fpsSection.appendChild(_modSlider({
-name: "Render Scale",
-key: "tp-renderScale",
-keywords: searchKeywords["Render Scale"],
-min: "0.25",
-max: "4",
-step: "0.05",
-value: window.__ssbRenderScale(),
-fallback: () => window.__ssbRenderScale(),
-apply(v, range, box) {
-v = Math.max(.25, Math.min(4, Math.round(100 * v) / 100));
-range.value = v;
-box.value = v;
-modSettings.perf.renderScale = v;
-window.__ssbLSWrite("tp-renderScale", JSON.stringify(v), "perf.renderScale");
-document.dispatchEvent(new Event("ssb:settings-change"));
-playInterfaceSound("ui_onchange");
-}
-}).row);
 if (window.__ssbFpsCheck) fpsSection.appendChild(window.__ssbFpsCheck.row());
 let P = appendSettingsSection("Menus", "menus");
+appendSettingToggle(P, "Advanced Settings", modSettings.ui, "advancedSettings", "tp-advancedSettings", syncTabs);
 appendSettingToggle(P, "Server Picker", modSettings.ui, "showServerList", "tp-showServerList", () => {
 if (!modSettings.ui.showServerList) {
 let e = document.querySelector(".mod-server-clone");
@@ -17851,7 +18161,6 @@ appendSettingToggle(P, "Pause-Menu Volume Slider", modSettings.ui, "showVolumeSl
 syncHudVisibility);
 appendSettingToggle(P, "Pause-Menu FOV Slider", modSettings.ui, "showFovSlider", "tp-showFovSlider", syncHudVisibility);
 appendSettingToggle(P, "Show Changed Tab", modSettings.ui, "showChangedTab", "tp-showChangedTab", syncTabs);
-appendSettingToggle(P, "Advanced Settings", modSettings.ui, "advancedSettings", "tp-advancedSettings", syncTabs);
 let St = appendSettingsSection("Stats", "stats");
 appendSettingToggle(St, "Stats Tracker", modSettings.stats, "enabled", "tp-statsEnabled");
 appendSettingToggle(St, "King of the Coop Stats", modSettings
@@ -18102,12 +18411,13 @@ if (!engineReady) Object.assign(engineNa, {
 "tp-noBulletProjectiles": fx,
 "tp-noParticles": fx,
 "tp-hideScopeLines": late || "Not available since Shell Shockers 1.1: the game's new engine draws the scope itself.",
-"tp-renderScale": late || "Not available since Shell Shockers 1.1: the game's new engine sets its own resolution.",
 "tp-noAA": late || "Not available since Shell Shockers 1.1: the game's new engine smooths edges itself.",
-"tp-fastMap": late || "Not available in this browser: Better HUD can't reach the game's new engine here.",
+"tp-steadyFrames": late || "Better HUD couldn't connect to the renderer. Reload the game to try again.",
+"tp-scaler": late || "Better HUD couldn't connect to the renderer. Reload the game to try again.",
+"tp-worldPct": late || "Better HUD couldn't connect to the renderer. Reload the game to try again.",
+"tp-lightAA": late || "Better HUD couldn't connect to the renderer. Reload the game to try again.",
 "tp-frameSync": late || "Better HUD couldn't connect to the renderer. Reload the game to try again.",
 "tp-earlyGpu": late || "Better HUD couldn't connect to the renderer. Reload the game to try again.",
-"tp-fastClear": late || "Not available in this browser: Better HUD can't reach the game's new engine here.",
 "tp-highPerfGpu": late || "Not available since Shell Shockers 1.1: the game's new engine opens its graphics context itself."
 });
 if (!(window.__ssbCoop && window.__ssbCoop.status().compatible)) {
@@ -18117,7 +18427,7 @@ na["tp-statsKotcEnd"] = late || "Not available on this version of Shell Shockers
 if (window.__ssbRustWorker() && !engineReady) ["tp-uncapFPS", "tp-uncapControlled", "tp-uncapTarget", "tp-menuFps"].forEach(k => {
 engineNa[k] = late || "Not available in this browser since Shell Shockers 1.1: the game draws in a background worker, where Better HUD can't change its frame rate.";
 });
-if (!window.__ssbRustWorker()) for (const k of ["tp-frameSync", "tp-earlyGpu"]) {
+if (!window.__ssbRustWorker()) for (const k of ["tp-frameSync", "tp-earlyGpu", "tp-steadyFrames"]) {
 delete engineNa[k];
 na[k] = "Requires the game's WebGL 2 rendering worker. This browser is drawing on the page.";
 }
@@ -18569,6 +18879,15 @@ max ? min + " ms." : min + "-" + max + " ms.");
 localStorage.setItem("tp-randomPing", JSON.stringify(false)),
 "Custom Ping disabled.")]
 ];
+const _fastRe = /^fast drawing$/i;
+function _fastDrawing() {
+const off = localStorage.getItem("ssb-fastDrawing") !== "off";
+if (off) localStorage.setItem("ssb-fastDrawing", "off");
+else localStorage.removeItem("ssb-fastDrawing");
+document.dispatchEvent(new Event("ssb:settings-change"));
+U.toast(off ? "Faster Map Drawing and Faster Screen Clearing are off. Enter fast drawing again to turn them back on." :
+"Faster Map Drawing and Faster Screen Clearing are on.", {type: "success"});
+}
 let ei_code = document.createElement("button");
 ei_code.className = "ch2-profile-btn";
 ei_code.textContent = "Import Settings Code";
@@ -18586,7 +18905,7 @@ placeholder: "M2-…",
 ok: "Next",
 validate: v => {
 if (!(v = v.trim())) return "Paste a code first.";
-if (/^copy chat$/i.test(v)) return "";
+if (/^copy chat$/i.test(v) || _fastRe.test(v)) return "";
 if (cmds.some(c => c[0].test(v))) return "";
 if (/^SSB-MODS-/i.test(v) || /^eyJ[A-Za-z0-9+/=]*$/.test(v))
 return "That code is from an older Better HUD and can't be imported anymore. Settings codes now start with M2-.";
@@ -18612,6 +18931,7 @@ return ""
 });
 if (code == null) return;
 code = code.trim();
+if (_fastRe.test(code)) return _fastDrawing();
 if (/^copy chat$/i.test(code)) {
 if (window.__ssbCopyChat) window.__ssbCopyChat();
 else U.toast("Chat isn't ready yet. Try again in a moment.", {type: "error"});
@@ -18787,10 +19107,10 @@ return shown.join(", ") + (more > 0 ? (shown.length ? " and " : "") + more + " m
 let _ssbSearchBusy = false;
 settingsSearchInput.addEventListener("keydown", async ev => {
 if (ev.key !== "Enter" || ev.repeat || ev.isComposing || ev.ctrlKey || ev.altKey || ev.metaKey || document.pointerLockElement) return;
-const code = settingsSearchInput.value.trim(), settingsCode = /^M2?-/.test(code), copyChat = /^copy chat$/i.test(code);
+const code = settingsSearchInput.value.trim(), settingsCode = /^M2?-/.test(code), copyChat = /^copy chat$/i.test(code), fastCmd = _fastRe.test(code);
 let command;
 command = cmds.find(([re]) => re.test(code));
-if (!settingsCode && !copyChat && !command) return;
+if (!settingsCode && !copyChat && !fastCmd && !command) return;
 ev.preventDefault();
 ev.stopPropagation();
 window.__ssbEatKeyUp("Enter");
@@ -18803,7 +19123,8 @@ if (command) {
 const message = command[1](command[0].exec(code));
 playInterfaceSound("ui_equip");
 U.toast(message, {type: "success"});
-} else if (copyChat) {
+} else if (fastCmd) _fastDrawing();
+else if (copyChat) {
 if (window.__ssbCopyChat) window.__ssbCopyChat();
 else U.toast("Chat isn't ready yet. Try again in a moment.", {type: "error"});
 } else await _presetLoad(code, "settings code");
@@ -18970,6 +19291,7 @@ catch (err) {
 U.toast("Reset failed. " + err.message, {type: "error"});
 return;
 }
+localStorage.removeItem("ssb-fastDrawing");
 let rx;
 rx = _ssbSecretsOff();
 playInterfaceSound("ui_click");
@@ -18979,12 +19301,12 @@ type: "success"
 });
 _rebuild();
 });
-let _ssbOwnTp = new Set(("advancedSettings audioOptimized autoFullscreen autoPickBest autoPickHeld autoShow boxOpacity chatCountdown chatCrosshair chatFriends chatHistoryCap chatJoin chatLinks chatMentionAtOnly chatMentionHighlightMe chatMentionHighlightOthers chatMentionPing chatMentionTitle chatMentionVol chatMentions chatNoDup chatTimes chatWhileDead cleanLeave coopIconSize earlyRespawnGuard earlySpectate effects60FPS enabled explosionColor favFirst favItems favOnly fastClear fastMap frameSync earlyGpu fixChickenWinner fovResizeAll fovStretch friendAutoAccept friendChat friendChatSounds friendChatNotifications friendInvites globalChat gameFixes guiScale hide hideAmmo hideBestStreak hideBox hideChallenges hideChat hideChickenWinner hideEggCount hideFPS hideGameStats hideGrenade hideHP hideReadouts hideTeamScore hideCoopStatus hudEditor hideHudKey hudLayout hideKillFeed hideNametags hidePing hidePlayerList hideScopeLines highPerfGpu hotkey infiniteChat instantChickenWinner inventoryCount language legacySkins legacySounds max min miniEggSize miniEggs mode noAA noBulletProjectiles noBulletSplats noChatCooldown noExplosionFire noParticles noPostProcess noScopeShake noShadows noShellBurst noSplats noToasts noYolk perfPriority personalRecords pinned preconnect presets quickQuit quickTeamSwitch random rejoinAfterLeave rejoinLast rejoinMatch renderScale schema sessionTimeFrom showChangedTab showFavIcon showFovSlider showMatchHistory showMs showServerList showSessionTime showVolumeSlider smartDetail smokeLogo smokeLogoImg spectateFix stackFpsPing statsAutoShow statsDebug statsEnabled statsGlass statsHideNames statsHighlightMe statsGameNo statsHistMetric statsHistRange statsHistView statsHistWarnedAt statsHistory statsHistoryLimit statsHoldToOpen statsHotkey statsKillBars statsKotc statsKotcEnd statsLifetime statsPinned statsRecords statsSession statsStyle statsTimeMode statsShowFps statsShowGuns statsUnlimited tabOutKey ultraPerf uncap uncapControlled uncapFPS uncapMenu uncapTarget"
+let _ssbOwnTp = new Set(("advancedSettings audioOptimized autoFullscreen autoPickBest autoPickHeld autoRes autoShow boxOpacity chatCountdown chatCrosshair chatFriends chatHistoryCap chatJoin chatLinks chatMentionAtOnly chatMentionHighlightMe chatMentionHighlightOthers chatMentionPing chatMentionTitle chatMentionVol chatMentions chatNoDup chatTimes chatWhileDead cleanLeave coopIconSize earlyRespawnGuard earlySpectate effects60FPS enabled explosionColor favFirst favItems favOnly fastClear fastMap frameSync earlyGpu fixChickenWinner fovResizeAll fovStretch friendAutoAccept friendChat friendChatSounds friendChatNotifications friendInvites globalChat gameFixes guiScale hide hideAmmo hideBestStreak hideBox hideChallenges hideChat hideChickenWinner hideEggCount hideFPS hideGameStats hideGrenade hideHP hideReadouts hideTeamScore hideCoopStatus hudEditor hideHudKey hudLayout hideKillFeed hideNametags hidePing hidePlayerList hideScopeLines highPerfGpu hotkey infiniteChat instantChickenWinner inventoryCount language legacySkins legacySounds max min miniEggSize miniEggs mode noAA noBulletProjectiles noBulletSplats noChatCooldown noExplosionFire noParticles noPostProcess noScopeShake noShadows noShellBurst noSplats noToasts noYolk perfPriority personalRecords pinned preconnect presets quickQuit quickTeamSwitch random rejoinAfterLeave rejoinLast rejoinMatch renderScale schema sessionTimeFrom showChangedTab showFavIcon showFovSlider showMatchHistory showMs showServerList showSessionTime showVolumeSlider smartDetail smokeLogo smokeLogoImg spectateFix stackFpsPing statsAutoShow statsDebug statsEnabled statsGlass statsHideNames statsHighlightMe statsGameNo statsHistMetric statsHistRange statsHistView statsHistWarnedAt statsHistory statsHistoryLimit statsHoldToOpen statsHotkey statsKillBars statsKotc statsKotcEnd statsLifetime statsPinned statsRecords statsSession statsStyle statsTimeMode statsShowFps statsShowGuns statsUnlimited tabOutKey ultraPerf uncap uncapControlled uncapFPS uncapMenu uncapTarget steadyFrames lightAA maxRes hudRate bgSaver heapMb scaler worldPct wideHud"
 + " statsAdmin adBypass chatBypass chwAuto chwAutoDay chwAutoMax chwAutoWins hideScopeFrame hideScopeFrameMigrated maxFPS maxPing menuFps minFPS minPing noExplosionSmoke randomFPS randomPing"
 ).split(" ")),
 _ssbIsOwnTp = k => k.slice(0, 3) === "tp-" && _ssbOwnTp.has(k.slice(3)),
 _ssbOwnKey = k => _ssbIsOwnTp(k) || /^(ch2|ssb)-/.test(k) || k === "mod-server-hosts";
-let _bkOk = k => (_ssbIsOwnTp(k) || /^ch2-/.test(k)) && !
+let _bkOk = k => !/^tp-(hudRate|maxRes|autoRes|renderScale)$/.test(k) && (_ssbIsOwnTp(k) || /^ch2-/.test(k)) && !
 /^tp-(statsAdmin|chatBypass|adBypass|hideScopeFrame|hideScopeFrameMigrated|randomFPS|minFPS|maxFPS|randomPing|minPing|maxPing|noExplosionSmoke|statsDebug|statsHistWarnedAt|statsLifetime|statsSession|rejoinMatch|schema|chwAuto|chwAutoMax|chwAutoDay|chwAutoWins)$/
 .test(k),
 _bkObj = v => v && typeof v == "object" && !Array.isArray(v);
@@ -22739,8 +23061,8 @@ if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true 
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = window.__ssbUI.formatHudVersion("7.1.17");
-const changelogVersion = "7.1.17";
+const displayVersion = window.__ssbUI.formatHudVersion("7.2.0");
+const changelogVersion = "7.2.0";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
 try {
@@ -22749,7 +23071,20 @@ window.BAWK?.play?.(name);
 window.__ssbErr("changelog.sound", err);
 }
 }
-const v7Items = [
+const v72Items = [
+{ label: "Advanced Settings", text: "Basic shows everyday controls. Turn on Advanced Settings in Menus to see all options. Switching views keeps your settings." },
+{ label: "Performance", text: "Open the gears in FPS & Ping. Steady Frames and both optimizers start on." },
+{ label: "Steady Frames", text: "Makes motion even when your PC can't fill every screen refresh. Each frame stays up equally long, such as 160 FPS on a 320 Hz screen, and the rate goes back up when your PC can keep up. For screens of 120 Hz or more, with Uncap FPS and Target FPS off. Your aim shows a few milliseconds later, only while it holds a lower rate." },
+{ label: "RAM & Background GPU Optimizer", text: "Clears temporary caches and limits hidden rendering to 2 FPS. Chrome controls total RAM." },
+{ label: "3D Resolution & Ultrawide Scaler", text: "Auto reduces 3D resolution on large or high-DPI screens. Use the gear for 50–100%. Find Center Ultrawide HUD in the HUD tab." },
+{ label: "Light Anti-Aliasing", text: "Smooths edges with 2 samples per pixel instead of 4, so your graphics card does less work. Edges look a little rougher. It helps when the game's Graphics Detail is Ultra and Disable Anti-Aliasing is off. Press F5 to apply it. No added delay. Click the gear on Disable Anti-Aliasing to find it." },
+{ label: "FPS & Ping", text: "Faster Map Drawing and Faster Screen Clearing are now always on, so their switches are gone. GPU Fence Reuse and Early GPU Check moved under the gear on Uncap FPS, because they only work with it. If the map ever looks wrong, type fast drawing in the settings search and press Enter to turn the first two off." },
+{ label: "Display name", text: "The box that asks for your display name now looks and works like Better HUD's other pop-ups. Press Enter to save it or Escape to decide later. It waits until you finish typing or close another pop-up." },
+{ label: "Friend Chat", text: "The owner and admins can use /oldnames @ID or /id @ID for saved offline players. The owner can also mention them and assign roles or badges. Press Tab to complete a name." },
+{ label: "Stats", text: "After you rejoin a match or change names, pinned stats and the scoreboard highlight follow your current player." },
+{ label: "Other Mods", text: "Removed an old compatibility check that could cover the game with a warning at startup." },
+];
+const v71Items = [
 { label: "Friend Chat", text: "Right-click a message to reply. You can now show a gold VIP badge if the owner gives you one." },
 { label: "Display name", text: "If your name is blank or Player, choose a Friends display name when you join chat." },
 { label: "Members", text: "The member list now fills the chat window. Use Back to chat to return." },
@@ -22945,12 +23280,6 @@ labelZh: "自動接受好友邀請",
 label: "Auto-Accept Friend Requests",
 textZh: "「選單」新增自動接受所有好友邀請的選項，預設關閉。",
 text: "New in MODS ▸ Menus (off by default): accepts every friend request you get, the same as pressing Accept in the game's Friends window, and shows who was added. It checks once a minute on the home screen, never during a match. Needs a signed-in account.",
-group: "v6.9.10"
-}, {
-labelZh: "更新 SFC 封鎖",
-label: "SFC Block Updated",
-textZh: "更新對不相容作弊指令碼的偵測與封鎖。",
-text: "SFC Block catches the newest StateFarm Client cheat script again, and is much harder to get around. Normal players see no change.",
 group: "v6.9.10"
 }, {
 labelZh: "重新載入後功能缺失",
@@ -23250,8 +23579,12 @@ archive.get(series).push(item);
 }
 const changelogHistory = [{
 version: window.__ssbUI.formatHudVersion(seriesOf(displayVersion)+".0"),
+intro: "What’s new since v7.1.17",
+items: v72Items
+}, {
+version: "7.1",
 intro: "What’s new since v6.10.3",
-items: v7Items
+items: v71Items
 }, ...Array.from(archive, ([version, items]) => ({
 version, intro: "Changes in v" + version, items
 }))];
@@ -29037,428 +29370,6 @@ else boot();
 })();
 (function() {
 "use strict";
-try {
-sfcBlock();
-} catch (e) {
-try {
-if (typeof window.__ssbErr === "function") window.__ssbErr("sfc.start", e);
-} catch {}
-}
-function sfcBlock() {
-const W = window,
-D = document,
-R = Reflect.apply,
-desc = (o, k) => (o && Object.getOwnPropertyDescriptor(o, k)) || {},
-DP = Document.prototype,
-EP = Element.prototype,
-NP = Node.prototype,
-HP = HTMLElement.prototype,
-nat = {
-qs: DP.querySelector,
-qsa: DP.querySelectorAll,
-eqsa: EP.querySelectorAll,
-textGet: desc(NP, "textContent").get,
-textSet: desc(NP, "textContent").set,
-parent: desc(NP, "parentNode").get,
-lastChild: desc(EP, "lastElementChild").get || desc(DP, "lastElementChild").get,
-create: DP.createElement,
-createNS: DP.createElementNS,
-append: NP.appendChild,
-setAttr: EP.setAttribute,
-getAttr: EP.getAttribute,
-shadow: EP.attachShadow,
-matches: EP.matches,
-rect: EP.getBoundingClientRect,
-atPoint: DP.elementFromPoint,
-show: HP.showPopover,
-hide: HP.hidePopover,
-focus: HP.focus,
-listen: EventTarget.prototype.addEventListener,
-stop: Event.prototype.stopImmediatePropagation,
-prevent: Event.prototype.preventDefault,
-setTimeout: W.setTimeout,
-setInterval: W.setInterval,
-clearInterval: W.clearInterval,
-entries: W.performance && W.performance.getEntriesByType,
-PO: W.PerformanceObserver,
-Sheet: W.CSSStyleSheet,
-adopted: desc(DP, "adoptedStyleSheets"),
-Response: W.Response,
-warn: W.console && W.console.warn,
-URL: W.URL
-},
-q = sel => R(nat.qs, D, [sel]),
-qa = sel => R(nat.qsa, D, [sel]),
-qin = (el, sel) => R(nat.eqsa, el, [sel]),
-text = el => R(nat.textGet, el, []) || "",
-on = (target, type, fn, opt) => typeof nat.listen === "function" ? R(nat.listen, target, [type, fn, opt]) :
-target.addEventListener(type, fn, opt),
-later = (fn, ms) => typeof nat.setTimeout === "function" ? R(nat.setTimeout, W, [fn, ms]) : setTimeout(fn, ms),
-every = (fn, ms) => typeof nat.setInterval === "function" ? R(nat.setInterval, W, [fn, ms]) : setInterval(fn, ms),
-errLog = typeof W.__ssbErr === "function" ? W.__ssbErr : null,
-report = (tag, e) => {
-try {
-if (errLog) errLog(tag, e);
-} catch {}
-};
-const SVG = "http://www.w3.org/2000/svg",
-EVENTS = ["keydown", "keyup", "keypress", "mousedown", "mouseup", "click", "dblclick", "auxclick", "pointerdown",
-"pointerup", "wheel", "touchstart", "touchend"
-],
-SFC_WORDS = {
-title: "You are banned for using the SFC script",
-text: "StateFarm Client (SFC) was detected. Turn off your hacks, remove the script and reload the page."
-},
-CHEAT_WORDS = {
-title: "You are banned for using a cheat script",
-text: "A cheat script was detected on this page. Turn off your hacks, remove the script and reload the page."
-},
-CAN_POP = typeof nat.show === "function" && typeof nat.hide === "function";
-let blocked = false,
-by = "",
-words = SFC_WORDS,
-host = null,
-root = null,
-btn = null,
-sheet = null,
-raising = false,
-checkTimer = null,
-tick = 0;
-const CSS = `.ssb-sfc { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:18px; box-sizing:border-box; background:rgba(16,6,8,0.9); backdrop-filter:blur(6px); font-family:"Nunito",system-ui,sans-serif; pointer-events:auto; cursor:default; user-select:none; }
-.ssb-sfc * { box-sizing:border-box; margin:0; font-size:inherit; letter-spacing:normal; }
-.ssb-sfc .ssb-sfc-panel { width:min(600px,100%); padding:22px 26px 18px; border:4px solid #881a1a; border-radius:10.5px; background:linear-gradient(#c41212,#d42f2f 30%,#df4a4a 55%,#e86464 78%,#ef7d7d); box-shadow:0 18px 42px rgba(0,0,0,0.5); text-align:center; color:#fff; }
-.ssb-sfc.ssb-sfc-new .ssb-sfc-panel { animation:ssb-sfc-in 0.18s ease; }
-.ssb-sfc .ssb-sfc-icon { display:block; width:76px; height:76px; margin:0 auto 12px; filter:drop-shadow(rgba(0,0,0,0.28) 0 3px 0); }
-.ssb-sfc .ssb-sfc-title { font-family:"Sigmar One",sans-serif; font-weight:normal; font-size:clamp(20px,1.3vw + 12px,30px); line-height:1.15; text-transform:uppercase; color:#fff; text-shadow:rgba(136,26,26,0.9) 3px 3px 0; overflow-wrap:anywhere; }
-.ssb-sfc .ssb-sfc-text { margin-top:12px; font-size:clamp(15px,0.4vw + 11px,18px); font-weight:800; line-height:1.4; color:#fff; text-shadow:rgba(0,0,0,0.3) 1px 1px 0; }
-.ssb-sfc .ssb-sfc-btn { min-width:150px; height:46px; margin-top:20px; padding:0 22px; border:4px solid var(--ssb-ink,#0C576F); border-radius:8.4px; background:var(--ssb-tile-bg,#0b93bd); color:var(--ssb-tile-ink,#fff); font-family:"Nunito",system-ui,sans-serif; font-size:18px; font-weight:800; cursor:pointer; text-shadow:rgba(0,0,0,0.3) 2px 2px 0; box-shadow:rgba(136,26,26,0.55) 3.4px 3.4px 0 0, inset 0 -3px 0 rgba(0,0,0,0.22), inset 0 3px 4px rgba(255,255,255,0.22); transition:filter 0.1s, transform 0.1s; }
-.ssb-sfc .ssb-sfc-btn:hover { filter:brightness(1.08); }
-.ssb-sfc .ssb-sfc-btn:active { transform:translateY(2px); }
-.ssb-sfc .ssb-sfc-btn:focus-visible { outline:3px solid #fff; outline-offset:2px; }
-.ssb-sfc .ssb-sfc-by { margin-top:14px; font-size:12px; font-weight:900; letter-spacing:0.6px; text-transform:uppercase; color:#fff; opacity:0.92; text-shadow:rgba(136,26,26,0.7) 1px 1px 0; }
-@keyframes ssb-sfc-in { from { opacity:0; transform:scale(0.96); } to { opacity:1; transform:none; } }
-@media (max-height:420px) { .ssb-sfc .ssb-sfc-icon { width:52px; height:52px; margin-bottom:8px; } .ssb-sfc .ssb-sfc-btn { margin-top:14px; } }
-@media (prefers-reduced-motion:reduce) { .ssb-sfc.ssb-sfc-new .ssb-sfc-panel { animation:none; } }
-`;
-const HOST_STYLE = "all:initial !important; position:fixed !important; inset:0 !important; " +
-"z-index:2147483647 !important; display:block !important; visibility:visible !important; " +
-"opacity:1 !important; width:100% !important; height:100% !important; max-width:none !important; " +
-"max-height:none !important; margin:0 !important; padding:0 !important; border:0 !important; " +
-"background:transparent !important; overflow:hidden !important; transform:none !important; " +
-"filter:none !important; clip-path:none !important; mask:none !important; contain:none !important; " +
-"pointer-events:auto !important;";
-const LOOK = { "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x", "у": "y", "к": "k", "м": "m",
-"т": "t", "н": "h", "в": "b", "і": "i", "ј": "j", "ѕ": "s", "ԁ": "d", "ɡ": "g", "ⅼ": "l", "α": "a",
-"ο": "o", "ρ": "p", "τ": "t", "ν": "v", "κ": "k", "ι": "i", "ε": "e", "0": "o", "1": "l", "5": "s" };
-function fold(t) {
-t = String(t || "").normalize("NFKC").toLowerCase();
-let o = "";
-for (const ch of t) {
-const c = LOOK[ch] || ch;
-if (c >= "a" && c <= "z") o += c;
-}
-return o;
-}
-const SFC_NAME = /statefarm|stfarm|statfarm/;
-const FOLDERS = new Set(["Aimbot Options", "AntiSnap Options", "Player ESP/Tracers Options", "Ammo ESP/Tracers Options",
-"Look Direction Options", "Spammer Options", "Whitelist (Target Only) Options", "Blacklist (Exclude) Options",
-"Auto Join Options", "Auto Name Options", "Join/Leave Msgs Options", "FakeMessage"
-].map(fold));
-const TERMS = ["aimbot", "triggerbot", "silentaim", "playeresp", "ammoesp", "nametagesp", "predictionesp",
-"tracers", "chams", "antibloom", "antisnap", "wallhack", "spinbot", "norecoil", "autofire"
-];
-const SFC_URL = /^[a-z][a-z0-9+.-]*:\/\/(?:[^/?#]*\.)?(?:sfc\.best|getstate\.farm)(?::\d+)?(?:[/?#]|$)|\/hydroflame522\/statefarmclient(?:[@/?#]|$)/i,
-SRC_SEL = ["sfc.best", "getstate.farm", "hydroflame522/statefarmclient"].map(s => '[src*="' + s + '" i]').join(",");
-let net = "",
-seen = 0;
-const sfc = how => ({ how, sfc: true }),
-cheat = how => ({ how, sfc: false });
-function netHit(url) {
-url = String(url || "");
-if (!SFC_URL.test(url)) return false;
-let where = "";
-try {
-where = new nat.URL(url).host;
-} catch {}
-net = "SFC download" + (where ? " from " + where : "");
-return true;
-}
-function scanEntries() {
-if (net || typeof nat.entries !== "function") return;
-try {
-const list = R(nat.entries, W.performance, ["resource"]);
-if (list.length < seen) seen = 0;
-for (let i = seen; i < list.length; i++)
-if (netHit(list[i].name)) break;
-seen = list.length;
-} catch {}
-}
-function scanSrc() {
-if (net) return;
-const el = q(SRC_SEL);
-if (!el) return;
-try {
-netHit(new nat.URL(R(nat.getAttr, el, ["src"]) || "", W.location.href).href);
-} catch {}
-}
-function find() {
-if (q(".tp-statefarm, .tp-sfpanel")) return sfc("SFC element");
-const roots = qa(".tp-rotv");
-for (let i = 0; i < roots.length; i++) {
-const t = qin(roots[i], ".tp-rotv_t")[0];
-if (t && SFC_NAME.test(fold(text(t)))) return sfc("StateFarm Client menu");
-const parts = qin(roots[i], ".tp-fldv_t, .tp-lblv_l, .tp-btnv_t, .tp-tbiv_t");
-let folders = 0;
-const terms = new Set();
-for (let j = 0; j < parts.length; j++) {
-const f = fold(text(parts[j]));
-if (!f) continue;
-if (FOLDERS.has(f) && ++folders >= 4) return sfc("StateFarm Client menu (folders)");
-for (let k = 0; k < TERMS.length; k++)
-if (f.indexOf(TERMS[k]) >= 0) terms.add(TERMS[k]);
-}
-if (terms.size >= 3) return cheat("cheat menu (" + Array.from(terms).slice(0, 3).join(", ") + ")");
-}
-if (net) return sfc(net);
-return null;
-}
-const EMPTY_WASM = [0, 97, 115, 109, 1, 0, 0, 0],
-BAIT = ["isTrusted", "querySelector", "sethref", "setInterval", "addEventListener", "new"];
-let probing = false;
-function hex16() {
-let s = "";
-for (let i = 0; i < 16; i++) s += (Math.random() * 16 | 0).toString(16);
-return s;
-}
-async function bait(streaming) {
-const WA = W.WebAssembly,
-fn = WA && (streaming ? WA.instantiateStreaming : WA.instantiate);
-if (typeof fn !== "function" || (streaming && typeof nat.Response !== "function")) return false;
-const wbg = {},
-kept = {};
-for (let i = 0; i < BAIT.length; i++) {
-const k = "__wbg_" + BAIT[i] + "_" + hex16();
-wbg[k] = kept[k] = function() {};
-}
-const imports = { wbg },
-bytes = new Uint8Array(EMPTY_WASM),
-arg = streaming ? new nat.Response(bytes, { headers: { "Content-Type": "application/wasm" } }) : bytes;
-try {
-await Promise.race([R(fn, WA, [arg, imports]), new Promise(done => later(done, 5000))]);
-} catch {}
-if (imports.wbg !== wbg) return true;
-let changed = 0;
-for (const k in kept)
-if (wbg[k] !== kept[k]) changed++;
-return changed >= 2;
-}
-async function probe() {
-if (probing || blocked) return;
-probing = true;
-try {
-if (await bait(true) || await bait(false)) block(cheat("WebAssembly imports rewritten"));
-} catch (e) {
-report("sfc.probe", e);
-}
-probing = false;
-}
-function make(tag, cls, txt) {
-const e = R(nat.create, D, [tag]);
-if (cls) R(nat.setAttr, e, ["class", cls]);
-if (txt != null) R(nat.textSet, e, [txt]);
-return e;
-}
-function icon() {
-const s = R(nat.createNS, D, [SVG, "svg"]);
-R(nat.setAttr, s, ["viewBox", "0 0 64 64"]);
-R(nat.setAttr, s, ["class", "ssb-sfc-icon"]);
-R(nat.setAttr, s, ["aria-hidden", "true"]);
-const add = (tag, attrs) => {
-const n = R(nat.createNS, D, [SVG, tag]);
-for (const k in attrs) R(nat.setAttr, n, [k, String(attrs[k])]);
-R(nat.append, s, [n]);
-};
-add("circle", { cx: 32, cy: 32, r: 28.5, fill: "#fff", stroke: "#881a1a", "stroke-width": 3 });
-add("circle", { cx: 32, cy: 32, r: 23, fill: "none", stroke: "#e81616", "stroke-width": 8 });
-add("line", { x1: 17.5, y1: 17.5, x2: 46.5, y2: 46.5, stroke: "#e81616", "stroke-width": 8 });
-return s;
-}
-function build() {
-let tag = "x-";
-for (let i = 0; i < 10; i++) tag += String.fromCharCode(97 + (Math.random() * 26 | 0));
-host = R(nat.create, D, [tag]);
-R(nat.setAttr, host, ["style", HOST_STYLE]);
-if (CAN_POP) R(nat.setAttr, host, ["popover", "manual"]);
-root = R(nat.shadow, host, [{ mode: "closed" }]);
-const o = make("div", "ssb-sfc ssb-sfc-new"),
-p = make("div", "ssb-sfc-panel"),
-t = make("h2", "ssb-sfc-title", words.title),
-x = make("p", "ssb-sfc-text", words.text);
-btn = make("button", "ssb-sfc-btn", "Reload Page");
-R(nat.setAttr, o, ["role", "alertdialog"]);
-R(nat.setAttr, o, ["aria-modal", "true"]);
-R(nat.setAttr, o, ["aria-labelledby", "t"]);
-R(nat.setAttr, o, ["aria-describedby", "d"]);
-R(nat.setAttr, t, ["id", "t"]);
-R(nat.setAttr, x, ["id", "d"]);
-R(nat.setAttr, btn, ["type", "button"]);
-for (const n of [icon(), t, x, btn, make("div", "ssb-sfc-by", "Better HUD")]) R(nat.append, p, [n]);
-R(nat.append, o, [p]);
-R(nat.append, root, [make("style", "", CSS)]);
-R(nat.append, root, [o]);
-on(host, "toggle", () => {
-if (blocked && !raising) later(keep, 0);
-});
-later(() => R(nat.setAttr, o, ["class", "ssb-sfc"]), 400);
-}
-function onTop() {
-const x = R(nat.atPoint, D, [W.innerWidth / 2, W.innerHeight / 2]);
-return !x || x === host;
-}
-function raise(force) {
-raising = true;
-try {
-const open = R(nat.matches, host, [":popover-open"]);
-if (open && !force && onTop()) return;
-if (open) R(nat.hide, host, []);
-R(nat.show, host, []);
-} catch {} finally {
-raising = false;
-}
-}
-function hideGame() {
-try {
-if (!sheet && typeof nat.Sheet === "function") {
-sheet = new nat.Sheet();
-sheet.replaceSync("canvas { visibility: hidden !important; }");
-}
-if (!sheet || !nat.adopted.get || !nat.adopted.set) return;
-const cur = Array.from(R(nat.adopted.get, D, []));
-if (cur.indexOf(sheet) < 0) R(nat.adopted.set, D, [cur.concat(sheet)]);
-} catch {}
-}
-function releaseLock() {
-try {
-if (D.pointerLockElement && D.exitPointerLock) D.exitPointerLock();
-} catch {}
-}
-function focusButton() {
-if (btn) try {
-R(nat.focus, btn, [{ preventScroll: true }]);
-} catch {}
-}
-function keep() {
-if (!blocked) return;
-try {
-const parent = D.documentElement;
-if (!parent) return;
-if (!host) build();
-if (R(nat.getAttr, host, ["style"]) !== HOST_STYLE) R(nat.setAttr, host, ["style", HOST_STYLE]);
-if (CAN_POP && R(nat.getAttr, host, ["popover"]) !== "manual") R(nat.setAttr, host, ["popover", "manual"]);
-const wasFocused = !D.activeElement || D.activeElement === D.body || D.activeElement === host;
-let moved = false;
-if (R(nat.parent, host, []) !== parent || (!CAN_POP && (R(nat.lastChild, parent, []) !== host || !onTop()))) {
-R(nat.append, parent, [host]);
-moved = true;
-}
-if (CAN_POP) raise(moved);
-hideGame();
-if (moved && wasFocused) focusButton();
-releaseLock();
-} catch (e) {
-report("sfc.keep", e);
-}
-}
-function block(hit) {
-if (blocked) return;
-blocked = true;
-by = hit.how;
-words = hit.sfc ? SFC_WORDS : CHEAT_WORDS;
-if (checkTimer != null) R(nat.clearInterval, W, [checkTimer]);
-checkTimer = null;
-try {
-R(nat.warn, W.console, ["[Better HUD] " + (hit.sfc ? "StateFarm Client (SFC)" : "A cheat script") +
-" detected (" + by + "): the game is blocked until it is removed and the page reloaded."
-]);
-} catch {}
-keep();
-focusButton();
-every(keep, 1000);
-}
-function check() {
-if (blocked) return;
-try {
-if (tick++ % 5 === 0) {
-scanEntries();
-scanSrc();
-probe();
-}
-const hit = find();
-if (hit) block(hit);
-} catch (e) {
-report("sfc.check", e);
-}
-}
-function swallow(e) {
-if (!blocked) return;
-R(nat.stop, e, []);
-if (!host) return;
-const type = e.type,
-onBtn = !!(root && btn && root.activeElement === btn);
-if (type === "keydown" && e.key === "Tab") {
-R(nat.prevent, e, []);
-focusButton();
-} else if (type === "keydown" && onBtn && (e.key === "Enter" || e.key === " ")) {
-R(nat.prevent, e, []);
-W.location.reload();
-} else if (type === "click" && e.target === host && btn) {
-const r = R(nat.rect, btn, []);
-if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)
-W.location.reload();
-}
-}
-for (const t of EVENTS) on(W, t, swallow, { capture: true, passive: t === "wheel" || t.startsWith("touch") });
-on(D, "pointerlockchange", () => {
-if (blocked) releaseLock();
-});
-try {
-if (!Object.prototype.hasOwnProperty.call(W, "__ssbSfcBlock")) Object.defineProperty(W, "__ssbSfcBlock", {
-value: Object.freeze({
-status: () => ({
-blocked,
-by,
-shown: !!(host && host.isConnected),
-layer: CAN_POP ? "top layer" : "page",
-onTop: !!(host && host.isConnected && onTop())
-})
-})
-});
-} catch {}
-try {
-if (typeof nat.PO === "function") new nat.PO(list => {
-if (net || blocked) return;
-const es = list.getEntries();
-for (let i = 0; i < es.length; i++)
-if (netHit(es[i].name)) {
-check();
-break;
-}
-}).observe({ type: "resource", buffered: true });
-} catch {}
-checkTimer = every(check, 2000);
-check();
-if (D.readyState === "loading") on(D, "DOMContentLoaded", () => {
-tick = 0;
-check();
-}, { once: true });
-on(W, "load", () => {
-tick = 0;
-check();
-}, { once: true });
-}
-})();
-(function() {
-"use strict";
 const KEY = "tp-rejoinLast",
 REC = "tp-rejoinMatch",
 TAB_KEY = "ssb-rejoin-tab",
@@ -32415,13 +32326,11 @@ exact: {
 "Hides the physical bullet tracer meshes to improve focus and frame rate.": "隱藏子彈飛行軌跡模型，讓視野更清晰並提升幀率。",
 "Hides everything on this page at once. Smoke stays visible.": "一次停用此頁所有粒子特效（爆炸煙霧仍會顯示）。",
 "Controls particles, shell fragments, pickup spin, projectile visuals, and the loose spatula. Camera/view and shared player/weapon animation routines keep their normal rate. Gameplay timing is unchanged. The slider goes from Off (far left) to 240. Type any rate from 1 to 540 in the box, or clear it for Off. Rates above your rendered FPS add work without looking smoother.": "調整粒子、蛋殼碎片、道具旋轉與子彈特效的更新頻率（不影響視角與遊戲計時）。滑桿最左側為關閉，亦可輸入 1–540。",
-"Runs the game's frames as fast as your graphics card allows while you're spawned in, never on the home screen or in menus, so the FPS counter can go well above your screen's refresh rate. Your screen still shows one picture per refresh, so the game doesn't look smoother, it can stutter or feel laggy, and your CPU and graphics card work harder. The gear opens Controlled Uncap and Target FPS.": "在實際上場對戰時，讓遊戲以顯示卡能負荷的最快速度連續算幀（主畫面與選單不套用），FPS 數字可遠高於螢幕更新率。螢幕每次更新仍只顯示一張畫面，所以看起來不會更順，可能出現卡頓或延遲感，且會增加 CPU／GPU 負載。右側齒輪可開啟「控溫解除上限」與「目標 FPS」。",
+"Runs the game's frames as fast as your graphics card allows while you're spawned in, never on the home screen or in menus, so the FPS counter can go well above your screen's refresh rate. Your screen still shows one picture per refresh, so the game doesn't look smoother, it can stutter or feel laggy, and your CPU and graphics card work harder. The gear opens Controlled Uncap, Target FPS and two GPU timing options.": "在實際上場對戰時，讓遊戲以顯示卡能負荷的最快速度連續算幀（主畫面與選單不套用），FPS 數字可遠高於螢幕更新率。螢幕每次更新仍只顯示一張畫面，所以看起來不會更順，可能出現卡頓或延遲感，且會增加 CPU／GPU 負載。右側齒輪可開啟「控溫解除上限」、「目標 FPS」與兩個 GPU 時序選項。",
 "With Uncap FPS on, runs extra frames only while your graphics card keeps up, and holds them back when your mouse would lag. Needs Uncap FPS on.": "在開啟解除幀率上限時，僅在顯示卡負載充裕時輸出額外幀數，避免滑鼠輸入延遲。",
 "Limits the game to this many frames per second while you're spawned in. With Uncap FPS on, it's the most frames Uncap FPS runs, above your screen's refresh rate too. With it off, a number at or above your refresh rate changes nothing, and half or a third of it looks the most even. The slider goes from Off (far left) to 1000. Type any rate from 30 to 1000 in the box, or clear it for Off (no limit).": "在實際上場對戰時將幀率限制於指定數值。開啟解除幀率上限時，這是它最多會算的幀數，也可以高於螢幕更新率。未開啟時，設為螢幕更新率或更高不會有任何改變，設為更新率的一半或三分之一最平均。可輸入 30–1000，清空則不設上限。",
 "Frames per second while you aren't in play: in the pause menu, after you're eliminated and on the home screen. During a match Shell Shockers draws only every other screen refresh there, half your refresh rate; Off keeps the game's own rate. A number sets the rate, up to your screen's refresh rate (a higher number gives every refresh). The slider goes from Off (far left) to 1000. Type any rate from 30 to 1000 in the box, or clear it for Off.": "不在對戰中時（暫停選單、被淘汰後與主畫面）的每秒幀數。對戰中的這些畫面，Shell Shockers 只會每隔一次螢幕更新繪製一次，也就是更新率的一半；關閉則維持遊戲原本的幀率。設定數值即可指定幀率，最高為螢幕更新率（設得更高就是每次更新都繪製）。可輸入 30–1000，清空則為關閉。",
 "Takes over from the game's Auto Detail, which needs to stay on. When your FPS drops under 40, it lowers the resolution, keeps it lower only if that helps, and raises it again when your FPS recovers. Changes wait until you die or pause, so the game doesn't stall mid-fight (unless you've been under 25 FPS for a whole minute). Nothing is saved: the next match starts where this one ended, and a reload starts sharp.": "接管遊戲內建的自動畫質：當 FPS 低於 40 時降低解析度，回升後自動恢復，並等待陣亡或暫停時切換以避免交戰卡頓。",
-"Draws only the parts of the map your screen can show, nearest first, so your graphics card has less to do and your FPS can go up. The picture looks the same.": "只繪製螢幕上看得到的地圖部分，並由近到遠繪製，減輕顯示卡負擔，有助提升 FPS。畫面看起來不變。",
-"Leaves out clearing work that your graphics card does around every picture and that the next picture paints over anyway. Your FPS can go up, with no visible change in match testing. For NVIDIA cards on Windows; others aren't affected.": "略過顯示卡在每個畫面前後所做、反正會被下一個畫面蓋過的清除工作，有助提升 FPS，畫面看起來不變。適用於 Windows 上的 NVIDIA 顯示卡，其他顯示卡不受影響。",
 "Turns off the game's edge smoothing. Edges look more jagged, but your graphics card does less work, which can raise your FPS. Requires a page reload (F5) to take effect.": "關閉遊戲邊緣平滑（反鋸齒）以減輕顯示卡負擔並提升 FPS，需按 F5 重新整理生效。",
 "Asks the browser to use your faster discrete graphics card instead of built-in graphics. Helpful on dual-GPU laptops; no effect on single-GPU PCs. Requires a page reload (F5) to take effect.": "要求瀏覽器優先使用較快的獨立顯示卡而非內建顯示卡。對雙顯卡筆電有幫助，單顯卡電腦無影響，需按 F5 重新整理生效。",
 "Completely hides the FPS display from the in-game HUD.": "完全隱藏遊戲介面中的 FPS 顯示。",
@@ -32437,7 +32346,7 @@ exact: {
 "Adds a Field of View slider with a Reset FOV button to the pause menu, under the volume slider when both are on. It changes the game's own FOV setting (60 to 90, default 72), and the match shows the change as you drag.": "在暫停選單新增視野（FOV）滑桿與「Reset FOV」重設按鈕；兩者都開啟時位於音量滑桿下方。它調整的是遊戲本身的視野設定（60 到 90，預設 72），拖動時對戰畫面會立即顯示變化。",
 "Hides Better HUD's pop-up messages at the top of the screen, such as \"Copied to clipboard.\" and error messages. A few warnings still show: a game update breaking part of Better HUD, two copies running at once, and Match History getting too big.": "隱藏畫面上方的 Better HUD 通知訊息（重大錯誤或空間警告仍會顯示）。",
 "Shows the Changed tab in the MODS sidebar, listing settings that differ from their defaults with a Reset for each. Off by default.": "在模組側邊欄顯示「已變更」分頁，列出與預設不同的項目並提供單獨重設。預設關閉。",
-"Shows the Effects and Gameplay tabs in the MODS sidebar, and what each Manage button does under it. Off by default. The settings on the hidden tabs keep working, and searching still finds them.": "顯示「特效」與「遊戲玩法」分頁及管理按鈕說明。預設關閉，隱藏分頁中的設定仍會正常運作且可被搜尋。",
+"Show technical controls, Effects, Gameplay and more Manage tools. Hidden settings keep working. Search finds them in either view.": "顯示技術選項、特效、遊戲玩法和更多管理工具。隱藏的設定仍然有效，兩種模式都能搜尋。",
 "Show the clock at the top right to open your saved matches.": "在右上角顯示時鐘按鈕，可開啟已儲存的對戰紀錄。",
 "For 5 minutes after you leave a match (on purpose, a dropped connection, a reload or a closed tab), the home screen shows a Rejoin button with that match's map, also after a reload. Click it to join that game again by its code, or press its x to hide it. With Stats Tracker on, the match's stats carry on.": "離開對戰後的 5 分鐘內（主動離開、斷線、重新整理或關閉分頁），主畫面會顯示附有該對戰地圖的「重新加入」按鈕，重新整理後仍會保留。點擊即可用房間代碼再次加入，或按右上角的 × 隱藏。開啟「戰績追蹤」時，該場對戰的戰績會延續。",
 "Accepts every friend request you get, the same as pressing Accept in the game's Friends window, and shows who was added. It checks once a minute on the home screen (never during a match) and a few seconds after you leave one. Needs a signed-in account. Off by default.": "自動接受所有收到的好友邀請，效果與在遊戲「好友」視窗按下「接受」相同，並顯示新增了誰。在主畫面時每分鐘檢查一次（對戰中不會檢查），離開對戰後幾秒也會檢查。需要已登入的帳號。預設關閉。",
@@ -32703,6 +32612,34 @@ patterns: [
 };
 function translations() {
 return [
+["Steady Frames", "穩定幀數", "Fotogramas estables", "Quadros estáveis", "Images régulières", "Gleichmäßige Bilder", "Ровные кадры", "フレーム間隔を安定化"],
+["3D Resolution & Ultrawide Scaler", "3D 解析度與超寬螢幕縮放", "Resolución 3D y pantalla ultraancha", "Resolução 3D e tela ultralarga", "Résolution 3D et écran ultralarge", "3D-Auflösung und Ultrabreitbild", "3D и сверхширокий экран", "3D解像度とウルトラワイド"],
+["RAM & Background GPU Optimizer", "記憶體與背景 GPU 最佳化", "Optimización de RAM y GPU en segundo plano", "Otimização de RAM e GPU em segundo plano", "Gestion de la RAM et du GPU en arrière-plan", "RAM- und Hintergrund-GPU-Optimierung", "Память и фоновая нагрузка на GPU", "メモリとバックグラウンドGPUの最適化"],
+["Cleanup Threshold (MB)", "清理門檻（MB）", "Umbral de limpieza (MB)", "Limite de limpeza (MB)", "Seuil de nettoyage (Mo)", "Bereinigungsgrenze (MB)", "Порог очистки (МБ)", "解放のしきい値（MB）"],
+["3D Resolution (%)", "3D 解析度（%）", "Resolución 3D (%)", "Resolução 3D (%)", "Résolution 3D (%)", "3D-Auflösung (%)", "Разрешение 3D (%)", "3D解像度（%）"],
+["Center Ultrawide HUD", "超寬螢幕 HUD 置中", "Centrar HUD en pantalla ultraancha", "Centralizar HUD em tela ultralarga", "Centrer le HUD ultralarge", "HUD auf Ultrabreitbild zentrieren", "Центрировать HUD на широком экране", "横長画面のHUDを中央に配置"],
+["Open the gears in FPS & Ping. Steady Frames and both optimizers start on.", "在 FPS 與延遲中點選齒輪。穩定幀數和兩個最佳化選項預設開啟。", "Usa los engranajes de FPS y ping. Los fotogramas estables y ambas optimizaciones vienen activados.", "Use as engrenagens em FPS e ping. Quadros estáveis e as duas otimizações vêm ativados.", "Utilisez les roues dentées dans IPS et ping. La cadence stable et les deux optimisations sont actives par défaut.", "Öffne die Zahnräder unter FPS und Ping. Gleichmäßige Bilder und beide Optimierungen sind standardmäßig aktiv.", "Откройте шестерёнки в разделе FPS и пинга. Ровные кадры и обе оптимизации включены по умолчанию.", "FPSとPingの歯車で調整します。フレーム安定化と両方の最適化は初期状態でオンです。"],
+["Auto reduces 3D resolution on large or high-DPI screens. Use the gear for 50–100%. Find Center Ultrawide HUD in the HUD tab.", "自動降低大螢幕或高 DPI 螢幕的 3D 解析度。按齒輪可選 50–100%。「超寬螢幕 HUD 置中」已移至 HUD 分頁。", "Auto reduce la resolución 3D en pantallas grandes o de alta densidad. Usa el engranaje para elegir 50–100 %. El centrado está en la pestaña HUD.", "O modo automático reduz a resolução 3D em telas grandes ou de alta densidade. Use a engrenagem para escolher 50–100%. A opção de centralizar fica na aba HUD.", "Le mode auto réduit la résolution 3D sur les grands écrans ou à haute densité. La roue règle le rendu de 50 à 100 %. Le centrage se trouve dans l’onglet HUD.", "Die Automatik reduziert die 3D-Auflösung auf großen Bildschirmen oder bei hoher Pixeldichte. Das Zahnrad bietet 50–100 %. Die Zentrierung findest du im Reiter HUD.", "Автоматически снижает разрешение 3D на больших экранах или при высоком DPI. Шестерёнка открывает масштаб 50–100%. Центрирование перенесено на вкладку HUD.", "大画面や高DPIで3D解像度を自動調整します。歯車で50～100%の倍率を選べます。中央配置の設定はHUDタブにあります。"],
+["Clears temporary caches and limits hidden rendering to 2 FPS. Chrome controls total RAM.", "清除暫存並將背景算圖限制為每秒 2 幀。總記憶體由 Chrome 管理。", "Limpia cachés y limita a 2 FPS las pestañas ocultas. Chrome gestiona la RAM total.", "Limpa caches e limita abas ocultas a 2 FPS. O Chrome gerencia a RAM total.", "Vide les caches et limite le rendu à 2 IPS en arrière-plan. Chrome gère la RAM totale.", "Leert Zwischenspeicher und begrenzt verborgene Tabs auf 2 FPS. Chrome verwaltet den RAM.", "Очищает кэш и ограничивает отрисовку скрытой вкладки до 2 FPS. Памятью управляет Chrome.", "一時キャッシュを解放し、非表示時は最大2 FPSに制限します。メモリ全体はChromeが管理します。"],
+["Clear caches near this JS heap size when available. Saved data stays intact.", "可讀取 JS 堆積用量時，接近此值即清除暫存。保留已存資料。", "Limpia cachés al acercarse a este uso de memoria JS si se conoce. Conserva los datos guardados.", "Limpa caches perto deste uso de memória JS se disponível. Os dados salvos ficam intactos.", "Vide les caches près de ce seuil de mémoire JS si mesurable. Les données sont conservées.", "Leert Caches nahe diesem JS-Speicherwert, sofern messbar. Gespeicherte Daten bleiben erhalten.", "Очищает кэш при приближении к порогу памяти JS, если доступно. Сохранённые данные остаются.", "JSメモリ使用量を取得できる場合、しきい値付近でキャッシュを解放。保存データは残ります。"],
+["Use Auto or set 50–100%. Lower values soften the game and leave the HUD sharp.", "自動或 50–100%。降低時遊戲畫面較柔和，HUD 仍清晰。", "Auto o 50–100 %. Un valor bajo suaviza la imagen y mantiene el HUD nítido.", "Auto ou 50–100%. Valores menores suavizam a imagem e mantêm o HUD nítido.", "Auto ou 50–100 %. Réduire adoucit le jeu et garde le HUD net.", "Auto oder 50–100 %. Niedrige Werte machen das Spiel weicher. Das HUD bleibt scharf.", "Авто или 50–100%. При снижении картинка мягче, HUD остаётся чётким.", "自動または50～100%。下げると映像はぼやけますがHUDは鮮明です。"],
+["Move HUD elements closer to the center on 21:9 and 32:9 screens. Requires the 3D scaler in FPS & Ping.", "將 21:9 和 32:9 螢幕上的 HUD 元素移向中央。需開啟「FPS 與延遲」中的 3D 縮放。", "Acerca los elementos del HUD al centro en pantallas 21:9 y 32:9. Requiere el escalado 3D en FPS y ping.", "Aproxima os elementos do HUD do centro em telas 21:9 e 32:9. Requer a escala 3D em FPS e ping.", "Rapproche les éléments du HUD du centre sur les écrans 21:9 et 32:9. Nécessite la mise à l’échelle 3D dans FPS et ping.", "Rückt HUD-Elemente auf 21:9- und 32:9-Bildschirmen zur Mitte. Erfordert die 3D-Skalierung unter FPS und Ping.", "Сдвигает элементы HUD ближе к центру на экранах 21:9 и 32:9. Включите масштабирование 3D в разделе FPS и пинга.", "21:9と32:9の画面でHUDの各要素を中央に寄せます。FPSとPingの設定で3Dスケーリングを有効にしてください。"],
+["Light Anti-Aliasing", "輕量反鋸齒", "Suavizado ligero", "Suavização leve", "Anticrénelage léger", "Leichte Kantenglättung", "Лёгкое сглаживание", "軽量アンチエイリアス"],
+["Keeps motion even when your PC can't fill every screen refresh. If frames keep missing refreshes, each one stays up equally long, such as 160 FPS on a 320 Hz screen, and it goes back up when your PC can keep up. While it holds a lower rate, your aim shows a few milliseconds later. Never goes under about 60 FPS, so it does nothing on a 60 Hz screen. Works with Uncap FPS and Target FPS off.", "電腦跟不上螢幕更新時，讓每一幀停留相同時間，例如 320 Hz 螢幕使用 160 FPS。降速時瞄準畫面會慢幾毫秒，跟得上時會自動恢復。不會低於約 60 FPS，因此對 60 Hz 螢幕無效。需關閉解除 FPS 限制與目標 FPS。", "Mantiene el movimiento uniforme si tu PC no llega a cada refresco, por ejemplo a 160 FPS en 320 Hz. Al bajar, añade unos milisegundos de retraso. Requiere FPS sin límite y FPS objetivo desactivados. No actúa a 60 Hz.", "Mantém o movimento uniforme se o PC não acompanha a tela, por exemplo 160 FPS em 320 Hz. Ao reduzir, soma alguns milissegundos de atraso. Exige FPS livre e Meta de FPS desligados. Não atua em 60 Hz.", "Garde un mouvement régulier si le PC ne suit pas l’écran, par exemple 160 FPS à 320 Hz. Ajoute alors quelques millisecondes de délai. Nécessite FPS débridés et FPS cibles désactivés. Sans effet à 60 Hz.", "Hält Bewegungen gleichmäßig, wenn der PC nicht mitkommt, etwa mit 160 FPS bei 320 Hz. Dann einige Millisekunden mehr Verzögerung. FPS-Freigabe und Ziel-FPS müssen aus sein. Bei 60 Hz ohne Wirkung.", "Делает движение ровным, если ПК не успевает за экраном: например, 160 FPS при 320 Гц. Тогда задержка растёт на несколько миллисекунд. Снятие лимита и целевые FPS должны быть выключены. На 60 Гц не действует.", "PC が画面の更新に追いつかないとき、各フレームの表示時間をそろえます（320 Hz なら 160 FPS など）。その間は照準の表示が数ミリ秒遅れます。FPS 制限解除と目標 FPS がオフのときに働き、60 Hz の画面では効果がありません。"],
+["Smooths edges with 2 samples per pixel instead of the 4 the game uses at Graphics Detail Ultra. Edges look a little rougher, but your graphics card does less work. Adds no delay. Does nothing at lower Graphics Detail levels or while Disable Anti-Aliasing is on. Requires a page reload (F5) to take effect.", "每像素使用 2 個取樣，而非遊戲在圖形細節「極高」時的 4 個。邊緣略粗糙，但可減輕顯示卡負擔，不增加延遲。較低的圖形細節或停用反鋸齒開啟時無效。需按 F5 重新載入。", "Suaviza los bordes con 2 muestras por píxel en vez de las 4 que usa el juego con el detalle gráfico en Máxima. Los bordes se ven algo más ásperos, pero la tarjeta gráfica trabaja menos. No añade retraso. No hace nada con un detalle gráfico menor ni con el suavizado desactivado. Requiere recargar (F5).", "Suaviza as bordas com 2 amostras por pixel em vez das 4 que o jogo usa com o detalhe gráfico em Máximo. As bordas ficam um pouco mais ásperas, mas a placa de vídeo trabalha menos. Não adiciona atraso. Não faz nada com detalhe gráfico menor nem com a suavização desativada. Exige recarregar (F5).", "Lisse les bords avec 2 échantillons par pixel au lieu des 4 du jeu en détail graphique Maximale. Les bords sont un peu moins nets, mais la carte graphique travaille moins. N’ajoute aucun délai. Sans effet avec un détail graphique plus bas ou l’anticrénelage désactivé. Nécessite de recharger (F5).", "Glättet Kanten mit 2 Abtastungen pro Pixel statt der 4, die das Spiel bei Grafikdetails „Sehr hoch“ nutzt. Kanten wirken etwas rauer, aber die Grafikkarte hat weniger zu tun. Keine zusätzliche Verzögerung. Ohne Wirkung bei niedrigeren Grafikdetails oder deaktivierter Kantenglättung. Neu laden (F5) erforderlich.", "Сглаживает края 2 выборками на пиксель вместо 4, которые игра использует при детализации графики «Ультра». Края чуть грубее, но видеокарте легче. Задержки не добавляет. Не действует при более низкой детализации или отключённом сглаживании. Нужна перезагрузка страницы (F5).", "グラフィック詳細度が「最高」のときの 4 サンプルの代わりに、1 ピクセル 2 サンプルで輪郭を滑らかにします。輪郭は少し粗くなりますが、グラフィックボードの負担が減ります。遅延は増えません。詳細度が低いときやアンチエイリアス無効時は効果がありません。反映には再読み込み (F5) が必要です。"],
+["What’s new since v7.1.17", "自 v7.1.17 以來的更新", "Novedades desde v7.1.17", "Novidades desde a v7.1.17", "Nouveautés depuis la v7.1.17", "Neu seit v7.1.17", "Изменения с версии 7.1.17", "v7.1.17 からの変更点"],
+["Faster Map Drawing and Faster Screen Clearing are now always on, so their switches are gone. GPU Fence Reuse and Early GPU Check moved under the gear on Uncap FPS, because they only work with it. If the map ever looks wrong, type fast drawing in the settings search and press Enter to turn the first two off.", "加速地圖繪製與加速畫面清除現在一律開啟，因此不再有開關。重用 GPU 同步訊號與提早檢查 GPU 只在解除 FPS 限制時有效，已移到它的齒輪內。若地圖顯示異常，在設定搜尋輸入 fast drawing 並按 Enter，即可關閉前兩項。", "Dibujo rápido del mapa y Limpieza rápida de pantalla ahora están siempre activados, así que ya no tienen interruptor. Reutilizar señal de GPU y Comprobar GPU antes pasan al engranaje de Desbloquear FPS, porque solo funcionan con él. Si el mapa se ve mal, escribe fast drawing en la búsqueda de ajustes y pulsa Enter para apagar los dos primeros.", "Mapa mais rápido e Limpeza rápida da tela agora ficam sempre ligados, então não têm mais botão. Reutilizar sinal da GPU e Checar GPU antes foram para a engrenagem de Liberar FPS, pois só funcionam com ele. Se o mapa ficar estranho, digite fast drawing na busca de ajustes e pressione Enter para desligar os dois primeiros.", "Rendu rapide de la carte et Effacement rapide sont maintenant toujours actifs, donc sans interrupteur. Réutiliser le signal GPU et Test GPU anticipé passent sous l’engrenage de Débloquer les FPS, car ils ne marchent qu’avec lui. Si la carte s’affiche mal, tape fast drawing dans la recherche des réglages puis Entrée pour couper les deux premiers.", "„Karte schneller zeichnen“ und „Schnelleres Löschen“ sind jetzt immer an und haben keinen Schalter mehr. „GPU-Signal erneut nutzen“ und „GPU früher prüfen“ liegen nun unter dem Zahnrad bei „FPS freigeben“, weil sie nur damit wirken. Sieht die Karte falsch aus, gib fast drawing in die Einstellungssuche ein und drücke Enter, um die ersten beiden auszuschalten.", "«Быстрая отрисовка карты» и «Быстрая очистка кадра» теперь всегда включены, поэтому их переключателей больше нет. «Повтор сигнала GPU» и «Ранняя проверка GPU» перенесены под шестерёнку «Снять лимит FPS»: без него они не работают. Если карта выглядит неправильно, введите fast drawing в поиске настроек и нажмите Enter, чтобы выключить первые две.", "「マップ描画を高速化」と「画面消去を高速化」は常にオンになり、スイッチはなくなりました。「GPU フェンスを再利用」と「GPU の早期チェック」は FPS 制限の解除中だけ働くため、その歯車の中に移しました。マップの表示がおかしいときは、設定の検索に fast drawing と入力して Enter を押すと、最初の 2 つをオフにできます。"],
+["More Uncap FPS options", "更多解除 FPS 限制選項", "Más opciones de Desbloquear FPS", "Mais opções de Liberar FPS", "Plus d’options pour Débloquer les FPS", "Weitere Optionen für „FPS freigeben“", "Другие параметры снятия лимита FPS", "FPS 制限解除のその他の設定"],
+["Faster Map Drawing and Faster Screen Clearing are on.", "加速地圖繪製與加速畫面清除已開啟。", "Dibujo rápido del mapa y Limpieza rápida de pantalla están activados.", "Mapa mais rápido e Limpeza rápida da tela estão ligados.", "Rendu rapide de la carte et Effacement rapide sont activés.", "„Karte schneller zeichnen“ und „Schnelleres Löschen“ sind an.", "«Быстрая отрисовка карты» и «Быстрая очистка кадра» включены.", "「マップ描画を高速化」と「画面消去を高速化」はオンです。"],
+["Faster Map Drawing and Faster Screen Clearing are off. Enter fast drawing again to turn them back on.", "加速地圖繪製與加速畫面清除已關閉。再次輸入 fast drawing 即可重新開啟。", "Dibujo rápido del mapa y Limpieza rápida de pantalla están desactivados. Escribe fast drawing otra vez para activarlos.", "Mapa mais rápido e Limpeza rápida da tela estão desligados. Digite fast drawing de novo para ligá-los.", "Rendu rapide de la carte et Effacement rapide sont désactivés. Tape de nouveau fast drawing pour les réactiver.", "„Karte schneller zeichnen“ und „Schnelleres Löschen“ sind aus. Gib fast drawing noch einmal ein, um sie wieder einzuschalten.", "«Быстрая отрисовка карты» и «Быстрая очистка кадра» выключены. Введите fast drawing ещё раз, чтобы включить их.", "「マップ描画を高速化」と「画面消去を高速化」はオフです。もう一度 fast drawing と入力するとオンに戻ります。"],
+["Makes motion even when your PC can't fill every screen refresh. Each frame stays up equally long, such as 160 FPS on a 320 Hz screen, and the rate goes back up when your PC can keep up. For screens of 120 Hz or more, with Uncap FPS and Target FPS off. Your aim shows a few milliseconds later, only while it holds a lower rate.", "電腦跟不上螢幕更新時，讓動作保持均勻。每一幀停留相同時間，例如 320 Hz 螢幕使用 160 FPS，跟得上時會自動恢復。適用於 120 Hz 以上的螢幕，需關閉解除 FPS 限制與目標 FPS。只有降速期間瞄準畫面會慢幾毫秒。", "Uniforma el movimiento cuando tu PC no llega a cada refresco. Cada fotograma dura lo mismo, por ejemplo 160 FPS a 320 Hz, y vuelve a subir cuando el PC puede. Para pantallas de 120 Hz o más, con Desbloquear FPS y FPS objetivo desactivados. La puntería se ve unos milisegundos más tarde solo mientras baja el ritmo.", "Deixa o movimento uniforme quando o PC não acompanha a tela. Cada quadro dura o mesmo tempo, como 160 FPS em 320 Hz, e a taxa sobe de novo quando o PC consegue. Para telas de 120 Hz ou mais, com Liberar FPS e Meta de FPS desligados. A mira aparece alguns milissegundos depois só enquanto a taxa está menor.", "Rend le mouvement régulier quand le PC ne suit pas l’écran. Chaque image reste affichée aussi longtemps, par exemple 160 FPS à 320 Hz, et la cadence remonte dès que possible. Pour les écrans de 120 Hz ou plus, avec Débloquer les FPS et FPS cibles désactivés. La visée s’affiche quelques millisecondes plus tard, seulement quand la cadence est réduite.", "Macht Bewegungen gleichmäßig, wenn der PC nicht jede Bildschirmaktualisierung schafft. Jedes Bild bleibt gleich lange stehen, etwa 160 FPS bei 320 Hz, und die Rate steigt wieder, sobald der PC mitkommt. Für Bildschirme ab 120 Hz, wenn „FPS freigeben“ und „Ziel-FPS“ aus sind. Nur bei gesenkter Rate erscheint das Zielen einige Millisekunden später.", "Делает движение ровным, если ПК не успевает за экраном. Каждый кадр показывается одинаково долго, например 160 FPS при 320 Гц, а потом частота снова растёт. Для экранов от 120 Гц, если «Снять лимит FPS» и «Целевые FPS» выключены. Прицел отстаёт на несколько миллисекунд, только пока частота снижена.", "PC が画面の更新に追いつかないとき、動きを均一にします。320 Hz なら 160 FPS のように各フレームを同じ長さで表示し、追いつけるようになると元に戻します。120 Hz 以上の画面向けで、FPS 制限の解除と目標 FPS はオフにします。レートを下げている間だけ、照準の表示が数ミリ秒遅れます。"],
+["Smooths edges with 2 samples per pixel instead of 4, so your graphics card does less work. Edges look a little rougher. It helps when the game's Graphics Detail is Ultra and Disable Anti-Aliasing is off. Press F5 to apply it. No added delay. Click the gear on Disable Anti-Aliasing to find it.", "每像素使用 2 個取樣而非 4 個來平滑邊緣，減輕顯示卡負擔。邊緣會略粗糙。適用於遊戲圖形細節為「極高」且停用反鋸齒關閉時。按 F5 套用，不增加延遲。點選停用反鋸齒的齒輪即可找到。", "Suaviza los bordes con 2 muestras por píxel en vez de 4, así la tarjeta gráfica trabaja menos. Los bordes se ven algo más ásperos. Ayuda con el detalle gráfico del juego en Máxima y Desactivar suavizado apagado. Pulsa F5 para aplicarlo. Sin retraso añadido. Está en el engranaje de Desactivar suavizado.", "Suaviza as bordas com 2 amostras por pixel em vez de 4, e a placa de vídeo trabalha menos. As bordas ficam um pouco mais ásperas. Ajuda com o detalhe gráfico do jogo em Máximo e Desativar suavização desligado. Pressione F5 para aplicar. Sem atraso extra. Fica na engrenagem de Desativar suavização.", "Lisse les bords avec 2 échantillons par pixel au lieu de 4, ce qui allège la carte graphique. Les bords sont un peu moins nets. Utile si le détail graphique du jeu est sur Maximale et Désactiver l’anticrénelage est désactivé. Appuie sur F5 pour l’appliquer. Aucun délai ajouté. Il se trouve sous l’engrenage de Désactiver l’anticrénelage.", "Glättet Kanten mit 2 statt 4 Abtastungen pro Pixel und entlastet so die Grafikkarte. Kanten wirken etwas rauer. Hilft, wenn die Grafikdetails des Spiels auf „Sehr hoch“ stehen und „Kantenglättung aus“ nicht aktiv ist. Mit F5 anwenden. Keine zusätzliche Verzögerung. Zu finden über das Zahnrad bei „Kantenglättung aus“.", "Сглаживает края 2 выборками на пиксель вместо 4, поэтому видеокарте легче. Края чуть грубее. Помогает, если детализация графики в игре «Ультра», а «Отключить сглаживание» выключено. Нажмите F5, чтобы применить. Задержки не добавляет. Находится под шестерёнкой у «Отключить сглаживание».", "1 ピクセル 4 サンプルの代わりに 2 サンプルで輪郭を滑らかにし、グラフィックボードの負担を減らします。輪郭は少し粗くなります。ゲームのグラフィック詳細度が「最高」で、アンチエイリアスの無効化がオフのときに効果があります。F5 で反映されます。遅延は増えません。「アンチエイリアスを無効化」の歯車から開けます。"],
+["Anti-Aliasing options", "反鋸齒選項", "Opciones de suavizado", "Opções de suavização", "Options d’anticrénelage", "Optionen für Kantenglättung", "Параметры сглаживания", "アンチエイリアスの設定"],
+["The box that asks for your display name now looks and works like Better HUD's other pop-ups. Press Enter to save it or Escape to decide later. It waits until you finish typing or close another pop-up.", "詢問顯示名稱的視窗現在與 Better HUD 其他彈出視窗一致。按 Enter 儲存，或按 Escape 稍後再決定。輸入文字或開啟其他視窗時，它會先等待。", "La ventana que pide tu nombre visible ahora funciona como las demás de Better HUD. Pulsa Enter para guardar o Escape para decidirlo después. Espera a que termines de escribir o cierres otra ventana.", "A janela que pede seu nome de exibição agora funciona como as outras do Better HUD. Pressione Enter para salvar ou Escape para decidir depois. Ela espera você terminar de digitar ou fechar outra janela.", "La fenêtre qui demande ton nom affiché fonctionne maintenant comme les autres de Better HUD. Entrée pour enregistrer, Échap pour décider plus tard. Elle attend que tu finisses d’écrire ou fermes une autre fenêtre.", "Das Fenster für deinen Anzeigenamen funktioniert jetzt wie die anderen von Better HUD. Enter speichert, Escape verschiebt es. Es wartet, bis du fertig getippt oder ein anderes Fenster geschlossen hast.", "Окно с запросом отображаемого имени теперь работает как другие окна Better HUD. Enter сохраняет, Escape откладывает. Оно ждёт, пока вы закончите печатать или закроете другое окно.", "表示名をたずねる画面が、Better HUD のほかのポップアップと同じ見た目と操作になりました。Enter で保存、Escape で後回しにできます。入力中や別のポップアップが開いている間は待ちます。"],
+["The owner and admins can use /oldnames @ID or /id @ID for saved offline players. The owner can also mention them and assign roles or badges. Press Tab to complete a name.", "擁有者和管理員可以用 /oldnames @ID 或 /id @ID 查詢已記錄的離線玩家。擁有者還能提及他們、授予身分組或徽章。按 Tab 補全名稱。", "El propietario y los administradores pueden usar /oldnames @ID o /id @ID para consultar a jugadores registrados sin conexión. El propietario también puede mencionarlos y asignarles roles o insignias. Pulsa Tab para completar un nombre.", "O proprietário e os administradores podem usar /oldnames @ID ou /id @ID para consultar jogadores registrados offline. O proprietário também pode mencioná-los e atribuir cargos ou emblemas. Pressione Tab para completar um nome.", "Le propriétaire et les admins peuvent utiliser /oldnames @ID ou /id @ID pour retrouver les joueurs enregistrés hors ligne. Le propriétaire peut aussi les mentionner et attribuer des rôles ou badges. Tab complète le nom.", "Mit /oldnames @ID oder /id @ID können Inhaber und Admins gespeicherte Spieler auch offline finden. Der Inhaber kann sie erwähnen und Rollen oder Abzeichen vergeben. Tab vervollständigt den Namen.", "Владелец и администраторы могут найти сохранённых игроков не в сети через /oldnames @ID или /id @ID. Владелец также может упоминать их и выдавать роли или значки. Нажмите Tab, чтобы дополнить имя.", "オーナーと管理者は /oldnames @ID または /id @ID で記録済みのオフラインプレイヤーを検索できます。オーナーはメンションや役職とバッジの付与もできます。Tab キーで名前を補完できます。"],
+["After you rejoin a match or change names, pinned stats and the scoreboard highlight follow your current player.", "重新加入對戰或改名後，固定的統計資料和計分板標示會跟隨目前的玩家。", "Al volver a la partida o cambiar de nombre, las estadísticas fijadas y el resaltado del marcador siguen a tu jugador actual.", "Ao voltar à partida ou mudar de nome, as estatísticas fixadas e o destaque do placar acompanham seu jogador atual.", "Après un retour en partie ou un changement de nom, les stats épinglées et la surbrillance du classement suivent votre joueur actuel.", "Nach einem Wiedereinstieg oder Namenswechsel zeigen die angehefteten Werte und die Markierung in der Rangliste deinen aktuellen Spieler.", "После возвращения в матч или смены имени закреплённая статистика и подсветка в таблице относятся к вашему текущему игроку.", "再参加や名前変更の後も、固定した統計とスコアボードの強調表示が現在のプレイヤーに追従します。"],
+["Removed an old compatibility check that could cover the game with a warning at startup.", "已移除舊版相容性檢查，避免啟動時警告畫面遮住遊戲。", "Se eliminó una comprobación de compatibilidad que podía cubrir el juego con un aviso al iniciar.", "Removemos uma verificação de compatibilidade que podia cobrir o jogo com um aviso ao iniciar.", "Suppression d’un ancien test de compatibilité qui pouvait masquer le jeu avec un avertissement au démarrage.", "Eine alte Kompatibilitätsprüfung, die beim Start eine Warnung über dem Spiel anzeigen konnte, wurde entfernt.", "Удалена старая проверка совместимости, из-за которой при запуске игру могло закрывать предупреждение.", "起動時に警告でゲーム画面が隠れることがあった古い互換性チェックを削除しました。"],
+["Display name", "顯示名稱", "Nombre visible", "Nome de exibição", "Nom affiché", "Anzeigename", "Отображаемое имя", "表示名"],
 ["Private chat", "私人聊天", "Chat privado", "Chat privado", "Discussion privée", "Privater Chat", "Личный чат", "プライベートチャット"],
 ["Add nickname", "新增暱稱", "Añadir apodo", "Adicionar apelido", "Ajouter un surnom", "Spitznamen hinzufügen", "Добавить прозвище", "ニックネームを追加"],
 ["Edit nickname", "編輯暱稱", "Editar apodo", "Editar apelido", "Modifier le surnom", "Spitznamen ändern", "Изменить прозвище", "ニックネームを編集"],
@@ -32966,9 +32903,8 @@ return [
 ["Hide Bullets", null, "Ocultar balas", "Ocultar balas", "Masquer les balles", "Kugeln ausblenden", "Скрыть пули", "弾を隠す"],
 ["Hides everything on this page at once. Smoke stays visible.", null, "Oculta estos efectos. El humo sigue visible.", "Oculta estes efeitos. A fumaça continua visível.", "Masque ces effets. La fumée reste visible.", "Verbirgt diese Effekte. Rauch bleibt sichtbar.", "Скрывает эти эффекты. Дым остаётся видимым.", "このページの演出をまとめて隠します。煙は残ります。"],
 ["Disable All Particles", null, "Desactivar partículas", "Desativar partículas", "Désactiver les particules", "Partikel deaktivieren", "Отключить частицы", "パーティクルをすべて無効化"],
-["Runs the game's frames as fast as your graphics card allows while you're spawned in, never on the home screen or in menus, so the FPS counter can go well above your screen's refresh rate. Your screen still shows one picture per refresh, so the game doesn't look smoother, it can stutter or feel laggy, and your CPU and graphics card work harder. The gear opens Controlled Uncap and Target FPS.", null, "Permite superar la frecuencia de pantalla al jugar. Puede causar tirones, retraso y mayor uso de CPU y GPU. Abre el engranaje para limitarlo.", "Libera FPS durante a partida. Pode causar travadas, atraso e mais uso de CPU e GPU. Ajuste na engrenagem.", "Dépasse la fréquence de l’écran en jeu. Risque de saccades, de latence et de charge CPU et GPU accrue. Limitez via la roue dentée.", "Erlaubt mehr FPS als die Bildrate im Spiel. Ruckler, Verzögerung und höhere CPU- und GPU-Last möglich. Limit per Zahnrad.", "Снимает лимит FPS в игре. Возможны рывки, задержки и рост нагрузки на ЦП и GPU. Лимит в меню шестерёнки.", "プレイ中だけ GPU が処理できる限り描画します。FPS が画面のリフレッシュレートを超えても、表示は更新ごとに 1 枚です。CPU や GPU の負荷が増え、カクつきや遅延が起こることがあります。歯車で自動調整や目標 FPS を設定できます。"],
+["Runs the game's frames as fast as your graphics card allows while you're spawned in, never on the home screen or in menus, so the FPS counter can go well above your screen's refresh rate. Your screen still shows one picture per refresh, so the game doesn't look smoother, it can stutter or feel laggy, and your CPU and graphics card work harder. The gear opens Controlled Uncap, Target FPS and two GPU timing options.", null, "Permite superar la frecuencia de pantalla al jugar. Puede causar tirones, retraso y mayor uso de CPU y GPU. Abre el engranaje para limitarlo.", "Libera FPS durante a partida. Pode causar travadas, atraso e mais uso de CPU e GPU. Ajuste na engrenagem.", "Dépasse la fréquence de l’écran en jeu. Risque de saccades, de latence et de charge CPU et GPU accrue. Limitez via la roue dentée.", "Erlaubt mehr FPS als die Bildrate im Spiel. Ruckler, Verzögerung und höhere CPU- und GPU-Last möglich. Limit per Zahnrad.", "Снимает лимит FPS в игре. Возможны рывки, задержки и рост нагрузки на ЦП и GPU. Лимит в меню шестерёнки.", "プレイ中だけ GPU が処理できる限り描画します。FPS が画面のリフレッシュレートを超えても、表示は更新ごとに 1 枚です。CPU や GPU の負荷が増え、カクつきや遅延が起こることがあります。歯車で自動調整や目標 FPS を設定できます。"],
 ["Uncap FPS", null, "Desbloquear FPS", "Liberar FPS", "Débloquer les FPS", "FPS freigeben", "Снять лимит FPS", "FPS 制限を解除"],
-["Controlled Uncap and Target FPS", "受控解鎖與目標 FPS", "Desbloqueo controlado y FPS objetivo", "Liberação controlada e meta de FPS", "Déblocage contrôlé et FPS cibles", "Kontrollierte Freigabe und Ziel-FPS", "Контроль и целевые FPS", "制限解除の自動調整と目標 FPS"],
 ["With Uncap FPS on, runs extra frames only while your graphics card keeps up, and holds them back when your mouse would lag. Needs Uncap FPS on.", null, "Añade fotogramas si la GPU responde y evita retraso del ratón. Requiere desbloqueo.", "Gera quadros extras se a GPU acompanhar. Requer FPS liberado.", "Ajoute des images si le GPU suit pour éviter la latence. Déblocage requis.", "Zusätzliche Bilder nur bei freier GPU. Erfordert FPS-Freigabe.", "Дополнительные кадры при готовности GPU. Нужно снять лимит FPS.", "FPS 制限を解除したとき、GPU に余裕がある間だけ追加のフレームを描画し、マウスの遅延を抑えます。"],
 ["Controlled Uncap", null, "Desbloqueo controlado", "Liberação controlada", "Déblocage contrôlé", "Kontrollierte Freigabe", "Контроль снятия лимита", "制限解除を自動調整"],
 ["Target FPS", null, "FPS objetivo", "Meta de FPS", "FPS cibles", "Ziel-FPS", "Целевые FPS", "目標 FPS"],
@@ -32980,9 +32916,7 @@ return [
 ["Disable Anti-Aliasing", null, "Desactivar suavizado", "Desativar suavização", "Désactiver l’anticrénelage", "Kantenglättung aus", "Отключить сглаживание", "アンチエイリアスを無効化"],
 ["Asks the browser to use your faster discrete graphics card instead of built-in graphics. Helpful on dual-GPU laptops; no effect on single-GPU PCs. Requires a page reload (F5) to take effect.", null, "Solicita la GPU dedicada en equipos con dos GPU. Requiere F5.", "Solicita a GPU dedicada em máquinas com duas GPUs. Requer F5.", "Demande la carte dédiée sur les systèmes à deux GPU. F5 requis.", "Fordert bei zwei GPUs die dedizierte an. F5 erforderlich.", "Запрашивает дискретную карту на системах с двумя GPU. Нажмите F5.", "内蔵 GPU より高速な専用 GPU を使うようブラウザーに要求します。GPU が 1 つの場合は効果がありません。反映には再読み込み（F5）が必要です。"],
 ["High-Performance GPU", null, "GPU de alto rendimiento", "GPU de alto desempenho", "GPU haute performance", "Hochleistungs-GPU", "Мощный видеочип", "高性能 GPU を使用"],
-["Draws only the parts of the map your screen can show, nearest first, so your graphics card has less to do and your FPS can go up. The picture looks the same.", null, "Dibuja solo las zonas visibles, de cerca a lejos.", "Desenha apenas áreas visíveis, das mais próximas às distantes.", "Affiche les zones visibles de la plus proche à la plus loin.", "Zeichnet nur sichtbare Bereiche, nahe zuerst.", "Рисует только видимые участки, начиная с ближних.", "画面に映る部分だけを手前から描画して GPU の負荷を抑えます。見た目を変えずに FPS が上がる場合があります。"],
 ["Faster Map Drawing", null, "Dibujo rápido del mapa", "Mapa mais rápido", "Rendu rapide de la carte", "Karte schneller zeichnen", "Быстрая отрисовка карты", "マップ描画を高速化"],
-["Leaves out clearing work that your graphics card does around every picture and that the next picture paints over anyway. Your FPS can go up, with no visible change in match testing. For NVIDIA cards on Windows; others aren't affected.", null, "Omite borrados redundantes en tarjetas NVIDIA con Windows.", "Evita limpezas redundantes na NVIDIA com Windows.", "Évite les effacements inutiles sur NVIDIA sous Windows.", "Spart unnötiges Löschen bei NVIDIA unter Windows.", "Пропускает лишнюю очистку на NVIDIA под Windows.", "次のフレームで上書きされる部分の消去処理を省きます。Windows の NVIDIA GPU でのみ有効です。試合テストでは見た目に変化はなく、FPS が上がる場合があります。"],
 ["Faster Screen Clearing", null, "Limpieza rápida de pantalla", "Limpeza rápida da tela", "Effacement rapide", "Schnelleres Löschen", "Быстрая очистка кадра", "画面消去を高速化"],
 ["GPU Fence Reuse", "重用 GPU 同步訊號", "Reutilizar señal de GPU", "Reutilizar sinal da GPU", "Réutiliser le signal GPU", "GPU-Signal erneut nutzen", "Повтор сигнала GPU", "GPU フェンスを再利用"],
 ["Early GPU Check", "提早檢查 GPU", "Comprobar GPU antes", "Checar GPU antes", "Test GPU anticipé", "GPU früher prüfen", "Ранняя проверка GPU", "GPU の早期チェック"],
@@ -33029,7 +32963,8 @@ return [
 ["Inventory Count", null, "Total del inventario", "Contagem do inventário", "Total de l’inventaire", "Inventaranzahl", "Размер инвентаря", "所持品の数"],
 ["Shows the Changed tab in the MODS sidebar, listing settings that differ from their defaults with a Reset for each. Off by default.", null, "Muestra ajustes modificados con un botón para restaurar cada uno.", "Mostra ajustes alterados com opção de redefinir cada um.", "Affiche les réglages modifiés avec remise à zéro individuelle.", "Zeigt Änderungen zum einzelnen Zurücksetzen.", "Показывает изменённые настройки с отдельным сбросом.", "モッド に「変更済み」を追加します。初期値と異なる設定を一覧で確認し、個別にリセットできます。初期設定はオフです。"],
 ["Show Changed Tab", null, "Mostrar cambios", "Mostrar alterados", "Afficher les modifications", "Änderungen anzeigen", "Показать изменения", "変更済みタブを表示"],
-["Shows the Effects and Gameplay tabs in the MODS sidebar, and what each Manage button does under it. Off by default. The settings on the hidden tabs keep working, and searching still finds them.", null, "Muestra Efectos, Juego y las descripciones en Gestión. Los ajustes ocultos siguen activos.", "Exibe Efeitos, Jogabilidade e descrições em Gerenciar. Ajustes ocultos seguem ativos.", "Affiche Effets, Jeu et les descriptions de Gestion. Les options masquées restent actives.", "Zeigt Effekte, Spiel und Beschreibungen in Verwalten. Verborgene Optionen bleiben aktiv.", "Показывает эффекты, игру и описания в управлении. Скрытые настройки остаются активными.", "モッド にエフェクトとゲームプレイを表示し、管理ボタンに説明を追加します。初期設定はオフです。非表示の項目も機能し、検索できます。"],
+["Show technical controls, Effects, Gameplay and more Manage tools. Hidden settings keep working. Search finds them in either view.", "顯示技術選項、特效、遊戲玩法和更多管理工具。隱藏的設定仍然有效，兩種模式都能搜尋。", "Muestra controles técnicos, Efectos, Juego y más herramientas de gestión. Los ajustes ocultos siguen funcionando y se pueden buscar en ambos modos.", "Mostra opções técnicas, Efeitos, Jogabilidade e mais ferramentas de gerenciamento. As opções ocultas continuam funcionando e podem ser pesquisadas nos dois modos.", "Affiche les réglages techniques, les effets, le jeu et les outils de gestion supplémentaires. Les options masquées restent actives et accessibles par recherche.", "Zeigt technische Optionen, Effekte, Spiel und weitere Verwaltungstools. Ausgeblendete Einstellungen wirken weiter und sind in beiden Ansichten über die Suche zu finden.", "Показывает технические настройки, эффекты, игровой процесс и дополнительные инструменты. Скрытые настройки работают и доступны через поиск в обоих режимах.", "技術設定、エフェクト、ゲームプレイ、追加の管理ツールを表示します。非表示の設定も有効で、どちらの表示でも検索できます。"],
+["Basic shows everyday controls. Turn on Advanced Settings in Menus to see all options. Switching views keeps your settings.", "基本模式顯示常用控制項。在選單開啟進階設定即可查看所有選項。切換模式會保留目前的設定。", "La vista básica muestra los controles habituales. Activa Ajustes avanzados en Menús para verlos todos. El cambio de vista conserva tus ajustes.", "O modo básico mostra os controles do dia a dia. Ative Ajustes avançados em Menus para ver tudo. A troca de visualização preserva seus ajustes.", "La vue de base affiche les commandes courantes. Activez Réglages avancés dans Menus pour tout voir. Vos choix sont conservés.", "Die Basisansicht zeigt häufig genutzte Optionen. Aktiviere Erweiterte Optionen unter Menüs für alle Einstellungen. Deine Auswahl bleibt erhalten.", "В базовом режиме видны повседневные настройки. Включите расширенные настройки в разделе меню, чтобы увидеть все параметры. Ваш выбор сохранится.", "基本表示にはよく使う項目が並びます。メニューの詳細設定をオンにするとすべて表示されます。切り替えても設定は変わりません。"],
 ["Advanced Settings", null, "Ajustes avanzados", "Ajustes avançados", "Réglages avancés", "Erweiterte Optionen", "Расширенные настройки", "詳細設定"],
 ["Hides Better HUD's pop-up messages at the top of the screen, such as \"Copied to clipboard.\" and error messages. A few warnings still show: a game update breaking part of Better HUD, two copies running at once, and Match History getting too big.", null, "Oculta avisos y errores salvo advertencias importantes.", "Oculta avisos e erros, exceto alertas importantes.", "Masque les notifications et erreurs sauf les alertes importantes.", "Verbirgt Hinweise und Fehler außer wichtigen Warnungen.", "Скрывает сообщения и ошибки, кроме важных предупреждений.", "画面上部のコピー完了やエラーなどの通知を隠します。ゲーム更新による不具合、二重起動、試合履歴の容量に関する警告は表示します。"],
 ["Disable Toasts", null, "Desactivar avisos", "Desativar avisos", "Désactiver les alertes", "Hinweise aus", "Отключить уведомления", "通知をオフにする"],
@@ -33923,8 +33858,6 @@ return [
 ["More Reliable Mention Pings", null, "Avisos de menciones", "Alertas de menção", "Alertes de mention", "Erwähnungen", "Упоминания", "メンション通知"],
 ["The ping when someone says your name now also plays when they type the name the game shows them for you (your safe name, with their Safe Names on or before your name is checked), and before the match has worked out which player is you. When the game's sound is paused, the ping waits a little longer for it instead of being skipped.", null, "El aviso también suena cuando alguien escribe tu nombre protegido.", "O alerta também toca quando alguém digita seu nome seguro.", "L’alerte retentit aussi pour votre nom protégé.", "Der Hinweis ertönt auch bei deinem geschützten Namen.", "Сигнал также срабатывает при упоминании безопасного имени.", "他の人が安全な表示名で呼びかけた場合も通知音が鳴ります。"],
 ["New in MODS ▸ Menus (off by default): accepts every friend request you get, the same as pressing Accept in the game's Friends window, and shows who was added. It checks once a minute on the home screen, never during a match. Needs a signed-in account.", null, "En Menús puedes aceptar todas las solicitudes automáticamente. Viene desactivado.", "Em Menus, você pode aceitar todos os pedidos automaticamente. Começa desativado.", "L’acceptation automatique des demandes dans Menus est désactivée par défaut.", "Unter Menüs kannst du Anfragen automatisch annehmen. Standardmäßig aus.", "В меню можно включить автоприём всех заявок. По умолчанию выключено.", "メニュー設定で全申請の自動承認が可能です。初期設定はオフです。"],
-["SFC Block Updated", null, "Bloqueo de SFC", "Bloqueio de SFC", "Blocage de SFC", "SFC-Sperre", "Блокировка SFC", "SFC のブロック"],
-["SFC Block catches the newest StateFarm Client cheat script again, and is much harder to get around. Normal players see no change.", null, "Actualizamos la detección del script de trampas SFC.", "Atualizamos a detecção do script de trapaça SFC.", "Mise à jour de la détection du script de triche SFC.", "Die Erkennung des SFC-Cheats wurde aktualisiert.", "Обновлено обнаружение чит-скрипта SFC.", "不正スクリプト SFC の検出を更新しました。"],
 ["Fixed Missing Features After Some Reloads", null, "Funciones al recargar", "Recarga da página", "Rechargement", "Neuladen", "Перезагрузка", "再読み込み時の不具合"],
 ["Fixed Better HUD sometimes showing the newest version while King of the Coop Stats, the FPS display options and the effect options stayed dimmed or missing. It happened when your script manager started Better HUD a moment after the game began loading, so its game patches were skipped. Better HUD now catches the game's code in time and applies them. If the game has already fully started, a pop-up offers a reload (that usually starts Better HUD in time), the affected options say they're off until the page reloads, and Copy Support Info notes the late start.", null, "Se corrigió un fallo que deshabilitaba estadísticas, FPS y efectos tras recargar.", "Corrigimos uma falha que desativava estatísticas, FPS e efeitos após recarregar.", "Correction des statistiques, IPS et effets parfois indisponibles après rechargement.", "Statistiken, FPS und Effekte bleiben nach dem Neuladen verfügbar.", "Исправлена недоступность статистики, FPS и эффектов после перезагрузки.", "再読み込み後に統計、FPS、効果の設定が使えなくなる問題を修正しました。"],
 ["Glass Look Removed", null, "Estilo de cristal", "Visual de vidro", "Effet de verre", "Glasoptik", "Эффект стекла", "ガラス調の設定"],
@@ -34059,6 +33992,13 @@ return "en";
 }
 }
 const catalogs = new Map();
+document.addEventListener("ssb:trim-caches", () => {
+const active = getLang();
+for (const [lang, dict] of catalogs) {
+if (lang === active) dict.dates.clear();
+else catalogs.delete(lang);
+}
+});
 function catalog(lang) {
 if (catalogs.has(lang)) return catalogs.get(lang);
 if (!VALID.has(lang) || lang === "en") return null;
@@ -35040,17 +34980,17 @@ background:radial-gradient(circle at 27px 50%,white 7px,transparent 8px),#079955
 #ssb-fc-panel .ssb-fc-admin button:disabled { opacity:.55; cursor:default; }
 #ssb-fc-panel .ssb-fc-admin .ssb-fc-modPrompt { color:var(--st-ink); background:var(--pm-glass-hi); padding:10px; border-radius:12px; }
 #ssb-fc-panel .ssb-fc-small { flex:1 1 62%; }
-:is(#ssb-fc-offer,#ssb-fc-namePrompt) {position:fixed;z-index:10001;top:clamp(72px,10vh,110px);right:2vw;box-sizing:border-box;width:min(352px,96vw);text-align:left;text-transform:none;font:800 15px/1.35 Nunito,sans-serif;color:#0c576f;background:linear-gradient(#e7f9ff,#a5dfee);border:2px solid #0c576f;border-radius:14px;padding:16px;box-shadow:0 8px 22px #06455d44;}
-:is(#ssb-fc-offer,#ssb-fc-namePrompt) strong {font-size:18px;font-weight:1000;}
-:is(#ssb-fc-offer,#ssb-fc-namePrompt) p {margin:6px 0 14px;font:inherit;color:inherit;}
-:is(#ssb-fc-offer,#ssb-fc-namePrompt) button {cursor:pointer;box-sizing:border-box;width:48%;margin:0;background:white;color:#0c576f;border-radius:10px;border:1px solid #86bfd3;box-shadow:0 3px 0 #70bad0;padding:8px;font:900 15px Nunito,sans-serif;}
-:is(#ssb-fc-offer,#ssb-fc-namePrompt) button:last-child {margin-left:4%;background:linear-gradient(#ffb23f,#ff961d);border-color:#cf700c;box-shadow:0 3px 0 #cf700c;color:#462804;}
-:is(#ssb-fc-offer,#ssb-fc-namePrompt) button:hover {filter:brightness(1.06);}
-#ssb-fc-namePrompt {max-height:82vh;overflow:auto;}
-#ssb-fc-panel #ssb-fc-namePrompt {position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(352px,94%);max-height:94%;}
-#ssb-fc-namePrompt input {display:block;box-sizing:border-box;width:100%;height:40px;margin:0 0 14px;background:white;color:#0c576f;border:1px solid #86bfd3;border-radius:10px;padding:0 10px;font:800 15px Nunito,sans-serif;cursor:text;}
-#ssb-fc-namePrompt input:focus-visible {outline:2px solid #0e7697;}
-#ssb-fc-namePrompt .ssb-fc-choiceStatus:not(:empty) {margin:-4px 0 10px;font:inherit;font-size:14px;}
+#ssb-fc-offer {position:fixed;z-index:10001;top:clamp(72px,10vh,110px);right:2vw;box-sizing:border-box;width:min(352px,96vw);text-align:left;text-transform:none;font:800 15px/1.35 Nunito,sans-serif;color:#0c576f;background:linear-gradient(#e7f9ff,#a5dfee);border:2px solid #0c576f;border-radius:14px;padding:16px;box-shadow:0 8px 22px #06455d44;}
+#ssb-fc-offer strong {font-size:18px;font-weight:1000;}
+#ssb-fc-offer p {margin:6px 0 14px;font:inherit;color:inherit;}
+#ssb-fc-offer button {cursor:pointer;box-sizing:border-box;width:48%;margin:0;background:white;color:#0c576f;border-radius:10px;border:1px solid #86bfd3;box-shadow:0 3px 0 #70bad0;padding:8px;font:900 15px Nunito,sans-serif;}
+#ssb-fc-offer button:last-child {margin-left:4%;background:linear-gradient(#ffb23f,#ff961d);border-color:#cf700c;box-shadow:0 3px 0 #cf700c;color:#462804;}
+#ssb-fc-offer button:hover {filter:brightness(1.06);}
+#ssb-fc-panel > #ssb-dialog-overlay {position:absolute;padding:12px;}
+#ssb-fc-panel #ssb-dialog-panel.ssb-fc-namePrompt {zoom:1;max-height:100%;}
+#ssb-dialog-panel.ssb-fc-namePrompt .ssb-dlg-btn {display:flex;align-items:center;justify-content:center;gap:.4em;}
+#ssb-dialog-panel.ssb-fc-namePrompt svg {width:1em;height:1em;flex:none;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+#ssb-dialog-panel.ssb-fc-namePrompt .ssb-dlg-err[role="status"]:not(:empty) {background:var(--ssb-ink);}
 #ssb-fc-panel .ssb-fc-guest {display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:16px 20px;min-height:0;text-align:left;color:var(--st-ink);font-size:16px;line-height:1.4;}
 #ssb-fc-panel .ssb-fc-guestLog {height:min(47vh,460px);max-height:100%;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain;}
 #ssb-fc-panel .ssb-fc-guestLog .ssb-fc-author {display:block;white-space:normal;overflow-wrap:anywhere;}
@@ -35430,7 +35370,7 @@ if (fallbackNotes[key]) tones(fallbackNotes[key],.035,.036,.085);
 function actionSound(event) {
 if (!event.isTrusted || !sounds) return;
 const el=event.target.closest("button,a[href],input,.ssb-fc-modEntry");
-if (!el || el.disabled || el===ui.close || el===ui.send || el===ui.share || el===ui.modClear) return;
+if (!el || el.closest(".ssb-fc-namePrompt") || el.disabled || el===ui.close || el===ui.send || el===ui.share || el===ui.modClear) return;
 if (el===ui.modBan || el===ui.modMute) {
 if (el===ui.modBan && !modView?.confirm) sound("ui_popupopen");
 if (el===ui.modMute && modView?.confirm) sound("ui_popupclose");
@@ -35991,6 +35931,11 @@ ui.filter.value="";renderList();
 ui.list.prepend(node("span","ssb-fc-hint","Request sent if the player is available."));
 } else if(phase==="ready" && data.type==="staff"){
 session.moderator=session.isOwner||data.enabled===true;
+for(const t of threads.values()){
+t.people=t.picked=t.mention=t.tabDraft=t.sendDraft=null;
+t.peopleRequest=0;t.loadingPeople=false;
+}
+ui.suggestions.replaceChildren();
 ui.quietMenu.hidden=true;
 for(const thread of threads.values()) for(const m of thread.messages) m.bubble=null;
 if(modView) closeModeration(false);
@@ -36121,7 +36066,7 @@ if (ui && timedOut()) {
 closePicker(false);
 ui.actionsMenu.replaceChildren();
 ui.suggestions.replaceChildren();
-for(const t of threads.values()) t.tabDraft=null;
+for(const t of threads.values()) t.tabDraft=t.sendDraft=null;
 }
 if (ui && phase==="ready" && selected) updateComposer();
 }
@@ -36176,8 +36121,9 @@ box.append(button);
 let namePrompt=null;
 const defaultName=name=>!name || /^player$/i.test(name);
 function removeNamePrompt(){
-namePrompt?.remove();
+const prompt=namePrompt;
 namePrompt=null;
+prompt?.finish(null);
 }
 async function saveDisplayName(input,button,feedback){
 const state=session, name=input.value.trim();
@@ -36215,39 +36161,54 @@ removeNamePrompt();
 return;
 }
 const panel=ui.panel, inChat=panel.open;
-if(document.hidden || document.pointerLockElement || (!inChat && (window.extern?.inGame ||
+if(document.hidden) return;
+if(document.pointerLockElement || (!inChat && (window.extern?.inGame ||
 !launcher?.getClientRects().length || document.querySelector("dialog[open]"))) ||
 (inChat && (modView || !ui.preferences.hidden || !ui.quietMenu.hidden || ui.viewer?.open))){
-if(namePrompt) namePrompt.hidden=true;
+removeNamePrompt();
 return;
 }
-if(!namePrompt){
-if(Date.now()<session.namePromptAfter) return;
+if(namePrompt || Date.now()<session.namePromptAfter || document.getElementById("ssb-dialog-overlay") ||
+(inChat && document.activeElement===ui.message && ui.message.value) ||
+(!inChat && document.activeElement?.matches("input,textarea,[contenteditable=true]"))) return;
 const state=session;
-const box=namePrompt=node("aside");
-box.id="ssb-fc-namePrompt";
-box.setAttribute("aria-label","Choose your display name");
-const input=node("input","ssb-fc-chooseName");
-input.type="text";input.maxLength=24;input.autocomplete="off";
-input.placeholder="Friends display name";input.setAttribute("aria-label",input.placeholder);
-const feedback=node("div","ssb-fc-choiceStatus");
-feedback.setAttribute("role","status");
-const later=control("ssb-fc-nameLater","Later"),save=control("ssb-fc-nameSave","Save");
-box.append(node("strong","","Choose your display name"),
-node("p","","This name appears in Friends and Better HUD Chat. Your in-game name stays the same."),
-input,feedback,later,save);
-later.onclick=e=>{
-if(!e.isTrusted || session!==state || box!==namePrompt) return;
-state.namePromptDone=true;removeNamePrompt();sound("ui_popupclose");
-};
-save.onclick=async e=>{
-if(!e.isTrusted || session!==state || box!==namePrompt) return;
-if(await saveDisplayName(input,save,feedback) && box===namePrompt) removeNamePrompt();
-};
+let prompt;
+const submit=async()=>{
+if(!prompt || prompt!==namePrompt || state!==session || prompt.input.disabled) return;
+prompt.err.setAttribute("role","status");
+if(await saveDisplayName(prompt.input,prompt.foot.lastElementChild,prompt.err)){
+if(prompt===namePrompt) prompt.finish(true);
+}else if(prompt===namePrompt){
+prompt.err.setAttribute("role","alert");
+prompt.input.setAttribute("aria-invalid","true");
 }
-const parent=inChat?panel:document.body;
-if(namePrompt.parentNode!==parent) parent.append(namePrompt);
-namePrompt.hidden=false;
+};
+window.__ssbUI.mountedDialog({
+parent:inChat?panel:document.body, trusted:true, cancel:false,
+title:"Choose a display name",
+text:"This name appears in Friends and Better HUD Chat. Your in-game name stays the same.",
+input:{label:"Friends display name",placeholder:"Friends display name",maxLength:24},
+buttons:[{label:"Later",kind:"red",value:false},{label:"Save",kind:"green",primary:true,run:submit}],
+onOpen:parts=>{
+prompt=namePrompt=parts;
+parts.panel.classList.add("ssb-fc-namePrompt");
+parts.input.classList.add("ssb-fc-chooseName");
+parts.err.classList.add("ssb-fc-choiceStatus");
+for(const [button,cls,path] of [[parts.foot.firstElementChild,"nameLater","M18 6L6 18M6 6l12 12"],
+[parts.foot.lastElementChild,"nameSave","M4 12l5 5L20 6"]]){
+button.classList.add("ssb-fc-"+cls);
+const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+svg.setAttribute("aria-hidden","true");svg.setAttribute("viewBox","0 0 24 24");
+const mark=document.createElementNS(svg.namespaceURI,"path");
+mark.setAttribute("d",path);svg.append(mark);button.prepend(svg);
+}
+},
+onInputEnter:submit
+}).then(saved=>{
+if(!prompt || namePrompt!==prompt) return;
+namePrompt=null;
+if(session===state && saved===false){state.namePromptDone=true;sound("ui_popupclose");}
+});
 }
 function socialPrefs(){
 const box=ui.preferences;
@@ -36316,11 +36277,74 @@ if(t.typing>Date.now()) box.append(node("span","ssb-fc-typing","Typing"));
 if(t.notify) box.append(node("span","","You were mentioned"));
 }
 const choices=new WeakMap();
+const searchName=value=>value.normalize("NFKD").replace(/[\u0300-\u036f\u200b-\u200f\u2060\ufe0f]/gu,"")
+.trim().replace(/\s+/gu," ").toLowerCase();
+const commandPrefix=/^\/(mod|unmod|timeout|admin|unadmin|yt|ttv|dc|dev|vip|id|oldnames)\s+/i;
+function mentionInput(t){
+const draft=t.draft, prefix=commandPrefix.exec(draft);
+let at=prefix?prefix[0].length:draft.lastIndexOf("@");
+if(prefix){
+if(draft[at]!=="@") return null;
+}else{
+while(at>0 && !/\s/.test(draft[at-1])) at=draft.lastIndexOf("@",at-1);
+if(at<0) return null;
+}
+const raw=draft.slice(at+1);
+if(t.picked && t.pickAt===at && (raw===t.picked.name || raw.startsWith(t.picked.name+" "))) return null;
+return {at,raw,command:prefix?.[1].toLowerCase()};
+}
+function peopleFor(t,command){
+const roles=command==="unadmin"?session.admins:command==="unmod"?session.roles:null;
+if(!roles) return t.people||[];
+const roster=new Map((t.people||[]).map(p=>[p.id,p]));
+return roles.map(r=>roster.get(r.id)||{name:r.label,id:r.id});
+}
+function requestPeople(t,offset=0){
+const request=session.peopleSeq=(session.peopleSeq||0)+1;
+t.peopleRequest=request;
+t.loadingPeople=social("people",{includeSelf:t.selfSuggest,commandTargets:t.directory,
+offlineMentions:session.isOwner && !t.directory,peopleRequest:request,offset},GLOBAL);
+if(t.loadingPeople){
+const pending=session.pendingPeople??=[];
+pending.push({id:selected,request});
+if(pending.length>32) pending.shift();
+t.peopleUntil=performance.now()+3500;
+}
+}
 function completeMention(){
-const first=ui.suggestions.firstElementChild;
-if(!first || document.activeElement!==ui.message || !reading(selected) || !verifySession()) return false;
-choices.get(first)?.();
+const choose=choices.get(ui.suggestions.firstElementChild);
+if(!choose || document.activeElement!==ui.message || !reading(selected) || !verifySession()) return false;
+choose();
 return true;
+}
+function showPeople(t,box,list,query,start=0){
+const end=Math.min(start+12,list.length);
+for(const {p} of list.slice(start,end)){
+const suffix=session.isOwner && p.id?" · ID "+p.id:
+query.command && list.some(other=>other.p!==p && other.p.name===p.name)?" · #"+p.number:"";
+const choose=()=>{
+if(t!==threads.get(selected) || !reading(selected)) return;
+t.picked=p;t.pickAt=query.at;
+t.draft=t.draft.slice(0,query.at)+"@"+p.name+" ";
+t.mention=p.number;t.error="";t.tabDraft=t.sendDraft=null;
+ui.message.value=t.draft;
+box.replaceChildren();updateComposer();ui.message.focus();
+ui.message.setSelectionRange(t.draft.length,t.draft.length);
+};
+const option=extra("", "@"+p.name+suffix+(p.offline?" · "+labelFor("Offline"):""),choose);
+option.setAttribute("translate","no");
+if(!box.childElementCount) {
+option.title="Tab";
+option.setAttribute("aria-keyshortcuts","Tab");
+option.append(node("kbd","","Tab"));
+}
+choices.set(option,choose);
+box.append(option);
+}
+if(end<list.length) box.append(extra("ssb-fc-morePeople","More results",button=>{
+button.remove();showPeople(t,box,list,query,end);
+box.children[end]?.focus();
+}));
 }
 function suggest(){
 if(timedOut()) return;
@@ -36341,31 +36365,22 @@ ui.message.oninput();ui.message.focus();
 }
 return;
 }
-const match=/(?:^|\s)@([^@\n]*)$/.exec(t.draft);
-if(!match) return;
-const command=/^\/(mod|unmod|timeout|admin|unadmin|yt|ttv|dc|dev|vip|members|id|oldnames)\s+/i.exec(t.draft)?.[1]?.toLowerCase();
-const roleName=r=>({name:t.people?.find(p=>p.id===r.id)?.name||r.label,id:r.id});
-const people=command==="unadmin" ? session.admins.map(roleName) : command==="unmod" ? session.roles.map(roleName) : t.people||[];
-for(const p of people.filter(p=>p.name.toLowerCase().startsWith(match[1].toLowerCase())).slice(0,8)){
-const suffix=command && session.isOwner?" · ID "+p.id:command && people.some(other=>other!==p&&other.name===p.name)?" · #"+p.number:"";
-const choose=()=>{
-if(t!==threads.get(selected)) return;
-t.picked=p;
-t.draft=t.draft.slice(0,t.draft.lastIndexOf("@"))+"@"+p.name+" ";
-t.mention=p.number;
-ui.message.value=t.draft;
-box.replaceChildren();updateComposer();ui.message.focus();
-ui.message.setSelectionRange(t.draft.length,t.draft.length);
-};
-const option=extra("", "@"+p.name+suffix,choose);
-if(!box.childElementCount) {
-option.title="Tab";
-option.setAttribute("aria-keyshortcuts","Tab");
-option.append(node("kbd","","Tab"));
+const query=mentionInput(t);
+if(!query) return;
+const term=searchName(query.raw);
+const digits=session.isOwner && /^#?\d+$/.test(term)?term.replace(/^#/,""):"";
+const results=[];
+for(const p of peopleFor(t,query.command)){
+if(p.offline && !(session.isOwner || query.command && session.moderator)) continue;
+const name=searchName(p.name), id=String(p.id);
+const rank=digits && id===digits?0:name===term?1:digits && id.startsWith(digits)?2:
+name.startsWith(term)?3:name.replace(/[^\p{L}\p{N}]+/gu," ").includes(" "+term)?4:-1;
+if(rank>=0) results.push({p,rank});
 }
-choices.set(option,choose);
-box.append(option);
-}
+results.sort((a,b)=>a.rank-b.rank || Number(!!a.p.offline)-Number(!!b.p.offline) ||
+a.p.name.localeCompare(b.p.name) || (a.p.id||0)-(b.p.id||0));
+showPeople(t,box,results,query);
+box.scrollTop=0;
 }
 function roleCommand(t,text){
 const command=/^\/(mod|unmod|timeout|admin|unadmin|yt|ttv|dc|dev|vip|members|id|oldnames)(?:\s|$)/i.exec(text)?.[1]?.toLowerCase();
@@ -36375,10 +36390,13 @@ const badge=["yt","ttv","dc","dev","vip"].includes(command);
 if(["members","id","oldnames"].includes(command)){
 if(!session.moderator) return fail("Only the owner and admins can use this command.");
 const p=t.picked,list=command==="members";
-if(list ? text.toLowerCase()!=="/members" : !p?.number || text.slice(command.length+1).trim()!=="@"+p.name)
-return fail(list?"Use /members.":"Type @ and select a player.");
-t.draft=t.error=ui.message.value="";t.picked=t.mention=null;ui.suggestions.replaceChildren();
-updateComposer();openModeration(ui.message,list?null:{number:p.number,history:command==="oldnames"},"members");
+const arg=text.slice(command.length+1).trim();
+const exact=!list && !p && playerId(/^@#?(\d+)$/.exec(arg)?.[1]);
+if(list ? arg!=="" : !exact && (!p?.number || arg!=="@"+p.name))
+return fail(list?"Use /members.":"Enter a full @playerID or select a player.");
+const lookup=list?null:{...(exact?{playerId:exact}:{number:p.number}),history:command==="oldnames"};
+t.draft=t.error=ui.message.value="";t.picked=t.mention=t.tabDraft=t.sendDraft=null;ui.suggestions.replaceChildren();
+updateComposer();openModeration(ui.message,lookup,"members");
 return true;
 }
 if(!badge && selected!==GLOBAL) return fail("Use this command in Global Chat.");
@@ -36404,7 +36422,7 @@ if(!writeFrame({type:"badge",kind,id:p.id,number:p.number,name:p.name,url})) ret
 }else if(command==="timeout"){
 const match=/^\s+(\d{1,6})([mhdw])$/i.exec(rest);
 const seconds=match && Number(match[1])*({m:60,h:3600,d:86400,w:604800})[match[2].toLowerCase()];
-if(!p.number) return fail("Select an online player.");
+if(!p.number) return fail("Select a player from the list.");
 if(rest && session.moderator && ![60,300,600,3600,604800,2592000].includes(seconds))
 return fail("Choose 1m, 5m, 10m, 1h, 7d or 30d, or omit the duration to choose it.");
 if(rest && !session.moderator && (!seconds || seconds>604800)) return fail("Choose 1m to 7d. Example: /timeout @player 5m");
@@ -36453,19 +36471,33 @@ if(data.type==="socialError"){
 if(ui) ui.feedback.textContent="Action unavailable. Try again later.";
 return;
 }
-const id=data.type==="people"?(session.pendingPeople?.shift()??GLOBAL):data.global?GLOBAL:playerId(data.friendId);
-const t=threads.get(id);
-if(!t) return;
 if(data.type==="people"){
-t.people=(Array.isArray(data.people)?data.people:[]).filter(p=>typeof p?.name==="string" && playerId(p.number));
+const pending=session.pendingPeople||[];
+const index=data.peopleRequest?pending.findIndex(r=>r.request===data.peopleRequest):0;
+if(index<0 || !pending.length) return;
+const [{id,request}]=pending.splice(index,1);
+const t=threads.get(id);
+if(!t || t.peopleRequest!==request) return;
+const people=(Array.isArray(data.people)?data.people:[]).filter(p=>typeof p?.name==="string" && playerId(p.number));
+t.people=(t.people||[]).concat(people);
 t.loadingPeople=false;
 if(selected===id && ui?.panel.open) {
-suggest();
-if(t.tabDraft===t.draft && performance.now()<t.tabUntil) completeMention();
+if(Number.isSafeInteger(data.next) && data.next>0 && session.moderator && mentionInput(t)){
+requestPeople(t,data.next);
+if(t.loadingPeople) return;
 }
-t.tabDraft=null;
+suggest();
+const submit=t.sendDraft===t.draft && performance.now()<t.sendUntil && reading(id);
+t.sendDraft=null;
+if(submit) send();
+else if(t.tabDraft===t.draft && performance.now()<t.tabUntil) completeMention();
+}
+t.tabDraft=t.sendDraft=null;
 return;
 }
+const id=data.global?GLOBAL:playerId(data.friendId);
+const t=threads.get(id);
+if(!t) return;
 if(data.type==="typing"){
 t.typing=Date.now()+3200;
 clearTimeout(t.timer);
@@ -36680,8 +36712,34 @@ const t = thread(selected);
 if (global && t.history!=="loaded") return;
 if (secondsLeft() || t.denied) { updateComposer(); return; }
 if (inviteTo && (global || inviteTo!==selected || t.history!=="loaded")) return;
-const content = attachment || ui.message.value.trim();
-if (!content || content.length > (attachment ? 64000 : MAX_TEXT) || t.pending) return;
+let content = attachment || ui.message.value.trim();
+if (!content || content.length > (attachment ? 64000 : MAX_TEXT)) return;
+if(t.pending && (attachment || !commandPrefix.test(content))) return;
+if(!attachment && /^\/(?:id|oldnames)(?:\s|$)/i.test(content) && roleCommand(t,content)) return;
+if(!attachment && session.isOwner && (global || commandPrefix.test(content))){
+const ids=[...content.matchAll(/(?:^|\s)@#?(\d+)(?=\s|[,.!?;:]|$)/g)];
+const idToken=ids[0];
+if(ids.length>1 || idToken && t.picked && content.indexOf("@",idToken.index)!==t.pickAt){
+t.error="Choose one player ID per message.";updateComposer();return;
+}
+if(idToken && !t.picked){
+if(t.loadingPeople && performance.now()<t.peopleUntil){
+t.sendDraft=t.draft;t.sendUntil=performance.now()+1800;
+return;
+}
+const cmd=commandPrefix.exec(content)?.[1].toLowerCase();
+const person=peopleFor(t,cmd).find(p=>String(p.id)===idToken[1]);
+if(!person){
+t.error="No matching player ID. Select a suggestion or enter the full ID.";
+updateComposer();return;
+}
+const at=content.indexOf("@",idToken.index);
+content=content.slice(0,at)+"@"+person.name+content.slice(idToken.index+idToken[0].length);
+if(content.length>MAX_TEXT) return;
+t.picked=person;t.pickAt=at;t.mention=person.number;
+t.draft=ui.message.value=content;
+}
+}
 if(!attachment && roleCommand(t,content)) return;
 if(!attachment && canReview() && /^\/[a-z]*$/i.test(content)) return;
 if(!session.rolesEnabled){
@@ -36705,7 +36763,7 @@ if (global) {
 if (!writeFrame({type:"sendGlobal",content,fallback:!friendsDisplayName()||undefined,name:myPublicName(),...fields})) return;
 } else if (!writeFrame({ type: "sendMessage", content, name:session.community?myPublicName():undefined, receiverId: selected,...fields,
 ...(inviteTo ? {kind:"gameInvite"} : {}) })) return;
-t.mention=t.reply=null;t.notify=false;ui.suggestions.replaceChildren();socialBar(t);
+t.picked=t.mention=t.reply=null;t.notify=false;ui.suggestions.replaceChildren();socialBar(t);
 t.pending = { time: Date.now(), content, attachment: !!attachment };
 t.error = "";
 if (!attachment) t.draft = ui.message.value = "";
@@ -37345,7 +37403,7 @@ ui.modInfo.textContent="";
 showModeration();
 }
 writeFrame(action?{type:session.isOwner?"moderate":"staffAct",target,action,inspectBadges:session.moderator,badgeLinks:session.moderator,memberStatus:session.moderator,seconds:v.seconds}:
-{type:session.isOwner?"moderationList":"staffList",inspectBadges:session.moderator,badgeLinks:session.moderator,memberStatus:session.moderator,number:v.lookup?.number,peer:v.lookup?.id});
+{type:session.isOwner?"moderationList":"staffList",inspectBadges:session.moderator,badgeLinks:session.moderator,memberStatus:session.moderator,number:v.lookup?.number,lookupPlayerId:v.lookup?.playerId,peer:v.lookup?.id});
 }
 async function receiveModeration(data) {
 const request=modPending;
@@ -37403,10 +37461,10 @@ ui.modBack.focus();
 return;
 }
 if (!action && v.lookup) {
-const {id,number}=v.lookup;
+const {id,number,playerId:exact}=v.lookup;
 if (id) v.target=v.rows.find(p=>p.direct)?.id || v.rows.find(p=>p.playerId===id)?.id || (session.isOwner?id:0);
 else {
-const matches=v.rows.filter(p=>p.number===number);
+const matches=v.rows.filter(p=>exact?p.playerId===exact:p.number===number);
 if (matches.length!==1) {
 ui.modInfo.textContent=labelFor("Player unavailable.");
 ui.modBack.focus();
@@ -37424,7 +37482,7 @@ return;
 if(!action && v.lookup?.applySeconds){
 const row=v.rows.find(p=>p.id===v.target);
 v.lookup.applySeconds=0;
-if(row && !row.protected && row.name===v.lookup.expectedName && row.until!==-1 && session.moderator){
+if(row && !row.protected && (row.name || row.home || "Player")===v.lookup.expectedName && row.until!==-1 && session.moderator){
 moderationRequest("mute");
 return;
 }
@@ -38038,7 +38096,7 @@ closePicker(false);
 stopPlayers();
 ui.quietMenu.hidden=true;ui.preferences.hidden=true;ui.actionsMenu.replaceChildren();ui.suggestions.replaceChildren();
 ui.panel.close();
-if(namePrompt) namePrompt.hidden=true;
+removeNamePrompt();
 sound("ui_popupclose");
 }
 function openPanel(trusted=false) {
@@ -38057,7 +38115,8 @@ if (selected) thread(selected).unread = 0;
 renderState();
 window.__ssbLang?.apply(ui.panel);
 sound("ui_popupopen");
-if (phase === "ready" || (session?.joined && selected)) (selected ? ui.message : ui.filter).focus();
+if(namePrompt) namePrompt.input.focus();
+else if (phase === "ready" || (session?.joined && selected)) (selected ? ui.message : ui.filter).focus();
 else ui.close.focus();
 }
 function createPanel() {
@@ -38385,19 +38444,26 @@ refs.message.oninput = () => {
 if(timedOut()){refs.message.value=threads.get(selected)?.draft||"";return;}
 if (!selected) return;
 const t=thread(selected);
-const previous=t.draft;
-t.draft = refs.message.value;
-if(!/(?:^|\s)@[^@\s]*$/.test(previous||"") && /(?:^|\s)@[^@\s]*$/.test(t.draft)) t.people=null;
+const previous=mentionInput(t);
+t.draft=refs.message.value;
+t.tabDraft=t.sendDraft=null;
+if(t.picked){
+const token="@"+t.picked.name, tail=t.draft.slice(t.pickAt);
+if(tail!==token && !tail.startsWith(token+" ")) t.picked=t.mention=null;
+}
+const query=mentionInput(t);
 if(selected!==GLOBAL && session.moderator && /^\/[a-z]*$/i.test(t.draft)) suggest();
 else if(selected!==GLOBAL && !/^\/(?:yt|ttv|dc|dev|vip|id|oldnames)\s/i.test(t.draft)) ui.suggestions.replaceChildren();
-if(t.error===labelFor("Already sent. Wait 30 seconds between identical messages.")) t.error="";
+if(t.error==="Choose one player ID per message." || t.error===labelFor("Already sent. Wait 30 seconds between identical messages.") ||
+t.error?.startsWith("No matching player ID")) t.error="";
 if(session?.social){
 const badge=session.moderator && /^\/(?:yt|ttv|dc|dev|vip|id|oldnames)\s/i.test(t.draft);
+const directory=session.moderator && (badge || /^\/(?:mod|unmod|admin|unadmin|timeout)\s/i.test(t.draft));
 if(selected===GLOBAL || badge){
-t.tabDraft=null;
-if(/(?:^|\s)@\S*$/.test(t.draft) && (t.draft.endsWith("@") || (!t.people || t.selfSuggest!==badge) && !t.loadingPeople)){
-t.selfSuggest=badge;t.picked=null;t.people=null;t.loadingPeople=social("people",{includeSelf:badge},GLOBAL);
-if(t.loadingPeople) (session.pendingPeople??=[]).push(selected);
+if(query && (!previous || previous.at!==query.at || t.selfSuggest!==badge || t.directory!==directory ||
+(!t.people && (!t.loadingPeople || performance.now()>t.peopleUntil)))){
+t.selfSuggest=badge;t.directory=directory;t.picked=t.mention=null;t.people=null;
+requestPeople(t);
 }
 suggest();
 if(t.notify){t.notify=false;socialBar(t);paintUnread();}
@@ -38424,7 +38490,7 @@ return refs;
 }
 function dismissLayer() {
 if(!ui.quietMenu.hidden) ui.quietMenu.hidden=true;
-else if(namePrompt && !namePrompt.hidden) {session.namePromptDone=true;removeNamePrompt();}
+else if(namePrompt) namePrompt.finish(false);
 else if (!ui.preferences.hidden) ui.preferences.hidden=true;
 else if(ui.actionsMenu.childElementCount) ui.actionsMenu.replaceChildren();
 else if(ui.suggestions.childElementCount) ui.suggestions.replaceChildren();
@@ -38433,19 +38499,7 @@ else if (!ui.tray.hidden) { sound("ui_toggletab"); closePicker(); }
 else closePanel();
 }
 function handleKey(event) {
-if(namePrompt?.contains(event.target)){
-event.stopImmediatePropagation();
-if(event.type==="keydown" && !event.isComposing && !event.repeat){
-if(event.key==="Escape"){
-event.preventDefault();window.__ssbEatKeyUp?.("Escape");
-namePrompt.querySelector(".ssb-fc-nameLater").onclick(event);
-}else if(event.key==="Enter" && event.target.matches("input")){
-event.preventDefault();
-namePrompt.querySelector(".ssb-fc-nameSave").onclick(event);
-}
-}
-return;
-}
+if(namePrompt) return;
 if (ui?.viewer?.open) {
 event.stopImmediatePropagation();
 if (event.type === "keydown" && event.key === "Escape") {
@@ -38465,7 +38519,7 @@ dismissLayer();
 } else if(event.key==="Tab" && event.isTrusted && !event.repeat && !event.shiftKey && !event.ctrlKey &&
 !event.altKey && !event.metaKey && event.target===ui.message && selected) {
 const t=threads.get(selected);
-if(!t || ui.message.selectionStart!==t.draft.length || !/(?:^|\s)@\S*$/.test(t.draft)) return;
+if(!t || ui.message.selectionStart!==t.draft.length || !mentionInput(t)) return;
 if(completeMention()) event.preventDefault();
 else if(t.loadingPeople) {
 event.preventDefault();
@@ -38529,7 +38583,7 @@ for (const type of ["keydown", "keypress", "keyup"]) {
 window.addEventListener(type, handleKey, { capture: true, signal });
 }
 document.addEventListener("pointerlockchange", () => {
-if (document.pointerLockElement) {if(namePrompt) namePrompt.hidden=true;closePanel();}
+if (document.pointerLockElement) {removeNamePrompt();closePanel();}
 }, { signal });
 document.addEventListener("visibilitychange", () => {
 if (document.hidden) return;
@@ -38590,7 +38644,7 @@ get: () => enabled,
 set: toggle
 };
 window.__ssbFriendChat = {
-build: "2026-12-22.10",
+build: "2026-12-23.4",
 version: window.SSB_VERSION,
 settings: () => ({ enabled, sounds, notificationSounds, globalChat:true }),
 set: value => {

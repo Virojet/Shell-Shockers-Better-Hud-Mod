@@ -1,5 +1,31 @@
 # Better HUD changelog
 
+## 7.2
+
+Changes since [7.1.17](#7117)
+
+### Performance and display
+
+- **Steady Frames** spaces frames evenly on displays running at 120 Hz or higher. If the game can’t sustain the full refresh rate, it can step down to an even fraction and recover when the GPU catches up. This can add a little input delay. It works during play with Uncap FPS and Target FPS off.
+- **RAM & Background GPU Optimizer** clears temporary caches and limits rendering in a hidden tab to 2 FPS. Use the gear to change the cleanup threshold. The browser still controls total memory use.
+- **3D Resolution & Ultrawide Scaler** starts on Auto. It can lower the 3D resolution on large or high-DPI displays while keeping menus sharp. Choose 50–100% manually with the gear. This replaces the old Render Scale setting. FPS Check displays the 3D resolution percentage when scaling is active.
+- **Center Ultrawide HUD** sits beside HUD Editor in **MODS → HUD**. It keeps HUD elements nearer the center on wide displays and requires the scaler. Steady Frames, the optimizer, the scaler and HUD centering default to on.
+- **Light Anti-Aliasing** uses two samples per pixel instead of four on Ultra. Open the gear on Disable Anti-Aliasing, leave full disabling off, and reload the page.
+- **Faster Map Drawing** and **Faster Screen Clearing** are enabled by default. Their individual switches are gone. If the map looks wrong, type `fast drawing` in settings search and press Enter to toggle both. **GPU Fence Reuse** and **Early GPU Check** moved under the Uncap FPS gear.
+
+### Settings and match stats
+
+- **MODS → Menus → Advanced Settings** switches between everyday controls and the full set. Switching views keeps saved values. The new settings and release notes are available in all eight languages. Settings codes and backups carry the new controls.
+- **Pinned stats** and **Highlight Your Name** now follow your current player after you rejoin or change names. If your row is missing, the pin shows zero until your stats arrive.
+- Removed the SFC Block startup screen.
+
+### Friend Chat
+
+- The display name prompt uses the standard Better HUD dialog and waits while you’re typing or another popup is open. Press Enter to save or Escape to choose later.
+- Owners and admins can look up a saved offline member with `/oldnames @ID` or `/id @ID`. A full ID works with Enter, even without a suggestion. Name history keeps in-game and Friends names separate.
+- The owner can mention offline members and assign roles or badges before they reconnect. Type the first letters of a name or digits of an ID. Click a match or press Tab. The picker handles duplicate names, accents, spaces and additional pages. Offline mentions appear when the player returns while the message is still in recent Global Chat history.
+- Regular players still get online suggestions without player IDs. Staff commands keep their existing permission checks.
+
 ## 7.1.17
 
 - **Friend Chat** — Right-click a message to reply in Global Chat or a direct conversation. If your name is blank or Player, you can choose a Friends display name when you join.

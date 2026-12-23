@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-7.1.17-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-7.2-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -16,7 +16,7 @@
 [![YouTube](https://img.shields.io/badge/YouTube-Better_HUD-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.com/invite/yWnDAYKA9n)
 
-[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v7) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
+[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v72) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 
 </div>
 
@@ -65,6 +65,16 @@ Want it right now? Press **Update** (or the **Check for updates** arrows button)
 
 ---
 
+## What's new in v7.2
+
+- **Smoother play** on high-refresh displays with Steady Frames. The background optimizer limits hidden tabs to 2 FPS.
+- **Sharper menus at lower 3D resolution.** Try Auto or choose 50–100% under **MODS → FPS & Ping**. Center Ultrawide HUD is in **MODS → HUD**.
+- **Simpler settings.** Turn on **Advanced Settings** in **MODS → Menus** to see all the controls. Your choices carry over when you switch views.
+- **Friend Chat** supports offline member lookups for admins and the owner. The owner can also mention offline players and assign roles or badges.
+- **Match stats** follow your current player after a rejoin or name change.
+
+[Read all changes since v7.1.17](./CHANGELOG.md#72)
+
 ## What's new in v7
 
 - **Friend Chat** adds direct conversations, unread badges, sounds, and a shared Global Chat room. You and your friends need access to the same compatible chat server.
@@ -85,6 +95,8 @@ Want it right now? Press **Update** (or the **Check for updates** arrows button)
 2. If the connection drops, chat retries automatically. If you see **Connect**, select it to retry. A red **Server down** indicator means the connection is unavailable.
 3. Right-click a name in **Global Chat** and choose **Direct Message**, or enter a player ID in the sidebar to send a Better HUD friend request. Use the **Requests** tab to accept or decline.
 4. To invite someone during a match, select **+ → Invite to Game**. If a room link is available, the recipient can use **Join Game** while the room is open. Invitations in Global Chat are visible to everyone there.
+
+**Offline lookups for staff.** In Global Chat, replace `ID` in `/oldnames @ID` or `/id @ID` with a full player ID and press Enter. The owner and admins can look up players already known to the server. The owner can also type `/mod @` or `/vip @` and part of a name or ID, then click a match or press Tab. Check the ID before granting a role. Offline mentions last only as long as the message remains in recent history.
 
 **Private nicknames** are saved in this browser for your account and chat connection. Right-click a friend and select **Add nickname**. To undo it, right-click again and choose **Reset nickname**. You can search for either name. A nickname for a Better HUD-only conversation may need to be set again if the host restarts and assigns it a new reference.
 
@@ -125,7 +137,7 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 |---|---|
 | **Crosshair editor** | Build any crosshair with a live preview, save it as a profile, share it as a code (or bring one in from Valorant or CS2), and switch in one click |
 | **HUD controls** | FPS / ping display, hide any HUD element or all of it with one key, long chat history, @ mentions in chat, volume and FOV sliders, tab-out key |
-| **Effects & FPS** | Uncap FPS, Target FPS, Menu FPS, Render Scale, FPS Check, disable anti-aliasing, hide bullets / explosions / splats / particles |
+| **Effects & FPS** | Uncap FPS, Target FPS, Menu FPS, Steady Frames, 3D resolution, FPS Check, disable anti-aliasing, hide bullets / explosions / splats / particles |
 | **Server picker** | Choose your region from the home screen, with live ping |
 | **Stats tracker** | Live scoreboards, session K / D / KDR, optional King of the Coop time, captures and takeovers, an end-of-match overlay, league-style pictures, and a match history you can search, filter, chart and export |
 | **Inventory favorites** | Star inventory items, list them first, keep them in your backup file and count how many you own |
@@ -177,7 +189,9 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - **Uncap FPS** runs frames back to back while playing, as fast as your graphics card allows: the FPS counter can go well above your screen's refresh rate, though the screen still shows one picture per refresh. Its gear opens **Controlled Uncap**, an optional adaptive limiter, and **Target FPS**, a plain FPS limit while playing (with Uncap FPS on or off), Off or any whole 30–1000 rate. All start off; menus keep their normal rendering rate. A target is a limit, not a guarantee your graphics card can reach it
 - **Hide Bullet Splats:** hide the small bullet wall-impact puff while keeping grenade smoke and rocket trails
 - **Stats window:** desktop coop teams side by side, optional **Kill Bars** and **Highlight Your Name**, plus renaming a match by clicking its name/code chip
-- **Render Scale**: the resolution the game is drawn at, from 0.25 to 4 (type any value). 1 is normal; above 1 is a lower resolution for more FPS, below 1 a higher resolution for a sharper picture.
+- **3D Resolution & Ultrawide Scaler** adjusts the 3D view while keeping menus sharp. Use Auto or choose 50–100% with the gear. **Center Ultrawide HUD** requires this scaler.
+- **Steady Frames** evens out frame timing on displays running at 120 Hz or more when Uncap FPS and Target FPS are off. **RAM & Background GPU Optimizer** clears temporary caches and caps hidden rendering at 2 FPS.
+- **Light Anti-Aliasing** is under the Disable Anti-Aliasing gear. On Ultra, it reduces sampling from four to two when Disable Anti-Aliasing is off. Reload to apply it.
 - **FPS Check**: measures your frame rate, finds common causes of low FPS (the graphics card not in use, a battery saver, the game stuck at half resolution, Graphics Detail lowered by the game) and says how to fix each one. **Copy** puts a picture of the report on your clipboard
 - **Disable Anti-Aliasing**: turns off edge smoothing, which can raise FPS on a weak graphics card (press **F5** after changing it)
 - **Menu FPS** (Off by default): the frame rate while you aren't in play. Shell Shockers 1.2 draws only half your screen's refresh rate in the pause menu and after you're eliminated; a number up to your refresh rate sets the rate there and on the home screen. No reload needed
@@ -304,7 +318,7 @@ Open **MODS ▸ Manage** and press **Copy Support Info**, then [open an issue](h
 
 ## Compatibility
 
-Works on **shellshock.io and 70+ mirror domains**, in any browser that runs Tampermonkey or Violentmonkey. It doesn't run next to the StateFarm Client cheat script (SFC): the game stays covered until SFC is removed and the page reloaded.
+Works on **shellshock.io and 70+ mirror domains**, in any browser that runs Tampermonkey or Violentmonkey.
 
 <details>
 <summary>Show all domains</summary>
@@ -339,7 +353,13 @@ On the community server, you can open links and play YouTube videos. The host do
 
 ## Changelog
 
-#### v7.1.17 — current
+#### v7.2 — current
+
+- Added Steady Frames, background cleanup, 3D resolution controls, ultrawide HUD centering and Light Anti-Aliasing. Updated Basic and Advanced settings.
+- Fixed current-player stats after rejoining. Updated the display name prompt and added offline chat lookups, mentions and role commands for authorized staff.
+- [Full v7.2 changelog](./CHANGELOG.md#72)
+
+#### v7.1.17
 
 - **Friend Chat** — Right-click a message to reply in Global Chat or a direct conversation. If your name is blank or Player, you can choose a Friends display name when you join.
 - **Badges** — The chat owner can award a gold VIP badge. Show or hide it in Chat settings. The crown now lines up with the other badges.
@@ -443,7 +463,7 @@ Open the speech bubble on [Shell Shockers](https://shellshock.io/) to join the B
 
 #### v7.0.0
 
-See [what’s new in v7](#whats-new-in-v7) for the new controls, setup, and fixes.
+See [what’s new in v7](#whats-new-in-v72) for the new controls, setup, and fixes.
 
 #### v6.10.3
 
