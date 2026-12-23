@@ -1,2 +1,4 @@
 *.user.js linguist-language=JavaScript
 archive/* linguist-vendored
+# Linked by hash from the userscripts: git must never change the line endings of these files.
+code/*.js -text
