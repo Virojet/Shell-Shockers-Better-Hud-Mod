@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-7.3.0-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-7.4.0-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -16,7 +16,7 @@
 [![YouTube](https://img.shields.io/badge/YouTube-Better_HUD-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.com/invite/yWnDAYKA9n)
 
-[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v73) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
+[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v74) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 
 </div>
 
@@ -59,11 +59,19 @@
 
 ### Updating
 
-You don't need to do anything. Tampermonkey picks up new versions by itself, and Better HUD reminds you once when a new version comes out. The bottom of the **MODS** tab always shows whether you're **Up to date**.
+You don't need to do anything. Tampermonkey installs new versions by itself, usually within a day, and your settings and crosshairs are kept. Better HUD tells you once when a new version is out. The bottom of the **MODS** tab always shows whether you're **Up to date**.
 
-Want it right now? Press **Update** (or the **Check for updates** arrows button) at the bottom of the MODS tab, or install again from the button above. Your settings and crosshairs are kept. After Tampermonkey installs it, **reload the game (F5)** to start using the new version; Better HUD reminds you.
+Want it right now? Click the Tampermonkey icon → **Utilities** → **Check for userscript updates**, then **reload the game (F5)**. The **Update** button at the bottom of the MODS tab shows these steps too.
 
 ---
+
+## What's new in v7.4
+
+- **Update without reinstalling.** Tampermonkey gets new versions by itself. The **Update** button in the MODS tab now shows how to get one right away, instead of opening the install page.
+- **A much smaller install file:** about 10 KB, down from over 2 MB. Better HUD's code is now in the [`code` folder](./code), and Tampermonkey downloads it once per version.
+- The v7.1 update notes are now in all eight languages.
+
+[Full v7.4 changelog](./CHANGELOG.md#74)
 
 ## What's new in v7.3
 
@@ -249,7 +257,7 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - **Copy Support Info**: a short report for bug reports (version, browser, graphics card, what failed to load). Nothing is sent anywhere
 - **Welcome Guide**: the three-step setup a new install opens with; open it again from **MODS ▸ Manage**
 - In-game pop-ups for codes and confirmations instead of browser popups
-- **Check for updates** (the arrows button at the bottom of the MODS tab), with an **Up to date** / **Update** status beside it
+- **Check for updates** (the arrows button at the bottom of the MODS tab), with **Up to date** beside it, or an **Update** button that shows how to get the new version
 - **Update available for other mods**: **MODS ▸ Other Mods** cards say when a newer version of a mod you have installed is out, with an **Update** link
 - **Reduced motion**: with your system's reduce-motion setting on, dialogs, toasts and the MODS and Crosshair pages appear without moving
 - Settings persist via `localStorage`
@@ -301,7 +309,20 @@ Make sure Tampermonkey is on and **Allow User Scripts** is enabled ([how](#allow
 
 <br>
 
-Press the **Check for updates** arrows button at the bottom of the MODS tab, or click the Tampermonkey icon → **Check for userscript updates**, or install again from the [button at the top](#install). Your settings are kept.
+Click the Tampermonkey icon → **Utilities** → **Check for userscript updates**, wait a few seconds, then reload the game with **F5**.
+
+Still on the old version? Tampermonkey skips a script that is switched off, that you edited, or that has its updates turned off. Install again from the [button at the top](#install). Your settings are kept.
+
+</details>
+
+<details>
+<summary><b>A message says Better HUD's main file didn't load</b></summary>
+
+<br>
+
+Your script manager couldn't download Better HUD's code from GitHub. Reload the game with **F5** to try again. If this keeps happening, install again from the [button at the top](#install). Your settings are kept.
+
+If your network blocks GitHub, as some schools do, open the game once on another network. The file is saved after that.
 
 </details>
 
@@ -355,6 +376,8 @@ Better HUD stores HUD settings, crosshairs, presets, and match history in your b
 
 The mod can read game scripts and language resources from the game site. **Legacy Sounds** downloads audio from a pinned GitHub revision when enabled. Stats and FPS report images can use Google Fonts.
 
+Your script manager downloads Better HUD's code from this repository when you install it, and once for each new version. Tampermonkey checks the file against the hash in the install file and refuses it if it was changed. The Greasy Fork edition downloads only its translations this way.
+
 The GitHub edition gets version information from this repository and the [Mod Hub catalog](https://github.com/Virojet/virojet.github.io/blob/main/site/catalog.json). These requests can use jsDelivr as a fallback. Automatic checks cache successful results for 30 minutes and one day respectively. The first stats screenshot or FPS Check picture loads the integrity-checked html-to-image library from cdnjs or jsDelivr.
 
 The GitHub install badge uses a request to [Abacus](https://abacus.jasoncameron.dev). It omits credentials and the referrer and includes no player ID, settings, or stats. After a successful request, the site’s `ssb-install-counted` setting prevents another count. **Remove All Mod Data** preserves that setting. Chat browser keys are stored separately in IndexedDB.
@@ -371,7 +394,11 @@ On the community server, you can open links and play YouTube videos. The host do
 
 ## Changelog
 
-#### v7.3 — current
+#### v7.4 — current
+
+[Updates without reinstalling and a smaller install file](./CHANGELOG.md#74)
+
+#### v7.3
 
 [Aim smoothness, HUD & WebGL2 performance upgrades](./CHANGELOG.md#73)
 
@@ -658,9 +685,16 @@ Older versions (v6.6.3 back to v4.6) are in **[CHANGELOG.md](./CHANGELOG.md)**.
 
 ## Development
 
-The mod installs as a single userscript. Optional chat needs a separate compatible server. Since v6.2 it is stored compact (the same code without comments or indentation), so it's smaller to download. The [Greasy Fork edition](https://greasyfork.org/scripts/599225) is a readable copy that leaves out the GitHub-only parts, such as the install counter and the update check.
+The mod installs as one small userscript, `Shell-Shockers-Better-Hud.user.js`, that links its code from the [`code` folder](./code) with `@require` and a SHA-256 hash. Optional chat needs a separate compatible server. Since v6.2 the code is stored compact (the same code without comments or indentation), so it's smaller to download. The [Greasy Fork edition](https://greasyfork.org/scripts/599225) is a readable copy that leaves out the GitHub-only parts, such as the install counter and the update check. It links only its translations.
 
-The release file is generated from maintained source fragments; do not edit the generated release by hand.
+| File in `code` | Used by |
+|---|---|
+| `better-hud-<version>.js` | the GitHub edition |
+| `better-hud-languages-<version>.js` | the Greasy Fork edition |
+
+Each version gets new files. A published file must never change or move, because installed scripts link to it by hash.
+
+The release files are generated from maintained source fragments; do not edit them by hand.
 For local experiments, use a separate userscript-manager copy and reload the game after changing it. Startup patches require a reload.
 A release keeps its header and runtime version synchronized. On push to `main`, the **Sync meta.js** workflow copies the header into `Shell-Shockers-Better-Hud.meta.js`, the file userscript managers check for updates.
 

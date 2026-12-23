@@ -1,5 +1,14 @@
 # Better HUD changelog
 
+## 7.4
+
+- **Update without reinstalling:** Tampermonkey installs new versions by itself, usually within a day. The **Update** button in the MODS tab no longer opens the install page. It shows how to get the new version right away: click the Tampermonkey icon, choose **Utilities**, then **Check for userscript updates**, and press F5. With another script manager, use its own update check.
+- **Smaller install file:** the GitHub script is about 10 KB, down from over 2 MB. Its code moved to the [`code` folder](./code). Your script manager downloads it once per version and keeps it. If the download fails, a short message in the game tells you what to do.
+- **Greasy Fork edition:** the translations moved to a file in the same folder. If that file can't be loaded, Better HUD runs in English.
+- **Languages:** the v7.1 update notes and the **Direct Message** button in Friend Chat are now translated into every language Better HUD supports.
+
+Your settings, crosshairs, match history and chat access are kept.
+
 ## 7.3
 
 Changes since [7.2.1](#721)
