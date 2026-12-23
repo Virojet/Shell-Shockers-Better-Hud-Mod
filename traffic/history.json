@@ -335,20 +335,24 @@
     "2026-12-21": {
       "count": 156,
       "uniques": 57
+    },
+    "2026-12-22": {
+      "count": 122,
+      "uniques": 45
     }
   },
   "popular_paths": [
     {
-      "count": 97,
+      "count": 106,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod",
       "title": "Overview",
-      "uniques": 58
+      "uniques": 60
     },
     {
-      "count": 15,
+      "count": 18,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/Shell-Shockers-Better-Hud.user.js",
       "title": "/blob/main/Shell-Shockers-Better-Hud.user.js",
-      "uniques": 10
+      "uniques": 9
     },
     {
       "count": 12,
@@ -357,10 +361,10 @@
       "uniques": 7
     },
     {
-      "count": 3,
+      "count": 4,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/issues",
       "title": "/issues",
-      "uniques": 2
+      "uniques": 3
     },
     {
       "count": 2,
@@ -401,24 +405,24 @@
   ],
   "referrers": [
     {
-      "count": 21,
+      "count": 22,
       "referrer": "Google",
       "uniques": 14
     },
     {
-      "count": 10,
+      "count": 11,
       "referrer": "github.com",
-      "uniques": 7
+      "uniques": 8
     },
     {
-      "count": 6,
+      "count": 9,
+      "referrer": "chatgpt.com",
+      "uniques": 4
+    },
+    {
+      "count": 8,
       "referrer": "shellshock.io",
       "uniques": 1
-    },
-    {
-      "count": 5,
-      "referrer": "chatgpt.com",
-      "uniques": 3
     },
     {
       "count": 3,
@@ -438,12 +442,12 @@
   ],
   "totals": {
     "clones": {
-      "count": 2332,
-      "uniques": 1098
+      "count": 2454,
+      "uniques": 1143
     },
     "views": {
-      "count": 760,
-      "uniques": 423
+      "count": 778,
+      "uniques": 432
     }
   },
   "views": {
@@ -782,6 +786,10 @@
     "2026-12-21": {
       "count": 12,
       "uniques": 7
+    },
+    "2026-12-22": {
+      "count": 18,
+      "uniques": 9
     }
   }
 }
