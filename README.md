@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-7.2-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-7.2.1-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -64,6 +64,14 @@ You don't need to do anything. Tampermonkey picks up new versions by itself, and
 Want it right now? Press **Update** (or the **Check for updates** arrows button) at the bottom of the MODS tab, or install again from the button above. Your settings and crosshairs are kept. After Tampermonkey installs it, **reload the game (F5)** to start using the new version; Better HUD reminds you.
 
 ---
+
+## What's new in v7.2.1
+
+- Faster map drawing and lower WebGL2 overhead, with less background work on the home screen.
+- Faster MODS tabs and search, Friend Chat opening, and Match History with large lists.
+- Added badge revocation slash commands and admin badge management on compatible Friend Chat servers.
+
+[Full v7.2.1 changelog](./CHANGELOG.md#721)
 
 ## What's new in v7.2
 
@@ -353,7 +361,11 @@ On the community server, you can open links and play YouTube videos. The host do
 
 ## Changelog
 
-#### v7.2 — current
+#### v7.2.1 — current
+
+[Performance and Friend Chat changes](./CHANGELOG.md#721)
+
+#### v7.2
 
 - Added Steady Frames, background cleanup, 3D resolution controls, ultrawide HUD centering and Light Anti-Aliasing. Updated Basic and Advanced settings.
 - Fixed current-player stats after rejoining. Updated the display name prompt and added offline chat lookups, mentions and role commands for authorized staff.

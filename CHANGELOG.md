@@ -1,5 +1,13 @@
 # Better HUD changelog
 
+## 7.2.1
+
+- Faster map drawing and lower WebGL2 overhead, with less background work on the home screen.
+- Faster MODS tabs and search, Friend Chat opening, and Match History with large lists.
+- Added badge revocation slash commands and admin badge management on compatible Friend Chat servers.
+
+Badge changes require the updated chat server. Existing chat and role permissions continue to be enforced by the server.
+
 ## 7.2
 
 Changes since [7.1.17](#7117)

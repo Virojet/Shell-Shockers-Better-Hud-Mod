@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      7.2.0
+// @version      7.2.1
 // @description  Customize the Shell Shockers HUD, crosshair and stats, switch languages, and use optional Friend Chat on a shared Better HUD server.
 // @description:ja     Shell Shockers の HUD、照準、戦績をカスタマイズ。言語を切り替え、共通の Better HUD サーバーでフレンドとチャットできます。
 // @description:zh-TW  Shell Shockers 的 Better HUD 模組，提供 FPS 與延遲顯示、介面與準星編輯、戰績、聊天工具和伺服器選擇。支援繁體中文。
@@ -103,7 +103,7 @@
 (function() {
 "use strict";
 if (window.SSB_VERSION) {
-if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.2.0"});
+if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.2.1"});
 return;
 }
 let friendChatStats;
@@ -248,9 +248,16 @@ paint();
 function loaded(e) {
 if (!auth && e.target.tagName === "SCRIPT" && window.firebase) check();
 }
+let guardTicks = 0;
+function pollCheck() {
+if (!enabled || document.hidden || document.pointerLockElement) return;
+if (auth && user && hooks.length === 3 && !hooks.some(h => h.changed) && !deadline && (++guardTicks % 5 !== 0)) return;
+check();
+}
 function start() {
 if (timer) return;
-timer = setInterval(check, 3000);
+guardTicks = 0;
+timer = setInterval(pollCheck, 3000);
 document.addEventListener("load", loaded, true);
 window.addEventListener("load", check);
 check();
@@ -330,7 +337,7 @@ paint();
 }
 }
 const unlockRow = document.createElement("div");
-unlockRow.className = "mod-slider-container";
+unlockRow.className = "mod-slider-container mod-act-row";
 unlockRow.style.alignContent = "center";
 unlockRow.dataset.setting = "ssb-guard-unlock";
 unlockRow.dataset.keywords = "account guard security email password temporary unlock relock duration";
@@ -393,11 +400,11 @@ style.textContent = "#respawn-menu > .display-grid > .player-challenges-aside{al
 "#respawn-menu .pause-ad-wrap{width:20em}" +
 "#pausePopupWrap > .pause-container{margin-left:calc(var(--ss-aside-panel-width,20em) / -2)}" +
 "#pausePopupWrap #respawn-group{grid-template-columns:auto auto}" +
-"#pausePopupWrap #respawn-group:not(:has(> .display-ad-header .display-ad-container:not([style*=\"display: none\"]))) > .display-ad-header{display:none}" +
-"#pausePopupWrap #respawn-group:not(:has(#respawn-ad-two .display-ad-container:not([style*=\"display: none\"]))){grid-template-columns:auto;min-width:0}" +
-"#pausePopupWrap #respawn-group:not(:has(#respawn-ad-two .display-ad-container:not([style*=\"display: none\"]))) > #respawn-ad-two{display:none}" +
-"#pausePopupWrap #respawn-group:not(:has(#respawn-ad-one .display-ad-container:not([style*=\"display: none\"]))) > #respawn-ad-one{display:none}" +
-"#pausePopupWrap > .pause-container:not(:has(.display-ad-container:not([style*=\"display: none\"]))){top:50%;transform:translate(-50%,-50%)}" +
+"#pausePopupWrap.ssb-ad-hdr-off #respawn-group > .display-ad-header{display:none}" +
+"#pausePopupWrap.ssb-ad2-off #respawn-group{grid-template-columns:auto;min-width:0}" +
+"#pausePopupWrap.ssb-ad2-off #respawn-group > #respawn-ad-two{display:none}" +
+"#pausePopupWrap.ssb-ad1-off #respawn-group > #respawn-ad-one{display:none}" +
+"#pausePopupWrap.ssb-no-ads > .pause-container{top:50%;transform:translate(-50%,-50%)}" +
 "#ssb-pinned-stats{min-width:0!important;padding:0!important;border-color:var(--ssb-pinned-border,var(--ss-blue5,var(--ss-blue4,#1b6e82)))!important;background:var(--ssb-pinned-bg,var(--ss-lightoverlay,linear-gradient(rgb(75,166,197),rgb(110,190,215),rgb(171,227,246),rgb(171,227,246)))) center/cover no-repeat;background-clip:padding-box!important;outline:none!important;box-shadow:none!important}" +
 "#ssb-pinned-stats > .title{font-family:'Sigmar One',cursive!important;font-size:24px!important;font-weight:400!important;line-height:1.2!important;letter-spacing:0!important;color:var(--ssb-pinned-title-ink,var(--ss-white,#fff));background:var(--ssb-pinned-title-bg,var(--ss-blue3,#0B93BD))!important;background-color:var(--ssb-pinned-title-bg,var(--ss-blue3,#0B93BD))!important;border-bottom:var(--ssb-pinned-title-border,0)}" +
 "#ssb-pinned-stats-content{background:var(--ssb-pinned-body-bg,transparent)}" +
@@ -408,12 +415,56 @@ style.textContent = "#respawn-menu > .display-grid > .player-challenges-aside{al
 parent.appendChild(style);
 return true;
 }
-if (!install()) document.addEventListener("DOMContentLoaded", install, {
+var adObs = null, adTarget = null;
+function hasVisibleAd(root) {
+if (!root) return false;
+var list = root.getElementsByClassName("display-ad-container");
+for (var i = 0; i < list.length; i++) {
+if (list[i].style.display !== "none") return true;
+}
+return false;
+}
+function syncPauseAds() {
+if (document.hidden || document.pointerLockElement) {
+if (adObs) { adObs.disconnect(); adTarget = null; }
+return;
+}
+var wrap = document.getElementById("pausePopupWrap");
+if (!wrap) {
+if (adObs) { adObs.disconnect(); adTarget = null; }
+return;
+}
+if (wrap !== adTarget && typeof MutationObserver === "function") {
+if (!adObs) adObs = new MutationObserver(syncPauseAds);
+adObs.disconnect();
+adTarget = wrap;
+adObs.observe(wrap, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
+}
+if (wrap.style.display === "none") return;
+var group = document.getElementById("respawn-group");
+var hdr = group && group.querySelector(":scope > .display-ad-header");
+var ad1 = document.getElementById("respawn-ad-one");
+var ad2 = document.getElementById("respawn-ad-two");
+wrap.classList.toggle("ssb-ad-hdr-off", !hasVisibleAd(hdr));
+wrap.classList.toggle("ssb-ad1-off", !hasVisibleAd(ad1));
+wrap.classList.toggle("ssb-ad2-off", !hasVisibleAd(ad2));
+wrap.classList.toggle("ssb-no-ads", !hasVisibleAd(wrap));
+}
+function bootPauseAds() {
+install();
+syncPauseAds();
+if (window.__ssbMenuPoll) window.__ssbMenuPoll(syncPauseAds, 2000);
+document.addEventListener("pointerlockchange", syncPauseAds);
+document.addEventListener("visibilitychange", syncPauseAds);
+}
+if (!install()) document.addEventListener("DOMContentLoaded", bootPauseAds, {
 once: true
 });
+else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootPauseAds, { once: true });
+else bootPauseAds();
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.2.0";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.2.1";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -426,11 +477,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "7.2.0");
+.version) || "7.2.1");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.2.0",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.2.1",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -3539,7 +3590,7 @@ type: "error"
 }
 function row() {
 var c = document.createElement("div");
-c.className = "mod-slider-container";
+c.className = "mod-slider-container mod-act-row";
 c.setAttribute("data-setting", "ssb-fpsCheck");
 c.setAttribute("data-keywords",
 "fps check test diagnose lag slow low frame rate graphics card gpu driver acceleration battery energy saver resolution"
@@ -4615,10 +4666,21 @@ uniqueOffset = (source, marker) => {
 let offset = source.indexOf(marker);
 return offset >= 0 && source.indexOf(marker, offset + marker.length) < 0 ? offset : -1
 },
-insertAt = (source, offset, insertion) => source.slice(0, offset) + insertion + source.slice(offset);
+insertAt = (source, offset, insertion) => source.slice(0, offset) + insertion + source.slice(offset),
+anchoredExec = (source, anchor, rx, before, after) => {
+let pos = source.indexOf(anchor);
+while (pos >= 0) {
+const lo = pos > before ? pos - before : 0;
+const hi = pos + anchor.length + after;
+const m = rx.exec(source.slice(lo, hi));
+if (m) { m.index += lo; return m; }
+pos = source.indexOf(anchor, pos + anchor.length);
+}
+return null;
+};
 let fpsHookName = gameHookNames.FakeFps;
 patchRegistry.add("ping-display", clientSource => {
-let pingMatch = /onPing\(([\w$]+)\)\{this\.host\.countPing\(\1\);/.exec(clientSource);
+let pingMatch = anchoredExec(clientSource, "this.host.countPing(", /onPing\(([\w$]+)\)\{this\.host\.countPing\(\1\);/, 32, 32);
 if (pingMatch && uniqueOffset(clientSource, pingMatch[0]) >= 0) return insertAt(clientSource, pingMatch.index + pingMatch[0].length, `${pingMatch[1]}=window.${gameHookNames.FakePing}(${pingMatch[1]});`);
 if (isRustClient(clientSource)) return clientSource;
 let legacyPingMatch = /(case [A-Za-z$_]+\.[A-Za-z$_]+\:[A-Za-z$_]+\=)Date\.now\(\)-([A-Za-z$_]+),/.exec(clientSource);
@@ -4641,7 +4703,7 @@ let r = /(document\.getElementById\("FPS"\)\.innerText=)(.*?)}/.exec(clientSourc
 return r ? replaceAllText.call(clientSource, r[0], `${r[1]}window.${fpsHookName}(${r[2]})}`) : clientSource
 });
 patchRegistry.add("players", clientSource => {
-let r = /([\w$]+)&&\(this\.slow=JSON\.parse\(\1\),this\.rosterDirty=!0[,)]/.exec(clientSource);
+let r = anchoredExec(clientSource, "this.slow=JSON.parse(", /([\w$]+)&&\(this\.slow=JSON\.parse\(\1\),this\.rosterDirty=!0[,)]/, 24, 48);
 if (r && uniqueOffset(clientSource, r[0]) >= 0) return insertAt(clientSource, r.index + r[0].length - 1,
 ",window.__ssbRoster&&window.__ssbRoster(this)");
 if (isRustClient(clientSource)) return clientSource;
@@ -4654,7 +4716,7 @@ return replaceAllText.call(clientSource, `${l}=[]`, `${l}=[],window.players=${l}
 });
 patchRegistry.add("match-socket", clientSource => {
 if (!isRustClient(clientSource)) return null;
-let r = /([\w$]+)=new ([\w$]+)\(([\w$]+),([\w$]+)\.gameJoined_\)/.exec(clientSource);
+let r = anchoredExec(clientSource, ".gameJoined_)", /([\w$]+)=new ([\w$]+)\(([\w$]+),([\w$]+)\.gameJoined_\)/, 64, 8);
 return r && uniqueOffset(clientSource, r[0]) >= 0 ? clientSource.slice(0, r.index) + `${r[1]}=(__ssbS=>(window.__ssbGameSocket&&window.__ssbGameSocket(__ssbS,${r[3]}),__ssbS))(new ${r[2]}(${r[3]},${r[4]}.gameJoined_))` +
 clientSource.slice(r.index + r[0].length) : clientSource
 });
@@ -4666,10 +4728,10 @@ return s ? replaceAllText.call(i, s[0], `${s[0]},window.myPlayerIdx=${s[1]}`) : 
 });
 patchRegistry.add("trade-kills", clientSource => {
 if (clientSource.includes("__ssbSkippedKills") || clientSource.includes("__ssbRosterKill")) return clientSource;
-let o = /onKilled\(([\w$]+),([\w$]+)\)\{/.exec(clientSource);
+let o = anchoredExec(clientSource, "onKilled(", /onKilled\(([\w$]+),([\w$]+)\)\{/, 4, 32);
 if (o && uniqueOffset(clientSource, o[0]) >= 0) {
 let out = insertAt(clientSource, o.index + o[0].length, `window.__ssbRosterKill&&window.__ssbRosterKill(this,${o[1]});`),
-c = /countKill:([\w$]+)=>\{const ([\w$]+)=([\w$]+)\[\1\.dmgType\]\?\3\[\1\.dmgType\]\.name:"";/.exec(out);
+c = anchoredExec(out, "countKill:", /countKill:([\w$]+)=>\{const ([\w$]+)=([\w$]+)\[\1\.dmgType\]\?\3\[\1\.dmgType\]\.name:"";/, 4, 80);
 return c && uniqueOffset(out, c[0]) >= 0 ? insertAt(out, c.index + c[0].length, `window.__ssbDmgTypes=${c[3]};`) : out
 }
 if (isRustClient(clientSource)) return clientSource;
@@ -5423,12 +5485,15 @@ _chAlign(t)
 }
 function _chAlign(t) {
 if (!t) return;
-if (window.IntersectionObserver && (!_chIO || _chIO.t !== t)) {
+if (window.IntersectionObserver) {
+if (!_chIO || _chIO.t !== t) {
 if (_chIO) _chIO.disconnect();
 _chIO = new IntersectionObserver(es => es.forEach(en => en.isIntersecting && _chAt(en.target, en
 .boundingClientRect)));
 _chIO.t = t;
 _chIO.observe(t);
+}
+if (!document.pointerLockElement) return;
 }
 if (t.getClientRects().length) _chAt(t, t.getBoundingClientRect());
 }
@@ -5654,8 +5719,8 @@ d =
 `position:absolute;transform-origin:50% -${previewSettings.staticGap}px;top:${previewSettings.staticGap}px;left:calc(-${previewSettings.staticWidth / 2}em);width:${previewSettings.staticWidth}em;height:${previewSettings.staticLength}em;background:${previewSettings.staticColor};border:${l};opacity:${previewSettings.staticOpacity};box-sizing:border-box;`;
 s = `<div style="position:absolute;top:0;left:0;width:0;height:0;transform:scale(${previewSettings.stillScale});"><div style="${d}transform:rotate(0deg);"></div><div style="${d}transform:rotate(90deg);"></div><div style="${d}transform:rotate(180deg);"></div><div style="${d}transform:rotate(270deg);"></div></div>`
 } else s = previewSettings.dotShape === "plus" ?
-`<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(${previewSettings.plusScale});font-size: 24px;opacity:${previewSettings.dotOpacity};width:0;height:0;background:none;border:none;"><div style="position:absolute;background:${previewSettings.dotColor};top:50%;left:50%;width:${previewSettings.dotPlusWidth}px;height:${previewSettings.dotPlusLen}px;transform:translate(-50%,-50%) rotate(90deg);"></div><div style="position:absolute;background:${previewSettings.dotColor};top:50%;left:50%;width:${previewSettings.dotPlusWidth}px;height:${previewSettings.dotPlusLen}px;transform:translate(-50%,-50%);"></div></div>` :
-`<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(${previewSettings.dotScale});font-size: 24px;opacity:${previewSettings.dotOpacity};box-sizing:border-box;width:${_dsz(previewSettings)}em;height:${_dsz(previewSettings)}em;background:${previewSettings.dotColor};border:solid ${_dbw(previewSettings)}em ${previewSettings.dotOutlineEnabled === false ? "transparent" : _dbc(previewSettings)};background-clip:${previewSettings.dotOutlineEnabled === false ? "padding-box" : "border-box"};border-radius:${previewSettings.dotRound ? "100%" : "0"};"></div>`
+`<div class="ch2-fs-root" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(${previewSettings.plusScale});font-size: 24px;opacity:${previewSettings.dotOpacity};width:0;height:0;background:none;border:none;"><div style="position:absolute;background:${previewSettings.dotColor};top:50%;left:50%;width:${previewSettings.dotPlusWidth}px;height:${previewSettings.dotPlusLen}px;transform:translate(-50%,-50%) rotate(90deg);"></div><div style="position:absolute;background:${previewSettings.dotColor};top:50%;left:50%;width:${previewSettings.dotPlusWidth}px;height:${previewSettings.dotPlusLen}px;transform:translate(-50%,-50%);"></div></div>` :
+`<div class="ch2-fs-root" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(${previewSettings.dotScale});font-size: 24px;opacity:${previewSettings.dotOpacity};box-sizing:border-box;width:${_dsz(previewSettings)}em;height:${_dsz(previewSettings)}em;background:${previewSettings.dotColor};border:solid ${_dbw(previewSettings)}em ${previewSettings.dotOutlineEnabled === false ? "transparent" : _dbc(previewSettings)};background-clip:${previewSettings.dotOutlineEnabled === false ? "padding-box" : "border-box"};border-radius:${previewSettings.dotRound ? "100%" : "0"};"></div>`
 }
 let c = previewSettings.hideCrosshair ? "" : `
 				<div style="${r}transform:rotate(0deg);"></div>
@@ -5669,7 +5734,7 @@ document.querySelectorAll("#mod-crosshair-section .ch2-bg-swatch").forEach(b => 
 e.style.position = "relative";
 e
 .innerHTML = `<div style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;overflow:hidden;">
-			<div style="position:relative;width:0;height:0;font-size: 24px;zoom:calc(1 / var(--ssb-gui, 1));transform:rotate(${previewSettings.armRotation}deg);">
+			<div class="ch2-fs-root" style="position:relative;width:0;height:0;font-size: 24px;zoom:calc(1 / var(--ssb-gui, 1));transform:rotate(${previewSettings.armRotation}deg);">
 				${c}
 				${s}
 			</div>
@@ -5725,7 +5790,10 @@ confirmed = vs;
 } else {
 let t = false;
 try {
-for (let o of document.querySelectorAll("div.h4.margins_sm")) {
+const list = document.getElementsByClassName("margins_sm");
+for (let idx = 0; idx < list.length; idx++) {
+const o = list[idx];
+if (o.tagName !== "DIV" || !o.classList.contains("h4")) continue;
 if (!/spectat/i.test(o.textContent || "") || o.checkVisibility && !o.checkVisibility())
 continue;
 let n = o.getBoundingClientRect();
@@ -6066,8 +6134,9 @@ preview: _ssbFovPreview, commit: _ssbFovSave, restore: () => window.resetFov()
 parent.appendChild(host);
 setDisplay(host.querySelector(".vol-wrap"), modSettings.ui.showVolumeSlider ? "" : "none");
 setDisplay(host.querySelector(".ssb-fov-wrap"), modSettings.ui.showFovSlider ? "" : "none");
+const volWrap = host.querySelector(".vol-wrap"), fovWrap = host.querySelector(".ssb-fov-wrap");
 return {
-volume, fov,
+volume, fov, volWrap, fovWrap,
 intact: next => host.parentElement === next && elements.every(el => host.contains(el)),
 sync() { syncVolume(); syncFov(); },
 dispose() { lifetime.abort(); host.remove(); }
@@ -6099,31 +6168,38 @@ if (matchState.matchStartMs && !matchState._readyForReset && _stInGame()) return
 } catch {}
 return now - ee
 }
-let _sessionBox = null, _sessionLabel = null, _sessionValue = null;
+let _sessionBox = null, _sessionLabel = null, _sessionValue = null,
+_roHideBox = null, _roTouched = false;
 function syncReadouts() {
-toggleStyleSheet("ssb-hide-fps-box", en, modSettings.hideFPS.hideBox);
+const hf = modSettings.hideFPS, hideBox = !!hf.hideBox;
+if (hideBox !== _roHideBox) {
+_roHideBox = hideBox;
+toggleStyleSheet("ssb-hide-fps-box", en, hideBox);
+}
+const hideFps = !!hf.hide, showMs = !!hf.showMs, hidePing = !!modSettings.ping.hide, show = !!hf.showSessionTime;
+if (hideFps || showMs || hidePing || show) _roTouched = true;
+if (!_roTouched) return;
 let t = findElementById("FPS"),
 n = findElementById("ping");
 if (t) {
-let i = modSettings.hideFPS.hide ? "none" : "";
+let i = hideFps ? "none" : "";
 setDisplay(t, i);
 let a = t.previousElementSibling;
 if (a) {
 setDisplay(a, i);
 if (!("_ssbOrigText" in a)) a._ssbOrigText = a.textContent;
-if (a.textContent !== (modSettings.hideFPS
-.showMs ? "MS" : a._ssbOrigText)) a.textContent = modSettings.hideFPS.showMs ? "MS" : a._ssbOrigText;
+if (a.textContent !== (showMs ? "MS" : a._ssbOrigText)) a.textContent = showMs ? "MS" : a._ssbOrigText;
 }
 }
 if (n) {
-let s = modSettings.ping.hide ? "none" : "";
+let s = hidePing ? "none" : "";
 setDisplay(n, s);
 if (n.previousElementSibling) setDisplay(n.previousElementSibling, s);
 }
-let box = findElementById("readouts"), show = modSettings.hideFPS.showSessionTime,
-display = modSettings.hideFPS.hide && modSettings.ping.hide && !show ? "none" : "";
+let box = findElementById("readouts"),
+display = hideFps && hidePing && !show ? "none" : "";
 setDisplay(box, display);
-setDisplay(findElementById("inGameUI"), display);
+if (display || t || n || box) setDisplay(findElementById("inGameUI"), display);
 if (!box) return;
 if (_sessionBox !== box || show && (!_sessionLabel?.isConnected || !_sessionValue?.isConnected)) {
 _sessionBox = box;
@@ -6183,22 +6259,49 @@ if (input) input.checked = value;
 }
 syncHudVisibility();
 }, hudKey);
+let _hudCssKey = "",
+_hudTouched = { egg: false, chat: false, list: false, streak: false },
+_chlgVue = null;
 function syncHudVisibility() {
 let hudSettings = modSettings.ui;
-if (!document.pointerLockElement) {
-setDisplay(findElementBySelector(".vol-wrap"), hudSettings.showVolumeSlider ? "" : "none");
-setDisplay(findElementBySelector(".ssb-fov-wrap"), hudSettings.showFovSlider ? "" : "none");
+if (!document.pointerLockElement && pauseControls) {
+setDisplay(pauseControls.volWrap, hudSettings.showVolumeSlider ? "" : "none");
+setDisplay(pauseControls.fovWrap, hudSettings.showFovSlider ? "" : "none");
 }
+if (hudSettings.hideEggCount || _hudTouched.egg) {
+_hudTouched.egg = true;
 let n = findElementBySelector(".egg_count"),
 a = n?.closest(".account_eggs");
 setDisplay(a, hudSettings.hideEggCount ? "none" : "");
+if (!hudSettings.hideEggCount && a) _hudTouched.egg = false;
+}
+if (hudSettings.hideChat || _hudTouched.chat) {
+_hudTouched.chat = true;
 let s = findElementBySelector(".chat-container");
 setDisplay(s, hudSettings.hideChat ? "none" : "");
-toggleStyleSheet("ssb-hide-chat", ".chat-wrapper, .chat-container { display: none !important; }", hudSettings.hideChat);
+if (!hudSettings.hideChat && s) _hudTouched.chat = false;
+}
+if (hudSettings.hidePlayerList || _hudTouched.list) {
+_hudTouched.list = true;
 let l = findElementById("playerList");
 setDisplay(l, hudSettings.hidePlayerList ? "none" : "");
+if (!hudSettings.hidePlayerList && l) _hudTouched.list = false;
+}
+if (hudSettings.hideBestStreak || _hudTouched.streak) {
+_hudTouched.streak = true;
 let c = findElementById("shellStreakContainer");
 setDisplay(c, hudSettings.hideBestStreak ? "none" : "");
+if (!hudSettings.hideBestStreak && c) _hudTouched.streak = false;
+}
+let _cis = window.__ssbCoopIconSize();
+let _fi = hudSettings.friendInvites === 1 || hudSettings.friendInvites === 2 ? hudSettings.friendInvites : 0;
+let cssKey = (hudSettings.hideChat ? 1 : 0) | (hudSettings.hideKillFeed ? 2 : 0) | (hudSettings.hideReadouts ? 4 : 0) |
+(hudSettings.hideTeamScore ? 8 : 0) | (hudSettings.hideCoopStatus ? 16 : 0) | (hudSettings.hideAmmo ? 32 : 0) |
+(hudSettings.hideGrenade ? 64 : 0) | (hudSettings.hideGameStats ? 128 : 0) | (hudSettings.hideHP ? 256 : 0) |
+(hudSettings.hideChallenges ? 512 : 0) | (hudSettings.hideChickenWinner ? 1024 : 0) | "|" + _cis + "|" + _fi;
+if (cssKey !== _hudCssKey) {
+_hudCssKey = cssKey;
+toggleStyleSheet("ssb-hide-chat", ".chat-wrapper, .chat-container { display: none !important; }", hudSettings.hideChat);
 toggleStyleSheet("mod-killfeed-style",
 "#killTicker, .killTicker, [id*='killTicker'], #killLog, .kill-log, .kill-feed, #killList, .killList, .player-kill-feed { display: none !important; opacity: 0 !important; pointer-events: none !important; }",
 hudSettings.hideKillFeed);
@@ -6209,7 +6312,6 @@ toggleStyleSheet("ssb-hide-weapon-box", "#game_screen #weaponBox {display:none!i
 toggleStyleSheet("ssb-hide-game-stats",
 "#teamScores, #captureContainer, #captureIconContainer, #spatulaPlayer, .match-vs, .team-vs, .team-score, .gameStats, .game-stats { display: none !important; visibility: hidden !important; }",
 hudSettings.hideGameStats);
-let _cis = window.__ssbCoopIconSize();
 toggleStyleSheet("ssb-coop-icon-size", "#captureInsideContainer { font-size: " + Math.round(100 * _cis) + "% !important; } " +
 "#captureRingBackground, #captureRingContainer, #captureRing, #captureIcon { font-size: inherit !important; }",
 _cis !== 1);
@@ -6225,12 +6327,15 @@ toggleStyleSheet("ssb-hide-challenges",
 hudSettings.hideChallenges);
 toggleStyleSheet("ssb-hide-chw", "#chw-home, #chw-game-screen { display: none !important; }", hudSettings
 .hideChickenWinner);
-let _fi = hudSettings.friendInvites === 1 || hudSettings.friendInvites === 2 ? hudSettings.friendInvites : 0;
 toggleStyleSheet("ssb-hide-friend-invites", _fi === 2
 ? ".friend-invite-toast { display: none !important; pointer-events: none !important; }"
 : ":not(.is-paused) > .friend-invite-toast { display: none !important; pointer-events: none !important; }",
 _fi > 0);
+}
+if (window.vueApp && window.vueApp !== _chlgVue) {
 _ssbChlg();
+if (window.vueApp.challengeMsg?._ssb) _chlgVue = window.vueApp;
+}
 }
 const _HH_CSS = "#healthContainer, #weaponBox, #grenadeThrowContainer, .account_eggs, #shellStreakContainer, " +
 "#teamScores, #captureContainer, #captureIconContainer, #spatulaPlayer, .match-vs, .team-vs, .team-score, " +
@@ -7440,8 +7545,8 @@ busy: false
 status.atlasUploads++;
 paint(rec, true);
 } else if (tex) status.atlas = "unexpected format: left as it is";
-} else if (level === 0 && target === this.TEXTURE_2D) {
-const prev = bound2D[texUnit];
+} else if (level === 0 && target === this.TEXTURE_2D && atlases.length) {
+const prev = effectHooksOn ? bound2D[texUnit] : this.getParameter(this.TEXTURE_BINDING_2D);
 if (prev && atlasTex.has(prev)) atlasTex.delete(prev);
 }
 } catch {}
@@ -7460,17 +7565,63 @@ return mip0.apply(this, arguments);
 };
 const sources = new WeakMap(),
 attached = new WeakMap(),
-glow = new WeakSet(),
+progMeta = new WeakMap(),
 partShaders = new WeakSet(),
-partProgs = new WeakMap(),
 scopeShaders = new WeakSet(),
-scopeProgs = new WeakMap(),
 partLocNames = new WeakMap(),
-bound2D = [];
+mapViews = new WeakMap(),
+vaoElemBuf = new WeakMap(),
+META_SYM = Symbol("ssbMeta"),
+MAP_SYM = Symbol("ssbMap"),
+bound2D = new Array(32).fill(null);
 let current = null,
+curMeta = null,
+symMetaFallback = false,
+symMapFallback = false,
 blending = false,
 blendDst = 0,
-texUnit = 0;
+texUnit = 0,
+effectHooksOn = false,
+hasMultiPartLoc = false,
+hasMultiMapLoc = false,
+isNvidiaD3D11 = false,
+fastClearOn = false,
+drawFbo = null,
+fboTracked = false,
+drawing = null,
+sky = false,
+covered = null,
+split = 0,
+curVao = null,
+vaoTracked = false,
+inInternalVao = false,
+curArrayBuf = null,
+arrayBufTracked = false,
+curCopyRead = null,
+copyReadTracked = false,
+curCopyWrite = null,
+copyWriteTracked = false,
+defaultElemBuf = null,
+defaultElemTracked = false;
+const NEAR = 1 / 8;
+const bindVao0 = W2.bindVertexArray;
+const getMeta = p => {
+let m = progMeta.get(p);
+if (!m) {
+m = { glow: false, part: null, scope: null, map: null, gridLoc: null, atlasLoc: null, viewLoc: null };
+progMeta.set(p, m);
+if (!symMetaFallback) try { p[META_SYM] = m; } catch { symMetaFallback = true; }
+}
+return m;
+};
+const setMapRec = (vao, val) => {
+maps.set(vao, val);
+if (!symMapFallback) try { vao[MAP_SYM] = val; } catch { symMapFallback = true; }
+};
+const delMapRec = vao => {
+maps.delete(vao);
+if (!symMapFallback) try { vao[MAP_SYM] = undefined; } catch { symMapFallback = true; }
+};
 const wrap = (name, fn) => {
 const f0 = W2[name];
 if (typeof f0 === "function") W2[name] = fn(f0);
@@ -7571,26 +7722,32 @@ return f0.apply(this, arguments);
 });
 wrap("linkProgram", f0 => function(p) {
 let part = null,
-scope = null;
+scope = null,
+isGlow = false,
+isMap = false;
 try {
 const shaders = attached.get(p) || [],
 all = shaders.map(sh => sources.get(sh) || "").join("\n");
 if (/#define INSTANCED\b/.test(all) && /#define UNLIT\b/.test(all)) {
-glow.add(p);
+isGlow = true;
 status.bulletProgram = true;
 }
-if (isMapShader(all)) mapProgs.set(p, {
-view: new Float32Array(16),
-known: false
-});
+if (isMapShader(all)) isMap = true;
 if (/\bheightAngleCell\b/.test(all)) part = shaders.some(sh => partShaders.has(sh));
 if (/\buniform\s+vec2\s+halfSize\s*;/.test(all) && /\bin\s+vec2\s+position\s*;/.test(all))
 scope = shaders.some(sh => scopeShaders.has(sh));
 } catch {}
-const r = f0.apply(this, arguments);
+const r = f0.call(this, p);
+if (isGlow || isMap || part !== null || scope !== null) {
+const m = getMeta(p);
+if (isGlow) m.glow = true;
+if (isMap) m.map = {
+view: new Float32Array(16),
+known: false
+};
 if (part !== null) try {
 if (status.particles === "not seen") status.particles = "game's shader (not the one expected)";
-partProgs.set(p, {
+m.part = {
 gl: this,
 loc: part ? this.getUniformLocation(p, "ssbHide") : null,
 cellsLoc: part ? this.getUniformLocation(p, "ssbHideCells") : null,
@@ -7600,204 +7757,386 @@ mask: 0,
 gx: null,
 gy: null,
 unit: 0
-});
+};
 } catch {}
 if (scope !== null) try {
 if (status.scope === "not seen") status.scope = "game's shader (not the one expected)";
-scopeProgs.set(p, {
+m.scope = {
 gl: this,
 loc: scope ? this.getUniformLocation(p, "ssbHideScope") : null,
 v: 0
-});
+};
 } catch {}
+if (current === p) curMeta = m;
+}
 return r;
 });
 wrap("useProgram", f0 => function(p) {
 current = p;
+curMeta = p ? ((symMetaFallback ? progMeta.get(p) : p[META_SYM]) || null) : null;
 drawn++;
-return f0.apply(this, arguments);
+return f0.call(this, p);
 });
-wrap("clear", f0 => function() {
+if (inWorker) {
+wrap("bindFramebuffer", f0 => function(target, fb) {
+if (target === 36160 || target === 36009) {
+drawFbo = fb || null;
+fboTracked = true;
+}
+return f0.call(this, target, fb);
+});
+wrap("clear", f0 => function(bits) {
 drawn++;
-return f0.apply(this, arguments);
+if (bits === 16640) {
+if (fastClearOn) {
+drawing = fboTracked ? drawFbo : (drawFbo = this.getParameter(36006), fboTracked = true, drawFbo);
+} else {
+drawing = null;
+}
+split = drawing && drawing === covered ? 1 : 0;
+sky = false;
+status.clears = split ? "only what's needed" : "as the game does";
+if (split) {
+this.depthRange(NEAR, 1);
+return f0.call(this, 256);
+}
+} else if (bits === 256 && split === 1) {
+const cur = fboTracked ? drawFbo : (drawFbo = this.getParameter(36006), fboTracked = true, drawFbo);
+if (cur === drawing) {
+split = 2;
+return this.depthRange(0, NEAR);
+}
+}
+return f0.call(this, bits);
 });
-wrap("enable", f0 => function(cap) {
-if (cap === 3042) blending = true;
-return f0.apply(this, arguments);
+} else {
+wrap("clear", f0 => function(bits) {
+drawn++;
+return f0.call(this, bits);
 });
-wrap("disable", f0 => function(cap) {
-if (cap === 3042) blending = false;
-return f0.apply(this, arguments);
-});
-wrap("blendFunc", f0 => function(src, dst) {
-blendDst = dst;
-return f0.apply(this, arguments);
-});
-wrap("blendFuncSeparate", f0 => function(srcRGB, dstRGB) {
-blendDst = dstRGB;
-return f0.apply(this, arguments);
-});
-wrap("activeTexture", f0 => function(unit) {
-if (unit >= 33984 && unit < 34016) texUnit = unit - 33984;
-return f0.apply(this, arguments);
-});
-wrap("bindTexture", f0 => function(target, tex) {
-if (target === 3553) bound2D[texUnit] = tex || null;
-return f0.apply(this, arguments);
-});
+}
+const bindTex0 = typeof W2.bindTexture === "function" ? W2.bindTexture : null;
+if (inWorker && bindTex0) {
+W2.bindTexture = function(target, tex) {
+if (target === 34067) sky = true;
+return bindTex0.call(this, target, tex);
+};
+}
 wrap("getUniformLocation", f0 => function(p, name) {
-const loc = f0.apply(this, arguments);
-if (loc && (name === "grid" || name === "atlas")) partLocNames.set(loc, name);
+const loc = f0.call(this, p, name);
+if (loc && p) {
+if (name === "grid") {
+const m = progMeta.get(p);
+if (m) {
+if (m.gridLoc && m.gridLoc !== loc) hasMultiPartLoc = true;
+m.gridLoc = loc;
+} else hasMultiPartLoc = true;
+partLocNames.set(loc, "grid");
+} else if (name === "atlas") {
+const m = progMeta.get(p);
+if (m) {
+if (m.atlasLoc && m.atlasLoc !== loc) hasMultiPartLoc = true;
+m.atlasLoc = loc;
+} else hasMultiPartLoc = true;
+partLocNames.set(loc, "atlas");
+} else if (name === "viewProjection") {
+const m = progMeta.get(p);
+if (m && m.map) {
+if (m.viewLoc && m.viewLoc !== loc) hasMultiMapLoc = true;
+m.viewLoc = loc;
+mapViews.set(loc, m.map);
+}
+}
+}
 return loc;
 });
-wrap("uniform2f", f0 => function(loc, x, y) {
-if (loc && current && partLocNames.get(loc) === "grid") {
-const pp = partProgs.get(current);
-if (pp && pp.gl === this) {
-pp.gx = x;
-pp.gy = y;
-}
-}
-return f0.apply(this, arguments);
-});
-wrap("uniform2fv", f0 => function(loc, v) {
-if (loc && current && partLocNames.get(loc) === "grid" && v && v.length >= 2) {
-const pp = partProgs.get(current);
-if (pp && pp.gl === this) {
-pp.gx = v[0];
-pp.gy = v[1];
-}
-}
-return f0.apply(this, arguments);
-});
-wrap("uniform1i", f0 => function(loc, v) {
-if (loc && current && partLocNames.get(loc) === "atlas") {
-const pp = partProgs.get(current);
-if (pp && pp.gl === this) pp.unit = v;
-}
-return f0.apply(this, arguments);
-});
-wrap("drawArrays", f0 => function() {
+wrap("drawArrays", f0 => function(mode, first, count) {
 drawn++;
-const sp = current && scopeProgs.get(current);
-if (sp && sp.gl === this) {
+if (cfg.scopeLines) {
+const m = curMeta;
+if (m && m.scope) {
+const sp = m.scope;
+if (sp.gl === this) {
 status.scopeDraws++;
-if (sp.loc) {
-const v = cfg.scopeLines ? 1 : 0;
-if (sp.v !== v) try {
-this.uniform1f(sp.loc, v);
-sp.v = v;
+if (sp.loc && sp.v !== 1) try {
+this.uniform1f(sp.loc, 1);
+sp.v = 1;
 } catch {}
 }
 }
-return f0.apply(this, arguments);
+} else {
+const m = curMeta;
+if (m && m.scope && m.scope.v !== 0) {
+const sp = m.scope;
+if (sp.gl === this && sp.loc) try {
+this.uniform1f(sp.loc, 0);
+sp.v = 0;
+} catch {}
+}
+}
+return f0.call(this, mode, first, count);
 });
-for (const name of ["drawElementsInstanced", "drawArraysInstanced"]) wrap(name, f0 => function() {
-drawn++;
-if (blending && current && glow.has(current)) {
-status.bulletDraws++;
-if (cfg.bullets) {
-status.skippedDraws++;
-return;
-}
-}
-const pp = current && partProgs.get(current);
-if (pp && pp.gl === this) {
-const curTex = bound2D[pp.unit] || null;
+function handlePartDraw(gl, pp) {
+const curTex = bound2D[pp.unit];
 const isGridParticle = pp.gx == null || (Math.abs(pp.gx - 16) < 0.5 && Math.abs(pp.gy - 8) < 0.5);
 const isVerifiedAtlas = !!(curTex && atlasTex.has(curTex));
 const isNonParticleTex = !!(atlases.length && curTex && !isVerifiedAtlas);
 const isParticleDraw = isGridParticle && !isNonParticleTex;
 const add = isParticleDraw && blending && blendDst === 1;
 if (add) status.fireDraws++;
-if (!pp.loc) {
-if (add && cfg.fire) return;
-} else {
+if (!pp.loc) return add && cfg.fire;
 const x = isParticleDraw && add && cfg.fire ? 1 : 0,
 y = isParticleDraw && !add && cfg.puffs ? 1 : 0,
 mask = isParticleDraw && isVerifiedAtlas ? hideMask : 0;
 if (pp.x !== x || pp.y !== y) try {
-this.uniform2f(pp.loc, x, y);
+gl.uniform2f(pp.loc, x, y);
 pp.x = x;
 pp.y = y;
 } catch {}
-if (pp.cellsLoc && pp.mask !== mask && typeof this.uniform1i === "function") try {
-this.uniform1i(pp.cellsLoc, mask);
+if (pp.cellsLoc && pp.mask !== mask && typeof gl.uniform1i === "function") try {
+gl.uniform1i(pp.cellsLoc, mask);
 pp.mask = mask;
 } catch {}
+return false;
 }
+function ensureEffectHooks() {
+if (effectHooksOn) return;
+effectHooksOn = true;
+if (glMain) try {
+if (typeof glMain.isEnabled === "function") blending = !!glMain.isEnabled(3042);
+if (typeof glMain.getParameter === "function") {
+blendDst = glMain.getParameter(32968) | 0;
+const au = glMain.getParameter(34016);
+if (au >= 33984 && au < 34016) texUnit = au - 33984;
 }
-return f0.apply(this, arguments);
+} catch {}
+wrap("enable", f0 => function(cap) {
+if (cap === 3042) blending = true;
+return f0.call(this, cap);
 });
+wrap("disable", f0 => function(cap) {
+if (cap === 3042) blending = false;
+return f0.call(this, cap);
+});
+wrap("blendFunc", f0 => function(src, dst) {
+blendDst = dst;
+return f0.call(this, src, dst);
+});
+wrap("blendFuncSeparate", f0 => function(srcRGB, dstRGB, srcA, dstA) {
+blendDst = dstRGB;
+return f0.call(this, srcRGB, dstRGB, srcA, dstA);
+});
+wrap("activeTexture", f0 => function(unit) {
+if (unit >= 33984 && unit < 34016) texUnit = unit - 33984;
+return f0.call(this, unit);
+});
+if (bindTex0) {
+W2.bindTexture = inWorker ? function(target, tex) {
+if (target === 3553) bound2D[texUnit] = tex || null;
+else if (target === 34067) sky = true;
+return bindTex0.call(this, target, tex);
+} : function(target, tex) {
+if (target === 3553) bound2D[texUnit] = tex || null;
+return bindTex0.call(this, target, tex);
+};
+}
+wrap("uniform2f", f0 => function(loc, x, y) {
+const m = curMeta;
+if (m && m.part && loc && (loc === m.gridLoc || (hasMultiPartLoc && partLocNames.get(loc) === "grid"))) {
+const pp = m.part;
+if (pp.gl === this) {
+pp.gx = x;
+pp.gy = y;
+}
+}
+return f0.call(this, loc, x, y);
+});
+wrap("uniform2fv", f0 => function(loc, v, o, l) {
+const m = curMeta;
+if (m && m.part && loc && v && v.length >= 2 && (loc === m.gridLoc || (hasMultiPartLoc && partLocNames.get(loc) === "grid"))) {
+const pp = m.part;
+if (pp.gl === this) {
+pp.gx = v[0];
+pp.gy = v[1];
+}
+}
+return o === undefined && l === undefined ? f0.call(this, loc, v) : l === undefined ? f0.call(this, loc, v, o) : f0.call(this, loc, v, o, l);
+});
+wrap("uniform1i", f0 => function(loc, v) {
+const m = curMeta;
+if (m && m.part && loc && (loc === m.atlasLoc || (hasMultiPartLoc && partLocNames.get(loc) === "atlas"))) {
+const pp = m.part;
+if (pp.gl === this) pp.unit = v;
+}
+return f0.call(this, loc, v);
+});
+wrap("drawElementsInstanced", f0 => function(mode, count, type, offset, instanceCount) {
+drawn++;
+const m = curMeta;
+if (m) {
+if (m.glow) {
+if (blending) {
+status.bulletDraws++;
+if (cfg.bullets) { status.skippedDraws++; return; }
+}
+} else if (m.part && m.part.gl === this && handlePartDraw(this, m.part)) return;
+}
+return f0.call(this, mode, count, type, offset, instanceCount);
+});
+wrap("drawArraysInstanced", f0 => function(mode, first, count, instanceCount) {
+drawn++;
+const m = curMeta;
+if (m) {
+if (m.glow) {
+if (blending) {
+status.bulletDraws++;
+if (cfg.bullets) { status.skippedDraws++; return; }
+}
+} else if (m.part && m.part.gl === this && handlePartDraw(this, m.part)) return;
+}
+return f0.call(this, mode, first, count, instanceCount);
+});
+}
+if (cfg.bullets || cfg.fire || cfg.puffs || hideMask) ensureEffectHooks();
 const MAP_PART = 2000,
-mapProgs = new WeakMap(),
-mapViews = new WeakMap(),
 maps = new WeakMap(),
-mapBuffers = new WeakMap(),
-mapEdges = new Float64Array(20);
-let mapCounts = new Int32Array(64),
-mapOffsets = new Int32Array(64),
-mapNear = new Float64Array(64);
+mapBuffers = new WeakMap();
+let mapCounts = new Int32Array(256),
+mapOffsets = new Int32Array(256),
+bvhStack = new Int32Array(256),
+bvhMask = new Uint8Array(256);
 const isMapShader = all => /\bin\s+vec3\s+position\s*;/.test(all) && /\buniform\s+mat4\s+shadowMat\s*;/.test(all) &&
 /\buniform\s+mat4\s+viewProjection\s*;/.test(all) && /\bvec4\s+p\s*=\s*vec4\(\s*position\s*,\s*1\.0?\s*\)\s*;/
 .test(all) && /\bgl_Position\s*=\s*viewProjection\s*\*\s*p\s*;/.test(all) && all.split("gl_Position").length === 2 &&
 !/\bp(?:\.\w+)?\s*[-+*/]?=[^=]/.test(all.replace(/\bvec4\s+p\s*=/, ""));
-function* splitMap(f, first, step, idx) {
+function splitMap(f, first, step, idx) {
 const n = idx.length / 3;
-if (!Number.isInteger(n) || !n) return null;
-const blocks = new Map(), coords = [[], [], []], weights = [],
-owner = new Uint32Array(n);
-let prev = NaN, id = 0;
-for (let t = 0; t < n; t++) {
-const a = first + idx[3 * t] * step, b = first + idx[3 * t + 1] * step, c = first + idx[3 * t + 2] * step,
-x1 = f[b] - f[a], y1 = f[b + 1] - f[a + 1], z1 = f[b + 2] - f[a + 2],
-x2 = f[c] - f[a], y2 = f[c + 1] - f[a + 1], z2 = f[c + 2] - f[a + 2],
+if (!Number.isInteger(n) || !n) return { next() { return { done: true, value: null }; } };
+let cap = 4096, len = 0;
+let cx = new Int32Array(cap), cy = new Int32Array(cap), cz = new Int32Array(cap), weights = new Int32Array(cap);
+let htMask = 8191, htKeys = new Int32Array(8192).fill(-1), htVals = new Int32Array(8192);
+let wideBlocks = null;
+const owner = new Uint32Array(n);
+let prevKey = -1, prevWide = NaN, curId = 0;
+let phase = 0, tCur = 0;
+let coords, order, part, todo, sizes, hist;
+let nodeCap = 256, nodeCount = 1;
+let nodeLeft = new Int32Array(nodeCap).fill(-1),
+nodeRight = new Int32Array(nodeCap).fill(-1),
+nodeAxis = new Int8Array(nodeCap),
+nodeSplit = new Float32Array(nodeCap),
+nodeLeaf = new Int32Array(nodeCap).fill(-1);
+let parts = 0, from, count, box, cursor, out;
+const growBlocks = () => {
+cap <<= 1;
+const nx = new Int32Array(cap), ny = new Int32Array(cap), nz = new Int32Array(cap), nw = new Int32Array(cap);
+nx.set(cx); ny.set(cy); nz.set(cz); nw.set(weights);
+cx = nx; cy = ny; cz = nz; weights = nw;
+};
+const growHash = () => {
+const oldK = htKeys, oldV = htVals, sz = oldK.length << 1, mask = sz - 1;
+htKeys = new Int32Array(sz).fill(-1);
+htVals = new Int32Array(sz);
+htMask = mask;
+for (let i = 0; i < oldK.length; i++) {
+const k = oldK[i];
+if (k === -1) continue;
+let s = (Math.imul(k, 2654435761) >>> 0) & mask;
+while (htKeys[s] !== -1) s = (s + 1) & mask;
+htKeys[s] = k;
+htVals[s] = oldV[i];
+}
+};
+const growNodes = () => {
+nodeCap <<= 1;
+const nl = new Int32Array(nodeCap).fill(-1), nr = new Int32Array(nodeCap).fill(-1),
+na = new Int8Array(nodeCap), ns = new Float32Array(nodeCap), nf = new Int32Array(nodeCap).fill(-1);
+nl.set(nodeLeft); nr.set(nodeRight); na.set(nodeAxis); ns.set(nodeSplit); nf.set(nodeLeaf);
+nodeLeft = nl; nodeRight = nr; nodeAxis = na; nodeSplit = ns; nodeLeaf = nf;
+};
+function assignChunk(end) {
+let id = curId, pk = prevKey, pw = prevWide;
+for (let t = tCur, j = t * 3; t < end; t++, j += 3) {
+const a = first + idx[j] * step, b = first + idx[j + 1] * step, c = first + idx[j + 2] * step,
+fa0 = f[a], fa1 = f[a + 1], fa2 = f[a + 2],
+fb0 = f[b], fb1 = f[b + 1], fb2 = f[b + 2],
+fc0 = f[c], fc1 = f[c + 1], fc2 = f[c + 2],
+x1 = fb0 - fa0, y1 = fb1 - fa1, z1 = fb2 - fa2,
+x2 = fc0 - fa0, y2 = fc1 - fa1, z2 = fc2 - fa2,
 nx = y1 * z2 - z1 * y2, ny = z1 * x2 - x1 * z2, nz = x1 * y2 - y1 * x2,
 scale = .02 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1),
-x = Math.floor((f[a] + f[b] + f[c]) / 3 - nx * scale),
-y = Math.floor((f[a + 1] + f[b + 1] + f[c + 1]) / 3 - ny * scale),
-z = Math.floor((f[a + 2] + f[b + 2] + f[c + 2]) / 3 - nz * scale);
-if (!(x >= -32768 && x < 32768 && y >= -32768 && y < 32768 && z >= -32768 && z < 32768)) return null;
-const key = x + 65536 * (y + 65536 * z);
-if (key !== prev) {
-id = blocks.get(key);
-if (id === undefined) {
-id = weights.length;
-blocks.set(key, id);
-coords[0].push(x);
-coords[1].push(y);
-coords[2].push(z);
-weights.push(0);
+x = Math.floor((fa0 + fb0 + fc0) / 3 - nx * scale),
+y = Math.floor((fa1 + fb1 + fc1) / 3 - ny * scale),
+z = Math.floor((fa2 + fb2 + fc2) / 3 - nz * scale);
+if (!(x >= -32768 && x < 32768 && y >= -32768 && y < 32768 && z >= -32768 && z < 32768)) return false;
+if (!wideBlocks && x >= -512 && x < 512 && y >= -512 && y < 512 && z >= -512 && z < 512) {
+const key = (x + 512) | ((y + 512) << 10) | ((z + 512) << 20);
+if (key !== pk) {
+let s = (Math.imul(key, 2654435761) >>> 0) & htMask;
+while (true) {
+const k = htKeys[s];
+if (k === key) { id = htVals[s]; break; }
+if (k === -1) {
+if (len >= cap) growBlocks();
+id = len++;
+cx[id] = x; cy[id] = y; cz[id] = z;
+htKeys[s] = key; htVals[s] = id;
+if ((len << 1) > htMask) growHash();
+break;
 }
-prev = key;
+s = (s + 1) & htMask;
+}
+pk = key;
+}
+} else {
+if (!wideBlocks) {
+wideBlocks = new Map();
+for (let i = 0; i < len; i++) wideBlocks.set(cx[i] + 65536 * (cy[i] + 65536 * cz[i]), i);
+pw = NaN;
+}
+const key = x + 65536 * (y + 65536 * z);
+if (key !== pw) {
+id = wideBlocks.get(key);
+if (id === undefined) {
+if (len >= cap) growBlocks();
+id = len++;
+cx[id] = x; cy[id] = y; cz[id] = z;
+wideBlocks.set(key, id);
+}
+pw = key;
+}
 }
 weights[id]++;
 owner[t] = id;
-if ((t & 1023) === 1023) yield;
 }
-const len = weights.length, order = new Uint32Array(len), part = new Uint32Array(len);
-for (let i = 0; i < len; i++) order[i] = i;
-const todo = [0, len, n], sizes = [];
-let hist = new Uint32Array(128), work = 0;
-while (todo.length) {
-const total = todo.pop(), hi = todo.pop(), lo = todo.pop();
-let axis = null, span = 0, base = 0;
-if (total > MAP_PART && hi - lo > 1) for (const values of coords) {
-let min = Infinity, max = -Infinity;
+curId = id; prevKey = pk; prevWide = pw; tCur = end;
+return true;
+}
+function partitionChunk() {
+let work = 0;
+while (todo.length && work < 32768) {
+const total = todo.pop(), hi = todo.pop(), lo = todo.pop(), nid = todo.pop();
+let axis = null, axisIdx = 0, span = 0, base = 0;
+if (total > MAP_PART && hi - lo > 1) for (let d = 0; d < 3; d++) {
+const values = coords[d];
+let min = 2147483647, max = -2147483648;
 for (let i = lo; i < hi; i++) {
 const val = values[order[i]];
 if (val < min) min = val;
 if (val > max) max = val;
-if (!(++work & 4095)) yield;
 }
+work += hi - lo;
 if (max - min > span) {
 span = max - min;
 base = min;
 axis = values;
+axisIdx = d;
 }
 }
 if (!axis) {
-for (let i = lo; i < hi; i++) part[order[i]] = sizes.length;
+const sid = sizes.length;
+for (let i = lo; i < hi; i++) part[order[i]] = sid;
+nodeLeaf[nid] = sid;
 sizes.push(total);
 continue;
 }
@@ -7806,10 +8145,9 @@ else hist.fill(0, 0, span + 1);
 for (let i = lo; i < hi; i++) {
 const k = order[i];
 hist[axis[k] - base] += weights[k];
-if (!(++work & 4095)) yield;
 }
-let mid = 0, left = 0;
-while (left + hist[mid] <= (total >> 1)) left += hist[mid++];
+let mid = 0, left = 0, half = total >> 1;
+while (left + hist[mid] <= half) left += hist[mid++];
 if (!left) left = hist[mid++];
 let cut = lo;
 for (let i = lo; i < hi; i++) {
@@ -7818,13 +8156,107 @@ if (axis[k] - base < mid) {
 order[i] = order[cut];
 order[cut++] = k;
 }
-if (!(++work & 4095)) yield;
 }
-todo.push(cut, hi, total - left, lo, cut, left);
+if (nodeCount + 2 > nodeCap) growNodes();
+const lid = nodeCount++, rid = nodeCount++;
+nodeAxis[nid] = axisIdx;
+nodeSplit[nid] = base + mid;
+nodeLeft[nid] = lid;
+nodeRight[nid] = rid;
+work += (hi - lo) << 1;
+todo.push(rid, cut, hi, total - left, lid, lo, cut, left);
 }
-yield;
-const parts = sizes.length, from = new Int32Array(parts), count = new Int32Array(parts),
-box = new Float32Array(6 * parts), cursor = new Int32Array(parts), out = new Uint32Array(idx.length);
+}
+function scatterChunk(end) {
+for (let t = tCur, j = t * 3; t < end; t++, j += 3) {
+const p = part[owner[t]], b = 6 * p;
+let cur = cursor[p];
+const v0 = idx[j], v1 = idx[j + 1], v2 = idx[j + 2];
+out[cur] = v0; out[cur + 1] = v1; out[cur + 2] = v2;
+cursor[p] = cur + 3;
+const q0 = first + v0 * step, q1 = first + v1 * step, q2 = first + v2 * step;
+let x0 = f[q0], y0 = f[q0 + 1], z0 = f[q0 + 2],
+x1 = x0, y1 = y0, z1 = z0;
+let vx = f[q1], vy = f[q1 + 1], vz = f[q1 + 2];
+if (vx < x0) x0 = vx; else if (vx > x1) x1 = vx;
+if (vy < y0) y0 = vy; else if (vy > y1) y1 = vy;
+if (vz < z0) z0 = vz; else if (vz > z1) z1 = vz;
+vx = f[q2]; vy = f[q2 + 1]; vz = f[q2 + 2];
+if (vx < x0) x0 = vx; else if (vx > x1) x1 = vx;
+if (vy < y0) y0 = vy; else if (vy > y1) y1 = vy;
+if (vz < z0) z0 = vz; else if (vz > z1) z1 = vz;
+if (x0 < box[b]) box[b] = x0;
+if (y0 < box[b + 1]) box[b + 1] = y0;
+if (z0 < box[b + 2]) box[b + 2] = z0;
+if (x1 > box[b + 3]) box[b + 3] = x1;
+if (y1 > box[b + 4]) box[b + 4] = y1;
+if (z1 > box[b + 5]) box[b + 5] = z1;
+}
+tCur = end;
+}
+function finishBvh() {
+const nbox = new Float32Array(6 * nodeCount);
+const cbox = new Float64Array(6 * nodeCount);
+for (let id = nodeCount - 1; id >= 0; id--) {
+const nb = 6 * id, leaf = nodeLeaf[id];
+let x0, y0, z0, x1, y1, z1;
+if (leaf >= 0) {
+const lb = 6 * leaf;
+x0 = box[lb]; y0 = box[lb + 1]; z0 = box[lb + 2];
+x1 = box[lb + 3]; y1 = box[lb + 4]; z1 = box[lb + 5];
+} else {
+const lb = 6 * nodeLeft[id], rb = 6 * nodeRight[id];
+x0 = nbox[lb] < nbox[rb] ? nbox[lb] : nbox[rb];
+y0 = nbox[lb + 1] < nbox[rb + 1] ? nbox[lb + 1] : nbox[rb + 1];
+z0 = nbox[lb + 2] < nbox[rb + 2] ? nbox[lb + 2] : nbox[rb + 2];
+x1 = nbox[lb + 3] > nbox[rb + 3] ? nbox[lb + 3] : nbox[rb + 3];
+y1 = nbox[lb + 4] > nbox[rb + 4] ? nbox[lb + 4] : nbox[rb + 4];
+z1 = nbox[lb + 5] > nbox[rb + 5] ? nbox[lb + 5] : nbox[rb + 5];
+}
+nbox[nb] = x0; nbox[nb + 1] = y0; nbox[nb + 2] = z0;
+nbox[nb + 3] = x1; nbox[nb + 4] = y1; nbox[nb + 5] = z1;
+cbox[nb] = (x0 + x1) * 0.5;
+cbox[nb + 1] = (y0 + y1) * 0.5;
+cbox[nb + 2] = (z0 + z1) * 0.5;
+cbox[nb + 3] = (x1 - x0) * 0.5;
+cbox[nb + 4] = (y1 - y0) * 0.5;
+cbox[nb + 5] = (z1 - z0) * 0.5;
+}
+return {
+parts, from, count, box, nodeCount,
+nodeLeft: nodeLeft.subarray(0, nodeCount),
+nodeRight: nodeRight.subarray(0, nodeCount),
+nodeAxis: nodeAxis.subarray(0, nodeCount),
+nodeSplit: nodeSplit.subarray(0, nodeCount),
+nodeLeaf: nodeLeaf.subarray(0, nodeCount),
+cbox
+};
+}
+return {
+next() {
+if (phase === 0) {
+const end = tCur + 8192 < n ? tCur + 8192 : n;
+if (!assignChunk(end)) { phase = 3; return { done: true, value: null }; }
+if (tCur < n) return { done: false, value: undefined };
+coords = [cx, cy, cz];
+order = new Uint32Array(len);
+part = new Uint32Array(len);
+for (let i = 0; i < len; i++) order[i] = i;
+todo = [0, 0, len, n];
+sizes = [];
+hist = new Uint32Array(128);
+phase = 1;
+return { done: false, value: undefined };
+}
+if (phase === 1) {
+partitionChunk();
+if (todo.length) return { done: false, value: undefined };
+parts = sizes.length;
+from = new Int32Array(parts);
+count = new Int32Array(parts);
+box = new Float32Array(6 * parts);
+cursor = new Int32Array(parts);
+out = new Uint32Array(idx.length);
 for (let i = 0, at = 0; i < parts; i++) {
 from[i] = at * 4;
 cursor[i] = at;
@@ -7834,21 +8266,21 @@ const b = 6 * i;
 box[b] = box[b + 1] = box[b + 2] = Infinity;
 box[b + 3] = box[b + 4] = box[b + 5] = -Infinity;
 }
-for (let t = 0; t < n; t++) {
-const p = part[owner[t]], b = 6 * p;
-for (let j = t * 3; j < t * 3 + 3; j++) {
-const v = idx[j], q = first + v * step;
-out[cursor[p]++] = v;
-for (let k = 0; k < 3; k++) {
-const x = f[q + k];
-if (x < box[b + k]) box[b + k] = x;
-if (x > box[b + 3 + k]) box[b + 3 + k] = x;
+tCur = 0;
+phase = 2;
+return { done: false, value: undefined };
 }
-}
-if ((t & 1023) === 1023) yield;
-}
+if (phase === 2) {
+const end = tCur + 8192 < n ? tCur + 8192 : n;
+scatterChunk(end);
+if (tCur < n) return { done: false, value: undefined };
 idx.set(out);
-return {parts, from, count, box};
+phase = 3;
+return { done: true, value: finishBvh() };
+}
+return { done: true, value: null };
+}
+};
 }
 function readMap(gl, count, ib) {
 const loc = gl.getAttribLocation(current, "position"),
@@ -7906,11 +8338,13 @@ own: null
 function buildMap(gl, map, split, engineVao) {
 const was = gl.getParameter(gl.ARRAY_BUFFER_BINDING);
 map.engineVao = engineVao;
+map.dirty = false;
 map.vao = gl.createVertexArray();
 map.own = gl.createBuffer();
 if (!map.vao || !map.own) throw new Error("Map allocation failed");
+inInternalVao = true;
 try {
-gl.bindVertexArray(map.vao);
+bindVao0.call(gl, map.vao);
 for (const [l, buffer, size, type, norm, stride, offset] of map.attribs) {
 gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
 gl.enableVertexAttribArray(l);
@@ -7921,8 +8355,9 @@ gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, map.idx, gl.STATIC_DRAW);
 if (gl.getBufferParameter(gl.ELEMENT_ARRAY_BUFFER, gl.BUFFER_SIZE) !== map.idx.byteLength)
 throw new Error("Map upload failed");
 } finally {
-gl.bindVertexArray(engineVao);
+bindVao0.call(gl, engineVao);
 gl.bindBuffer(gl.ARRAY_BUFFER, was);
+inInternalVao = false;
 }
 Object.assign(map, split, {
 multi: gl.getExtension("WEBGL_multi_draw")
@@ -7931,7 +8366,10 @@ map.idx = map.attribs = map.job = null;
 if (mapCounts.length < map.parts) {
 mapCounts = new Int32Array(map.parts);
 mapOffsets = new Int32Array(map.parts);
-mapNear = new Float64Array(map.parts);
+}
+if (bvhStack.length < map.nodeCount) {
+bvhStack = new Int32Array(map.nodeCount);
+bvhMask = new Uint8Array(map.nodeCount);
 }
 status.map = map.parts + " parts";
 }
@@ -7944,21 +8382,24 @@ if (map.vao) gl.deleteVertexArray(map.vao);
 if (map.own) gl.deleteBuffer(map.own);
 }
 if (left) {
-maps.set(vao, null);
+setMapRec(vao, null);
 status.map = "left to the engine";
-} else maps.delete(vao);
+} else delMapRec(vao);
 }
 function mapOf(gl, count) {
-const vao = gl.getParameter(gl.VERTEX_ARRAY_BINDING);
-let map = vao ? maps.get(vao) : null;
+const vao = vaoTracked ? curVao : (curVao = gl.getParameter(34229), vaoTracked = true, curVao);
+let map = vao ? (symMapFallback ? maps.get(vao) : vao[MAP_SYM]) : null;
 if (map === null) return null;
-const ib = gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING);
-if (map && (map.total !== count || map.ib !== ib || map.vb !== gl.getVertexAttrib(map.loc, gl
-.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING))) {
+if (map && !map.job && !map.dirty && map.total === count) return map;
+const ib = gl.getParameter(34965);
+if (map && (map.total !== count || map.ib !== ib || map.vb !== gl.getVertexAttrib(map.loc, 34975))) {
 dropMap(gl, vao);
 map = undefined;
 }
-if (map && !map.job) return map;
+if (map && !map.job) {
+map.dirty = false;
+return map;
+}
 let step = null;
 try {
 if (!map) {
@@ -7978,87 +8419,157 @@ else if (step.done) buildMap(gl, map, step.value, vao);
 map = null;
 }
 if (!map) dropMap(gl, vao, true);
-else if (!step) maps.set(vao, map);
+else if (!step) setMapRec(vao, map);
 return map && !map.job ? map : null;
 }
 function drawMap(gl, draw, map, m, engineVao) {
-const {
-box,
-from,
-count
-} = map,
+const cbox = map.cbox, from = map.from, count = map.count,
+nodeLeft = map.nodeLeft, nodeRight = map.nodeRight,
+nodeAxis = map.nodeAxis, nodeSplit = map.nodeSplit, nodeLeaf = map.nodeLeaf,
 xa = m[0], xb = m[4], xc = m[8], xd = m[12],
 ya = m[1], yb = m[5], yc = m[9], yd = m[13],
+za = m[2], zb = m[6], zc = m[10], zd = m[14],
 wa = m[3], wb = m[7], wc = m[11], wd = m[15],
 ea = yb * wc - yc * wb, eb = yc * wa - ya * wc, ec = ya * wb - yb * wa,
 det = xa * ea + xb * eb + xc * ec,
 eye = Math.abs(det) > 1e-6,
-ex = eye ? -(xd * ea + yd * (wb * xc - wc * xb) + wd * (xb * yc - xc * yb)) / det : 0,
-ey = eye ? -(xd * eb + yd * (wc * xa - wa * xc) + wd * (xc * ya - xa * yc)) / det : 0,
-ez = eye ? -(xd * ec + yd * (wa * xb - wb * xa) + wd * (xa * yb - xb * ya)) / det : 0,
-E = mapEdges;
-for (let k = 0; k < 5; k++)
-for (let c = 0; c < 4; c++) E[4 * k + c] = m[4 * c + 3] + (k & 1 ? -1 : 1) * m[4 * c + (k >> 1)];
-let n = 0,
-sum = 0;
-for (let p = 0, b = 0; p < map.parts; p++, b += 6) {
-const x0 = box[b], y0 = box[b + 1], z0 = box[b + 2], x1 = box[b + 3], y1 = box[b + 4], z1 = box[b + 5];
-let out = false;
-for (let k = 0; k < 20 && !out; k += 4) {
-const A = E[k], B = E[k + 1], C = E[k + 2], D = E[k + 3];
-out = A * (A > 0 ? x1 : x0) + B * (B > 0 ? y1 : y0) + C * (C > 0 ? z1 : z0) + D < -1e-3 * (1 + Math.abs(D));
+invDet = eye ? -1 / det : 0,
+ex = eye ? (xd * ea + yd * (wb * xc - wc * xb) + wd * (xb * yc - xc * yb)) * invDet : 0,
+ey = eye ? (xd * eb + yd * (wc * xa - wa * xc) + wd * (xc * ya - xa * yc)) * invDet : 0,
+ez = eye ? (xd * ec + yd * (wa * xb - wb * xa) + wd * (xa * yb - xb * ya)) * invDet : 0,
+p0a = wa + xa, p0b = wb + xb, p0c = wc + xc, p0d = wd + xd, p0e = -1e-3 * (1 + Math.abs(p0d)),
+ap0a = p0a < 0 ? -p0a : p0a, ap0b = p0b < 0 ? -p0b : p0b, ap0c = p0c < 0 ? -p0c : p0c,
+p1a = wa - xa, p1b = wb - xb, p1c = wc - xc, p1d = wd - xd, p1e = -1e-3 * (1 + Math.abs(p1d)),
+ap1a = p1a < 0 ? -p1a : p1a, ap1b = p1b < 0 ? -p1b : p1b, ap1c = p1c < 0 ? -p1c : p1c,
+p2a = wa + ya, p2b = wb + yb, p2c = wc + yc, p2d = wd + yd, p2e = -1e-3 * (1 + Math.abs(p2d)),
+ap2a = p2a < 0 ? -p2a : p2a, ap2b = p2b < 0 ? -p2b : p2b, ap2c = p2c < 0 ? -p2c : p2c,
+p3a = wa - ya, p3b = wb - yb, p3c = wc - yc, p3d = wd - yd, p3e = -1e-3 * (1 + Math.abs(p3d)),
+ap3a = p3a < 0 ? -p3a : p3a, ap3b = p3b < 0 ? -p3b : p3b, ap3c = p3c < 0 ? -p3c : p3c,
+p4a = wa + za, p4b = wb + zb, p4c = wc + zc, p4d = wd + zd, p4e = -1e-3 * (1 + Math.abs(p4d)),
+ap4a = p4a < 0 ? -p4a : p4a, ap4b = p4b < 0 ? -p4b : p4b, ap4c = p4c < 0 ? -p4c : p4c;
+let n = 0, sum = 0, sp = 1;
+bvhStack[0] = 0;
+bvhMask[0] = 31;
+while (sp > 0) {
+const id = bvhStack[--sp];
+let mask = bvhMask[sp];
+if (mask) {
+const b = id * 6;
+const cx = cbox[b], cy = cbox[b + 1], cz = cbox[b + 2],
+hx = cbox[b + 3], hy = cbox[b + 4], hz = cbox[b + 5];
+if (mask & 1) {
+const d = p0a * cx + p0b * cy + p0c * cz + p0d, r = ap0a * hx + ap0b * hy + ap0c * hz;
+if (d + r < p0e) continue;
+if (d - r >= p0e) mask &= ~1;
 }
-if (out) continue;
-let near = 0,
-i = n++;
+if (mask & 2) {
+const d = p1a * cx + p1b * cy + p1c * cz + p1d, r = ap1a * hx + ap1b * hy + ap1c * hz;
+if (d + r < p1e) continue;
+if (d - r >= p1e) mask &= ~2;
+}
+if (mask & 4) {
+const d = p2a * cx + p2b * cy + p2c * cz + p2d, r = ap2a * hx + ap2b * hy + ap2c * hz;
+if (d + r < p2e) continue;
+if (d - r >= p2e) mask &= ~4;
+}
+if (mask & 8) {
+const d = p3a * cx + p3b * cy + p3c * cz + p3d, r = ap3a * hx + ap3b * hy + ap3c * hz;
+if (d + r < p3e) continue;
+if (d - r >= p3e) mask &= ~8;
+}
+if (mask & 16) {
+const d = p4a * cx + p4b * cy + p4c * cz + p4d, r = ap4a * hx + ap4b * hy + ap4c * hz;
+if (d + r < p4e) continue;
+if (d - r >= p4e) mask &= ~16;
+}
+}
+const leaf = nodeLeaf[id];
+if (leaf >= 0) {
+const cp = count[leaf];
+mapCounts[n] = cp;
+mapOffsets[n++] = from[leaf];
+sum += cp;
+} else {
+const left = nodeLeft[id], right = nodeRight[id];
+let near = left, far = right;
 if (eye) {
-const dx = Math.max(x0 - ex, 0, ex - x1),
-dy = Math.max(y0 - ey, 0, ey - y1),
-dz = Math.max(z0 - ez, 0, ez - z1);
-near = dx * dx + dy * dy + dz * dz;
-for (; i > 0 && mapNear[i - 1] > near; i--) {
-mapNear[i] = mapNear[i - 1];
-mapCounts[i] = mapCounts[i - 1];
-mapOffsets[i] = mapOffsets[i - 1];
+const ax = nodeAxis[id];
+const coord = ax === 0 ? ex : ax === 1 ? ey : ez;
+if (coord >= nodeSplit[id]) { near = right; far = left; }
 }
+bvhStack[sp] = far;
+bvhMask[sp++] = mask;
+bvhStack[sp] = near;
+bvhMask[sp++] = mask;
 }
-mapNear[i] = near;
-mapCounts[i] = count[p];
-mapOffsets[i] = from[p];
-sum += count[p];
 }
 status.mapDrawn = sum;
 status.mapTotal = map.total;
 if (!n) return;
 try {
-gl.bindVertexArray(map.vao);
+bindVao0.call(gl, map.vao);
 if (map.multi) {
 try {
-return map.multi.multiDrawElementsWEBGL(gl.TRIANGLES, mapCounts, 0, gl.UNSIGNED_INT, mapOffsets, 0, n);
+return map.multi.multiDrawElementsWEBGL(4, mapCounts, 0, 5125, mapOffsets, 0, n);
 } catch {
 map.multi = null;
 }
 }
-for (let i = 0; i < n; i++) draw.call(gl, gl.TRIANGLES, mapCounts[i], gl.UNSIGNED_INT, mapOffsets[i]);
+for (let i = 0; i < n; i++) draw.call(gl, 4, mapCounts[i], 5125, mapOffsets[i]);
 } finally {
-gl.bindVertexArray(engineVao);
+bindVao0.call(gl, engineVao);
 }
 }
-wrap("getUniformLocation", f0 => function(p, name) {
-const loc = f0.apply(this, arguments);
-if (loc && name === "viewProjection") {
-const rec = mapProgs.get(p);
-if (rec) mapViews.set(loc, rec);
+wrap("bindVertexArray", f0 => function(vao) {
+if (this === glMain && !inInternalVao) {
+curVao = vao || null;
+vaoTracked = true;
 }
-return loc;
+return f0.call(this, vao);
 });
-wrap("uniformMatrix4fv", f0 => function(loc, flip, m) {
-const rec = loc && mapViews.get(loc);
+wrap("bindBuffer", f0 => function(target, buf) {
+if (this === glMain && !inInternalVao) {
+const b = buf || null;
+if (target === 34962) { curArrayBuf = b; arrayBufTracked = true; }
+else if (target === 34963) {
+if (curVao) {
+vaoElemBuf.set(curVao, b);
+const m = symMapFallback ? maps.get(curVao) : curVao[MAP_SYM];
+if (m && !m.job && m.ib !== b) m.dirty = true;
+} else if (vaoTracked) {
+defaultElemBuf = b;
+defaultElemTracked = true;
+}
+} else if (target === 36662) { curCopyRead = b; copyReadTracked = true; }
+else if (target === 36663) { curCopyWrite = b; copyWriteTracked = true; }
+}
+return f0.call(this, target, buf);
+});
+wrap("deleteBuffer", f0 => function(buf) {
+if (this === glMain && buf) {
+if (curArrayBuf === buf) curArrayBuf = null;
+if (curCopyRead === buf) curCopyRead = null;
+if (curCopyWrite === buf) curCopyWrite = null;
+if (defaultElemBuf === buf) defaultElemBuf = null;
+if (curVao && vaoElemBuf.get(curVao) === buf) vaoElemBuf.set(curVao, null);
+}
+return f0.call(this, buf);
+});
+wrap("vertexAttribPointer", f0 => function(idx, size, type, norm, stride, off) {
+if (!inInternalVao && curVao && this === glMain) {
+const m = symMapFallback ? maps.get(curVao) : curVao[MAP_SYM];
+if (m && !m.job && m.loc === idx) m.dirty = true;
+}
+return f0.call(this, idx, size, type, norm, stride, off);
+});
+wrap("uniformMatrix4fv", f0 => function(loc, flip, m, o, l) {
+const cm = curMeta;
+const rec = loc ? (cm && loc === cm.viewLoc ? cm.map : (hasMultiMapLoc ? mapViews.get(loc) : null)) : null;
 if (rec) {
-rec.known = !flip && !!m && m.length === 16 && !arguments[3] && (!arguments[4] || arguments[4] === 16);
+rec.known = !flip && !!m && m.length === 16 && !o && (!l || l === 16);
 if (rec.known) rec.view.set(m);
 }
-return f0.apply(this, arguments);
+return o === undefined && l === undefined ? f0.call(this, loc, flip, m) : l === undefined ? f0.call(this, loc, flip, m, o) : f0.call(this, loc, flip, m, o, l);
 });
 let uploadedVertices = null, uploadedIndices = null, expireUploads = 0;
 function forgetUploads() {
@@ -8074,7 +8585,12 @@ else uploadedIndices = copy;
 if (!expireUploads) expireUploads = setTimeout(forgetUploads, 3000);
 }
 function changedMap(gl, target) {
-const b = gl.getParameter(target === 34962 ? 34964 : target === 34963 ? 34965 : target);
+let b;
+if (target === 34962) b = arrayBufTracked ? curArrayBuf : gl.getParameter(34964);
+else if (target === 34963) b = vaoTracked ? (curVao ? (vaoElemBuf.has(curVao) ? vaoElemBuf.get(curVao) : gl.getParameter(34965)) : (defaultElemTracked ? defaultElemBuf : gl.getParameter(34965))) : gl.getParameter(34965);
+else if (target === 36662) b = copyReadTracked ? curCopyRead : gl.getParameter(36662);
+else if (target === 36663) b = copyWriteTracked ? curCopyWrite : gl.getParameter(36663);
+else b = gl.getParameter(target);
 if (!b) return null;
 if (uploadedVertices && uploadedVertices.buffer === b) uploadedVertices = null;
 if (uploadedIndices && uploadedIndices.buffer === b) uploadedIndices = null;
@@ -8082,18 +8598,25 @@ const vao = mapBuffers.get(b), map = vao && maps.get(vao);
 if (map) dropMap(gl, vao, !!map.job);
 return b;
 }
-for (const name of ["bufferData", "bufferSubData"]) wrap(name, f0 => function(target, data, usage) {
-const r = f0.apply(this, arguments);
+wrap("bufferData", f0 => function(target, data, usage, srcOff, len) {
+const r = srcOff === undefined ? f0.call(this, target, data, usage) : len === undefined ? f0.call(this, target, data, usage, srcOff) : f0.call(this, target, data, usage, srcOff, len);
 if (this === glMain && (target === 34962 || target === 34963 || target === 36663 || target === 36662)) try {
 const b = changedMap(this, target);
-if (b && inWorker && cfg.fastMap && name === "bufferData" && arguments.length === 3 &&
+if (b && inWorker && cfg.fastMap && srcOff === undefined &&
 usage === 35044 && (target === 34962 || target === 34963) && data instanceof Uint8Array)
 uploadedMap(target, b, data);
 } catch {}
 return r;
 });
-wrap("copyBufferSubData", f0 => function(src, dest) {
-const r = f0.apply(this, arguments);
+wrap("bufferSubData", f0 => function(target, off, data, srcOff, len) {
+const r = srcOff === undefined ? f0.call(this, target, off, data) : len === undefined ? f0.call(this, target, off, data, srcOff) : f0.call(this, target, off, data, srcOff, len);
+if (this === glMain && (target === 34962 || target === 34963 || target === 36663 || target === 36662)) try {
+changedMap(this, target);
+} catch {}
+return r;
+});
+wrap("copyBufferSubData", f0 => function(src, dest, ro, wo, sz) {
+const r = f0.call(this, src, dest, ro, wo, sz);
 if (this === glMain && (dest === 34962 || dest === 34963 || dest === 36662 || dest === 36663)) try {
 changedMap(this, dest);
 } catch {}
@@ -8102,57 +8625,37 @@ return r;
 wrap("deleteVertexArray", f0 => function(vao) {
 try {
 if (vao && maps.get(vao)) dropMap(this, vao);
+if (vao === curVao) curVao = null;
 } catch {}
-return f0.apply(this, arguments);
+return f0.call(this, vao);
 });
 wrap("drawElements", f0 => function(mode, count, type, offset) {
-if (count > 3e4 && count % 3 === 0 && cfg.fastMap && mode === 4 && type === 5125 && offset === 0 && this === glMain) {
-const rec = current && mapProgs.get(current);
+if (count > 3e4 && cfg.fastMap && mode === 4 && type === 5125 && offset === 0 && this === glMain && count % 3 === 0) {
+const rec = curMeta && curMeta.map;
+if (rec && rec.known) {
 let map = null;
-if (rec && rec.known) try {
+if (vaoTracked && curVao) {
+const cached = symMapFallback ? maps.get(curVao) : curVao[MAP_SYM];
+if (cached && !cached.job && !cached.dirty && cached.total === count) map = cached;
+}
+if (!map) try {
 map = mapOf(this, count);
 } catch {}
 if (map) return drawMap(this, f0, map, rec.view, map.engineVao);
 }
-return f0.apply(this, arguments);
+}
+return f0.call(this, mode, count, type, offset);
 });
 if (inWorker) {
-const NEAR = 1 / 8,
-target = gl => gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING),
-quick = () => cfg.fastClear && /nvidia.*direct3d ?11/i.test(status.gpu);
-let drawing = null,
-sky = false,
-covered = null,
-split = 0;
-wrap("clear", f0 => function(bits) {
-if (bits === 16640) {
-drawing = quick() ? target(this) : null;
-split = drawing && drawing === covered ? 1 : 0;
-sky = false;
-status.clears = split ? "only what's needed" : "as the game does";
-if (split) {
-this.depthRange(NEAR, 1);
-return f0.call(this, 256);
-}
-} else if (bits === 256 && split === 1 && target(this) === drawing) {
-split = 2;
-return this.depthRange(0, NEAR);
-}
-return f0.apply(this, arguments);
-});
-wrap("bindTexture", f0 => function(kind) {
-if (kind === 34067) sky = true;
-return f0.apply(this, arguments);
-});
-wrap("blitFramebuffer", f0 => function() {
+wrap("blitFramebuffer", f0 => function(a, b, c, d, e, f, g, h, i, j) {
 if (split) this.depthRange(0, 1);
 covered = sky ? drawing : null;
 split = 0;
-return f0.apply(this, arguments);
+return f0.call(this, a, b, c, d, e, f, g, h, i, j);
 });
-wrap("invalidateFramebuffer", f0 => function(kind) {
-if (kind === 36008 && quick()) return;
-return f0.apply(this, arguments);
+wrap("invalidateFramebuffer", f0 => function(kind, attachments) {
+if (kind === 36008 && fastClearOn) return;
+return f0.call(this, kind, attachments);
 });
 }
 wrap("renderbufferStorageMultisample", f0 => function(target, samples, fmt, w, h) {
@@ -8184,15 +8687,33 @@ if (cfg.highPerfGpu) status.power = "high-performance";
 if (c !== glMain) {
 glMain = c;
 current = null;
+curMeta = null;
 blending = false;
 blendDst = 0;
 texUnit = 0;
-bound2D.length = 0;
+bound2D.fill(null);
+drawFbo = null;
+fboTracked = false;
+curVao = null;
+vaoTracked = false;
+curArrayBuf = null;
+arrayBufTracked = false;
+curCopyRead = null;
+copyReadTracked = false;
+curCopyWrite = null;
+copyWriteTracked = false;
+defaultElemBuf = null;
+defaultElemTracked = false;
+drawing = covered = null;
+sky = false;
+split = 0;
 try {
 const ext = typeof c.getExtension === "function" ? c.getExtension("WEBGL_debug_renderer_info") : null;
 const ren = typeof c.getParameter === "function" ? c.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : c.RENDERER) : "";
 if (ren) status.gpu = String(ren);
 } catch {}
+isNvidiaD3D11 = /nvidia.*direct3d ?11/i.test(status.gpu);
+fastClearOn = inWorker && cfg.fastClear && isNvidiaD3D11;
 }
 if (!asked.has(this)) {
 asked.set(this, [this.width, this.height]);
@@ -8737,6 +9258,8 @@ set(c) {
 const was = cfg;
 cfg = clean(c);
 hideMask = maskOf(cfg.hide);
+if (cfg.bullets || cfg.fire || cfg.puffs || hideMask) ensureEffectHooks();
+fastClearOn = inWorker && cfg.fastClear && isNvidiaD3D11;
 if (was.share !== cfg.share || ((was.share < 1 || cfg.share < 1) &&
 (was.vw !== cfg.vw || was.vh !== cfg.vh))) rescale(was);
 if (!was.background && cfg.background && expireUploads) {
@@ -9960,13 +10483,26 @@ matchState.mode = detectMatchMode();
 const game = (window.vueApp?.$data || window.vueApp)?.game;
 if (!(game?.on && game.gameType === 0)) (function() {
 let found = false;
+const fastHidden = el => {
+for (let p = el, d = 0; p && d < 4; p = p.parentElement, d++) {
+if (p.style.display === "none" || p.classList?.contains("hideme")) return true;
+}
+return false;
+};
+const teamFirst = matchState.mode === "team" || matchState.mode === "ctf";
 let rd = tm => {
-let ids = tm === 1 ? ["captureScoreBlue", "teamScoreNum1"] : ["captureScoreRed", "teamScoreNum2"];
+let ids = tm === 1 ? (teamFirst ? ["teamScoreNum1", "captureScoreBlue"] : ["captureScoreBlue", "teamScoreNum1"]) :
+(teamFirst ? ["teamScoreNum2", "captureScoreRed"] : ["captureScoreRed", "teamScoreNum2"]);
 for (let id of ids) {
 let el = document.getElementById(id);
-if (el && (!el.checkVisibility || el.checkVisibility())) {
-let v = parseInt((el.textContent || "").trim(), 10);
-if (Number.isFinite(v)) { found = true; return v; }
+if (!el || fastHidden(el)) continue;
+let raw = (el.textContent || "").trim();
+if (!raw) continue;
+let v = parseInt(raw, 10);
+if (!Number.isFinite(v)) continue;
+if (!el.checkVisibility || el.checkVisibility()) {
+found = true;
+return v;
 }
 }
 return 0;
@@ -10250,14 +10786,12 @@ if (pinnedStatsPanel._cV.textContent !== cs) pinnedStatsPanel._cV.textContent = 
 }
 }
 }
+const _escHtmlRx = /[&<>"']/,
+_escHtmlAll = /[&<>"']/g,
+_escHtmlMap = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 function escapeStatsHtml(inputText) {
-return String(inputText).replace(/[&<>"']/g, e => ({
-"&": "&amp;",
-"<": "&lt;",
-">": "&gt;",
-'"': "&quot;",
-"'": "&#39;"
-})[e])
+const s = String(inputText);
+return _escHtmlRx.test(s) ? s.replace(_escHtmlAll, e => _escHtmlMap[e]) : s;
 }
 function formatMatchDuration(totalSeconds) {
 if (!totalSeconds || totalSeconds < 1) return "0s";
@@ -10294,14 +10828,16 @@ team: "Teams",
 ffa: "Free for All"
 } [m] || m || ""
 }
+const _stMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+let _stYear = new Date().getFullYear(), _stYearAt = Date.now();
 function _stWhen(ms, timeOnly) {
 if (!ms) return "-";
+const now = Date.now();
+if (now - _stYearAt > 36e5) { _stYear = new Date(now).getFullYear(); _stYearAt = now; }
 let s = new Date(ms),
-p = n => String(n).padStart(2, "0"),
-t = p(s.getHours()) + ":" + p(s.getMinutes());
-return timeOnly ? t : ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][s
-.getMonth()
-] + " " + s.getDate() + (s.getFullYear() !== new Date().getFullYear() ? ", " + s.getFullYear() : "") +
+h = s.getHours(), m = s.getMinutes(),
+t = (h < 10 ? "0" + h : "" + h) + ":" + (m < 10 ? "0" + m : "" + m);
+return timeOnly ? t : _stMonths[s.getMonth()] + " " + s.getDate() + (s.getFullYear() !== _stYear ? ", " + s.getFullYear() : "") +
 " · " + t
 }
 function _stLen(h) {
@@ -11185,8 +11721,8 @@ t.textContent = `
             #ssb-stats-panel .ssb-colhd { flex:none; margin-bottom:-8px; padding:0 17px; font-size:11px; font-weight:800; letter-spacing:0.6px !important; text-transform:uppercase; color:var(--st-sub); }
             #ssb-stats-panel :is(.ssb-colhd span:last-child, .ssb-hr-kd) { text-align:right; }
             /* The selection bar and the row checkboxes share the same lifetime. */
-            #ssb-stats-panel .ssb-hist-list:not(:has(+ .ssb-bulk)) .ssb-hist-pick { display:none; }
-            #ssb-stats-panel .ssb-hist-list:has(+ .ssb-bulk) .ssb-hist-row[data-code] { padding-left:48px; }
+            #ssb-stats-panel .ssb-hist-list:not(.ssb-has-bulk) .ssb-hist-pick { display:none; }
+            #ssb-stats-panel .ssb-hist-list.ssb-has-bulk .ssb-hist-row[data-code] { padding-left:48px; }
             #ssb-stats-panel .ssb-hist-row[data-code] { user-select:none; -webkit-touch-callout:none; }
             #ssb-stats-panel .ssb-history-name[contenteditable] { user-select:text; }
             #ssb-stats-panel .ssb-hist-pick { position:absolute; left:15px; top:50%; transform:translateY(-50%); width:20px; height:20px; margin:0; }
@@ -11206,7 +11742,7 @@ t.textContent = `
             #ssb-stats-panel .ssb-hist-more { flex:none; align-self:center; gap:8px; margin:4px 0 2px; }
             #ssb-stats-panel .ssb-hist-more span { font-weight:500; opacity:0.75; }
             #ssb-stats-panel .ssb-hist-rows { flex:none; display:flex; flex-direction:column; gap:8px; }
-            #ssb-stats-panel .ssb-hist-row { position:relative; flex:none; min-height:64px; padding:10px 16px; border:1px solid var(--st-edge); border-radius:14px; background:var(--st-glass); box-shadow:inset 0 1px 0 var(--st-sheen), 0 2px 6px rgba(8,62,84,0.06); cursor:pointer; transition:background 0.15s, box-shadow 0.15s, transform 0.15s; }
+            #ssb-stats-panel .ssb-hist-row { position:relative; flex:none; min-height:64px; padding:10px 16px; border:1px solid var(--st-edge); border-radius:14px; background:var(--st-glass); box-shadow:inset 0 1px 0 var(--st-sheen), 0 2px 6px rgba(8,62,84,0.06); cursor:pointer; content-visibility:auto; contain-intrinsic-size:auto 64px; transition:background 0.15s, box-shadow 0.15s, transform 0.15s; }
             /* Each row is a list item. Its Open match button covers the row for the keyboard and screen readers only:
                pointer-events:none leaves mouse clicks to the row (list.onclick), and the row shows the button's focus. */
             #ssb-stats-panel .ssb-hist-row > .ssb-hr-open { -webkit-appearance:none; appearance:none; position:absolute; inset:0; z-index:0; display:block; width:auto; height:auto; min-height:0; margin:0; padding:0; border:0; border-radius:inherit; background:transparent !important; box-shadow:none; color:inherit; font:inherit; pointer-events:none; }
@@ -11232,8 +11768,8 @@ t.textContent = `
             #ssb-stats-panel .ssb-hist-row:not(.ssb-hr-live):is(:hover, :focus-within) .ssb-hr-info { opacity:0; pointer-events:none; }
             #ssb-stats-panel .ssb-hr-live { border-color:var(--st-solid); background:var(--st-glass-hi); }
             @media (hover: none) { #ssb-stats-panel .ssb-hr-acts { opacity:1; pointer-events:auto; } #ssb-stats-panel .ssb-hist-row:not(.ssb-hr-live) .ssb-hr-info { opacity:0; pointer-events:none; } }
-            #ssb-stats-panel .ssb-hist-list:has(+ .ssb-bulk) .ssb-hr-acts { display:none; }
-            #ssb-stats-panel .ssb-hist-list:has(+ .ssb-bulk) .ssb-hist-row[data-code] .ssb-hr-info { opacity:1; }
+            #ssb-stats-panel .ssb-hist-list.ssb-has-bulk .ssb-hr-acts { display:none; }
+            #ssb-stats-panel .ssb-hist-list.ssb-has-bulk .ssb-hist-row[data-code] .ssb-hr-info { opacity:1; }
             #ssb-stats-panel .ssb-hist-list:has(+ .ssb-bulk) .ssb-history-name { cursor:pointer; }
 
             /* Narrow screens: one column, and narrower list columns */
@@ -11581,11 +12117,13 @@ match.startMs && _stWhen(match.startMs), match.startMs && new Date(match.startMs
 _stSearchCache.set(match, c);
 return c;
 }
-function _stHistoryFits(h, f) {
+function _stHistoryFits(h, f, preWords) {
 if (f.mode && h.mode !== f.mode || f.map && h.map !== f.map) return false;
+const hasDate = !!(f.from || f.to);
+const words = preWords !== undefined ? preWords : String(f.query || "").toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+if (!hasDate && !words.length) return true;
 const c = _stSearchText(h), day = c.day;
-if ((f.from || f.to) && (!day || f.from && day < f.from || f.to && day > f.to)) return false;
-const words = String(f.query || "").toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+if (hasDate && (!day || f.from && day < f.from || f.to && day > f.to)) return false;
 if (!words.length) return true;
 const text = c.make();
 return words.every(word => text.includes(word));
@@ -11880,30 +12418,46 @@ lMode = matchState.mode || detectMatchMode() || "",
 lMap = matchState.map || "",
 isCur = h => live && h.code === lCode && Math.abs((h.startMs || 0) - matchState.matchStartMs) < 15e3,
 cur = savedMatches.find(isCur);
-const selection = matchState._histSelected || (matchState._histSelected = new Set()), ids = new Set(savedMatches.map(_stHistoryId));
+const selection = matchState._histSelected || (matchState._histSelected = new Set());
+if (selection.size) {
+const ids = new Set(savedMatches.map(_stHistoryId));
 for (const id of selection) if (!ids.has(id)) selection.delete(id);
+}
 if (historyFilters.mode && !savedMatches.some(h => h.mode === historyFilters.mode) && !(live && lMode === historyFilters.mode)) historyFilters.mode = "";
 if (historyFilters.map &&
 !savedMatches.some(h => h.map === historyFilters.map) && !(live && lMap === historyFilters.map)) historyFilters.map = "";
-let hist, showLive, sk, sd,
-me = h => (h.players || []).find(p => p && p.isMe) || {
-kills: 0,
-deaths: 0
+let hist, showLive, sk, sd;
+const meCache = new WeakMap(),
+zeroMe = { kills: 0, deaths: 0 },
+me = h => {
+let r = meCache.get(h);
+if (r === undefined) {
+const ps = h.players;
+if (Array.isArray(ps)) {
+for (let i = 0; i < ps.length; i++) if (ps[i] && ps[i].isMe) { r = ps[i]; break; }
+}
+meCache.set(h, r = r || zeroMe);
+}
+return r;
 },
 keyOf = h => `data-code="${escapeStatsHtml(h.code || "")}" data-start="${escapeStatsHtml(String(h.startMs || ""))}"`,
 rowSel = (c, st) => '.ssb-hist-row[data-code="' + CSS.escape(c) + '"][data-start="' + CSS.escape(st) + '"]',
 openSel = (c, st) => rowSel(c, st) + " > .ssb-hr-open";
 const fitAll = () => {
-hist = savedMatches.filter(h => _stHistoryFits(h, historyFilters));
-showLive = live && _stHistoryFits({label: cur?.label, code: lCode, mode: lMode, map: lMap,
-server: matchState.server, startMs: matchState.matchStartMs, players: matchState.snapshot}, historyFilters);
+const qWords = String(historyFilters.query || "").toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+hist = [];
 sk = 0;
 sd = 0;
-hist.forEach(h => {
-let m = me(h);
+for (let i = 0; i < savedMatches.length; i++) {
+const h = savedMatches[i];
+if (!_stHistoryFits(h, historyFilters, qWords)) continue;
+hist.push(h);
+const m = me(h);
 sk += +m.kills || 0;
 sd += +m.deaths || 0;
-});
+}
+showLive = live && _stHistoryFits({label: cur?.label, code: lCode, mode: lMode, map: lMap,
+server: matchState.server, startMs: matchState.matchStartMs, players: matchState.snapshot}, historyFilters, qWords);
 const fk = JSON.stringify([historyFilters.mode, historyFilters.map, historyFilters.query, historyFilters.from, historyFilters.to]);
 if (matchState._histShowKey !== fk) {
 matchState._histShowKey = fk;
@@ -11959,7 +12513,7 @@ bulkHtml = () => selection.size ? _stHistoryBulkBar(selection.size, shownRest().
 filters = `<div class="ssb-filters"><input type="search" class="ssb-history-search" aria-label="Search match history" placeholder="Search matches, players, maps…" maxlength="200" value="${escapeStatsHtml(historyFilters.query || "")}">${_stDd("mode", "All modes", historyFilters.mode, modes, _stMode)}${_stDd("map", "All maps", historyFilters.map, maps)}${_stDateFilter(historyFilters)}</div>`,
 body = prog ? filters + _stProgress(hist, savedMatches.length, drawChart) : filters + `<input type="file" data-stats-file accept=".json,.csv,application/json,text/csv" hidden>` + _stRecCard(historyFilters) + (savedMatches.length || showLive ?
 `<div class="ssb-colhd" aria-hidden="true"><span>Match</span><span>Played</span><span>K / D</span></div>` :
-"") + `<div class="ssb-hist-list">${listHtml()}</div>` +
+"") + `<div class="ssb-hist-list${selection.size ? " ssb-has-bulk" : ""}">${listHtml()}</div>` +
 bulkHtml();
 _stHistLight?.cancelHold();
 _stHistLight = null;
@@ -12101,6 +12655,7 @@ const oldBar = historyOverlay.querySelector(".ssb-bulk"),
 bar = bulkHtml(),
 exportButton = historyOverlay.querySelector('[data-act="exstats"]');
 if (oldBar) oldBar.remove();
+list.classList.toggle("ssb-has-bulk", !!bar);
 if (bar) list.insertAdjacentHTML("afterend", bar);
 if (exportButton && !selection.size) {
 exportButton.setAttribute("aria-label", "Export Stats");
@@ -15869,7 +16424,7 @@ wider-than-tall screens; all five tabs share the strip equally and may shrink be
 /* Search box + section shortcuts, placed above the MODS list (outside its scroll area) */
 #mod-settings-section { position:relative; }
 #mod-top-bar { display:flex; flex:none; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0; padding:10px 10px 8px; box-sizing:border-box; }
-#mod-top-bar:has(+ #mod-settings-section[style*="display: none"]), #mod-top-bar:not(:has(+ #mod-settings-section)) { display:none !important; }
+#mod-top-bar:not(.ssb-top-show) { display:none !important; }
 #mod-top-bar .mod-search-wrap { position:relative; flex:1 1 200px; min-width:170px; }
 #mod-top-bar .mod-search-wrap::before { content:""; position:absolute; z-index:1; left:8px; top:50%; transform:translateY(-50%); width:13px; height:13px; pointer-events:none; background:var(--ssb-blue); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") center / contain no-repeat; }
 #mod-top-bar .mod-search { display:block; width:100%; height:38px; box-sizing:border-box; margin:0; padding:0 26px 0 25px; border:3px solid var(--ssb-blue) !important; border-radius:8px; background:var(--ssb-surface,#fff) !important; color:var(--ssb-ink) !important; font-family:"Nunito",system-ui,sans-serif !important; font-size:16px; font-weight:700; text-align:left; outline:none; }
@@ -15893,56 +16448,56 @@ wider-than-tall screens; all five tabs share the strip equally and may shrink be
 --pm-line: color-mix(in srgb, var(--ssb-ink) 12%, transparent); --pm-field: var(--ssb-surface-tint, rgba(255,255,255,0.72));
 color-scheme: var(--ssb-scheme, light);
 }
-#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) {
+#popupInnards.mod-tab-active.ssb-mods-open {
 display:grid !important; grid-template-columns:minmax(150px, 10.5em) minmax(0, 1fr); grid-template-rows:minmax(0, 1fr) auto; gap:12px 18px;
 }
 
 /* Sidebar: a frosted panel holding search and the section list */
-#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-top-bar {
+#popupInnards.mod-tab-active.ssb-mods-open > #mod-top-bar {
 grid-column:1; grid-row:1; flex-direction:column; flex-wrap:nowrap; align-items:stretch; align-self:stretch; gap:14px; min-height:0; overflow:visible;
 margin:0 0 2px; padding:12px 12px 28px; border:1px solid var(--pm-edge); border-radius:18px;
 background:linear-gradient(180deg, var(--pm-glass-hi), var(--pm-glass));
 box-shadow:inset 0 1px 0 var(--ssb-sheen,var(--pm-edge)), var(--pm-lift);
 }
-#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-top-bar .mod-search-wrap { flex:none; min-width:0; order:0; }
+#popupInnards.mod-tab-active.ssb-mods-open > #mod-top-bar .mod-search-wrap { flex:none; min-width:0; order:0; }
 @media (max-height:760px) { #mod-top-bar { gap:8px !important; } }
 /* The section buttons share whatever height the sidebar has: they shrink together (down to 22px) instead of spilling over the footer */
-#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-top-bar { overflow:hidden; }
-#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-top-bar .mod-jump-bar { flex-direction:column; flex-wrap:nowrap; gap:4px; width:auto; min-height:0; overflow:visible; padding:0; order:2; flex:0 1 auto; }
-#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-top-bar .mod-search { height:40px; border:2px solid var(--ssb-field-edge,rgba(14,118,151,0.28)) !important; border-radius:12px; font-size:15px; box-shadow:inset 0 2px 4px var(--ssb-inset-shadow,rgba(8,62,84,0.08)); }
+#popupInnards.mod-tab-active.ssb-mods-open > #mod-top-bar { overflow:hidden; }
+#popupInnards.mod-tab-active.ssb-mods-open > #mod-top-bar .mod-jump-bar { flex-direction:column; flex-wrap:nowrap; gap:4px; width:auto; min-height:0; overflow:visible; padding:0; order:2; flex:0 1 auto; }
+#popupInnards.mod-tab-active.ssb-mods-open > #mod-top-bar .mod-search { height:40px; border:2px solid var(--ssb-field-edge,rgba(14,118,151,0.28)) !important; border-radius:12px; font-size:15px; box-shadow:inset 0 2px 4px var(--ssb-inset-shadow,rgba(8,62,84,0.08)); }
 
 /* Section buttons: quiet until hovered, the selected one is the game's accent button */
 #mod-top-bar .mod-jump-chip[hidden] { display:none !important; }
-#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-top-bar .mod-jump-chip {
+#popupInnards.mod-tab-active.ssb-mods-open > #mod-top-bar .mod-jump-chip {
 flex:0 1 42px; min-height:22px; display:flex; align-items:center; justify-content:flex-start; gap:11px; width:100%; height:42px; margin:0; padding:0 12px; box-sizing:border-box;
 border:2px solid transparent; border-radius:12px; background:transparent; color:var(--ssb-ink);
 font-size:15px; font-weight:800; letter-spacing:0.1px; text-align:left;
 transition:background 0.15s, color 0.15s, box-shadow 0.15s, transform 0.12s;
 }
-#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-top-bar .mod-jump-chip .pm-ico { flex:none; width:20px; height:20px; color:var(--ssb-blue); transition:color 0.15s; }
-#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-top-bar .mod-jump-chip:hover:not(:disabled):not(.active) { background:var(--pm-glass-hi); border-color:transparent; }
-#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-top-bar .mod-jump-chip:active:not(:disabled) { transform:translateY(1px); }
-#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-top-bar .mod-jump-chip.active {
+#popupInnards.mod-tab-active.ssb-mods-open > #mod-top-bar .mod-jump-chip .pm-ico { flex:none; width:20px; height:20px; color:var(--ssb-blue); transition:color 0.15s; }
+#popupInnards.mod-tab-active.ssb-mods-open > #mod-top-bar .mod-jump-chip:hover:not(:disabled):not(.active) { background:var(--pm-glass-hi); border-color:transparent; }
+#popupInnards.mod-tab-active.ssb-mods-open > #mod-top-bar .mod-jump-chip:active:not(:disabled) { transform:translateY(1px); }
+#popupInnards.mod-tab-active.ssb-mods-open > #mod-top-bar .mod-jump-chip.active {
 border-color:var(--pm-orange-edge); background:var(--pm-orange); color:var(--ssb-on-ink,#fff); text-shadow:var(--ssb-on-shadow,0 1px 0 rgba(0,0,0,0.22));
 box-shadow:inset 0 1px 0 var(--ssb-sheen,rgba(255,255,255,0.45)), inset 0 -3px 0 rgba(0,0,0,0.14), 0 6px 14px var(--ssb-on-glow,rgba(247,147,30,0.35));
 }
-#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-top-bar .mod-jump-chip.active .pm-ico { color:var(--ssb-on-ink,#fff); }
-#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-top-bar .mod-jump-chip:disabled { opacity:0.4; }
+#popupInnards.mod-tab-active.ssb-mods-open > #mod-top-bar .mod-jump-chip.active .pm-ico { color:var(--ssb-on-ink,#fff); }
+#popupInnards.mod-tab-active.ssb-mods-open > #mod-top-bar .mod-jump-chip:disabled { opacity:0.4; }
 
 /* Content column: one section per page. It reaches 14px past the footer on the right, where its
 scrollbar sits, so the cards line up with the footer (the Crosshair settings do the same). */
-#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-settings-section.ssb-paged {
+#popupInnards.mod-tab-active.ssb-mods-open > #mod-settings-section.ssb-paged {
 grid-column:2; grid-row:1; min-height:0; height:100%; margin-right:-14px; padding:2px 8px 4px 4px !important; scrollbar-gutter:stable;
 }
 
 /* Scrollbars: a slim rounded thumb with no arrow buttons */
-:is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-top-bar, #popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-settings-section.ssb-paged, #popupInnards > #mod-crosshair-section :is(.ch2-right-col, .ch2-top)) { scrollbar-width:auto !important; scrollbar-color:auto !important; }
-:is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-top-bar, #popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-settings-section.ssb-paged, #popupInnards > #mod-crosshair-section :is(.ch2-right-col, .ch2-top))::-webkit-scrollbar { width:6px; height:6px; }
-:is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-top-bar, #popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-settings-section.ssb-paged, #popupInnards > #mod-crosshair-section :is(.ch2-right-col, .ch2-top))::-webkit-scrollbar-track { background:transparent; }
-:is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-top-bar, #popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-settings-section.ssb-paged, #popupInnards > #mod-crosshair-section :is(.ch2-right-col, .ch2-top))::-webkit-scrollbar-thumb { border-radius:999px; background:var(--ssb-scroll,rgba(12,87,111,0.28)); }
-:is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-top-bar, #popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-settings-section.ssb-paged, #popupInnards > #mod-crosshair-section :is(.ch2-right-col, .ch2-top))::-webkit-scrollbar-thumb:hover { background:var(--ssb-scroll-hi,rgba(12,87,111,0.5)); }
+:is(#popupInnards.mod-tab-active.ssb-mods-open > #mod-top-bar, #popupInnards.mod-tab-active.ssb-mods-open > #mod-settings-section.ssb-paged, #popupInnards > #mod-crosshair-section :is(.ch2-right-col, .ch2-top)) { scrollbar-width:auto !important; scrollbar-color:auto !important; }
+:is(#popupInnards.mod-tab-active.ssb-mods-open > #mod-top-bar, #popupInnards.mod-tab-active.ssb-mods-open > #mod-settings-section.ssb-paged, #popupInnards > #mod-crosshair-section :is(.ch2-right-col, .ch2-top))::-webkit-scrollbar { width:6px; height:6px; }
+:is(#popupInnards.mod-tab-active.ssb-mods-open > #mod-top-bar, #popupInnards.mod-tab-active.ssb-mods-open > #mod-settings-section.ssb-paged, #popupInnards > #mod-crosshair-section :is(.ch2-right-col, .ch2-top))::-webkit-scrollbar-track { background:transparent; }
+:is(#popupInnards.mod-tab-active.ssb-mods-open > #mod-top-bar, #popupInnards.mod-tab-active.ssb-mods-open > #mod-settings-section.ssb-paged, #popupInnards > #mod-crosshair-section :is(.ch2-right-col, .ch2-top))::-webkit-scrollbar-thumb { border-radius:999px; background:var(--ssb-scroll,rgba(12,87,111,0.28)); }
+:is(#popupInnards.mod-tab-active.ssb-mods-open > #mod-top-bar, #popupInnards.mod-tab-active.ssb-mods-open > #mod-settings-section.ssb-paged, #popupInnards > #mod-crosshair-section :is(.ch2-right-col, .ch2-top))::-webkit-scrollbar-thumb:hover { background:var(--ssb-scroll-hi,rgba(12,87,111,0.5)); }
 @supports not selector(::-webkit-scrollbar) {
-:is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-top-bar, #popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-settings-section.ssb-paged, #popupInnards > #mod-crosshair-section :is(.ch2-right-col, .ch2-top)) { scrollbar-width:thin !important; scrollbar-color:var(--ssb-scroll,rgba(12,87,111,0.35)) transparent !important; }
+:is(#popupInnards.mod-tab-active.ssb-mods-open > #mod-top-bar, #popupInnards.mod-tab-active.ssb-mods-open > #mod-settings-section.ssb-paged, #popupInnards > #mod-crosshair-section :is(.ch2-right-col, .ch2-top)) { scrollbar-width:thin !important; scrollbar-color:var(--ssb-scroll,rgba(12,87,111,0.35)) transparent !important; }
 }
 
 /* Scrolling lists fade out at an edge only while there's more to scroll that way (scroll-driven where supported;
@@ -15951,7 +16506,7 @@ elsewhere they don't fade). The Crosshair settings get the same rule further dow
 @property --pm-fade-b { syntax:"<length>"; inherits:false; initial-value:0px; }
 @keyframes pm-fade { 0% { --pm-fade-t:0px; --pm-fade-b:22px; } 6%, 94% { --pm-fade-t:22px; --pm-fade-b:22px; } 100% { --pm-fade-t:22px; --pm-fade-b:0px; } }
 @supports (animation-timeline: scroll()) {
-#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])) > #mod-settings-section.ssb-paged {
+#popupInnards.mod-tab-active.ssb-mods-open > #mod-settings-section.ssb-paged {
 -webkit-mask-image:linear-gradient(to bottom, transparent, #000 var(--pm-fade-t), #000 calc(100% - var(--pm-fade-b)), transparent);
 mask-image:linear-gradient(to bottom, transparent, #000 var(--pm-fade-t), #000 calc(100% - var(--pm-fade-b)), transparent);
 animation:pm-fade linear both; animation-timeline:scroll(self);
@@ -16071,15 +16626,17 @@ html[data-ssb-lang="zh-Hant"] #popupInnards > #mod-crosshair-section .ch2-card-e
 html[data-ssb-lang="ja"] #popupInnards > #mod-crosshair-section .ch2-card-enable .ch2-check-label::after { content:"ゲーム標準の照準を自分で作った照準に置き換えます。"; }
 #mod-settings-section.ssb-paged.mod-searching .mod-header::after { display:none; }
 #mod-settings-section.ssb-paged.mod-searching .mod-grid + .mod-header { margin-top:22px !important; }
-#mod-settings-section.ssb-paged .mod-grid { gap:10px 12px; margin-bottom:18px; }
+#mod-settings-section.ssb-paged .mod-grid { gap:10px 12px; margin-bottom:18px; contain:layout style; }
 #mod-settings-section.ssb-paged.pm-enter > .mod-header, #mod-settings-section.ssb-paged.pm-enter > .mod-grid { animation:pm-in 0.22s ease-out both; }
-#mod-settings-section.ssb-paged.pm-enter > .mod-grid { animation-delay:0.03s; }
+#mod-settings-section.ssb-paged.pm-enter-b > .mod-header, #mod-settings-section.ssb-paged.pm-enter-b > .mod-grid { animation:pm-in-b 0.22s ease-out both; }
+#mod-settings-section.ssb-paged:is(.pm-enter, .pm-enter-b) > .mod-grid { animation-delay:0.03s; }
 @keyframes pm-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+@keyframes pm-in-b { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
 
 /* Settings as cards: name, description underneath, switch on the right */
 #mod-settings-section.ssb-paged .mod-item {
 display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"name box" "desc box"; align-items:center; column-gap:14px; row-gap:3px;
-min-height:66px; padding:12px 14px; box-sizing:border-box;
+min-height:66px; padding:12px 14px; box-sizing:border-box; contain:layout style;
 border:1px solid var(--pm-edge); border-radius:14px; background:var(--pm-glass);
 box-shadow:inset 0 1px 0 var(--ssb-sheen,rgba(255,255,255,0.5)), 0 2px 6px var(--ssb-shadow-sm,rgba(8,62,84,0.06));
 transition:background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
@@ -16117,43 +16674,43 @@ border:1px solid var(--pm-edge); border-radius:14px; background:var(--pm-glass);
 switch cards. The name is at the top left; a value box, Clear or a button at the top right; the slider (its
 limits under its ends), the key button or the list fills the line below. Rows of choices (Friend Invites,
 When King of the Coop Ends) and Language keep the full width. The slider fills orange up to its knob (--ssb-fill, 0 to 1, set by window.__ssbSliderFill). */
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) {
+#mod-settings-section.ssb-paged .mod-slider-container:not(.mod-seg-row, [data-setting="tp-language"]) {
 grid-column:auto; display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:start; align-items:center;
-column-gap:10px; row-gap:9px; min-width:0; min-height:66px; padding:12px 14px 11px;
+column-gap:10px; row-gap:9px; min-width:0; min-height:66px; padding:12px 14px 11px; contain:layout style;
 transition:background 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]):hover { background:var(--pm-glass-hi); box-shadow:inset 0 1px 0 var(--ssb-sheen-hi,rgba(255,255,255,0.6)), 0 8px 18px var(--ssb-shadow-md,rgba(8,62,84,0.12)); }
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > * { grid-column:1 / -1; min-width:0; }
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-slider-label { grid-column:1; grid-row:1; min-width:0; line-height:1.25; overflow-wrap:anywhere; }
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-num-input:not(.mod-key-btn) { grid-column:2; grid-row:1; width:74px; height:32px; padding:0 8px; border-radius:9px; font-size:14.5px; font-weight:800; text-align:center; }
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-slider-inner-wrap { grid-row:2; display:grid !important; grid-template-columns:1fr 1fr; grid-template-areas:"r r" "lo hi"; gap:1px 0 !important; min-width:0 !important; width:100%; }
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-slider-inner-wrap > .mod-slider { grid-area:r; width:100%; height:8px; margin:8px 0 6px; box-sizing:border-box; }
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-slider-inner-wrap > .mod-slider-limit { min-width:0; font-size:11.5px; line-height:1; }
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-slider-inner-wrap > .mod-slider-limit:first-child { grid-area:lo; justify-self:start; text-align:left; }
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-slider-inner-wrap > .mod-slider-limit:last-child { grid-area:hi; justify-self:end; text-align:right; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(.mod-seg-row, [data-setting="tp-language"]):hover { background:var(--pm-glass-hi); box-shadow:inset 0 1px 0 var(--ssb-sheen-hi,rgba(255,255,255,0.6)), 0 8px 18px var(--ssb-shadow-md,rgba(8,62,84,0.12)); }
+#mod-settings-section.ssb-paged .mod-slider-container:not(.mod-seg-row, [data-setting="tp-language"]) > * { grid-column:1 / -1; min-width:0; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(.mod-seg-row, [data-setting="tp-language"]) > .mod-slider-label { grid-column:1; grid-row:1; min-width:0; line-height:1.25; overflow-wrap:anywhere; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(.mod-seg-row, [data-setting="tp-language"]) > .mod-num-input:not(.mod-key-btn) { grid-column:2; grid-row:1; width:74px; height:32px; padding:0 8px; border-radius:9px; font-size:14.5px; font-weight:800; text-align:center; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(.mod-seg-row, [data-setting="tp-language"]) > .mod-slider-inner-wrap { grid-row:2; display:grid !important; grid-template-columns:1fr 1fr; grid-template-areas:"r r" "lo hi"; gap:1px 0 !important; min-width:0 !important; width:100%; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(.mod-seg-row, [data-setting="tp-language"]) > .mod-slider-inner-wrap > .mod-slider { grid-area:r; width:100%; height:8px; margin:8px 0 6px; box-sizing:border-box; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(.mod-seg-row, [data-setting="tp-language"]) > .mod-slider-inner-wrap > .mod-slider-limit { min-width:0; font-size:11.5px; line-height:1; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(.mod-seg-row, [data-setting="tp-language"]) > .mod-slider-inner-wrap > .mod-slider-limit:first-child { grid-area:lo; justify-self:start; text-align:left; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(.mod-seg-row, [data-setting="tp-language"]) > .mod-slider-inner-wrap > .mod-slider-limit:last-child { grid-area:hi; justify-self:end; text-align:right; }
 /* The fill is painted on the track itself: the game's own CSS gives every range a white track that would cover a
 fill on the slider and leave only an orange edge showing. */
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) .mod-slider { background:transparent !important; border:0 !important; }
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) .mod-slider::-webkit-slider-runnable-track, #ssb-hud-editor input[type=range]::-webkit-slider-runnable-track { height:8px; border:0; border-radius:5px; background:linear-gradient(to right, var(--ssb-yolk,#ff9800) 0, var(--ssb-yolk,#ff9800) calc(11px + (100% - 22px) * var(--ssb-fill,0)), var(--ssb-slider-track,var(--ssb-surface,#ffffff)) calc(11px + (100% - 22px) * var(--ssb-fill,0))); box-shadow:inset 0 0 0 1px var(--ssb-slider-edge,rgba(12,87,111,0.15)); }
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) .mod-slider::-moz-range-track, #ssb-hud-editor input[type=range]::-moz-range-track { height:8px; border:0; border-radius:5px; background:linear-gradient(to right, var(--ssb-yolk,#ff9800) 0, var(--ssb-yolk,#ff9800) calc(11px + (100% - 22px) * var(--ssb-fill,0)), var(--ssb-slider-track,var(--ssb-surface,#ffffff)) calc(11px + (100% - 22px) * var(--ssb-fill,0))); box-shadow:inset 0 0 0 1px var(--ssb-slider-edge,rgba(12,87,111,0.15)); }
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) .mod-slider::-webkit-slider-thumb { width:22px; height:22px; margin-top:-7px; border-width:4px !important; }
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) .mod-slider::-moz-range-thumb { width:22px; height:22px; border-width:4px !important; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(.mod-seg-row, [data-setting="tp-language"]) .mod-slider { background:transparent !important; border:0 !important; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(.mod-seg-row, [data-setting="tp-language"]) .mod-slider::-webkit-slider-runnable-track, #ssb-hud-editor input[type=range]::-webkit-slider-runnable-track { height:8px; border:0; border-radius:5px; background:linear-gradient(to right, var(--ssb-yolk,#ff9800) 0, var(--ssb-yolk,#ff9800) calc(11px + (100% - 22px) * var(--ssb-fill,0)), var(--ssb-slider-track,var(--ssb-surface,#ffffff)) calc(11px + (100% - 22px) * var(--ssb-fill,0))); box-shadow:inset 0 0 0 1px var(--ssb-slider-edge,rgba(12,87,111,0.15)); }
+#mod-settings-section.ssb-paged .mod-slider-container:not(.mod-seg-row, [data-setting="tp-language"]) .mod-slider::-moz-range-track, #ssb-hud-editor input[type=range]::-moz-range-track { height:8px; border:0; border-radius:5px; background:linear-gradient(to right, var(--ssb-yolk,#ff9800) 0, var(--ssb-yolk,#ff9800) calc(11px + (100% - 22px) * var(--ssb-fill,0)), var(--ssb-slider-track,var(--ssb-surface,#ffffff)) calc(11px + (100% - 22px) * var(--ssb-fill,0))); box-shadow:inset 0 0 0 1px var(--ssb-slider-edge,rgba(12,87,111,0.15)); }
+#mod-settings-section.ssb-paged .mod-slider-container:not(.mod-seg-row, [data-setting="tp-language"]) .mod-slider::-webkit-slider-thumb { width:22px; height:22px; margin-top:-7px; border-width:4px !important; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(.mod-seg-row, [data-setting="tp-language"]) .mod-slider::-moz-range-thumb { width:22px; height:22px; border-width:4px !important; }
 /* Key rows: Clear at the top right, the key button across the line below, a clash warning under it. */
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-key-clear { grid-column:2; grid-row:1; font-size:13.5px; }
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]):has(> .mod-key-clear) > .mod-key-btn { grid-row:2; width:100% !important; height:34px; padding:0 10px !important; }
+#mod-settings-section.ssb-paged .mod-slider-container.mod-key-row > .mod-key-clear { grid-column:2; grid-row:1; font-size:13.5px; }
+#mod-settings-section.ssb-paged .mod-slider-container.mod-key-row > .mod-key-btn { grid-row:2; width:100% !important; height:34px; padding:0 10px !important; }
 /* Button rows (FPS Check, Copy Chat): the button at the top right, outlined. */
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]):not(:has(> .mod-key-clear)) > .mod-key-btn { grid-column:2; grid-row:1; width:auto !important; min-width:0; height:32px; padding:0 14px !important; border-radius:10px;
+#mod-settings-section.ssb-paged .mod-slider-container.mod-act-row > .mod-key-btn { grid-column:2; grid-row:1; width:auto !important; min-width:0; height:32px; padding:0 14px !important; border-radius:10px;
 background:var(--ssb-surface-soft,rgba(255,255,255,0.55)) !important; box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--ssb-ink,#0C576F) 45%, transparent) !important;
 color:var(--ssb-ink) !important; font-size:14px; font-weight:800 !important; white-space:nowrap; transition:background 0.15s, box-shadow 0.15s; }
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]):not(:has(> .mod-key-clear)) > .mod-key-btn:hover:not(:disabled) { background:var(--ssb-surface,#ffffff) !important; box-shadow:inset 0 0 0 1.5px var(--ssb-ink,#0C576F) !important; }
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]):not(:has(> .mod-key-clear)):has(> .mod-key-btn) { align-items:center; }
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]):not(:has(> .mod-key-clear)):has(> .mod-key-btn) > .mod-slider-label[data-tooltip]::after { content:attr(data-tooltip); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:4px; font-size:12.5px; font-weight:600; line-height:1.35; color:var(--pm-sub); }
+#mod-settings-section.ssb-paged .mod-slider-container.mod-act-row > .mod-key-btn:hover:not(:disabled) { background:var(--ssb-surface,#ffffff) !important; box-shadow:inset 0 0 0 1.5px var(--ssb-ink,#0C576F) !important; }
+#mod-settings-section.ssb-paged .mod-slider-container.mod-act-row { align-items:center; }
+#mod-settings-section.ssb-paged .mod-slider-container.mod-act-row > .mod-slider-label[data-tooltip]::after { content:attr(data-tooltip); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:4px; font-size:12.5px; font-weight:600; line-height:1.35; color:var(--pm-sub); }
 #mod-settings-section [data-setting="ssb-guard-unlock"][hidden] { display:none !important; }
 #mod-settings-section.ssb-paged .ssb-guard-unlock:focus-visible { outline:2px solid var(--ssb-blue,#0E7697); outline-offset:2px; }
 /* List rows (Match Time, Stats Style, Saved Match Limit, Chat History Limit): the list across the line below. */
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-style-select { grid-row:2; flex:none; width:100%; max-width:none; height:36px; }
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-key-warn { grid-row:3; }
-#mod-settings-section.ssb-paged .mod-slider-container:not(:has(> .mod-seg), [data-setting="tp-language"]) > .mod-reset-one { justify-self:end; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(.mod-seg-row, [data-setting="tp-language"]) > .mod-style-select { grid-row:2; flex:none; width:100%; max-width:none; height:36px; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(.mod-seg-row, [data-setting="tp-language"]) > .mod-key-warn { grid-row:3; }
+#mod-settings-section.ssb-paged .mod-slider-container:not(.mod-seg-row, [data-setting="tp-language"]) > .mod-reset-one { justify-self:end; }
 
 /* Uncap FPS: the gear on its card shows Controlled Uncap right after it, and hides it again.
 While searching and on Changed they show like any other card, and the gear goes. */
@@ -16188,14 +16745,14 @@ transition:background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1
 #mod-settings-section .ssb-uc-gear::before { transition:none; }
 #mod-settings-section :is(.ssb-uc-open > .ssb-uc-sub, .ssb-aa-open > .ssb-aa-sub) { animation:none; }
 /* MODS and Crosshair pages appear in place instead of sliding in */
-#mod-settings-section.ssb-paged.pm-enter > .mod-header, #mod-settings-section.ssb-paged.pm-enter > .mod-grid,
-#popupInnards > #mod-crosshair-section.pm-enter .ch2-preview-col, #popupInnards > #mod-crosshair-section.pm-enter .ch2-right-col { animation:none; }
+#mod-settings-section.ssb-paged:is(.pm-enter, .pm-enter-b) > .mod-header, #mod-settings-section.ssb-paged:is(.pm-enter, .pm-enter-b) > .mod-grid,
+#popupInnards > #mod-crosshair-section:is(.pm-enter, .pm-enter-b) .ch2-preview-col, #popupInnards > #mod-crosshair-section:is(.pm-enter, .pm-enter-b) .ch2-right-col { animation:none; }
 }
 
 /* Footer: version, update status and credit on one bar along the bottom of the window.
 It lives in #popupInnards (not the list), so it only shows while MODS or CROSSHAIR is open. */
 #popupInnards > #mod-settings-footer { display:none !important; }
-:is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])), #popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"]))) > #mod-settings-footer {
+:is(#popupInnards.mod-tab-active.ssb-mods-open, #popupInnards.mod-tab-active.ssb-xh-open) > #mod-settings-footer {
 grid-column:1 / -1; grid-row:2; zoom:var(--ssb-ui-scale, 1);
 display:flex !important; flex-wrap:nowrap; align-items:center; justify-content:flex-start !important; gap:12px !important;
 margin:0 !important; padding:9px 14px !important; min-width:0;
@@ -16203,21 +16760,21 @@ border:1px solid var(--pm-edge) !important; border-radius:16px;
 background:linear-gradient(180deg, var(--pm-glass-hi), var(--pm-glass));
 box-shadow:inset 0 1px 0 var(--ssb-sheen,var(--pm-edge)), 0 8px 22px var(--ssb-shadow-md,rgba(8,62,84,0.12));
 }
-:is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])), #popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"]))) > #mod-settings-footer .mod-footer-version {
+:is(#popupInnards.mod-tab-active.ssb-mods-open, #popupInnards.mod-tab-active.ssb-xh-open) > #mod-settings-footer .mod-footer-version {
 display:inline-flex; align-items:center; gap:8px; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
 font-size:14px !important; font-weight:900; color:var(--ssb-ink); text-decoration:none;
 }
-:is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])), #popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"]))) > #mod-settings-footer .mod-footer-version::before {
+:is(#popupInnards.mod-tab-active.ssb-mods-open, #popupInnards.mod-tab-active.ssb-xh-open) > #mod-settings-footer .mod-footer-version::before {
 content:""; flex:none; width:18px; height:18px; border-radius:50%;
 background:var(--ssb-egg-dot,radial-gradient(circle at 50% 50%, #ffb000 0 36%, #ff9800 37% 40%, #fff 42% 100%));
 box-shadow:0 0 0 1.5px var(--ssb-hairline,rgba(12,87,111,0.22)), 0 1px 3px var(--ssb-shadow-md,rgba(8,62,84,0.25));
 }
-:is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])), #popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"]))) > #mod-settings-footer .mod-footer-version:hover { color:var(--ssb-blue); text-decoration:underline; }
-:is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])), #popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"]))) > #mod-settings-footer .mod-footer-mid { margin-left:auto; flex-wrap:nowrap; }
-:is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])), #popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"]))) > #mod-settings-footer .mod-footer-btn { height:30px; border-width:2px; border-radius:9px; background:var(--pm-field,rgba(255,255,255,0.7)); font-size:13px !important; box-shadow:0 1px 0 var(--ssb-sheen,var(--pm-edge)) inset, 0 2px 5px var(--ssb-shadow-sm,rgba(8,62,84,0.1)); }
-:is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])), #popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"]))) > #mod-settings-footer .mod-footer-btn:hover { background:var(--ssb-surface-hi,#fff); }
-:is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])), #popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"]))) > #mod-settings-footer #ssb-update-status, :is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])), #popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"]))) > #mod-settings-footer #ssb-update-status .ssb-upd-go { font-size:13px !important; }
-:is(#popupInnards.mod-tab-active:has(> #mod-settings-section:not([style*="display: none"])), #popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"]))) > #mod-settings-footer > a { flex:none; font-size:13px !important; font-weight:900; white-space:nowrap; }
+:is(#popupInnards.mod-tab-active.ssb-mods-open, #popupInnards.mod-tab-active.ssb-xh-open) > #mod-settings-footer .mod-footer-version:hover { color:var(--ssb-blue); text-decoration:underline; }
+:is(#popupInnards.mod-tab-active.ssb-mods-open, #popupInnards.mod-tab-active.ssb-xh-open) > #mod-settings-footer .mod-footer-mid { margin-left:auto; flex-wrap:nowrap; }
+:is(#popupInnards.mod-tab-active.ssb-mods-open, #popupInnards.mod-tab-active.ssb-xh-open) > #mod-settings-footer .mod-footer-btn { height:30px; border-width:2px; border-radius:9px; background:var(--pm-field,rgba(255,255,255,0.7)); font-size:13px !important; box-shadow:0 1px 0 var(--ssb-sheen,var(--pm-edge)) inset, 0 2px 5px var(--ssb-shadow-sm,rgba(8,62,84,0.1)); }
+:is(#popupInnards.mod-tab-active.ssb-mods-open, #popupInnards.mod-tab-active.ssb-xh-open) > #mod-settings-footer .mod-footer-btn:hover { background:var(--ssb-surface-hi,#fff); }
+:is(#popupInnards.mod-tab-active.ssb-mods-open, #popupInnards.mod-tab-active.ssb-xh-open) > #mod-settings-footer #ssb-update-status, :is(#popupInnards.mod-tab-active.ssb-mods-open, #popupInnards.mod-tab-active.ssb-xh-open) > #mod-settings-footer #ssb-update-status .ssb-upd-go { font-size:13px !important; }
+:is(#popupInnards.mod-tab-active.ssb-mods-open, #popupInnards.mod-tab-active.ssb-xh-open) > #mod-settings-footer > a { flex:none; font-size:13px !important; font-weight:900; white-space:nowrap; }
 
 /* Manage actions and presets share the same glass surface. */
 #mod-settings-section.ssb-paged .mod-grid[data-section="manage"] { gap:12px; }
@@ -16316,12 +16873,13 @@ box-shadow:inset 0 1px 0 var(--ssb-sheen,rgba(255,255,255,0.6)); transition:back
 #mod-settings-section.ssb-paged[data-page="changed"]:not(.mod-searching) > .mod-header:not([data-section="changed"])::after { display:none; }
 
 /* ---- CROSSHAIR tab: preview + profiles in a frosted panel, settings laid out like a MODS page ---- */
-#popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"])) { display:grid !important; grid-template-columns:minmax(0, 1fr); grid-template-rows:minmax(0, 1fr) auto; gap:12px; }
+#popupInnards.mod-tab-active.ssb-xh-open { display:grid !important; grid-template-columns:minmax(0, 1fr); grid-template-rows:minmax(0, 1fr) auto; gap:12px; }
 /* Like the MODS list, the tab reaches 14px past the footer on the right, where the settings' scrollbar sits. */
-#popupInnards.mod-tab-active:has(> #mod-crosshair-section:not([style*="display: none"])) > #mod-crosshair-section { grid-column:1; grid-row:1; min-height:0; height:100%; max-height:none !important; margin-right:-14px; overflow:visible !important; padding:0 !important; }
+#popupInnards.mod-tab-active.ssb-xh-open > #mod-crosshair-section { grid-column:1; grid-row:1; min-height:0; height:100%; max-height:none !important; margin-right:-14px; overflow:visible !important; padding:0 !important; }
 #popupInnards > #mod-crosshair-section .ch2-top { display:flex !important; flex-direction:row !important; align-items:stretch !important; gap:18px !important; height:100% !important; min-height:0; }
 #popupInnards > #mod-crosshair-section.pm-enter .ch2-preview-col, #popupInnards > #mod-crosshair-section.pm-enter .ch2-right-col { animation:pm-in 0.22s ease-out both; }
-#popupInnards > #mod-crosshair-section.pm-enter .ch2-right-col { animation-delay:0.04s; }
+#popupInnards > #mod-crosshair-section.pm-enter-b .ch2-preview-col, #popupInnards > #mod-crosshair-section.pm-enter-b .ch2-right-col { animation:pm-in-b 0.22s ease-out both; }
+#popupInnards > #mod-crosshair-section:is(.pm-enter, .pm-enter-b) .ch2-right-col { animation-delay:0.04s; }
 
 /* Left: one frosted panel like the MODS sidebar. It doesn't scroll: the preview takes the height that's left. */
 #popupInnards > #mod-crosshair-section .ch2-preview-col {
@@ -16459,7 +17017,7 @@ letter-spacing:0 !important; line-height:1.3; text-transform:none !important; co
 #popupInnards > #mod-crosshair-section .ch2-card-dot .ch2-collapse-body { border-top:1px solid var(--pm-line); }
 /* An open row group doesn't clip, so the focus ring of a box, color field or switch at a row's right end stays
 whole. It still clips while it folds (the inline max-height) and while it's folded. flow-root keeps the layout. */
-#popupInnards > #mod-crosshair-section .ch2-collapse-body:not(.collapsed):not([style*="max-height"]) { overflow:visible !important; display:flow-root; }
+#popupInnards > #mod-crosshair-section .ch2-collapse-body:not(.collapsed):not(.ch2-folding) { overflow:visible !important; display:flow-root; }
 #popupInnards > #mod-crosshair-section :is(.ch2-label, .ch2-check-text) { font-size:15px !important; font-weight:800 !important; line-height:1.25; color:var(--ssb-ink) !important; }
 
 /* Checkboxes: the MODS toggle switch, on the right */
@@ -16755,7 +17313,7 @@ transform:none !important;
 #mod-settings-section .mod-key-clear { margin:0; padding:2px 4px; border:none; background:none; color:var(--ssb-muted); font-family:"Nunito", system-ui, sans-serif; font-size:14px; font-weight:800; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 #mod-settings-section .mod-key-clear:hover { color:var(--ssb-ink); }
 /* The clash warning under a key row (13a _keyClash): its own line, red like the game's warnings */
-#mod-settings-section .mod-slider-container:has(> .mod-key-warn:not([hidden])) { flex-wrap:wrap; row-gap:6px; }
+#mod-settings-section .mod-slider-container.mod-has-warn { flex-wrap:wrap; row-gap:6px; }
 #mod-settings-section .mod-key-warn { flex:1 0 100%; margin:0; font-family:"Nunito", system-ui, sans-serif; font-size:13.5px; font-weight:800; line-height:1.3; color:var(--ssb-danger-ink,#d11414); }
 #mod-settings-section .mod-key-warn[hidden] { display:none; }
 /* Off / Copy / Download (When King of the Coop Ends): the Crosshair tab's segmented control, without icons */
@@ -16826,7 +17384,6 @@ cs.textContent =
 (document.head || document.documentElement).appendChild(cs)
 }
 let modsPanel = document.createElement("div");
-if (window.__ssbUI) window.__ssbUI.ensureCss();
 let searchKeywords = {
 "Hide HP": "health bar",
 "Hide Ammo & Grenades": "hide ammo grenade count",
@@ -16947,7 +17504,7 @@ return "";
 }
 function makeHotkeyRow(label, initialKey, onKeyChange, settingKey, readKey, conflictMessage) {
 let hotkeyRow = document.createElement("div");
-hotkeyRow.className = "mod-slider-container";
+hotkeyRow.className = "mod-slider-container mod-key-row";
 if (settingKey) hotkeyRow.setAttribute("data-setting", settingKey);
 if (searchKeywords[label]) hotkeyRow.setAttribute("data-keywords", searchKeywords[label]);
 let labelElement = document.createElement("div");
@@ -16976,6 +17533,7 @@ keyButton.setAttribute("aria-label", label + ": " + formatHotkey(currentKey) +
 let w = conflictMessage ? conflictMessage(currentKey) : "";
 if (warn.textContent !== w) warn.textContent = w;
 warn.hidden = !w;
+hotkeyRow.classList.toggle("mod-has-warn", !!w);
 }
 keyButton.type = "button";
 keyButton.className = "mod-num-input mod-key-btn";
@@ -17069,7 +17627,7 @@ return hotkeyRow;
 }
 function seg(e, opts, cur, n, k) {
 let a = document.createElement("div");
-a.className = "mod-slider-container";
+a.className = "mod-slider-container mod-seg-row";
 a.setAttribute("data-setting", k);
 if (searchKeywords[e]) a.setAttribute("data-keywords", searchKeywords[e]);
 let r = document.createElement("div");
@@ -17209,38 +17767,43 @@ return _pages.includes(id) && (id !== "changed" || modSettings.ui.showChangedTab
 .includes(id) || modSettings.ui.advancedSettings);
 }
 modsPanel.dataset.page = pageAllowed(_pg0) ? _pg0 : "hud";
-const visibleTabs = () => [...jb.querySelectorAll(".mod-jump-chip")].filter(b => !b.hidden && !b.disabled);
+const jumpChips = [], jumpBySec = Object.create(null);
+const visibleTabs = () => jumpChips.filter(b => !b.hidden && !b.disabled);
 function syncTabStops(preferred) {
 const vis = visibleTabs();
 const keep = (preferred && vis.includes(preferred) && preferred) ||
 (jb.contains(document.activeElement) && vis.includes(document.activeElement) && document.activeElement) ||
 vis.find(b => b.classList.contains("active")) ||
 vis[0] || null;
-jb.querySelectorAll(".mod-jump-chip").forEach(b => {
-const next = b === keep ? 0 : -1;
+for (let i = 0; i < jumpChips.length; i++) {
+const b = jumpChips[i], next = b === keep ? 0 : -1;
 if (b.tabIndex !== next) b.tabIndex = next;
-});
+}
 }
 function paintPage() {
 let id = modsPanel.dataset.page;
-jb.querySelectorAll(".mod-jump-chip").forEach(b => {
-let on = b.getAttribute("data-jump") === id;
+for (let i = 0; i < jumpChips.length; i++) {
+let b = jumpChips[i], on = b.dataset.jump === id;
 b.classList.toggle("active", on);
 const value = on ? "true" : "false";
 if (b.getAttribute("aria-selected") !== value) b.setAttribute("aria-selected", value);
-});
+}
 syncTabStops();
 }
+let _pmAnimAlt = false, _panelScrolled = false;
 function setPage(id) {
 if (!pageAllowed(id)) return;
 let fresh = modsPanel.dataset.page !== id;
-modsPanel.dataset.page = id;
+if (_panelScrolled) {
+_panelScrolled = false;
 modsPanel.scrollTop = 0;
+}
+modsPanel.dataset.page = id;
 paintPage();
 if (fresh) {
-modsPanel.classList.remove("pm-enter");
-void modsPanel.offsetWidth;
-modsPanel.classList.add("pm-enter");
+_pmAnimAlt = !_pmAnimAlt;
+modsPanel.classList.toggle("pm-enter", _pmAnimAlt);
+modsPanel.classList.toggle("pm-enter-b", !_pmAnimAlt);
 }
 try {
 localStorage.setItem("ssb-modsPage", id)
@@ -17251,10 +17814,10 @@ if (window.__ssbRequestLayout) window.__ssbRequestLayout();
 }
 function syncTabs() {
 modsPanel.classList.toggle("ssb-adv", !!modSettings.ui.advancedSettings);
-jb.querySelectorAll("[data-jump]").forEach(b => {
-const id = b.getAttribute("data-jump");
+for (let i = 0; i < jumpChips.length; i++) {
+const b = jumpChips[i], id = b.dataset.jump;
 if (id === "changed" || _advPages.includes(id)) b.hidden = !pageAllowed(id);
-});
+}
 if (!pageAllowed(modsPanel.dataset.page)) {
 const own = modsPanel.dataset.page === "changed" ? "tp-showChangedTab" : "tp-advancedSettings";
 setPage("menus");
@@ -17278,8 +17841,7 @@ return
 let h = document.getElementById("mod-sec-" + id);
 if (!h) return;
 _jmp = Date.now();
-jb.querySelectorAll(".mod-jump-chip").forEach(b => b.classList.toggle(
-"active", b.getAttribute("data-jump") === id));
+for (let i = 0; i < jumpChips.length; i++) jumpChips[i].classList.toggle("active", jumpChips[i].dataset.jump === id);
 let from = modsPanel.scrollTop,
 top = Math.max(0, Math.min(h.offsetTop - 6, modsPanel.scrollHeight - modsPanel.clientHeight));
 modsPanel.scrollTo({
@@ -17319,6 +17881,8 @@ jump(id);
 });
 b.addEventListener("focus", () => syncTabStops(b));
 jb.appendChild(b);
+jumpChips.push(b);
+jumpBySec[id] = b;
 });
 jb.addEventListener("keydown", ev => {
 const cur = ev.target?.closest?.(".mod-jump-chip");
@@ -17390,13 +17954,14 @@ if (h.offsetParent && h.offsetTop <= top) cur = h;
 if (hs.length && modsPanel.scrollTop + modsPanel.clientHeight >= modsPanel.scrollHeight - 2) cur = hs[hs
 .length - 1];
 let id = cur && cur.getAttribute("data-section");
-jb.querySelectorAll(".mod-jump-chip").forEach(b => b.classList.toggle("active", b
-.getAttribute("data-jump") === id))
+for (let i = 0; i < jumpChips.length; i++) jumpChips[i].classList.toggle("active", jumpChips[i].dataset.jump === id)
 }
 let _scT = 0;
 modsPanel.addEventListener("scroll", () => {
+_panelScrolled = true;
 if (!_scT) _scT = requestAnimationFrame(() => {
 _scT = 0;
+_panelScrolled = modsPanel.scrollTop > 0;
 syncChips();
 });
 }, {
@@ -17455,7 +18020,8 @@ _sName = t => {
 let l = t.querySelector(".mod-label, .mod-slider-label") || t;
 return (Array.from(l.childNodes).filter(x => x.nodeType === 3).map(x => x.textContent).join("").trim() || l.textContent).trim();
 };
-modsPanel.__ssbTrimSearch = () => { _sWc.clear(); _sDistance.length = 0; };
+let _sIdx = null, _wasSearching = false;
+modsPanel.__ssbTrimSearch = () => { _sWc.clear(); _sDistance.length = 0; _sIdx = null; };
 const _xhList = () => {
 let ep = document.getElementById("mod-crosshair-section"),
 out = [];
@@ -17533,80 +18099,138 @@ preventScroll: true
 let xr = document.createElement("div");
 xr.className = "mod-xh-results";
 xr.style.display = "none";
+function _buildSearchIndex(curLang, ep) {
+const grids = [], rows = [];
+let rowCount = 0;
+const gridEls = modsPanel.querySelectorAll(".mod-grid");
+for (let gi = 0; gi < gridEls.length; gi++) {
+const o = gridEls[gi], section = o.dataset.section || "";
+const h = o.previousElementSibling && o.previousElementSibling.classList.contains("mod-header") ? o.previousElementSibling : null;
+const sec = h ? h.textContent : "";
+const gRec = { o, h, section, tab: jumpBySec[section] || null, rows: [] };
+const kids = o.children;
+rowCount += kids.length;
+for (let ci = 0; ci < kids.length; ci++) {
+const t = kids[ci];
+if (t.id === "ssb-inv-card" || t.classList.contains("ssb-friend-heading")) continue;
+const tt = t.getAttribute("data-tooltip") || (t.querySelector("[data-tooltip]") || t).getAttribute("data-tooltip") || "";
+const tipHost = tt ? (t.classList.contains("mod-item") ? t.querySelector(".mod-label") : t.querySelector(".mod-slider-label")) : null;
+const rec = {
+g: gRec, o, t, tt, tipHost,
+hasTip: !!(tipHost && tipHost.querySelector(".mod-search-tip")),
+hay: (t.textContent + " " + tt + " " + (t.getAttribute("data-keywords") || "") + " " + sec).toLowerCase()
+};
+rows.push(rec);
+gRec.rows.push(rec);
+}
+grids.push(gRec);
+}
+const xh = _xhList();
+for (let i = 0; i < xh.length; i++) xh[i].hay = (xh[i].name + " " + xh[i].where + " crosshair").toLowerCase();
+return { lang: curLang, rowCount, ep, xh, grids, rows, all: rows.concat(xh) };
+}
 function filterSettings() {
 let e = settingsSearchInput.value.toLowerCase().trim(),
-w = e.split(/\s+/).filter(Boolean),
 n = 0;
-kx.style.visibility = e ? "visible" : "hidden";
+const visVal = e ? "visible" : "hidden";
+if (kx.style.visibility !== visVal) kx.style.visibility = visVal;
 modsPanel.classList.toggle("mod-searching", !!e);
-let rows = [], grids = modsPanel.querySelectorAll(".mod-grid"), tabs = jb.querySelectorAll("[data-jump]"),
-xh = e ? _xhList() : [];
-let shown = new Map();
-grids.forEach(o => {
 if (!e) {
-let total = 0;
-for (const t of o.children) if (t.id !== "ssb-inv-card" && !t.classList.contains("ssb-friend-heading")) {
+if (_wasSearching) {
+_wasSearching = false;
+const gridEls = _sIdx ? _sIdx.grids : null;
+if (gridEls) {
+for (let i = 0; i < gridEls.length; i++) {
+const g = gridEls[i];
+for (let j = 0; j < g.rows.length; j++) {
+const t = g.rows[j].t;
 if (t.style.display) t.style.display = "";
-total++;
 }
-shown.set(o, total);
+if (g.o.style.display) g.o.style.display = "";
+if (g.h && g.h.style.display) g.h.style.display = "";
+if (g.tab && g.tab.disabled) g.tab.disabled = false;
+}
+} else {
+modsPanel.querySelectorAll(".mod-grid").forEach(o => {
+for (const t of o.children) if (t.id !== "ssb-inv-card" && !t.classList.contains("ssb-friend-heading") && t.style.display) t.style.display = "";
+if (o.style.display) o.style.display = "";
+const h = o.previousElementSibling;
+if (h && h.classList.contains("mod-header") && h.style.display) h.style.display = "";
+const tb = jumpBySec[o.dataset.section];
+if (tb && tb.disabled) tb.disabled = false;
+});
+}
+if (xr.style.display !== "none") xr.style.display = "none";
+if (emp.style.display !== "none") { emp.style.display = "none"; emp.textContent = ""; }
+syncTabStops();
+syncChips();
+if (window.__ssbRequestLayout) window.__ssbRequestLayout();
+} else {
+syncChips();
+}
 return;
 }
-let h = o.previousElementSibling,
-sec = h && h.classList.contains("mod-header") ? h.textContent : "";
-Array.from(o.children).forEach(t => {
-if (t.id === "ssb-inv-card" || t.classList.contains("ssb-friend-heading")) return;
-let tt = t.getAttribute("data-tooltip") || (t.querySelector(
-"[data-tooltip]") || t).getAttribute("data-tooltip") || "";
-rows.push({
-o,
-t,
-tt,
-hay: e ? (t.textContent + " " + tt + " " + (t.getAttribute(
-"data-keywords") || "") + " " + sec).toLowerCase() : ""
-});
-});
-});
-xh.forEach(x => x.hay = (x.name + " " + x.where + " crosshair").toLowerCase());
-let all = rows.concat(xh),
-typo = w.filter(x => x.length >= 4 && !all.some(r => r.hay.includes(x))),
-match = r => w.every(x => r.hay.includes(x) || (typo.includes(x) && _sNear(x, _sWordsOf(r.hay))));
-rows.forEach(r => {
-let {
-o,
-t,
-tt
-} = r, hit = !e || match(r);
-if (hit && tt && e) {
-let host = t.classList.contains("mod-item") ? t.querySelector(
-".mod-label") : t.querySelector(".mod-slider-label");
-if (host && !host.querySelector(".mod-search-tip")) {
+_wasSearching = true;
+const curLang = document.documentElement.dataset.ssbLang || "en";
+const ep = document.getElementById("mod-crosshair-section");
+let needRebuild = !_sIdx || _sIdx.lang !== curLang || _sIdx.ep !== ep || (_sIdx.xh.length > 0 && !_sIdx.xh[0].el.isConnected);
+if (!needRebuild) {
+let rc = 0;
+const gs = _sIdx.grids;
+for (let i = 0; i < gs.length; i++) rc += gs[i].o.childElementCount;
+if (rc !== _sIdx.rowCount) needRebuild = true;
+}
+if (needRebuild) _sIdx = _buildSearchIndex(curLang, ep);
+const { grids, rows, xh, all } = _sIdx;
+const w = e.split(/\s+/).filter(Boolean);
+let typo = null;
+for (let i = 0; i < w.length; i++) {
+const x = w[i];
+if (x.length >= 4) {
+let found = false;
+for (let j = 0; j < all.length; j++) {
+if (all[j].hay.includes(x)) { found = true; break; }
+}
+if (!found) (typo || (typo = [])).push(x);
+}
+}
+const match = r => {
+for (let i = 0; i < w.length; i++) {
+const x = w[i];
+if (r.hay.includes(x)) continue;
+if (!typo || !typo.includes(x) || !_sNear(x, _sWordsOf(r.hay))) return false;
+}
+return true;
+};
+for (let gi = 0; gi < grids.length; gi++) {
+const g = grids[gi], gRows = g.rows;
+let c = 0;
+for (let ri = 0; ri < gRows.length; ri++) {
+const r = gRows[ri], hit = match(r);
+if (hit) {
+c++;
+if (r.tt && !r.hasTip && r.tipHost) {
 let tp = document.createElement("span");
 tp.className = "mod-search-tip";
-tp.textContent = tt;
-host
-.appendChild(tp);
+tp.textContent = r.tt;
+r.tipHost.appendChild(tp);
+r.hasTip = true;
+}
+if (r.t.style.display) r.t.style.display = "";
+} else if (r.t.style.display !== "none") {
+r.t.style.display = "none";
 }
 }
-const value = hit ? "" : "none";
-if (t.style.display !== value) t.style.display = value;
-shown.set(o, (shown.get(o) || 0) + (hit ? 1 : 0));
-});
-grids.forEach(o => {
-let c = shown.get(o) || 0,
-h = o.previousElementSibling,
-v = c > 0;
-const value = v ? "" : "none", section = o.dataset.section;
-if (o.style.display !== value) o.style.display = value;
-tabs.forEach(b => {
-if (b.dataset.jump === section && b.disabled !== !v) b.disabled = !v;
-});
-if (h && h.classList.contains("mod-header") && h.style.display !== value) h.style.display = value;
+const v = c > 0, value = v ? "" : "none";
+if (g.o.style.display !== value) g.o.style.display = value;
+if (g.tab && g.tab.disabled !== !v) g.tab.disabled = !v;
+if (g.h && g.h.style.display !== value) g.h.style.display = value;
 n += c;
-});
+}
 syncTabStops();
-let xs = e ? xh.filter(match) : [],
-xKey = xs.map(x => x.where + "/" + x.name + "/" + _xhReveal(x).hint).join("|");
+let xs = [];
+for (let i = 0; i < xh.length; i++) if (match(xh[i])) xs.push(xh[i]);
+let xKey = xs.map(x => x.where + "/" + x.name + "/" + _xhReveal(x).hint).join("|");
 xr.style.display = xs.length ? "" : "none";
 if (xs.length && (xr.parentNode !== modsPanel || xr.nextElementSibling)) modsPanel.appendChild(xr);
 if (xKey !== xr.__ssbKey) {
@@ -20666,14 +21290,17 @@ armsCard.appendChild(armsList);
 let armsBody = document.createElement("div");
 armsBody.className = "ch2-collapse-body";
 let _fold = (body, hide) => {
+body.classList.add("ch2-folding");
 body.style.maxHeight = body.scrollHeight + "px";
 void body.offsetHeight;
 body
 .classList.toggle("collapsed", hide);
 clearTimeout(body.__ssbFold);
 if (!hide) body.__ssbFold = setTimeout(() => {
-if (!body.classList.contains("collapsed")) body.style.maxHeight =
-"";
+if (!body.classList.contains("collapsed")) {
+body.style.maxHeight = "";
+body.classList.remove("ch2-folding");
+}
 }, 400);
 };
 let j = makeCrosshairToggle("Hide Arms", "hideCrosshair", crosshairSettings, () => _fold(armsBody, crosshairSettings.hideCrosshair));
@@ -21039,11 +21666,25 @@ if (t) activeTabClass = t;
 let modsTab = createSettingsTab("mod-settings-tab", "MODS"),
 crosshairTab = createSettingsTab("mod-crosshair-tab", "CROSSHAIR");
 owned.push(modsTab, crosshairTab);
+function syncTabClasses() {
+const mVis = modsPanel.style.display !== "none" && modsPanel.parentNode === nativeSettingsHost;
+const xVis = crosshairPanel.style.display !== "none" && crosshairPanel.parentNode === nativeSettingsHost;
+nativeSettingsHost.classList.toggle("ssb-mods-open", mVis);
+nativeSettingsHost.classList.toggle("ssb-xh-open", xVis);
+modsToolbar.classList.toggle("ssb-top-show", mVis);
+}
+let panelVisObs = typeof MutationObserver === "function" ? new MutationObserver(syncTabClasses) : null;
+if (panelVisObs) {
+panelVisObs.observe(modsPanel, { attributes: true, attributeFilter: ["style"] });
+panelVisObs.observe(crosshairPanel, { attributes: true, attributeFilter: ["style"] });
+}
+syncTabClasses();
 function deactivateCustomTabs() {
-nativeSettingsHost.classList.remove("mod-tab-active");
+nativeSettingsHost.classList.remove("mod-tab-active", "ssb-mods-open", "ssb-xh-open");
 modsPanel.style.display = "none";
 crosshairPanel.style.display =
 "none";
+modsToolbar.classList.remove("ssb-top-show");
 [modsTab, crosshairTab].forEach(tab => {
 tab.className = baseTabClass;
 if (activeTabClass) tab.classList.remove(activeTabClass);
@@ -21060,19 +21701,11 @@ var selectedTab;
 const silent = _restoringTab;
 if (!silent) playInterfaceSound("ui_toggletab");
 deactivateCustomTabs();
-(function e() {
-let nextPanel = nativeSettingsHost.nextElementSibling;
-for (; nextPanel && nextPanel.offsetHeight < 30;) nextPanel = nextPanel.nextElementSibling;
-let panelTop = nativeSettingsHost.getBoundingClientRect().top,
-panelBottom = nextPanel ? nextPanel.getBoundingClientRect().top : window.innerHeight - 90,
-panelHeight = Math.max(150, panelBottom - panelTop - 12) + "px";
-modsPanel.style.maxHeight = panelHeight;
-crosshairPanel.style.maxHeight = panelHeight;
-}());
 panel.style.display = "block";
 selectedTab = tab;
 nativeSettingsHost.classList.add(
 "mod-tab-active");
+syncTabClasses();
 Array.from(tabStrip.children).forEach(nativeTab => {
 if (nativeTab !== modsTab && nativeTab !== crosshairTab) nativeTab.classList.add("mod-native-dim");
 });
@@ -21109,18 +21742,18 @@ nativeTab.addEventListener("click", nativeTab.__ssbNativeTabClick);
 bindSettingsTab(modsTab, modsPanel, "mods", () => {
 if (window.__ssbClearModSearch) window.__ssbClearModSearch();
 if (window.__ssbSyncModChips) window.__ssbSyncModChips();
-_ssbFocusSettingsSearch(true);
+_ssbFocusSettingsSearch(true, true);
 if (window
 .__ssbRequestLayout) window.__ssbRequestLayout();
 });
+let _xhAnimAlt = false;
 bindSettingsTab(crosshairTab, crosshairPanel, "crosshair", () => {
-crosshairPanel.classList.remove("pm-enter");
-void crosshairPanel.offsetWidth;
-crosshairPanel.classList.add(
-"pm-enter");
+_xhAnimAlt = !_xhAnimAlt;
+crosshairPanel.classList.toggle("pm-enter", _xhAnimAlt);
+crosshairPanel.classList.toggle("pm-enter-b", !_xhAnimAlt);
 clearTimeout(crosshairPanel.__pmEnter);
 crosshairPanel.__pmEnter = setTimeout(() =>
-crosshairPanel.classList.remove("pm-enter"), 400);
+crosshairPanel.classList.remove("pm-enter", "pm-enter-b"), 400);
 requestCrosshairPreview();
 if (window.__ssbRenderMini) window.__ssbRenderMini();
 });
@@ -21161,8 +21794,10 @@ attributeFilter: ["style", "class"]
 }));
 modsPanel.__ssbTabsDispose = () => {
 ek.disconnect();
+if (panelVisObs) panelVisObs.disconnect();
 if (tabIntersection) tabIntersection.disconnect();
-nativeSettingsHost.classList.remove("mod-tab-active");
+nativeSettingsHost.classList.remove("mod-tab-active", "ssb-mods-open", "ssb-xh-open");
+modsToolbar.classList.remove("ssb-top-show");
 for (const tab of tabStrip.children) {
 if (!tab.__ssbNativeTabClick) continue;
 tab.removeEventListener("click", tab.__ssbNativeTabClick);
@@ -21210,10 +21845,15 @@ return t.width > 0 && t.height > 0
 }
 let _ssbOwnSel =
 '#mod-settings-section,#mod-crosshair-section,.mod-server-clone,[id^="mod-"],[id^="ssb-"],[id^="ch2-"],style,script,link';
-function _ssbFocusSettingsSearch(select) {
+function _ssbFocusSettingsSearch(select, assumeVisible) {
 if (document.hidden || document.pointerLockElement) return null;
 const settings = document.getElementById("settings"), search = document.querySelector("#mod-top-bar .mod-search");
-if (!settings || !search || !settings.getClientRects().length || !search.getClientRects().length) return null;
+if (!settings || !search) return null;
+if (assumeVisible) {
+if (settings.style.display === "none") return null;
+const pop = settings.closest(".popup_window");
+if (pop && (pop.style.display === "none" || pop.classList?.contains("hideme"))) return null;
+} else if (!settings.getClientRects().length || !search.getClientRects().length) return null;
 const active = document.activeElement;
 if (active === search) {
 if (select) search.select();
@@ -21221,6 +21861,7 @@ return search;
 }
 if (active && (active.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))) return null;
 search.focus({ preventScroll: true });
+if (assumeVisible && document.activeElement !== search) return null;
 search.select();
 return search;
 }
@@ -21257,19 +21898,26 @@ function _ssbSettingsEntering(popup) {
 const cn = popup.className;
 return typeof cn === "string" && cn.indexOf("-enter-") >= 0 && /-enter-(active|from|to)(?:\s|$)/.test(cn);
 }
+const _ssbPopupWindows = document.getElementsByClassName("popup_window");
 function _ssbPopupVisible(popup) {
 if (!popup || popup.style.display === "none" || popup.classList?.contains("hideme") || _ssbSettingsLeaving(popup)) return null;
-const css = getComputedStyle(popup), box = popup.getBoundingClientRect();
-if (!box.width || !box.height || css.display === "none" || css.visibility === "hidden") return null;
+const css = getComputedStyle(popup);
+if (css.display === "none" || css.visibility === "hidden") return null;
 if (Number(css.opacity) === 0 && !_ssbSettingsEntering(popup)) return null;
+const box = popup.getBoundingClientRect();
+if (!box.width || !box.height) return null;
 return parseInt(css.zIndex, 10) || 2002;
 }
 function _ssbSettingsSurface() {
 if (document.hidden || document.pointerLockElement) return null;
 const first = document.getElementById("settings");
 if (!first) return null;
+const firstPopup = first.closest(".popup_window");
+const firstZ = _ssbPopupVisible(firstPopup);
+if (firstZ !== null) return {settings: first, popup: firstPopup, z: firstZ};
+if (_ssbPopupWindows.length <= 1) return null;
 const list = document.querySelectorAll('[id="settings"]');
-for (let i = 0; i < list.length; i++) {
+for (let i = 1; i < list.length; i++) {
 const settings = list[i], popup = settings.closest(".popup_window");
 const z = _ssbPopupVisible(popup);
 if (z !== null) return {settings, popup, z};
@@ -21283,7 +21931,7 @@ if (settings) return settings;
 const html = document.documentElement;
 const cwHidden = !!(html && (html.classList.contains("ssb-cwauto-run") || html.classList.contains("ssb-cwauto-gone")));
 let best = null;
-const list = document.querySelectorAll(".popup_window");
+const list = _ssbPopupWindows;
 for (let i = 0; i < list.length; i++) {
 const popup = list[i], id = popup.id;
 if (id === "pausePopup" || id === "popupPause") continue;
@@ -21500,19 +22148,26 @@ _ssbModObsT = 0;
 _ssbModObs.disconnect();
 _ssbModObsTargets.clear();
 }
+const _ssbPlayRows = document.getElementsByClassName("play-panel-btn-group"),
+_ssbServerClones = document.getElementsByClassName("mod-server-clone");
+let _ssbLastSettings = null, _ssbLastMisc = null, _ssbLastPlayRow = null;
 function _ssbModObsRoots() {
 const out = new Set();
 const add = el => {
 if (el && el.nodeType === 1 && el !== document.body && el !== document.documentElement) out.add(el);
 };
 const settings = document.getElementById("settings");
+_ssbLastSettings = settings;
+let misc = null;
 if (settings) {
 add(settings);
 add(settings.closest(".popup_window"));
-const misc = document.getElementById("settings_misc");
+misc = document.getElementById("settings_misc");
 if (misc) add(misc.parentElement);
 }
-const playRow = document.querySelector(".play-panel-btn-group");
+_ssbLastMisc = misc;
+const playRow = _ssbPlayRows[0] || null;
+_ssbLastPlayRow = playRow;
 if (playRow) {
 add(playRow);
 add(playRow.parentElement);
@@ -21525,6 +22180,19 @@ _ssbModObsStop();
 return;
 }
 _ssbHookSettingsPopup();
+const settings = _ssbLastSettings?.isConnected ? _ssbLastSettings : document.getElementById("settings");
+const misc = _ssbLastMisc?.isConnected ? _ssbLastMisc : (settings ? document.getElementById("settings_misc") : null);
+const playRow = _ssbPlayRows[0] || null;
+if (_ssbModObsTargets.size && settings === _ssbLastSettings && misc === _ssbLastMisc && playRow === _ssbLastPlayRow) {
+let allConnected = true;
+for (const el of _ssbModObsTargets) {
+if (!el.isConnected) { allConnected = false; break; }
+}
+if (allConnected) {
+if (_ssbSettingsMount ? !_ssbSettingsMount.intact(misc) : misc && !document.getElementById("mod-settings-section")) syncSettingsMount();
+return;
+}
+}
 const want = _ssbModObsRoots();
 let same = want.size === _ssbModObsTargets.size;
 if (same) {
@@ -21550,13 +22218,14 @@ childList: true
 _ssbModObsTargets.add(el);
 }
 }
-const misc = document.getElementById("settings_misc");
-if (_ssbSettingsMount ? !_ssbSettingsMount.intact(misc) : misc && !document.getElementById("mod-settings-section")) syncSettingsMount();
+const curMisc = _ssbLastMisc || document.getElementById("settings_misc");
+if (_ssbSettingsMount ? !_ssbSettingsMount.intact(curMisc) : curMisc && !document.getElementById("mod-settings-section")) syncSettingsMount();
 }
 _ssbModObsSync();
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", _ssbModObsSync, { once: true });
 window.__ssbMenuPoll(_ssbModObsSync, 1000);
 window.__ssbMenuPoll(() => {
-let e = findElementBySelector(".mod-server-clone");
+let e = _ssbServerClones[0] || null;
 if (!modSettings.ui.showServerList) {
 if (e) e.remove();
 return
@@ -21575,7 +22244,7 @@ _ssbServerPicker()
 } catch (i) {
 console.error("server inject error", i)
 }
-let a = findElementBySelector(".mod-server-clone");
+let a = _ssbServerClones[0] || null;
 if (a) {
 let r = a.querySelector("h3");
 if (r) {
@@ -22084,8 +22753,8 @@ s =
 `<div style="position:absolute;top:0;left:0;width:0;height:0;transform:scale(${o.stillScale});z-index:2;"><div style="${d}transform:rotate(0deg);"></div><div style="${d}transform:rotate(90deg);"></div><div style="${d}transform:rotate(180deg);"></div><div style="${d}transform:rotate(270deg);"></div></div>`;
 } else {
 s = o.dotShape === "plus" ?
-`<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(${o.plusScale});font-size: 24px;opacity:${o.dotOpacity};width:0;height:0;background:none;border:none;z-index:2;"><div style="position:absolute;background:${o.dotColor};top:50%;left:50%;width:${o.dotPlusWidth}px;height:${o.dotPlusLen}px;transform:translate(-50%,-50%) rotate(90deg);"></div><div style="position:absolute;background:${o.dotColor};top:50%;left:50%;width:${o.dotPlusWidth}px;height:${o.dotPlusLen}px;transform:translate(-50%,-50%);"></div></div>` :
-`<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(${o.dotScale});font-size: 24px;opacity:${o.dotOpacity};box-sizing:border-box;width:${_dsz(o)}em;height:${_dsz(o)}em;background:${o.dotColor};border:solid ${_dbw(o)}em ${o.dotOutlineEnabled === false ? "transparent" : _dbc(o)};background-clip:${o.dotOutlineEnabled === false ? "padding-box" : "border-box"};border-radius:${o.dotRound ? "100%" : "0"};z-index:2;"></div>`;
+`<div class="ch2-fs-root" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(${o.plusScale});font-size: 24px;opacity:${o.dotOpacity};width:0;height:0;background:none;border:none;z-index:2;"><div style="position:absolute;background:${o.dotColor};top:50%;left:50%;width:${o.dotPlusWidth}px;height:${o.dotPlusLen}px;transform:translate(-50%,-50%) rotate(90deg);"></div><div style="position:absolute;background:${o.dotColor};top:50%;left:50%;width:${o.dotPlusWidth}px;height:${o.dotPlusLen}px;transform:translate(-50%,-50%);"></div></div>` :
+`<div class="ch2-fs-root" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(${o.dotScale});font-size: 24px;opacity:${o.dotOpacity};box-sizing:border-box;width:${_dsz(o)}em;height:${_dsz(o)}em;background:${o.dotColor};border:solid ${_dbw(o)}em ${o.dotOutlineEnabled === false ? "transparent" : _dbc(o)};background-clip:${o.dotOutlineEnabled === false ? "padding-box" : "border-box"};border-radius:${o.dotRound ? "100%" : "0"};z-index:2;"></div>`;
 }
 }
 let c = o.hideCrosshair ? "" :
@@ -22099,7 +22768,7 @@ else if (o.dotShape === "plus") extPx = Math.max(extPx, 2 * o.dotPlusLen * o.plu
 else extPx = Math.max(extPx, o.armWidth * 24 * o.dotScale);
 }
 let fit = Math.min(0.85, budget / extPx);
-return `<div style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;overflow:hidden;"><div style="position:relative;width:0;height:0;font-size: 24px;transform:rotate(${o.armRotation}deg) scale(${fit.toFixed(3)});">${c}${s}</div></div>`;
+return `<div style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;overflow:hidden;"><div class="ch2-fs-root" style="position:relative;width:0;height:0;font-size: 24px;transform:rotate(${o.armRotation}deg) scale(${fit.toFixed(3)});">${c}${s}</div></div>`;
 }
 ! function() {
 const KEY = "ssb-intro",
@@ -22357,7 +23026,7 @@ box-shadow:0 0 0 2px var(--ssb-on-ring-strong),0 6px 12px var(--ssb-on-glow);
 position:relative; display:block; width:100%; flex:auto; height:104px; border-radius:10px; overflow:hidden;
 background:#87ceeb; box-shadow:inset 0 0 0 1px var(--ssb-hairline);
 }
-#ssb-intro-panel .ssb-intro-xh-view div:not([style*="font-size"]) { font-size:inherit !important; }
+#ssb-intro-panel .ssb-intro-xh-view div:not(.ch2-fs-root) { font-size:inherit !important; }
 #ssb-intro-panel .ssb-intro-xh-name { display:block; font-size:13px; font-weight:800; line-height:1.2; text-align:center; overflow-wrap:anywhere; }
 #ssb-intro-panel .ssb-intro-foot {
 flex:none; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
@@ -22802,7 +23471,7 @@ margin-bottom: 0 !important;
 /* Crosshair previews (live preview, gallery cards, mini selector) are drawn in em from a 24px wrapper. The game's
 "* { font-size: 1.95vh }" would otherwise give every arm its own screen-height-based size, so arms looked twice as
 big at 1440p/100% as at 720p or 200% scaling. Only elements without their own font-size inherit. */
-:is(#ch2-preview-wrap, .ch2-gallery-mini-preview, .ch2-mini-tile) div:not([style*="font-size"]) { font-size: inherit !important; }
+:is(#ch2-preview-wrap, .ch2-gallery-mini-preview, .ch2-mini-tile) div:not(.ch2-fs-root) { font-size: inherit !important; }
 
 /* Mini profile selector (Profiles card) */
 #mod-crosshair-section .ch2-mini-row { display:flex; gap:6px; margin:8px 0 0; min-width:0; }
@@ -23061,8 +23730,8 @@ if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true 
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = window.__ssbUI.formatHudVersion("7.2.0");
-const changelogVersion = "7.2.0";
+const displayVersion = window.__ssbUI.formatHudVersion("7.2.1");
+const changelogVersion = "7.2.1";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
 try {
@@ -23080,6 +23749,7 @@ const v72Items = [
 { label: "Light Anti-Aliasing", text: "Smooths edges with 2 samples per pixel instead of 4, so your graphics card does less work. Edges look a little rougher. It helps when the game's Graphics Detail is Ultra and Disable Anti-Aliasing is off. Press F5 to apply it. No added delay. Click the gear on Disable Anti-Aliasing to find it." },
 { label: "FPS & Ping", text: "Faster Map Drawing and Faster Screen Clearing are now always on, so their switches are gone. GPU Fence Reuse and Early GPU Check moved under the gear on Uncap FPS, because they only work with it. If the map ever looks wrong, type fast drawing in the settings search and press Enter to turn the first two off." },
 { label: "Display name", text: "The box that asks for your display name now looks and works like Better HUD's other pop-ups. Press Enter to save it or Escape to decide later. It waits until you finish typing or close another pop-up." },
+{ label: "Friend Chat", text: "Admins can grant and remove badges. Choose a player with Tab or enter their full ID. Use /ytrev, /ttvrev, /dcrev, /devrev, /ghrev or /viprev before @player. Only the owner can change roles." },
 { label: "Friend Chat", text: "The owner and admins can use /oldnames @ID or /id @ID for saved offline players. The owner can also mention them and assign roles or badges. Press Tab to complete a name." },
 { label: "Stats", text: "After you rejoin a match or change names, pinned stats and the scoreboard highlight follow your current player." },
 { label: "Other Mods", text: "Removed an old compatibility check that could cover the game with a warning at startup." },
@@ -24812,14 +25482,20 @@ el.textContent += `
 }
 return el;
 }
-const FIT_ROOTS = ["#mod-settings-section", "#mod-crosshair-section"];
+const FIT_ROOT_IDS = ["mod-settings-section", "mod-crosshair-section"];
 function fitPass(globalScale) {
-const vw = document.documentElement.clientWidth || window.innerWidth;
-const vh = document.documentElement.clientHeight || window.innerHeight;
+let vw = 0, vh = 0;
 const MARGIN = 8;
-for (const sel of FIT_ROOTS) {
-const el = document.querySelector(sel);
-if (!el || !el.offsetParent) continue;
+for (const id of FIT_ROOT_IDS) {
+const el = document.getElementById(id);
+if (!el || !el.isConnected || el.style.display === "none") continue;
+const pop = el.closest(".popup_window");
+if (pop && (pop.style.display === "none" || pop.classList?.contains("hideme"))) continue;
+if (!el.offsetParent) continue;
+if (!vw) {
+vw = document.documentElement.clientWidth || window.innerWidth;
+vh = document.documentElement.clientHeight || window.innerHeight;
+}
 const parentW = el.parentElement ? el.parentElement.clientWidth : 0;
 const key = globalScale + "|" + vw + "x" + vh + "|" + parentW + "|" + el.scrollHeight + "|" + el
 .childElementCount;
@@ -24840,22 +25516,30 @@ z = Math.max(0.5, Math.round(z * shrink * 0.995 * 1000) / 1000);
 el.style.zoom = String(z);
 }
 if (z >= globalScale - 0.001 && el.style.zoom) el.style.zoom = "";
-const tb = sel === "#mod-settings-section" && document.getElementById("mod-top-bar");
+const tb = id === "mod-settings-section" && document.getElementById("mod-top-bar");
 if (tb) tb.style.zoom = el.style.zoom;
 }
 }
 let _last = 0,
-_lastCh = 0;
+_lastCh = 0,
+_lastVw = 0,
+_lastVh = 0,
+_lastDpr = 0,
+_lastGui = 0;
 function applyScale() {
 if (document.hidden || document.pointerLockElement) return;
 const gui = applyGui();
+const iw = window.innerWidth, ih = window.innerHeight, dpr = window.devicePixelRatio || 1;
+let scale = _last;
+if (!_last || iw !== _lastVw || ih !== _lastVh || dpr !== _lastDpr || gui !== _lastGui) {
+_lastVw = iw; _lastVh = ih; _lastDpr = dpr; _lastGui = gui;
 let base = NaN;
 try {
 base = parseFloat(getComputedStyle(document.documentElement).fontSize);
 } catch (e) {
 window.__ssbErr("uiscale#1", e)
 }
-let scale = base > 0 ? base / REF_BASE_PX : (window.innerHeight || 1080) / 1080;
+scale = base > 0 ? base / REF_BASE_PX : (ih || 1080) / 1080;
 if (!Number.isFinite(scale) || scale <= 0) scale = 1;
 if (Math.abs(scale - 1) < 0.02) scale = 1;
 scale = Math.round(scale * 1000) / 1000;
@@ -24875,6 +25559,7 @@ try {
 document.documentElement.style.setProperty(CH_VAR, String(ch));
 } catch (e) {
 window.__ssbErr("uiscale#6", e)
+}
 }
 }
 try {
@@ -24909,9 +25594,27 @@ clearTimeout(retry);
 retry = null;
 }
 function bindRoots() {
-const roots = FIT_ROOTS.map(sel => document.querySelector(sel)).filter(Boolean);
-const targets = [...new Set(roots.concat(roots.map(el => el.parentElement)).filter(Boolean))];
-if (targets.length === observed.length && targets.every((el, n) => el === observed[n])) return;
+const s0 = document.getElementById("mod-settings-section"),
+s1 = document.getElementById("mod-crosshair-section");
+if (!s0 && !s1) {
+if (!observed.length) return;
+} else {
+const p0 = s0 ? s0.parentElement : null, p1 = s1 ? s1.parentElement : null;
+let same = true, k = 0;
+if (s0 && observed[k++] !== s0) same = false;
+if (s1 && observed[k++] !== s1) same = false;
+if (p0 && p0 !== s0 && p0 !== s1 && observed[k++] !== p0) same = false;
+if (p1 && p1 !== p0 && p1 !== s0 && p1 !== s1 && observed[k++] !== p1) same = false;
+if (same && k === observed.length) return;
+}
+const roots = [];
+if (s0) roots.push(s0);
+if (s1) roots.push(s1);
+const targets = roots.slice();
+for (const el of roots) {
+const pe = el.parentElement;
+if (pe && !targets.includes(pe)) targets.push(pe);
+}
 if (ro) ro.disconnect();
 if (mo) mo.disconnect();
 observed = targets;
@@ -24936,10 +25639,11 @@ function boot() {
 ensureStyle();
 requestLayout();
 bindRoots();
-window.addEventListener("resize", requestLayout);
-document.addEventListener("fullscreenchange", requestLayout);
-if (document.fonts) document.fonts.ready.then(requestLayout);
-document.addEventListener("ssb:settings-change", requestLayout);
+const refreshMetrics = () => { _lastVw = 0; requestLayout(); };
+window.addEventListener("resize", refreshMetrics);
+document.addEventListener("fullscreenchange", refreshMetrics);
+if (document.fonts) document.fonts.ready.then(refreshMetrics);
+document.addEventListener("ssb:settings-change", refreshMetrics);
 document.addEventListener("click", e => {
 if (e.target === document.pointerLockElement || !e.target.closest?.(
 "#mod-settings-section,#mod-crosshair-section,#mod-top-bar,#mod-settings-tab,#mod-crosshair-tab"
@@ -24955,6 +25659,7 @@ if (ro) ro.disconnect();
 if (mo) mo.disconnect();
 observed = [];
 } else {
+_lastVw = 0;
 bindRoots();
 requestLayout();
 }
@@ -24962,13 +25667,14 @@ requestLayout();
 document.addEventListener("visibilitychange", reconcile);
 document.addEventListener("pointerlockchange", reconcile);
 window.addEventListener("pagehide", cancelLayout);
-if (document.readyState !== "complete") window.addEventListener("load", requestLayout, {
+if (document.readyState !== "complete") window.addEventListener("load", refreshMetrics, {
 once: true
 });
 window.__ssbMenuPoll(() => {
 bindRoots();
 if (_last && !document.documentElement.style.getPropertyValue(VAR_NAME)) {
 _last = 0;
+_lastVw = 0;
 requestLayout();
 }
 }, 2000);
@@ -25366,7 +26072,7 @@ return window.__ssbUI.copyText("Shell Shockers chat" + when + "\n" + rows.join("
 window.__ssbCopyChat = () => copyChat(document.getElementById("chatOut"));
 window.__ssbChatCopyRow = () => {
 const c = document.createElement("div");
-c.className = "mod-slider-container";
+c.className = "mod-slider-container mod-act-row";
 c.setAttribute("data-setting", "ssb-copyChat");
 c.setAttribute("data-keywords", "chat copy export save text log history messages clipboard");
 const l = document.createElement("div");
@@ -31935,7 +32641,7 @@ return {
 }
 const gameCode = lang => lang === "ja" ? null : lang === "zh-Hant" ? "zh" : lang === "pt-BR" ? "pt" : lang;
 const VALID = new Set(LANGS.map(x => x.id));
-const S2T_PHRASES = [
+function s2tPhrases() { return [
 ["蛋壳冲击者", "蛋殼衝擊者"],
 ["蛋壳大作战", "蛋殼大作戰"],
 ["服务器", "伺服器"],
@@ -32075,7 +32781,7 @@ const S2T_PHRASES = [
 ["单击", "點擊"],
 ["账户", "帳戶"],
 ["用户", "使用者"]
-];
+]; }
 const S2T_SRC = "与专业丛东丝两个丰临为举义乐乔习买乱争亚产亿仅从们价众优会伟传伤伪体侠储儿兑兰关兴兹养兽内册写军农冲决况准减几击划则刚创删别刽剑剧办务动励劲势区华协单卫却厅厉厌厕厨参双发变台叶号叽吗听启员响哒哔哟唤喷噜团围国图圆场坏块坚坠垒堕墙壮声壳壶处备复够头夺奖婴学宝实宽宾对寻导将尔尘尝尽属岁币师帐带帧帮广庆库应庞开异张弥弹强当录忧怀态总恶惊惧懒戏战户扑执扩扫扰抛抢护报担拥拦拧择挡挣挥损捡换捣据掷搅携摆敌数断无旧时显暂术机杀杂权杆条来极构枪柠标栏样档梦检椭横欢毁毙气汉沟没洒浆测浏涡渐溃溅滚滞满滥灭灯灵点炼烦烫热焕爱状犹独狱猎猫玛环现电画畅疗症监盗盘着码确礼离种积称稳窝竖竞笼签简篮类紧红级纵纷纸纹线练组细织终经绑结给络绝统继绪续绿缓编缤缩缭网罗联肤肾胁胜胶脑脚节荐荣药获营蓝蕴虑虫虽补袜袭装见观规视览觉触誉计订认讨让议讯记许论设访证评识诉试诗诚话诞该详语误诱说请诸读课谁调谈谢谨贝责败账货质购贴贵费资赏赖赚赛赞赢赶跃车转轮软轴轻载较辐输边达过迈运还这进远连迟迹适选遗遥邮酝酱酿释针钓钙钟钩钮钱铁铃铲银铸链锁锅错锤键锻镜长门闪闭问闲间闹闻阅队阳阴阵际险随隐隶难静韩页顶项顺须顾预领频颗题颜额风飞饮饰饵饼饿馈马驰驱验骗骚髅鱼鲜鲨鸟鸡鸭鸵鹰黄齐齿龄龙丢严丧丽乌乡书亏亩亲仑仓仪伞伦佣侦侧侨侪侬俩俭债倾偿并么后云余昵僵于";
 const S2T_DST = "與專業叢東絲兩個豐臨為舉義樂喬習買亂爭亞產億僅從們價眾優會偉傳傷偽體俠儲兒兌蘭關興茲養獸內冊寫軍農衝決況準減幾擊劃則剛創刪別劊劍劇辦務動勵勁勢區華協單衛卻廳厲厭廁廚參雙發變台葉號嘰嗎聽啟員響噠嗶喲喚噴嚕團圍國圖圓場壞塊堅墜壘墮牆壯聲殼壺處備復夠頭奪獎嬰學寶實寬賓對尋導將爾塵嘗盡屬歲幣師帳帶幀幫廣慶庫應龐開異張彌彈強當錄憂懷態總惡驚懼懶戲戰戶撲執擴掃擾拋搶護報擔擁攔擰擇擋掙揮損撿換搗據擲攪攜擺敵數斷無舊時顯暫術機殺雜權桿條來極構槍檸標欄樣檔夢檢橢橫歡毀斃氣漢溝沒灑漿測瀏渦漸潰濺滾滯滿濫滅燈靈點煉煩燙熱煥愛狀猶獨獄獵貓瑪環現電畫暢療癥監盜盤著碼確禮離種積稱穩窩豎競籠簽簡籃類緊紅級縱紛紙紋線練組細織終經綁結給絡絕統繼緒續綠緩編繽縮繚網羅聯膚腎脅勝膠腦腳節薦榮藥獲營藍蘊慮蟲雖補襪襲裝見觀規視覽覺觸譽計訂認討讓議訊記許論設訪證評識訴試詩誠話誕該詳語誤誘說請諸讀課誰調談謝謹貝責敗帳貨質購貼貴費資賞賴賺賽讚贏趕躍車轉輪軟軸輕載較輻輸邊達過邁運還這進遠連遲跡適選遺遙郵醞醬釀釋針釣鈣鐘鉤鈕錢鐵鈴鏟銀鑄鏈鎖鍋錯錘鍵鍛鏡長門閃閉問閒間鬧聞閱隊陽陰陣際險隨隱隸難靜韓頁頂項順須顧預領頻顆題顏額風飛飲飾餌餅餓饋馬馳驅驗騙騷髏魚鮮鯊鳥雞鴨鴕鷹黃齊齒齡龍丟嚴喪麗烏鄉書虧畝親侖倉儀傘倫傭偵側僑儕儂倆儉債傾償並麼後雲餘暱殭於";
 let _s2tMap = null,
@@ -32086,7 +32792,7 @@ if (!/[\u4e00-\u9fff]/.test(str)) return str;
 if (!_s2tMap) {
 _s2tMap = new Map();
 for (let i = 0; i < S2T_SRC.length; i++) _s2tMap.set(S2T_SRC[i], S2T_DST[i]);
-_s2tPhrases = S2T_PHRASES.slice().sort((a, b) => b[0].length - a[0].length);
+_s2tPhrases = s2tPhrases().sort((a, b) => b[0].length - a[0].length);
 }
 let s = str;
 for (let i = 0; i < _s2tPhrases.length; i++) {
@@ -32110,7 +32816,9 @@ if (out.locLang_zh === "中文") out.locLang_zh = "繁體中文";
 out.__ssbZhHant = true;
 return out;
 }
-const ZH_HANT = {
+let _zhHant = null;
+function zhHant() {
+return _zhHant || (_zhHant = {
 exact: {
 "MODS": "模組",
 "CROSSHAIR": "準星",
@@ -32609,7 +33317,7 @@ patterns: [
 [/^Last 10: ([\d.]+) kills a match$/, "最近 10 場：平均 $1 擊殺／場"],
 [/^Dots: each match with 2\+ kills or 3\+ deaths \(click one to open it\) · line: average of the last (\d+)$/, "圓點：2 擊殺或 3 死亡以上的對戰（點擊可檢視）· 粗線：最近 $1 場平均"]
 ]
-};
+}); }
 function translations() {
 return [
 ["Steady Frames", "穩定幀數", "Fotogramas estables", "Quadros estáveis", "Images régulières", "Gleichmäßige Bilder", "Ровные кадры", "フレーム間隔を安定化"],
@@ -32636,6 +33344,7 @@ return [
 ["Smooths edges with 2 samples per pixel instead of 4, so your graphics card does less work. Edges look a little rougher. It helps when the game's Graphics Detail is Ultra and Disable Anti-Aliasing is off. Press F5 to apply it. No added delay. Click the gear on Disable Anti-Aliasing to find it.", "每像素使用 2 個取樣而非 4 個來平滑邊緣，減輕顯示卡負擔。邊緣會略粗糙。適用於遊戲圖形細節為「極高」且停用反鋸齒關閉時。按 F5 套用，不增加延遲。點選停用反鋸齒的齒輪即可找到。", "Suaviza los bordes con 2 muestras por píxel en vez de 4, así la tarjeta gráfica trabaja menos. Los bordes se ven algo más ásperos. Ayuda con el detalle gráfico del juego en Máxima y Desactivar suavizado apagado. Pulsa F5 para aplicarlo. Sin retraso añadido. Está en el engranaje de Desactivar suavizado.", "Suaviza as bordas com 2 amostras por pixel em vez de 4, e a placa de vídeo trabalha menos. As bordas ficam um pouco mais ásperas. Ajuda com o detalhe gráfico do jogo em Máximo e Desativar suavização desligado. Pressione F5 para aplicar. Sem atraso extra. Fica na engrenagem de Desativar suavização.", "Lisse les bords avec 2 échantillons par pixel au lieu de 4, ce qui allège la carte graphique. Les bords sont un peu moins nets. Utile si le détail graphique du jeu est sur Maximale et Désactiver l’anticrénelage est désactivé. Appuie sur F5 pour l’appliquer. Aucun délai ajouté. Il se trouve sous l’engrenage de Désactiver l’anticrénelage.", "Glättet Kanten mit 2 statt 4 Abtastungen pro Pixel und entlastet so die Grafikkarte. Kanten wirken etwas rauer. Hilft, wenn die Grafikdetails des Spiels auf „Sehr hoch“ stehen und „Kantenglättung aus“ nicht aktiv ist. Mit F5 anwenden. Keine zusätzliche Verzögerung. Zu finden über das Zahnrad bei „Kantenglättung aus“.", "Сглаживает края 2 выборками на пиксель вместо 4, поэтому видеокарте легче. Края чуть грубее. Помогает, если детализация графики в игре «Ультра», а «Отключить сглаживание» выключено. Нажмите F5, чтобы применить. Задержки не добавляет. Находится под шестерёнкой у «Отключить сглаживание».", "1 ピクセル 4 サンプルの代わりに 2 サンプルで輪郭を滑らかにし、グラフィックボードの負担を減らします。輪郭は少し粗くなります。ゲームのグラフィック詳細度が「最高」で、アンチエイリアスの無効化がオフのときに効果があります。F5 で反映されます。遅延は増えません。「アンチエイリアスを無効化」の歯車から開けます。"],
 ["Anti-Aliasing options", "反鋸齒選項", "Opciones de suavizado", "Opções de suavização", "Options d’anticrénelage", "Optionen für Kantenglättung", "Параметры сглаживания", "アンチエイリアスの設定"],
 ["The box that asks for your display name now looks and works like Better HUD's other pop-ups. Press Enter to save it or Escape to decide later. It waits until you finish typing or close another pop-up.", "詢問顯示名稱的視窗現在與 Better HUD 其他彈出視窗一致。按 Enter 儲存，或按 Escape 稍後再決定。輸入文字或開啟其他視窗時，它會先等待。", "La ventana que pide tu nombre visible ahora funciona como las demás de Better HUD. Pulsa Enter para guardar o Escape para decidirlo después. Espera a que termines de escribir o cierres otra ventana.", "A janela que pede seu nome de exibição agora funciona como as outras do Better HUD. Pressione Enter para salvar ou Escape para decidir depois. Ela espera você terminar de digitar ou fechar outra janela.", "La fenêtre qui demande ton nom affiché fonctionne maintenant comme les autres de Better HUD. Entrée pour enregistrer, Échap pour décider plus tard. Elle attend que tu finisses d’écrire ou fermes une autre fenêtre.", "Das Fenster für deinen Anzeigenamen funktioniert jetzt wie die anderen von Better HUD. Enter speichert, Escape verschiebt es. Es wartet, bis du fertig getippt oder ein anderes Fenster geschlossen hast.", "Окно с запросом отображаемого имени теперь работает как другие окна Better HUD. Enter сохраняет, Escape откладывает. Оно ждёт, пока вы закончите печатать или закроете другое окно.", "表示名をたずねる画面が、Better HUD のほかのポップアップと同じ見た目と操作になりました。Enter で保存、Escape で後回しにできます。入力中や別のポップアップが開いている間は待ちます。"],
+["Admins can grant and remove badges. Choose a player with Tab or enter their full ID. Use /ytrev, /ttvrev, /dcrev, /devrev, /ghrev or /viprev before @player. Only the owner can change roles.", "管理員可授予或撤銷徽章。按 Tab 選擇玩家或輸入完整 ID。在 @玩家 前輸入 /ytrev、/ttvrev、/dcrev、/devrev、/ghrev 或 /viprev。只有擁有者可變更身分組。", "Los administradores pueden dar y quitar insignias. Selecciona al jugador con Tab o escribe su ID completo. Usa /ytrev, /ttvrev, /dcrev, /devrev, /ghrev o /viprev antes de @jugador. Solo el propietario puede cambiar roles.", "Admins podem dar e remover emblemas. Selecione o jogador com Tab ou digite o ID completo. Use /ytrev, /ttvrev, /dcrev, /devrev, /ghrev ou /viprev antes de @jogador. Só o proprietário pode mudar cargos.", "Les admins peuvent attribuer et retirer des badges. Choisissez un joueur avec Tab ou entrez son ID complet. Tapez /ytrev, /ttvrev, /dcrev, /devrev, /ghrev ou /viprev avant @joueur. Seul le propriétaire peut modifier les rôles.", "Admins können Abzeichen vergeben und entfernen. Wähle mit Tab einen Spieler oder gib die vollständige ID ein. Nutze /ytrev, /ttvrev, /dcrev, /devrev, /ghrev oder /viprev vor @Spieler. Nur der Inhaber kann Rollen ändern.", "Администраторы могут выдавать и снимать значки. Выберите игрока клавишей Tab или введите полный ID. Напишите /ytrev, /ttvrev, /dcrev, /devrev, /ghrev или /viprev перед @игроком. Только владелец может менять роли.", "管理者がバッジを付与、削除できるようになりました。Tab でプレイヤーを選ぶか、ID をすべて入力してください。@プレイヤーの前に /ytrev、/ttvrev、/dcrev、/devrev、/ghrev、/viprev のいずれかを入力します。役職の変更はオーナーのみ可能です。"],
 ["The owner and admins can use /oldnames @ID or /id @ID for saved offline players. The owner can also mention them and assign roles or badges. Press Tab to complete a name.", "擁有者和管理員可以用 /oldnames @ID 或 /id @ID 查詢已記錄的離線玩家。擁有者還能提及他們、授予身分組或徽章。按 Tab 補全名稱。", "El propietario y los administradores pueden usar /oldnames @ID o /id @ID para consultar a jugadores registrados sin conexión. El propietario también puede mencionarlos y asignarles roles o insignias. Pulsa Tab para completar un nombre.", "O proprietário e os administradores podem usar /oldnames @ID ou /id @ID para consultar jogadores registrados offline. O proprietário também pode mencioná-los e atribuir cargos ou emblemas. Pressione Tab para completar um nome.", "Le propriétaire et les admins peuvent utiliser /oldnames @ID ou /id @ID pour retrouver les joueurs enregistrés hors ligne. Le propriétaire peut aussi les mentionner et attribuer des rôles ou badges. Tab complète le nom.", "Mit /oldnames @ID oder /id @ID können Inhaber und Admins gespeicherte Spieler auch offline finden. Der Inhaber kann sie erwähnen und Rollen oder Abzeichen vergeben. Tab vervollständigt den Namen.", "Владелец и администраторы могут найти сохранённых игроков не в сети через /oldnames @ID или /id @ID. Владелец также может упоминать их и выдавать роли или значки. Нажмите Tab, чтобы дополнить имя.", "オーナーと管理者は /oldnames @ID または /id @ID で記録済みのオフラインプレイヤーを検索できます。オーナーはメンションや役職とバッジの付与もできます。Tab キーで名前を補完できます。"],
 ["After you rejoin a match or change names, pinned stats and the scoreboard highlight follow your current player.", "重新加入對戰或改名後，固定的統計資料和計分板標示會跟隨目前的玩家。", "Al volver a la partida o cambiar de nombre, las estadísticas fijadas y el resaltado del marcador siguen a tu jugador actual.", "Ao voltar à partida ou mudar de nome, as estatísticas fixadas e o destaque do placar acompanham seu jogador atual.", "Après un retour en partie ou un changement de nom, les stats épinglées et la surbrillance du classement suivent votre joueur actuel.", "Nach einem Wiedereinstieg oder Namenswechsel zeigen die angehefteten Werte und die Markierung in der Rangliste deinen aktuellen Spieler.", "После возвращения в матч или смены имени закреплённая статистика и подсветка в таблице относятся к вашему текущему игроку.", "再参加や名前変更の後も、固定した統計とスコアボードの強調表示が現在のプレイヤーに追従します。"],
 ["Removed an old compatibility check that could cover the game with a warning at startup.", "已移除舊版相容性檢查，避免啟動時警告畫面遮住遊戲。", "Se eliminó una comprobación de compatibilidad que podía cubrir el juego con un aviso al iniciar.", "Removemos uma verificação de compatibilidade que podia cobrir o jogo com um aviso ao iniciar.", "Suppression d’un ancien test de compatibilité qui pouvait masquer le jeu avec un avertissement au démarrage.", "Eine alte Kompatibilitätsprüfung, die beim Start eine Warnung über dem Spiel anzeigen konnte, wurde entfernt.", "Удалена старая проверка совместимости, из-за которой при запуске игру могло закрывать предупреждение.", "起動時に警告でゲーム画面が隠れることがあった古い互換性チェックを削除しました。"],
@@ -33995,14 +34704,15 @@ const catalogs = new Map();
 document.addEventListener("ssb:trim-caches", () => {
 const active = getLang();
 for (const [lang, dict] of catalogs) {
-if (lang === active) dict.dates.clear();
+if (lang === active) { dict.dates.clear(); dict.cache.clear(); }
 else catalogs.delete(lang);
 }
 });
 function catalog(lang) {
 if (catalogs.has(lang)) return catalogs.get(lang);
 if (!VALID.has(lang) || lang === "en") return null;
-const exact = Object.assign(Object.create(null), lang === "zh-Hant" ? ZH_HANT.exact : null);
+const zh = lang === "zh-Hant" ? zhHant() : null;
+const exact = Object.assign(Object.create(null), zh ? zh.exact : null);
 const patterns = [];
 const col = LANGS.findIndex(l => l.id === lang);
 for (const row of translations()) {
@@ -34015,11 +34725,11 @@ const rx = new RegExp("^" + parts.join("(.+?)") + "$");
 patterns.push([rx, value, parts.join("").length]);
 }
 patterns.sort((a, b) => b[2] - a[2]);
-if (lang === "zh-Hant") {
-patterns.push(...ZH_HANT.patterns);
+if (zh) {
+patterns.push(...zh.patterns);
 for (const [key, value] of window.__ssbChangelog?.traditional?.() || []) exact[key] = value;
 }
-const dict = {exact, patterns, dates: new Map()};
+const dict = {exact, patterns, dates: new Map(), cache: new Map()};
 catalogs.set(lang, dict);
 return dict;
 }
@@ -34084,9 +34794,19 @@ duration[2] && duration[2]+" 分", duration[3]+" 秒"].filter(Boolean).join(" ")
 }
 return null;
 }
+const _noTransRx = /^[\d\s.,:%+\-–—/×·#°()]+$/;
 function translateCore(core, dict, lang) {
 const words = dict.exact;
-if (words[core]) return words[core];
+const direct = words[core];
+if (direct) return direct;
+const cached = dict.cache.get(core);
+if (cached !== undefined) return cached;
+if (_noTransRx.test(core)) return core;
+const res = _translateCoreSlow(core, dict, lang, words);
+if (dict.cache.size < 4096) dict.cache.set(core, res);
+return res;
+}
+function _translateCoreSlow(core, dict, lang, words) {
 const word = s => words[s] || s;
 const format = (key, ...args) => formatLabel(words,key,...args);
 let match;
@@ -34230,18 +34950,29 @@ const table = japaneseTable(current);
 if (app && !app.loc?.[japaneseMark]) app.loc = table;
 if (data && !data.loc?.[japaneseMark]) data.loc = table;
 }
+let _lpPicker = null, _lpJaOpt = null;
 function syncLanguagePicker(lang) {
 const picker = document.getElementById("pickLanguage");
 if (!picker?.options) return;
-if (!picker.querySelector('option[value="ja"]')) {
+const code = lang === "ja" ? "ja" : requestedGameCode;
+if (picker === _lpPicker && _lpJaOpt?.parentNode === picker && (!code || picker.value === code)) return;
+_lpPicker = picker;
+if (_lpJaOpt?.parentNode !== picker) {
+_lpJaOpt = picker.querySelector('option[value="ja"]');
+if (!_lpJaOpt) {
 const option = document.createElement("option");
 option.value = "ja";
 option.textContent = "日本語";
 picker.appendChild(option);
+_lpJaOpt = option;
 }
-const code = lang === "ja" ? "ja" : requestedGameCode;
-if (code && picker.value !== code && Array.from(picker.options).some(o => o.value === code))
-picker.value = code;
+}
+if (code && picker.value !== code) {
+const opts = picker.options;
+for (let i = 0; i < opts.length; i++) {
+if (opts[i].value === code) { picker.value = code; break; }
+}
+}
 }
 document.addEventListener("change", event => {
 if (event.target?.id !== "pickLanguage") return;
@@ -34422,50 +35153,103 @@ _gameLangSyncing = false;
 const origText = new WeakMap();
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "CODE", "PRE", "SVG", "PATH", "G", "CIRCLE", "LINE"]);
 const SKIP_SEL = ".ssb-name:not(.ssb-summary-value), .ssb-chat-code, .ssb-history-name, [contenteditable=true], [contenteditable=plaintext-only], .ssb-match-name, [data-match-code], .ch2-profile-select option:not([value='']), [translate=no], .ssb-restore-profile label, .ch2-gallery-title, .ssb-profile-select, .ssb-toast-code, #ssb-select-tp-language";
+const ROW_SEL = "[data-setting], .mod-item, .mod-slider-container, .mod-grid[data-section='manage'] > button, .ssb-om-card";
 const origAttrs = new WeakMap();
+const rowKwDone = new WeakMap();
 const textAttributes = ["data-tooltip","placeholder","title","aria-label","aria-description","aria-valuetext","alt"];
-const sourceAttrs = textAttributes.map(attr => "[" + attr + "]").join(",");
+const textAttrSet = new Set(textAttributes);
+function isSkipTextEl(el, inRestore) {
+const cl = el.classList;
+if (cl.length) {
+if ((cl.contains("ssb-name") && !cl.contains("ssb-summary-value")) ||
+cl.contains("ssb-chat-code") || cl.contains("ssb-history-name") ||
+cl.contains("ssb-match-name") || cl.contains("ch2-gallery-title") ||
+cl.contains("ssb-profile-select") || cl.contains("ssb-toast-code")) return true;
+}
+const tag = el.tagName;
+if (tag === "LABEL" && inRestore) return true;
+if (tag === "OPTION" && el.getAttribute("value") !== "" && el.parentElement?.classList?.contains("ch2-profile-select")) return true;
+if (el.hasAttribute("data-match-code")) return true;
+const ce = el.getAttribute("contenteditable");
+return ce === "true" || ce === "plaintext-only";
+}
+function isRowEl(el) {
+if (el.hasAttribute("data-setting")) return true;
+const cl = el.classList;
+if (cl.length && (cl.contains("mod-item") || cl.contains("mod-slider-container") || cl.contains("ssb-om-card"))) return true;
+if (el.tagName === "BUTTON") {
+const p = el.parentElement;
+if (p && p.dataset?.section === "manage" && p.classList.contains("mod-grid")) return true;
+}
+return false;
+}
+function walkApply(el, lang, isEn, noTr, skipText, curRow, inRestore) {
+const tag = el.tagName;
+if (tag === "SCRIPT" || tag === "STYLE" || el.id === "ssb-select-tp-language") return;
+if (!noTr && el.getAttribute("translate") === "no") noTr = true;
+if (!inRestore && el.classList.contains("ssb-restore-profile")) inRestore = true;
+if (!noTr && el.hasAttributes()) {
+let state = origAttrs.get(el);
+if (!isEn || state) {
+const attrs = el.attributes;
+for (let i = 0; i < attrs.length; i++) {
+const attrNode = attrs[i], attr = attrNode.name;
+if (!textAttrSet.has(attr)) continue;
+const cur = attrNode.value, last = state?.[attr];
+if (last && cur === last.tr && last.lang === lang) continue;
+const base = last && last.tr === cur ? last.base : cur;
+const tr = isEn ? base : translateText(base, lang);
+if (tr !== base) {
+if (!state) origAttrs.set(el, state = Object.create(null));
+state[attr] = {base, tr, lang};
+} else if (last) delete state[attr];
+if (cur !== tr) el.setAttribute(attr, tr);
+}
+}
+}
+if (!skipText) skipText = noTr || isSkipTextEl(el, inRestore);
+if (!skipText && isRowEl(el)) curRow = el;
+const skipOwnText = skipText || SKIP_TAGS.has(tag);
+for (let child = el.firstChild; child; child = child.nextSibling) {
+const nt = child.nodeType;
+if (nt === 1) {
+walkApply(child, lang, isEn, noTr, skipText, curRow, inRestore);
+} else if (nt === 3 && !skipOwnText) {
+const last = origText.get(child);
+if (isEn && !last) continue;
+const cur = child.nodeValue;
+if (last && last.tr === cur && last.lang === lang) continue;
+const base = last && last.tr === cur ? last.base : cur;
+const tr = isEn ? base : translateText(base, lang);
+if (tr === base) origText.delete(child);
+else {
+origText.set(child, {base, tr, lang});
+if (curRow) {
+const low = base.trim().toLowerCase();
+if (low) {
+let seen = rowKwDone.get(curRow);
+if (!seen) rowKwDone.set(curRow, seen = new Set());
+if (!seen.has(low)) {
+seen.add(low);
+const kw = curRow.getAttribute("data-keywords") || "";
+if (!kw.toLowerCase().includes(low)) curRow.setAttribute("data-keywords", (kw ? kw + " " : "") + low);
+}
+}
+}
+}
+if (cur !== tr) child.nodeValue = tr;
+}
+}
+}
 function applyNode(root, lang) {
 if (!root || root.nodeType !== 1) return;
 if (root.matches?.(rootSelector)) root.lang = lang;
-const els = root.querySelectorAll ? root.querySelectorAll(sourceAttrs) : [];
-for (let i = -1; i < els.length; i++) {
-const el = i < 0 ? root : els[i];
-if (el.id === "ssb-select-tp-language" || el.closest?.("[translate=no]")) continue;
-let state = origAttrs.get(el);
-for (const attr of textAttributes) {
-const cur = el.getAttribute(attr), last = state?.[attr];
-if (cur === null) { if (last) delete state[attr]; continue; }
-if (last && cur === last.tr && last.lang === lang) continue;
-const base = last && last.tr === cur ? last.base : cur;
-const tr = translateText(base,lang);
-if (tr !== base) {
-if (!state) origAttrs.set(el, state = Object.create(null));
-state[attr] = {base,tr,lang};
-} else if (last) delete state[attr];
-if (cur !== tr) el.setAttribute(attr,tr);
-}
-}
-if (!document.createTreeWalker) return;
-const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-const p = n.parentElement;
-if (!p || SKIP_TAGS.has(p.tagName) || p.closest?.(SKIP_SEL)) continue;
-const cur = n.nodeValue, last = origText.get(n);
-if (last && last.tr === cur && last.lang === lang) continue;
-const base = last && last.tr === cur ? last.base : cur;
-const tr = translateText(base,lang);
-if (tr === base) origText.delete(n);
-else {
-origText.set(n,{base,tr,lang});
-const row = p.closest?.("[data-setting], .mod-item, .mod-slider-container, .mod-grid[data-section='manage'] > button, .ssb-om-card");
-if (row) {
-const kw = row.getAttribute("data-keywords") || "", low = base.trim().toLowerCase();
-if (low && !kw.toLowerCase().includes(low)) row.setAttribute("data-keywords", (kw ? kw + " " : "") + low);
-}
-}
-if (cur !== tr) n.nodeValue = tr;
-}
+const p = root.parentElement;
+const startNoTr = !!(p && p.closest?.("[translate=no]"));
+const startSkipText = startNoTr || !!(p && p.closest?.(SKIP_SEL));
+const startRestore = !!(p && p.closest?.(".ssb-restore-profile"));
+const startRow = !startSkipText && p ? p.closest?.(ROW_SEL) || null : null;
+walkApply(root, lang, lang === "en", startNoTr, startSkipText, startRow, startRestore);
 }
 const ROOT_SELECTORS = [
 "#mod-settings-tab",
@@ -34724,6 +35508,32 @@ const MAX_TEXT = 4000;
 const INVITE_TEXT = "Join my game!";
 const LIMIT = 100;
 const TIMEOUT = 12000;
+const LAUNCH_CSS = `#ssb-fc-launch { --st-solid:#fff; --st-edge:rgba(255,255,255,0.55); --st-ink:#0C576F; --st-field:rgba(255,255,255,0.8); position:relative; overflow:visible !important; }
+html[data-ssb-th] #ssb-fc-launch { --st-solid:var(--ssb-surface-hi); --st-edge:var(--ssb-glass-edge); --st-ink:var(--ssb-ink); --st-field:var(--ssb-surface-soft); }
+#ssb-fc-launch > i { pointer-events:none; }
+#ssb-fc-launch[hidden], #ssb-fc-panel:not([open]), #ssb-fc-launch .ssb-fc-badge:empty { display:none !important; }
+#ssb-fc-launch .ssb-fc-badge {
+display:inline-flex; align-items:center; justify-content:center; flex:none; box-sizing:border-box;
+position:absolute; top:0; right:0; left:auto; bottom:auto; z-index:3;
+transform:translate(min(52%,11px),-50%); zoom:var(--ssb-ui-scale,1);
+height:21px; min-width:21px; padding:0 4px; border-radius:999px; font-size:12px; font-weight:900; line-height:1;
+white-space:nowrap; pointer-events:none; text-shadow:none;
+color:#fff; background:var(--ssb-dlg-red,#d92833); border:2px solid var(--st-solid);
+box-shadow:0 2px 4px rgba(8,62,84,.25); animation:none !important;
+}
+#ssb-fc-offer {position:fixed;z-index:10001;top:clamp(72px,10vh,110px);right:2vw;box-sizing:border-box;width:min(352px,96vw);text-align:left;text-transform:none;font:800 15px/1.35 Nunito,sans-serif;color:#0c576f;background:linear-gradient(#e7f9ff,#a5dfee);border:2px solid #0c576f;border-radius:14px;padding:16px;box-shadow:0 8px 22px #06455d44;}
+#ssb-fc-offer strong {font-size:18px;font-weight:1000;}
+#ssb-fc-offer p {margin:6px 0 14px;font:inherit;color:inherit;}
+#ssb-fc-offer button {cursor:pointer;box-sizing:border-box;width:48%;margin:0;background:white;color:#0c576f;border-radius:10px;border:1px solid #86bfd3;box-shadow:0 3px 0 #70bad0;padding:8px;font:900 15px Nunito,sans-serif;}
+#ssb-fc-offer button:last-child {margin-left:4%;background:linear-gradient(#ffb23f,#ff961d);border-color:#cf700c;box-shadow:0 3px 0 #cf700c;color:#462804;}
+#ssb-fc-offer button:hover {filter:brightness(1.06);}
+`;
+let panelCssLoaded = false;
+function ensurePanelCss() {
+if (panelCssLoaded || !style) return;
+panelCssLoaded = true;
+style.textContent = CSS;
+}
 const CSS = `:is(#ssb-fc-launch, #ssb-fc-panel) { --st-ink:#0C576F; --st-sub:rgba(12,87,111,0.74); --st-glass:rgba(255,255,255,0.26); --st-glass-hi:rgba(255,255,255,0.44); --st-edge:rgba(255,255,255,0.55);
 --st-line:rgba(12,87,111,0.12); --st-field:rgba(255,255,255,0.8); --st-orange:linear-gradient(180deg,#ffb23f,#ff961d); --st-orange-edge:#cf700c; --st-on-ink:#fff; --st-red:#c42020;
 --st-grid:minmax(0,1fr) 172px 100px;
@@ -35830,7 +36640,8 @@ return;
 }
 const reconnected = session.joined;
 session.isOwner=data.moderator===true;
-session.vipEnabled=session.isOwner && data.vipEnabled===true;
+session.staffBadges=data.admin===true && data.staffBadges===true;
+session.vipEnabled=(session.isOwner && data.vipEnabled===true) || session.staffBadges;
 session.moderator=session.isOwner || data.admin===true;
 session.community=data.community===true;
 session.namePromptAfter??=Date.now()+1500;
@@ -35931,6 +36742,8 @@ ui.filter.value="";renderList();
 ui.list.prepend(node("span","ssb-fc-hint","Request sent if the player is available."));
 } else if(phase==="ready" && data.type==="staff"){
 session.moderator=session.isOwner||data.enabled===true;
+session.staffBadges=data.enabled===true && data.staffBadges===true;
+if(!session.isOwner) session.vipEnabled=session.staffBadges;
 for(const t of threads.values()){
 t.people=t.picked=t.mention=t.tabDraft=t.sendDraft=null;
 t.peopleRequest=0;t.loadingPeople=false;
@@ -35942,7 +36755,9 @@ if(modView) closeModeration(false);
 renderState();
 if(reading(selected)) drawConversation(false);
 } else if(phase==="ready" && data.type==="badgeResult"){
-ui.feedback.textContent=data.ok?"Badge updated.":"Badge update denied.";
+ui.feedback.textContent=data.ok?(data.removed?"Badge removed.":"Badge updated."):
+data.reason==="protected"?"Admins can only change badges for players below their role.":
+data.reason==="rate"?"Too many badge changes. Wait a few seconds and try again.":"Badge update denied.";
 } else if(phase==="ready" && data.type==="badgeOptions"){
 session.badgeOptions=data.choices||{};
 if(!ui.preferences.hidden) badgeControls(ui.preferences.querySelector(".ssb-fc-visibility"));
@@ -36279,7 +37094,14 @@ if(t.notify) box.append(node("span","","You were mentioned"));
 const choices=new WeakMap();
 const searchName=value=>value.normalize("NFKD").replace(/[\u0300-\u036f\u200b-\u200f\u2060\ufe0f]/gu,"")
 .trim().replace(/\s+/gu," ").toLowerCase();
-const commandPrefix=/^\/(mod|unmod|timeout|admin|unadmin|yt|ttv|dc|dev|vip|id|oldnames)\s+/i;
+const badgeGrants=["yt","ttv","dc","dev","vip"];
+const badgeRevokes=["ytrev","ttvrev","dcrev","devrev","ghrev","viprev"];
+const badgeCommands=[...badgeGrants,...badgeRevokes];
+const privateCommands=[...badgeCommands,"id","oldnames"];
+const playerCommands=["mod","unmod","timeout","admin","unadmin",...privateCommands].join("|");
+const commandPrefix=new RegExp("^/("+playerCommands+")\\s+","i");
+const slashCommand=new RegExp("^/("+playerCommands+"|members)(?:\\s|$)","i");
+const canBadge=()=>session.isOwner || (session.moderator && session.staffBadges);
 function mentionInput(t){
 const draft=t.draft, prefix=commandPrefix.exec(draft);
 let at=prefix?prefix[0].length:draft.lastIndexOf("@");
@@ -36302,7 +37124,7 @@ return roles.map(r=>roster.get(r.id)||{name:r.label,id:r.id});
 function requestPeople(t,offset=0){
 const request=session.peopleSeq=(session.peopleSeq||0)+1;
 t.peopleRequest=request;
-t.loadingPeople=social("people",{includeSelf:t.selfSuggest,commandTargets:t.directory,
+t.loadingPeople=social("people",{includeSelf:t.selfSuggest,commandTargets:t.directory,staffIds:!!(t.directory && session.staffBadges),
 offlineMentions:session.isOwner && !t.directory,peopleRequest:request,offset},GLOBAL);
 if(t.loadingPeople){
 const pending=session.pendingPeople??=[];
@@ -36320,7 +37142,7 @@ return true;
 function showPeople(t,box,list,query,start=0){
 const end=Math.min(start+12,list.length);
 for(const {p} of list.slice(start,end)){
-const suffix=session.isOwner && p.id?" · ID "+p.id:
+const suffix=(session.isOwner || (query.command && session.moderator)) && p.id?" · ID "+p.id:
 query.command && list.some(other=>other.p!==p && other.p.name===p.name)?" · #"+p.number:"";
 const choose=()=>{
 if(t!==threads.get(selected) || !reading(selected)) return;
@@ -36355,8 +37177,9 @@ box.replaceChildren();
 if(canReview() && /^\/[a-z]*$/i.test(t.draft)){
 const commands=session.moderator?["members","id","oldnames"]:[];
 if(selected===GLOBAL) commands.push("timeout");
-if(session.isOwner) commands.push(...(selected===GLOBAL?["mod","unmod","admin","unadmin","yt","ttv","dc","dev"]:["yt","ttv","dc","dev"]));
-if(session.vipEnabled) commands.push("vip");
+if(session.isOwner && selected===GLOBAL) commands.push("mod","unmod","admin","unadmin");
+if(canBadge()) commands.push(...badgeCommands.filter(c=>session.vipEnabled || !c.startsWith("vip")));
+box.scrollTop=0;
 for(const c of commands.filter(c=>("/"+c).startsWith(t.draft.toLowerCase()))){
 box.append(extra("","/"+c+(c==="members"?"":/^(yt|ttv)$/.test(c)?" @player link":/^(dc|dev)$/.test(c)?" @player [link]":" @player"),()=>{
 ui.message.value="/"+c+(c==="members"?" ":" @");
@@ -36368,7 +37191,7 @@ return;
 const query=mentionInput(t);
 if(!query) return;
 const term=searchName(query.raw);
-const digits=session.isOwner && /^#?\d+$/.test(term)?term.replace(/^#/,""):"";
+const digits=(session.isOwner || (query.command && session.moderator)) && /^#?\d+$/.test(term)?term.replace(/^#/,""):"";
 const results=[];
 for(const p of peopleFor(t,query.command)){
 if(p.offline && !(session.isOwner || query.command && session.moderator)) continue;
@@ -36383,10 +37206,10 @@ showPeople(t,box,results,query);
 box.scrollTop=0;
 }
 function roleCommand(t,text){
-const command=/^\/(mod|unmod|timeout|admin|unadmin|yt|ttv|dc|dev|vip|members|id|oldnames)(?:\s|$)/i.exec(text)?.[1]?.toLowerCase();
+const command=slashCommand.exec(text)?.[1]?.toLowerCase();
 if(!command) return false;
 const fail=message=>{t.error=message;updateComposer();return true;};
-const badge=["yt","ttv","dc","dev","vip"].includes(command);
+const badge=badgeCommands.includes(command), revoke=badgeRevokes.includes(command);
 if(["members","id","oldnames"].includes(command)){
 if(!session.moderator) return fail("Only the owner and admins can use this command.");
 const p=t.picked,list=command==="members";
@@ -36401,24 +37224,27 @@ return true;
 }
 if(!badge && selected!==GLOBAL) return fail("Use this command in Global Chat.");
 if(!session.rolesEnabled) return fail("Moderator commands are unavailable.");
-if(command==="timeout"?!canReview():!session.isOwner) return fail("You do not have permission.");
-if(command==="vip" && !session.vipEnabled) return fail("VIP badges are unavailable on this server.");
+if(command==="timeout"?!canReview():badge?!canBadge():!session.isOwner) return fail("You do not have permission.");
+if(command.startsWith("vip") && !session.vipEnabled) return fail("VIP badges are unavailable on this server.");
 const p=t.picked;
 const tail=text.slice(command.length+1).trim();
 if(!p || !tail.startsWith("@"+p.name)) return fail("Type @ and select a player from the list.");
 const rest=tail.slice(1+p.name.length);
 if(badge){
 const removeGit=command==="dev" && /^github off$/i.test(rest.trim());
-const url=removeGit?"off":rest.trim();
-const kind=command==="dev" && (removeGit || creatorURL("gh",url))?"gh":command;
+if(revoke && rest.trim()) return fail("Use /"+command+" @player without a link.");
+const url=revoke || removeGit?"off":rest.trim();
+const kind=revoke?command.slice(0,-3):command==="dev" && (removeGit || creatorURL("gh",url))?"gh":command;
 if(command==="vip" && rest && !/^\s+off$/.test(rest)) return fail("Use /vip @player or /vip @player off.");
 const iconOnly=(command==="dc"||command==="dev"||command==="vip") && !url;
-if(!iconOnly && (!/^\s/.test(rest) || (url!=="off" && !creatorURL(kind,url)))){
+if(!revoke && !iconOnly && (!/^\s/.test(rest) || (url!=="off" && !creatorURL(kind,url)))){
 if(command==="dc") return fail("Use a Discord invite link, leave it blank or type off.");
 if(command==="dev") return fail("Use a GitHub profile or repository, or a Greasy Fork profile or script. Use github off or off to remove.");
 return fail("Use a valid "+(command==="yt"?"YouTube":"Twitch")+" HTTPS link or off.");
 }
-if(!writeFrame({type:"badge",kind,id:p.id,number:p.number,name:p.name,url})) return true;
+if(!playerId(p.id) || !playerId(p.number)) return fail("Select a player from the list.");
+const frame=session.isOwner?{type:"badge"}:{type:"staffAct",action:"badge"};
+if(!writeFrame({...frame,kind,id:p.id,number:p.number,name:p.name,url})) return fail("Badge update failed. Try again.");
 }else if(command==="timeout"){
 const match=/^\s+(\d{1,6})([mhdw])$/i.exec(rest);
 const seconds=match && Number(match[1])*({m:60,h:3600,d:86400,w:604800})[match[2].toLowerCase()];
@@ -36716,7 +37542,7 @@ let content = attachment || ui.message.value.trim();
 if (!content || content.length > (attachment ? 64000 : MAX_TEXT)) return;
 if(t.pending && (attachment || !commandPrefix.test(content))) return;
 if(!attachment && /^\/(?:id|oldnames)(?:\s|$)/i.test(content) && roleCommand(t,content)) return;
-if(!attachment && session.isOwner && (global || commandPrefix.test(content))){
+if(!attachment && ((session.isOwner && global) || (session.moderator && commandPrefix.test(content)))){
 const ids=[...content.matchAll(/(?:^|\s)@#?(\d+)(?=\s|[,.!?;:]|$)/g)];
 const idToken=ids[0];
 if(ids.length>1 || idToken && t.picked && content.indexOf("@",idToken.index)!==t.pickAt){
@@ -38120,6 +38946,7 @@ else if (phase === "ready" || (session?.joined && selected)) (selected ? ui.mess
 else ui.close.focus();
 }
 function createPanel() {
+ensurePanelCss();
 const panel = node("dialog");
 panel.id = "ssb-fc-panel";
 panel.setAttribute("aria-labelledby", "ssb-fc-heading");
@@ -38452,13 +39279,15 @@ const token="@"+t.picked.name, tail=t.draft.slice(t.pickAt);
 if(tail!==token && !tail.startsWith(token+" ")) t.picked=t.mention=null;
 }
 const query=mentionInput(t);
+const command=commandPrefix.exec(t.draft)?.[1].toLowerCase();
+const privateCommand=privateCommands.includes(command);
 if(selected!==GLOBAL && session.moderator && /^\/[a-z]*$/i.test(t.draft)) suggest();
-else if(selected!==GLOBAL && !/^\/(?:yt|ttv|dc|dev|vip|id|oldnames)\s/i.test(t.draft)) ui.suggestions.replaceChildren();
+else if(selected!==GLOBAL && !privateCommand) ui.suggestions.replaceChildren();
 if(t.error==="Choose one player ID per message." || t.error===labelFor("Already sent. Wait 30 seconds between identical messages.") ||
 t.error?.startsWith("No matching player ID")) t.error="";
 if(session?.social){
-const badge=session.moderator && /^\/(?:yt|ttv|dc|dev|vip|id|oldnames)\s/i.test(t.draft);
-const directory=session.moderator && (badge || /^\/(?:mod|unmod|admin|unadmin|timeout)\s/i.test(t.draft));
+const badge=session.moderator && privateCommand;
+const directory=session.moderator && !!command;
 if(selected===GLOBAL || badge){
 if(query && (!previous || previous.at!==query.at || t.selfSuggest!==badge || t.directory!==directory ||
 (!t.people && (!t.loadingPeople || performance.now()>t.peopleUntil)))){
@@ -38577,7 +39406,8 @@ function start() {
 if (lifetime) return;
 lifetime = new AbortController();
 const signal = lifetime.signal;
-style = node("style", "", CSS);
+panelCssLoaded = false;
+style = node("style", "", LAUNCH_CSS);
 style.id = "ssb-fc-style";
 for (const type of ["keydown", "keypress", "keyup"]) {
 window.addEventListener(type, handleKey, { capture: true, signal });
@@ -38620,6 +39450,7 @@ disconnect();
 setCornerShortcut("ssb-fc-launch", null);
 ui?.panel.remove();
 style?.remove();
+panelCssLoaded = false;
 launcher = style = ui = null;
 }
 function toggle(on) {
@@ -38644,7 +39475,7 @@ get: () => enabled,
 set: toggle
 };
 window.__ssbFriendChat = {
-build: "2026-12-23.4",
+build: "2026-12-23.6",
 version: window.SSB_VERSION,
 settings: () => ({ enabled, sounds, notificationSounds, globalChat:true }),
 set: value => {
