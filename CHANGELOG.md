@@ -1,5 +1,15 @@
 # Better HUD changelog
 
+## 7.3
+
+Changes since [7.2.1](#721)
+
+- **Aim & Smoothness:** Removed extra mod overhead from the mouse-to-engine path, paused closed menu styles during play, and deferred mid-match history saves until you pause, die, or leave so aiming stays steady.
+- **HUD Performance:** Rebuilt the in-match kill feed to append lines directly instead of rewriting the whole feed on every kill, cut per-frame HUD and audio allocations, skipped idle controller polling, and synced visual HUD updates to your screen refresh.
+- **Faster Map Drawing:** Fixed a regression that could drop map splitting back to the game's full-map draw, and merged adjacent visible map sections into fewer draw calls.
+- **Smart Shadows & Shaders:** Skips shadow checks on map sections no player's shadow can reach, optimizes 11 game shaders without changing visuals, and filters out duplicate graphics calls each frame.
+- **Disable Player Shadows:** New live switch in **MODS → FPS & Ping** (Advanced view, off by default). Turns off player ground shadows and skips the shadow-map pass without reloading, matching the game's Minimum detail shadow switch.
+
 ## 7.2.1
 
 - Faster map drawing and lower WebGL2 overhead, with less background work on the home screen.

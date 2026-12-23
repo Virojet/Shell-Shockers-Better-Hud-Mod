@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      7.2.1
+// @version      7.3.0
 // @description  Customize the Shell Shockers HUD, crosshair and stats, switch languages, and use optional Friend Chat on a shared Better HUD server.
 // @description:ja     Shell Shockers の HUD、照準、戦績をカスタマイズ。言語を切り替え、共通の Better HUD サーバーでフレンドとチャットできます。
 // @description:zh-TW  Shell Shockers 的 Better HUD 模組，提供 FPS 與延遲顯示、介面與準星編輯、戰績、聊天工具和伺服器選擇。支援繁體中文。
@@ -103,7 +103,7 @@
 (function() {
 "use strict";
 if (window.SSB_VERSION) {
-if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.2.1"});
+if (Array.isArray(window.__ssbCopies)) window.__ssbCopies.push({version:"7.3.0"});
 return;
 }
 let friendChatStats;
@@ -396,7 +396,10 @@ var parent = document.head || document.documentElement;
 if (!parent) return false;
 var style = document.createElement("style");
 style.id = "ssb-respawn-challenges-size";
-style.textContent = "#respawn-menu > .display-grid > .player-challenges-aside{align-self:start}" +
+style.textContent = "#killTicker{contain:layout style}" +
+"#weaponBox,#healthContainer,#teamScores,#captureContainer,#playerList{contain:style}" +
+"html.ssb-match-lock,html.ssb-match-lock body{background:#000!important}" +
+"#respawn-menu > .display-grid > .player-challenges-aside{align-self:start}" +
 "#respawn-menu .pause-ad-wrap{width:20em}" +
 "#pausePopupWrap > .pause-container{margin-left:calc(var(--ss-aside-panel-width,20em) / -2)}" +
 "#pausePopupWrap #respawn-group{grid-template-columns:auto auto}" +
@@ -450,12 +453,29 @@ wrap.classList.toggle("ssb-ad1-off", !hasVisibleAd(ad1));
 wrap.classList.toggle("ssb-ad2-off", !hasVisibleAd(ad2));
 wrap.classList.toggle("ssb-no-ads", !hasVisibleAd(wrap));
 }
+var MENU_SHEETS = ["mod-settings-style", "mod-crosshair-compact", "ssb-inv-style"];
+function syncMatchFocus() {
+var locked = !!document.pointerLockElement && !document.hidden;
+var root = document.documentElement;
+if (root) {
+var rc = locked ? document.getElementById("rustCanvas") : null;
+var solid = !!(rc && rc.style.display !== "none");
+root.classList.toggle("ssb-match-lock", solid);
+}
+for (var i = 0; i < MENU_SHEETS.length; i++) {
+var st = document.getElementById(MENU_SHEETS[i]);
+if (st && st.disabled !== locked) st.disabled = locked;
+}
+}
 function bootPauseAds() {
 install();
 syncPauseAds();
+syncMatchFocus();
 if (window.__ssbMenuPoll) window.__ssbMenuPoll(syncPauseAds, 2000);
 document.addEventListener("pointerlockchange", syncPauseAds);
+document.addEventListener("pointerlockchange", syncMatchFocus);
 document.addEventListener("visibilitychange", syncPauseAds);
+document.addEventListener("visibilitychange", syncMatchFocus);
 }
 if (!install()) document.addEventListener("DOMContentLoaded", bootPauseAds, {
 once: true
@@ -464,7 +484,7 @@ else if (document.readyState === "loading") document.addEventListener("DOMConten
 else bootPauseAds();
 })();
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.2.1";
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.3.0";
 var list = window.__ssbCopies;
 if (!list) {
 list = window.__ssbCopies = [];
@@ -477,11 +497,11 @@ version: mine
 });
 })();
 window.SSB_VERSION = window.SSB_VERSION || ((typeof GM_info !== "undefined" && GM_info.script && GM_info.script
-.version) || "7.2.1");
+.version) || "7.3.0");
 window.SSB_DISCORD = "https://discord.com/invite/yWnDAYKA9n";
 window.SSB_YOUTUBE = "https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw";
 (function() {
-var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.2.1",
+var mine = (typeof GM_info !== "undefined" && GM_info.script && GM_info.script.version) || "7.3.0",
 K = "ssb-last-version";
 function newer(a, b) {
 var x = String(a).split("."),
@@ -2840,6 +2860,35 @@ window.__ssbUI.toast("High-Performance GPU is " + (v ? "on" : "off") +
 });
 }();
 ! function() {
+var KEY = "tp-noEggShadows";
+function isOn() {
+try {
+return localStorage.getItem(KEY) === "true";
+} catch {
+return false;
+}
+}
+window.__ssbSettings.add({
+key: KEY,
+section: "fps",
+after: "tp-highPerfGpu",
+label: "Disable Player Shadows",
+code: "Es",
+def: false,
+requiresReload: false,
+tip: "Turns off player ground shadows and skips the shadow-map render pass, matching the game's Minimum detail shadow switch for lower GPU load and steadier frame times. Applies right away.",
+keywords: "shadows disable player egg shadow map gpu fps smooth frametime performance",
+get: isOn,
+set: function(v) {
+try {
+localStorage.setItem(KEY, JSON.stringify(!!v));
+} catch (e) {
+window.__ssbErr("shadows#1", e);
+}
+}
+});
+}();
+! function() {
 var KEY = "tp-noToasts";
 function isOn() {
 return readStoredFlag(KEY, false);
@@ -3975,31 +4024,33 @@ node._ssbLastX = t.x;
 node._ssbLastY = py;
 node._ssbLastZ = t.z;
 }
-return originalSetNodePosition.apply(this, arguments);
+return arguments.length === 2 ? originalSetNodePosition.call(this, node, t) : originalSetNodePosition.apply(this, arguments);
 };
 }
 let originalUpdate = Tc.prototype.update;
 if (originalUpdate) {
 Tc.prototype.update = function() {
 if (modSettings?.perf?.audioOptimized) {
+let channels = this.channels;
+if (!channels) return;
 let listenerPos = _ssbBawk && _ssbBawk.position;
-if (!this._ssbFrameCount) this._ssbFrameCount = 0;
-this._ssbFrameCount = (this._ssbFrameCount + 1) % 4;
-for (let channel of this.channels) {
-if (channel.source && channel.follow) {
-let node = channel.node;
+let fc = ((this._ssbFrameCount | 0) + 1) & 3;
+this._ssbFrameCount = fc;
+let hasL = !!listenerPos,
+lx = hasL ? listenerPos.x : 0,
+ly = hasL ? listenerPos.y : 0,
+lz = hasL ? listenerPos.z : 0;
+for (let i = 0, n = channels.length; i < n; i++) {
+let channel = channels[i];
+if (channel && channel.source && channel.follow) {
 let pos = channel.position;
-let isDistant = false;
-if (listenerPos && pos) {
-let dx = pos.x - listenerPos.x;
-let dy = pos.y - listenerPos.y;
-let dz = pos.z - listenerPos.z;
-if (dx * dx + dy * dy + dz * dz > 225)
-isDistant = true;
+if (fc !== 0 && hasL && pos) {
+let dx = pos.x - lx,
+dy = pos.y - ly,
+dz = pos.z - lz;
+if (dx * dx + dy * dy + dz * dz > 225) continue;
 }
-if (isDistant && this._ssbFrameCount !== 0)
-continue;
-Tc.setNodePosition(node, pos);
+Tc.setNodePosition(channel.node, pos);
 }
 }
 } else {
@@ -4029,7 +4080,7 @@ lastPos.x = t.x;
 lastPos.y = t.y;
 lastPos.z = t.z;
 }
-return originalSetPosition.apply(this, arguments);
+return arguments.length === 1 ? originalSetPosition.call(this, t) : originalSetPosition.apply(this, arguments);
 };
 val.setPosition._ssbHooked = true;
 }
@@ -4050,7 +4101,7 @@ lastOrient.x = t.x;
 lastOrient.y = t.y;
 lastOrient.z = t.z;
 }
-return originalSetOrientation.apply(this, arguments);
+return arguments.length === 1 ? originalSetOrientation.call(this, t) : originalSetOrientation.apply(this, arguments);
 };
 val.setOrientation._ssbHooked = true;
 }
@@ -4756,7 +4807,128 @@ k +
 });
 patchRegistry.add("menu-stutter", i => isRustClient(i) ? null : i.replace(
 /new\(window\[([\w$]+)\("0x0"\)\]\)\(\(?[\w$]+\)?=>\{[^{}]*\{[^{}]*>3e6[^{}]*\}\}\)\)\[\1\("0x5"\)\]\(document,\{childList:!0,subtree:!0\}\)/,
-"void 0"))
+"void 0"));
+window.__ssbPadConnected = false;
+const syncPadState = () => {
+try {
+const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+let on = false;
+for (let i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { on = true; break; }
+window.__ssbPadConnected = on;
+} catch {}
+};
+window.addEventListener("gamepadconnected", () => { window.__ssbPadConnected = true; });
+window.addEventListener("gamepaddisconnected", syncPadState);
+window.__ssbHudTick = function(c, m, l, dt, fr) {
+const scoped = !!(m && m.scoped),
+urgent = !c.isLocked || !c.isLocked() || c.paused || !m || !m.inPlay || scoped !== c._ssbScoped;
+c._ssbScoped = scoped;
+if (urgent) {
+const adt = (c._ssbHudDt || 0) + dt,
+afr = (c._ssbHudFr || 0) + fr;
+c._ssbHudM = null;
+c._ssbHudDt = 0;
+c._ssbHudFr = 0;
+c.updateHud(m, l, adt, afr);
+return;
+}
+if (!c._ssbHudRaf) {
+c._ssbHudRaf = true;
+c.updateHud(m, l, dt, fr);
+const req = window.__ssbNativeFrame && window.__ssbNativeFrame.request;
+if (req) {
+const flush = () => {
+if (c.disposed) { c._ssbHudRaf = false; c._ssbHudM = null; return; }
+const pm = c._ssbHudM;
+if (pm) {
+const pl = c._ssbHudL, pdt = c._ssbHudDt, pfr = c._ssbHudFr;
+c._ssbHudM = null; c._ssbHudDt = 0; c._ssbHudFr = 0;
+c.updateHud(pm, pl, pdt, pfr);
+req(flush);
+} else {
+c._ssbHudRaf = false;
+}
+};
+req(flush);
+} else {
+c._ssbHudRaf = false;
+}
+return;
+}
+c._ssbHudM = m;
+c._ssbHudL = l;
+c._ssbHudDt = (c._ssbHudDt || 0) + dt;
+c._ssbHudFr = (c._ssbHudFr || 0) + fr;
+};
+window.__ssbAddKillText = function(c, killer, victim) {
+const m = c.el("killTicker");
+if (!m) return;
+const loc = c.host.loc, cols = c.host.teamColors.text,
+verbs = ["scrambled", "beat", "poached", "whipped", "fried", "cracked"],
+verb = " " + loc("ingame_kill_text_" + verbs[Math.floor(Math.random() * 6)]) + " ",
+clean = p => c.displayName(p).replace(/<|>/g, "");
+let brs = 0;
+for (let n = m.firstChild; n; n = n.nextSibling) if (n.nodeName === "BR") brs++;
+while (brs > 4 && m.firstChild) {
+const first = m.firstChild;
+m.removeChild(first);
+if (first.nodeName === "BR") brs--;
+}
+const frag = document.createDocumentFragment(),
+s1 = document.createElement("span"),
+s2 = document.createElement("span");
+s1.style.color = cols[killer.team] || "";
+s1.textContent = clean(killer);
+s2.style.color = cols[victim.team] || "";
+s2.textContent = clean(victim);
+frag.append(s1, verb, s2, document.createElement("br"));
+m.appendChild(frag);
+};
+patchRegistry.add("hud-perf", src => {
+if (!isRustClient(src)) return null;
+let out = src;
+const hudCall = anchoredExec(out, ",this.updateAudio(", /this\.updateHud\(([\w$]+),([\w$]+),([\w$]+),([\w$]+)\),this\.updateAudio\(\1\),this\.pollPad\(\)/, 48, 32);
+if (hudCall && uniqueOffset(out, hudCall[0]) >= 0) {
+out = out.slice(0, hudCall.index) +
+`(window.__ssbHudTick?window.__ssbHudTick(this,${hudCall[1]},${hudCall[2]},${hudCall[3]},${hudCall[4]}):this.updateHud(${hudCall[1]},${hudCall[2]},${hudCall[3]},${hudCall[4]})),this.updateAudio(${hudCall[1]}),this.pollPad()` +
+out.slice(hudCall.index + hudCall[0].length);
+}
+const padCall = anchoredExec(out, "navigator.getGamepads?navigator.getGamepads():[]", /pollPad\(\)\{const ([\w$]+)=navigator\.getGamepads\?navigator\.getGamepads\(\):\[\];/, 24, 8);
+if (padCall && uniqueOffset(out, padCall[0]) >= 0) {
+out = out.slice(0, padCall.index) +
+`pollPad(){if(!window.__ssbPadConnected&&!this.padOn){const _t=performance.now();if(_t-(this._ssbPadChk||0)<2e3)return;this._ssbPadChk=_t}const ${padCall[1]}=navigator.getGamepads?navigator.getGamepads():[];` +
+out.slice(padCall.index + padCall[0].length);
+}
+const killFn = anchoredExec(out, 'this.el("killTicker")', /addKillText\(([\w$]+),([\w$]+)\)\{/, 360, 4);
+if (killFn && uniqueOffset(out, killFn[0]) >= 0 && out.slice(killFn.index, killFn.index + 520).includes('this.el("killTicker")')) {
+out = insertAt(out, killFn.index + killFn[0].length, `if(window.__ssbAddKillText)return window.__ssbAddKillText(this,${killFn[1]},${killFn[2]});`);
+}
+const pingTail = anchoredExec(out, 'this.el("ping")', /const ([\w$]+)=this\.el\("ping"\);\1&&\(\1\.style\.color=([\w$]+)<100\?"#0f0":\2<150\?"#ff0":\2<200\?"#f90":"#f00",\1\.innerText=\2\+"ms"\)/, 16, 128);
+if (pingTail && uniqueOffset(out, pingTail[0]) >= 0) {
+const elV = pingTail[1], msV = pingTail[2];
+out = out.slice(0, pingTail.index) +
+`const ${elV}=this.el("ping");if(${elV}&&(${elV}!==this._ssbPingEl||this._ssbPingV!==${msV})){const _pc=${msV}<100?"#0f0":${msV}<150?"#ff0":${msV}<200?"#f90":"#f00";if(${elV}!==this._ssbPingEl||this._ssbPingC!==_pc){${elV}.style.color=_pc;this._ssbPingC=_pc}this._ssbPingEl=${elV};this._ssbPingV=${msV};${elV}.textContent=${msV}+"ms"}` +
+out.slice(pingTail.index + pingTail[0].length);
+}
+const retCall = anchoredExec(out, '"shotReticleContainer","width"', /if\(([\w$]+)\)\{const ([\w$]+)=([\w$]+)\*([\w$]+)\+"vh";this\.style\("shotReticleContainer","width",\2\),this\.style\("shotReticleContainer","height",\2\)\}else\{const ([\w$]+)=\3\*\4\/4;for\(let ([\w$]+)=0;\6<4;\6\+\+\)this\.style\("crosshair"\+\6,"transform",`rotate\(\$\{90\*\6\}deg\) translateY\(calc\(\$\{\5\}vh \+ 0\.12em\)\)`\)\}/, 64, 240);
+if (retCall && uniqueOffset(out, retCall[0]) >= 0) {
+out = out.slice(0, retCall.index) +
+`if(${retCall[1]}){const ${retCall[2]}=(Math.round(${retCall[3]}*${retCall[4]}*100)/100)+"vh";this.style("shotReticleContainer","width",${retCall[2]}),this.style("shotReticleContainer","height",${retCall[2]})}else if(!(window.__ssbHideReticleArms&&window.__ssbHideReticleArms())){const ${retCall[5]}=Math.round(${retCall[3]}*${retCall[4]}*25)/100;for(let ${retCall[6]}=0;${retCall[6]}<4;${retCall[6]}++)this.style("crosshair"+${retCall[6]},"transform",\`rotate(\${90*${retCall[6]}}deg) translateY(calc(\${${retCall[5]}}vh + 0.12em))\`)}` +
+out.slice(retCall.index + retCall[0].length);
+}
+const helperFns = anchoredExec(out, '="text:"+', /text\(([\w$]+),([\w$]+)\)\{const ([\w$]+)="text:"\+\1;if\(this\.shown\.get\(\3\)===\2\)return;this\.shown\.set\(\3,\2\);const ([\w$]+)=this\.el\(\1\);\4&&\(\4\.innerText=\2\)\}className\(([\w$]+),([\w$]+)\)\{const ([\w$]+)="class:"\+\5;if\(this\.shown\.get\(\7\)===\6\)return;this\.shown\.set\(\7,\6\);const ([\w$]+)=this\.el\(\5\);\8&&\(\8\.className=\6\)\}style\(([\w$]+),([\w$]+),([\w$]+)\)\{const ([\w$]+)=`style:\$\{\9\}:\$\{\10\}`;if\(this\.shown\.get\(\12\)===\11\)return;this\.shown\.set\(\12,\11\);const ([\w$]+)=this\.el\(\9\);\13&&\(\13\.style\[\10\]=\11\)\}/, 32, 360);
+if (helperFns && uniqueOffset(out, helperFns[0]) >= 0) {
+const [, t1, t2, , t4, c1, c2, , c4, s1, s2, s3, , s5] = helperFns;
+out = out.slice(0, helperFns.index) +
+`text(${t1},${t2}){let _c=this._ssbT||(this._ssbT=new Map);if(_c.get(${t1})===${t2})return;_c.set(${t1},${t2});const ${t4}=this.el(${t1});${t4}&&(${t4}.textContent=${t2})}className(${c1},${c2}){let _c=this._ssbC||(this._ssbC=new Map);if(_c.get(${c1})===${c2})return;_c.set(${c1},${c2});const ${c4}=this.el(${c1});${c4}&&(${c4}.className=${c2})}style(${s1},${s2},${s3}){let _m=this._ssbS||(this._ssbS=new Map),_c=_m.get(${s1});if(!_c)_m.set(${s1},_c=new Map);if(_c.get(${s2})===${s3})return;_c.set(${s2},${s3});const ${s5}=this.el(${s1});${s5}&&(${s5}.style[${s2}]=${s3})}` +
+out.slice(helperFns.index + helperFns[0].length);
+}
+const hpTxt = anchoredExec(out, 'this.el("healthHp")', /([\w$]+)\.innerText=Math\.floor\(([\w$]+)\)\}/, 0, 720);
+if (hpTxt && uniqueOffset(out, hpTxt[0]) >= 0) {
+out = out.slice(0, hpTxt.index) + `${hpTxt[1]}.textContent=Math.floor(${hpTxt[2]})}` + out.slice(hpTxt.index + hpTxt[0].length);
+}
+return out;
+});
 }());
 (function() {
 let byId = new Map(),
@@ -4937,6 +5109,10 @@ window.__ssbErr("rust.workerUrl", e);
 }
 const w = arguments.length > 1 ? new NativeWorker(url, opts) : new NativeWorker(url);
 if (!isRust) return w;
+const needSock = !hasPatch("match-socket"),
+needPlayers = !hasPatch("players"),
+needKills = !hasPatch("trade-kills");
+if (!needSock && !needPlayers && !needKills) return w;
 try {
 const clients = new Map(),
 socks = new Map(),
@@ -4954,18 +5130,21 @@ _map: null
 return c;
 };
 w.postMessage = function(msg) {
+if (Array.isArray(msg) && msg[0] === "call" && msg[2] === "mouse_move") {
+return arguments.length === 1 ? nativePost.call(w, msg) : nativePost.apply(w, arguments);
+}
 try {
 if (Array.isArray(msg)) {
 const tag = msg[0];
-if (tag === "wsOpen" && !hasPatch("match-socket") && typeof msg[2] === "string") {
+if (tag === "wsOpen" && needSock && typeof msg[2] === "string") {
 const sid = msg[1],
 sock = { id: sid, close: () => {}, onclose: null };
 socks.set(sid, sock);
 if (typeof window.__ssbGameSocket === "function") window.__ssbGameSocket(sock, msg[2]);
-} else if (tag === "wsClose" && !hasPatch("match-socket")) {
+} else if (tag === "wsClose" && needSock) {
 const sock = socks.get(msg[1]);
 if (sock && typeof sock.close === "function") sock.close();
-} else if (tag === "match" && !hasPatch("players")) {
+} else if (tag === "match" && needPlayers) {
 const c = getClient(msg[1]);
 let mName = "";
 if (typeof msg[3] === "string") {
@@ -4973,7 +5152,7 @@ const m = /"name"\s*:\s*"([^"]+)"/.exec(msg[3]);
 if (m) mName = m[1];
 }
 c._map = mName || msg[4] ? { name: mName, filename: msg[4] || "" } : null;
-} else if (tag === "call" && msg[2] === "chat" && !hasPatch("players")) {
+} else if (tag === "call" && msg[2] === "chat" && needPlayers) {
 const c = getClient(msg[1]);
 c.chatLines = (c.chatLines || 0) + 1;
 } else if (tag === "matchEnd") {
@@ -4989,7 +5168,7 @@ w.addEventListener("message", ev => {
 const msg = ev && ev.data;
 if (!Array.isArray(msg)) return;
 const tag = msg[0];
-if (tag === "ws" && msg[2] === "close" && !hasPatch("match-socket")) {
+if (tag === "ws" && msg[2] === "close" && needSock) {
 const sock = socks.get(msg[1]);
 socks.delete(msg[1]);
 if (sock && typeof sock.onclose === "function") {
@@ -5001,10 +5180,7 @@ window.__ssbErr("rust.workerClose", e);
 }
 return;
 }
-if (tag !== "frame") return;
-const needPlayers = !hasPatch("players"),
-needKills = !hasPatch("trade-kills");
-if (!needPlayers && !needKills) return;
+if (tag !== "frame" || (!needPlayers && !needKills)) return;
 try {
 const c = getClient(msg[1]);
 if (needPlayers && typeof msg[2] === "number" && msg[2] > 0 && c.chatLines > 0) {
@@ -5633,6 +5809,7 @@ ensureStyleSheet("ch2-static-style", `
 function syncCrosshairVisibility() {
 ensureStyleSheet("ch2-hide-style", crosshairSettings.hideCrosshair ? "#crosshairContainer{display:none!important}" : "")
 }
+window.__ssbHideReticleArms = () => !!(crosshairSettings && crosshairSettings.hideCrosshair);
 function renderCrosshair() {
 drawCrosshairArms();
 refreshCrosshair();
@@ -6865,9 +7042,20 @@ setHist: h => _ssbHistSet(h)
 };
 window.addEventListener("storage", e => {
 if (!(e.key !== "tp-statsHistory" && e.key !== null || _histT || _histLockDue)) _histMem = null;
+if ((e.key === "tp-statsRecords" || e.key === null) && !_recDirty) _recMem = null;
 });
 document.addEventListener("pointerlockchange", () => {
-if (_histLockDue && !document.pointerLockElement) _ssbHistWrite(0);
+if (!document.pointerLockElement) {
+if (_histLockDue) _ssbHistWrite(0);
+if (_recDirty) _ssbRecWrite(1);
+if (matchState && (matchState._sessDue || matchState._histDue)) _ssbSaveStats(0);
+}
+});
+document.addEventListener("visibilitychange", () => {
+if (document.hidden && _recDirty) _ssbRecWrite(1);
+});
+window.addEventListener("pagehide", () => {
+if (_recDirty) _ssbRecWrite(1);
 });
 const _HIST_MAX = 40,
 _HIST_KEPT = 20;
@@ -6965,12 +7153,29 @@ return JSON.parse(localStorage.getItem("tp-personalRecords") || "true") !== fals
 return true
 }
 };
+let _recMem = null,
+_recDirty = false;
 function _ssbRecGet() {
+if (_recMem && (_recDirty || document.pointerLockElement)) return _recMem;
 try {
 let r = JSON.parse(localStorage.getItem("tp-statsRecords") || "{}");
-return r && typeof r == "object" && !Array.isArray(r) ? r : {}
+_recMem = r && typeof r == "object" && !Array.isArray(r) ? r : {};
+return _recMem
 } catch {
-return {}
+return _recMem || {}
+}
+}
+function _ssbRecWrite(force) {
+if (!_recMem) return;
+if (!force && document.pointerLockElement) {
+_recDirty = true;
+return;
+}
+_recDirty = false;
+try {
+localStorage.setItem("tp-statsRecords", JSON.stringify(_recMem))
+} catch (e) {
+window.__ssbErr("stats.rec", e)
 }
 }
 window.__ssbRecords = _ssbRecGet;
@@ -7020,10 +7225,9 @@ if (kdr) bump(box, "r", kdr)
 });
 if (changed) {
 if (state) state.changed = true;
-else try {
-localStorage.setItem("tp-statsRecords", JSON.stringify(R))
-} catch (e) {
-window.__ssbErr("stats.rec", e)
+else {
+_recMem = R;
+_ssbRecWrite(false);
 }
 }
 }
@@ -7032,10 +7236,9 @@ if (!_ssbRecOn() || !Array.isArray(entries) || !entries.length) return;
 const state = {R: _ssbRecGet(), changed: false};
 for (const entry of entries.slice().sort((a, b) => (+a?.startMs || 0) - (+b?.startMs || 0)))
 _ssbRecords(entry, state);
-if (state.changed) try {
-localStorage.setItem("tp-statsRecords", JSON.stringify(state.R))
-} catch (e) {
-window.__ssbErr("stats.rec", e)
+if (state.changed) {
+_recMem = state.R;
+_ssbRecWrite(true);
 }
 }
 function _ssbRecordsEdited(entry) {
@@ -7076,6 +7279,8 @@ if (Object.keys(next).length) group[name] = next;
 else delete group[name];
 R[grp] = group;
 }
+_recMem = R;
+_recDirty = false;
 try { localStorage.setItem("tp-statsRecords", JSON.stringify(R)); }
 catch (err) { window.__ssbErr("stats.recordsEdit", err); }
 }
@@ -7115,6 +7320,7 @@ function _ssbSaveStats(_f) {
 try {
 _stTimeTick();
 if (_f && (_histT || _histLockDue)) _ssbHistWrite(1);
+if (_f && _recDirty) _ssbRecWrite(1);
 if (!modSettings.stats.enabled || !matchState.matchStartMs) return;
 let _sk = 0,
 _sd = 0,
@@ -7142,7 +7348,7 @@ matchState._saveSig = _sig;
 let _gcS = matchState.gameCode || (matchState._synth || (matchState._synth = "local-" + (matchState.matchStartMs || Date
 .now()
 )));
-if (_f || !document.pointerLockElement || _now - (matchState._sessTs || 0) >= 1e4) {
+if (_f || !document.pointerLockElement || _now - (matchState._sessTs || 0) >= 6e4) {
 matchState._sessTs = _now;
 matchState._sessDue = 0;
 try {
@@ -7166,7 +7372,7 @@ window.__ssbErr("stats.session", se);
 }
 } else matchState._sessDue = 1;
 if (!_ready) return;
-if (!_f && document.pointerLockElement && _now - (matchState._histTs || 0) < 15e3) {
+if (!_f && document.pointerLockElement) {
 matchState._histDue = 1;
 return
 }
@@ -7215,7 +7421,10 @@ _ssbHistTrim(hist);
 _ssbHistWrite(!!_f);
 try {
 _ssbRecords(entry);
-if (_f) _ssbRecTell(entry)
+if (_f) {
+if (_recDirty) _ssbRecWrite(1);
+_ssbRecTell(entry);
+}
 } catch (re) {
 window.__ssbErr("stats.records", re)
 }
@@ -7300,7 +7509,10 @@ window.__ssbErr("stats.fold", e);
 return false
 }
 }
-setTimeout(_ssbFoldSession, 0);
+setTimeout(() => {
+_ssbFoldSession();
+if (modSettings.stats.enabled && !document.pointerLockElement) _ssbHist();
+}, 0);
 function _ssbRestoreStats(gc, mp) {
 try {
 let raw = localStorage.getItem("tp-statsSession");
@@ -7376,6 +7588,9 @@ clears: "as the game does",
 map: "not seen",
 mapDrawn: 0,
 mapTotal: 0,
+mapShadows: "not seen",
+shaders: 0,
+glSaved: 0,
 power: "game",
 gpu: ""
 };
@@ -7397,6 +7612,7 @@ uncap: !!c.uncap,
 ctl: !!c.ctl,
 target: Number.isFinite(t) && t >= 30 && t <= 1e3 ? t : 0,
 noAA: !!c.noAA,
+noShadows: !!c.noShadows,
 fastMap: c.fastMap !== false,
 fastClear: c.fastClear !== false,
 frameSync: c.frameSync === true,
@@ -7527,7 +7743,7 @@ W2.texImage2D = function(target, level, ifmt, fmt, type, source) {
 const r = tex0.apply(this, arguments);
 try {
 if (arguments.length === 6 && level === 0 && target === this.TEXTURE_2D && atlasBitmaps.has(source)) {
-const tex = this.getParameter(this.TEXTURE_BINDING_2D);
+const tex = (this === glMain && texUnitTracked && bound2D[texUnit] !== undefined) ? bound2D[texUnit] : this.getParameter(this.TEXTURE_BINDING_2D);
 if (tex && fmt === this.RGBA && type === this.UNSIGNED_BYTE) {
 let rec = atlases.find(x => x.tex === tex);
 atlasTex.add(tex);
@@ -7546,7 +7762,7 @@ status.atlasUploads++;
 paint(rec, true);
 } else if (tex) status.atlas = "unexpected format: left as it is";
 } else if (level === 0 && target === this.TEXTURE_2D && atlases.length) {
-const prev = effectHooksOn ? bound2D[texUnit] : this.getParameter(this.TEXTURE_BINDING_2D);
+const prev = (this === glMain && texUnitTracked && bound2D[texUnit] !== undefined) ? bound2D[texUnit] : this.getParameter(this.TEXTURE_BINDING_2D);
 if (prev && atlasTex.has(prev)) atlasTex.delete(prev);
 }
 } catch {}
@@ -7570,17 +7786,48 @@ partShaders = new WeakSet(),
 scopeShaders = new WeakSet(),
 partLocNames = new WeakMap(),
 mapViews = new WeakMap(),
+mapLights = new WeakMap(),
+mapSwitches = new WeakMap(),
+eggViews = new WeakSet(),
+eggMeshes = new WeakMap(),
+eggBuffers = new WeakMap(),
+uCacheMap = new WeakMap(),
 vaoElemBuf = new WeakMap(),
 META_SYM = Symbol("ssbMeta"),
 MAP_SYM = Symbol("ssbMap"),
-bound2D = new Array(32).fill(null);
+UV_SYM = Symbol("ssbUv"),
+MAX_EGGS = 64,
+eggLight = new Float32Array(16),
+eggRows = new Float32Array(MAX_EGGS * 32),
+eggBytes = new Uint8Array(eggRows.buffer),
+eggBoxes = new Float64Array(MAX_EGGS * 5),
+eggScales = new Uint8Array(MAX_EGGS),
+mapLight = new Float32Array(16),
+bound2D = new Array(32).fill(undefined),
+boundCube = new Array(32).fill(undefined);
 let current = null,
 curMeta = null,
+progTracked = false,
 symMetaFallback = false,
 symMapFallback = false,
+symUvFallback = false,
 blending = false,
 blendDst = 0,
+bSrcRGB = -1,
+bDstRGB = -1,
+bSrcA = -1,
+bDstA = -1,
+capBits = 0,
+capKnown = 0,
+curDepthMask = -1,
+curDepthFunc = -1,
+curCullFace = -1,
+vpX = -1,
+vpY = -1,
+vpW = -1,
+vpH = -1,
 texUnit = 0,
+texUnitTracked = false,
 effectHooksOn = false,
 hasMultiPartLoc = false,
 hasMultiMapLoc = false,
@@ -7588,6 +7835,8 @@ isNvidiaD3D11 = false,
 fastClearOn = false,
 drawFbo = null,
 fboTracked = false,
+readFbo = null,
+readFboTracked = false,
 drawing = null,
 sky = false,
 covered = null,
@@ -7602,17 +7851,69 @@ copyReadTracked = false,
 curCopyWrite = null,
 copyWriteTracked = false,
 defaultElemBuf = null,
-defaultElemTracked = false;
+defaultElemTracked = false,
+eggTarget = null,
+eggFrom = null,
+eggSize = 0,
+eggs = 0,
+eggsKnown = false,
+setSwitch0 = null,
+setMatrix0 = null;
 const NEAR = 1 / 8;
 const bindVao0 = W2.bindVertexArray;
+const resetGlState = () => {
+current = null;
+curMeta = null;
+progTracked = false;
+blending = false;
+blendDst = 0;
+bSrcRGB = bDstRGB = bSrcA = bDstA = -1;
+capBits = capKnown = 0;
+curDepthMask = curDepthFunc = curCullFace = -1;
+vpX = vpY = vpW = vpH = -1;
+texUnit = 0;
+texUnitTracked = false;
+bound2D.fill(undefined);
+boundCube.fill(undefined);
+drawFbo = readFbo = null;
+fboTracked = readFboTracked = false;
+curVao = null;
+vaoTracked = false;
+curArrayBuf = curCopyRead = curCopyWrite = defaultElemBuf = null;
+arrayBufTracked = copyReadTracked = copyWriteTracked = defaultElemTracked = false;
+drawing = covered = eggTarget = eggFrom = null;
+sky = false;
+split = eggSize = eggs = 0;
+eggsKnown = false;
+};
 const getMeta = p => {
 let m = progMeta.get(p);
 if (!m) {
-m = { glow: false, part: null, scope: null, map: null, gridLoc: null, atlasLoc: null, viewLoc: null };
+m = {
+glow: false,
+egg: false,
+part: null,
+scope: null,
+map: null,
+gridLoc: null,
+atlasLoc: null,
+viewLoc: null,
+lightLoc: null,
+onLoc: null,
+eggLightLoc: null,
+gen: 0,
+uVals: Object.create(null)
+};
 progMeta.set(p, m);
 if (!symMetaFallback) try { p[META_SYM] = m; } catch { symMetaFallback = true; }
 }
 return m;
+};
+const getUv = loc => loc ? (symUvFallback ? uCacheMap.get(loc) : loc[UV_SYM]) : null;
+const setUv = (loc, rec) => {
+if (!loc) return;
+uCacheMap.set(loc, rec);
+if (!symUvFallback) try { loc[UV_SYM] = rec; } catch { symUvFallback = true; }
 };
 const setMapRec = (vao, val) => {
 maps.set(vao, val);
@@ -7625,6 +7926,66 @@ if (!symMapFallback) try { vao[MAP_SYM] = undefined; } catch { symMapFallback = 
 const wrap = (name, fn) => {
 const f0 = W2[name];
 if (typeof f0 === "function") W2[name] = fn(f0);
+};
+const capBit = cap => cap === 3042 ? 1 : cap === 2929 ? 2 : cap === 2884 ? 4 :
+cap === 3089 ? 8 : cap === 2960 ? 16 : cap === 32823 ? 32 : 0;
+const isEggShader = all => /\bgl_Position\s*=\s*lightViewProjection\s*\*\s*instanceWorld\s*\*\s*vec4\(\s*position\s*,\s*1\.0?\s*\)\s*;/
+.test(all) && all.split("gl_Position").length === 2;
+const isPlainMapShadow = all => /\buniform\s+highp\s+sampler2D\s+shadowSampler\b/.test(all) &&
+/\buniform\s+bool\s+shadowsOn\b/.test(all) && /\bvPositionFromLight\s*=\s*shadowMat\s*\*\s*p\s*;/.test(all) &&
+/\bfromLight\s*=\s*length\(vPositionFromLight\.xy\)\s*;/.test(all) &&
+/\bif\s*\(\s*shadowsOn\s*&&\s*fromLight\s*<\s*1\.?\s*\)/.test(all) &&
+/\bdepth\s*=\s*vPositionFromLight\.xyz\s*\/\s*vPositionFromLight\.w\s*;/.test(all) &&
+/\bs\s*=\s*clamp\(\(depth\.z\s*-\s*t\)\s*\*\s*80\.?,\s*0\.5,\s*1\.0\)\s*;/.test(all) &&
+/\bs\s*=\s*min\(1\.0,\s*max\(s,\s*fromLight\)\)\s*;/.test(all) &&
+/\bs\s*=\s*mix\(1\.?,\s*s,\s*max\(vNormalZ,\s*0\.?\)\)\s*;/.test(all);
+const optimizeShader = text => {
+if (!cfg.fastMap || /\bssbOpt\b/.test(text)) return null;
+if (/\buniform\s+highp\s+sampler2D\s+shadowSampler\b/.test(text) && /\buniform\s+bool\s+shadowsOn\b/.test(text) &&
+/\bin\s+vec4\s+vPositionFromLight\b/.test(text) && /\bin\s+float\s+vNormalZ\b/.test(text) &&
+/\bin\s+vec3\s+vPositionW\b/.test(text)) {
+const rx = /void\s+main\s*\(\s*\)\s*\{\s*float\s+s\s*=\s*1\.?\s*;\s*float\s+fromLight\s*=\s*length\(vPositionFromLight\.xy\)\s*;\s*if\s*\(\s*shadowsOn\s*&&\s*fromLight\s*<\s*1\.?\s*\)\s*\{\s*vec3\s+depth\s*=\s*vPositionFromLight\.xyz\s*\/\s*vPositionFromLight\.w\s*;\s*depth\s*=\s*0\.5\s*\*\s*depth\s*\+\s*vec3\(0\.5\)\s*;\s*float\s+t\s*=\s*texture\(shadowSampler,\s*depth\.xy\)\.x\s*;\s*if\s*\(\s*depth\.z\s*>=\s*t\s*\)\s*\{\s*s\s*=\s*clamp\(\(depth\.z\s*-\s*t\)\s*\*\s*80\.?,\s*0\.5,\s*1\.0\)\s*;\s*s\s*=\s*min\(1\.0,\s*max\(s,\s*fromLight\)\)\s*;[\s\S]*?s\s*=\s*mix\(1\.?,\s*s,\s*max\(vNormalZ,\s*0\.?\)\)\s*;\s*\}\s*\}\s*vec4\s+baseColor\s*=\s*vColor\s*\*\s*vec4\(vec3\(s\),\s*1\.?\)\s*;\s*float\s+fogDensity\s*=\s*vFogInfos\.w\s*;\s*float\s+fogDistance\s*=\s*length\(vPositionW\s*-\s*cameraPosition\)\s*;\s*float\s+fogFactor\s*=\s*clamp\(exp\(-pow\(fogDistance\s*\*\s*fogDensity,\s*2\.0\)\),\s*0\.0,\s*1\.0\)\s*;\s*fragColor\s*=\s*vec4\(mix\(vFogColor,\s*baseColor\.rgb,\s*fogFactor\),\s*baseColor\.a\)\s*;\s*\}/;
+if (rx.test(text)) return text.replace(rx,
+"void main() {\n" +
+"    float s = 1.;\n" +
+"    if (shadowsOn && vNormalZ > 0.) {\n" +
+"        float ssbFl2 = dot(vPositionFromLight.xy, vPositionFromLight.xy);\n" +
+"        if (ssbFl2 < 1.) {\n" +
+"            vec3 depth = vPositionFromLight.xyz * (0.5 / vPositionFromLight.w) + vec3(0.5);\n" +
+"            float t = textureLod(shadowSampler, depth.xy, 0.).x;\n" +
+"            if (depth.z >= t) {\n" +
+"                s = clamp((depth.z - t) * 80., 0.5, 1.0);\n" +
+"                s = min(1.0, max(s, sqrt(ssbFl2)));\n" +
+"                s = mix(1., s, vNormalZ);\n" +
+"            }\n" +
+"        }\n" +
+"    }\n" +
+"    vec3 ssbFd = vPositionW - cameraPosition;\n" +
+"    float fogFactor = exp(-dot(ssbFd, ssbFd) * (vFogInfos.w * vFogInfos.w));\n" +
+"    fragColor = vec4(mix(vFogColor, vColor.rgb * s, fogFactor), vColor.a);\n" +
+"}");
+}
+if (/\bvPositionFromLight\s*=\s*shadowMat\s*\*\s*p\s*;/.test(text) && text.includes("vColor = pow(color, vec4(vec3(0.5), 1.));")) {
+return text.replace("vColor = pow(color, vec4(vec3(0.5), 1.));", "vColor = vec4(sqrt(max(color.rgb, 0.)), color.a);");
+}
+if (/\buniform\s+vec3\s+sunDirection\s*;/.test(text) && /\bout\s+vec4\s+fragColor\s*;/.test(text)) {
+let out = text;
+out = out.replace(/float\s+h\s*=\s*0\.5\s*\+\s*0\.5\s*\*\s*dot\(n,\s*vec3\(0\.?,\s*-1\.?,\s*0\.?\)\)\s*;/, "float h = 0.5 - 0.5 * n.y;");
+out = out.replace(/float\s+fogDistance\s*=\s*length\(vPositionW\s*-\s*cameraPosition\)\s*;\s*float\s+fogFactor\s*=\s*clamp\(exp\(-pow\(fogDistance\s*\*\s*vFogInfos\.w,\s*2\.0\)\),\s*0\.0,\s*1\.0\)\s*;/,
+"vec3 ssbFd = vPositionW - cameraPosition;\n    float fogFactor = exp(-dot(ssbFd, ssbFd) * (vFogInfos.w * vFogInfos.w));");
+if (out !== text) return out;
+}
+if (/\bshellMask\s*\(/.test(text) && /\bgl_Position\s*=\s*viewProjection\s*\*\s*wp\s*;/.test(text)) {
+let out = text
+.replace("return shellColor * pow(clamp(shellMask(mask, hp), 0., 1.), vec3(0.5));", "return shellColor * sqrt(clamp(shellMask(mask, hp), 0., 1.));")
+.replaceAll("pow(color.rgb, vec3(0.5))", "sqrt(max(color.rgb, 0.))");
+if (out !== text) return out;
+}
+if (/\buniform\s+sampler2D\s+atlas\s*;/.test(text) && /\bin\s+float\s+vFogDistance\s*;/.test(text)) {
+const rx = /float\s+fogFactor\s*=\s*clamp\(exp\(-pow\(vFogDistance\s*\*\s*vFogInfos\.w,\s*2\.0\)\),\s*0\.0,\s*1\.0\)\s*;/;
+if (rx.test(text)) return text.replace(rx, "float ssbFf = vFogDistance * vFogInfos.w;\n    float fogFactor = exp(-(ssbFf * ssbFf));");
+}
+return null;
 };
 const makePartCheck = hasGrid => `
 uniform vec2 ssbHide;
@@ -7674,9 +8035,9 @@ const mains = text.match(/\bvoid\s+main\s*\(\s*\)/g);
 if (!mains || mains.length !== 1) return null;
 return text.replace(/\bvoid\s+main\s*\(\s*\)/, "void ssbMain0()") + SCOPE_CHECK;
 };
-const trySideCompile = (gl, f0, changed) => {
+const trySideCompile = (gl, f0, changed, type) => {
 let ok = false;
-const test = gl.createShader(gl.VERTEX_SHADER);
+const test = gl.createShader(type || gl.VERTEX_SHADER);
 if (test) {
 f0.call(gl, test, changed);
 gl.compileShader(test);
@@ -7691,7 +8052,7 @@ const t = String(text);
 sources.set(sh, t);
 const changed = partSource(t);
 if (changed) {
-const ok = trySideCompile(this, f0, changed);
+const ok = trySideCompile(this, f0, changed, this.VERTEX_SHADER);
 status.particles = ok ? "hooked" : "game's shader (the check did not compile)";
 if (ok) {
 partShaders.add(sh);
@@ -7701,12 +8062,22 @@ return f0.call(this, sh, changed);
 } else {
 const scChanged = scopeSource(t);
 if (scChanged) {
-const ok = trySideCompile(this, f0, scChanged);
+const ok = trySideCompile(this, f0, scChanged, this.VERTEX_SHADER);
 status.scope = ok ? "hooked" : "game's shader (the check did not compile)";
 if (ok) {
 scopeShaders.add(sh);
 sources.set(sh, scChanged);
 return f0.call(this, sh, scChanged);
+}
+} else {
+const opt = optimizeShader(t);
+if (opt) {
+const shType = typeof this.getShaderParameter === "function" ? this.getShaderParameter(sh, this.SHADER_TYPE) :
+(/\bout\s+vec4\s+fragColor\b/.test(t) ? this.FRAGMENT_SHADER : this.VERTEX_SHADER);
+if (trySideCompile(this, f0, opt, shType)) {
+status.shaders++;
+return f0.call(this, sh, opt);
+}
 }
 }
 }
@@ -7724,7 +8095,9 @@ wrap("linkProgram", f0 => function(p) {
 let part = null,
 scope = null,
 isGlow = false,
-isMap = false;
+isMap = false,
+isEgg = false,
+plainMap = false;
 try {
 const shaders = attached.get(p) || [],
 all = shaders.map(sh => sources.get(sh) || "").join("\n");
@@ -7732,18 +8105,31 @@ if (/#define INSTANCED\b/.test(all) && /#define UNLIT\b/.test(all)) {
 isGlow = true;
 status.bulletProgram = true;
 }
-if (isMapShader(all)) isMap = true;
+if (isMapShader(all)) {
+isMap = true;
+plainMap = isPlainMapShadow(all);
+}
+if (isEggShader(all)) isEgg = true;
 if (/\bheightAngleCell\b/.test(all)) part = shaders.some(sh => partShaders.has(sh));
 if (/\buniform\s+vec2\s+halfSize\s*;/.test(all) && /\bin\s+vec2\s+position\s*;/.test(all))
 scope = shaders.some(sh => scopeShaders.has(sh));
 } catch {}
 const r = f0.call(this, p);
-if (isGlow || isMap || part !== null || scope !== null) {
 const m = getMeta(p);
+m.gen++;
+m.uVals = Object.create(null);
+if (isGlow || isMap || isEgg || part !== null || scope !== null) {
 if (isGlow) m.glow = true;
+if (isEgg) m.egg = true;
 if (isMap) m.map = {
 view: new Float32Array(16),
-known: false
+known: false,
+light: new Float32Array(16),
+lit: false,
+plain: plainMap,
+shadows: -1,
+onLoc: null,
+lightLoc: null
 };
 if (part !== null) try {
 if (status.particles === "not seen") status.particles = "game's shader (not the one expected)";
@@ -7767,26 +8153,83 @@ loc: scope ? this.getUniformLocation(p, "ssbHideScope") : null,
 v: 0
 };
 } catch {}
-if (current === p) curMeta = m;
 }
+if (current === p) curMeta = m;
 return r;
 });
 wrap("useProgram", f0 => function(p) {
-current = p;
-curMeta = p ? ((symMetaFallback ? progMeta.get(p) : p[META_SYM]) || null) : null;
 drawn++;
+const next = p || null;
+if (this === glMain) {
+if (eggTarget && drawFbo === eggTarget) {
+const nm = next ? ((symMetaFallback ? progMeta.get(next) : next[META_SYM]) || null) : null;
+if (!(nm && nm.egg)) eggsKnown = false;
+}
+if (cfg.fastMap && progTracked && current === next) {
+status.glSaved++;
+return;
+}
+current = next;
+progTracked = true;
+curMeta = next ? ((symMetaFallback ? progMeta.get(next) : next[META_SYM]) || null) : null;
+return f0.call(this, p);
+}
+current = next;
+curMeta = next ? ((symMetaFallback ? progMeta.get(next) : next[META_SYM]) || null) : null;
+return f0.call(this, p);
+});
+wrap("deleteProgram", f0 => function(p) {
+if (this === glMain && p === current) progTracked = false;
 return f0.call(this, p);
 });
 if (inWorker) {
 wrap("bindFramebuffer", f0 => function(target, fb) {
-if (target === 36160 || target === 36009) {
-drawFbo = fb || null;
+if (this === glMain) {
+const f = fb || null;
+if (target === 36160) {
+if (cfg.fastMap && fboTracked && readFboTracked && drawFbo === f && readFbo === f) {
+status.glSaved++;
+return;
+}
+drawFbo = readFbo = f;
+fboTracked = readFboTracked = true;
+} else if (target === 36009) {
+if (cfg.fastMap && fboTracked && drawFbo === f) {
+status.glSaved++;
+return;
+}
+drawFbo = f;
 fboTracked = true;
+} else if (target === 36008) {
+if (cfg.fastMap && readFboTracked && readFbo === f) {
+status.glSaved++;
+return;
+}
+readFbo = f;
+readFboTracked = true;
+}
 }
 return f0.call(this, target, fb);
 });
+wrap("deleteFramebuffer", f0 => function(fb) {
+if (this === glMain && fb) {
+if (drawFbo === fb) { drawFbo = null; fboTracked = false; }
+if (readFbo === fb) { readFbo = null; readFboTracked = false; }
+if (eggTarget === fb) { eggTarget = null; eggsKnown = false; }
+}
+return f0.call(this, fb);
+});
 wrap("clear", f0 => function(bits) {
 drawn++;
+if (this === glMain && eggTarget && drawFbo === eggTarget && (bits & 256)) {
+if (cfg.noShadows) {
+eggs = 0;
+eggsKnown = false;
+return;
+}
+eggs = 0;
+eggsKnown = true;
+}
 if (bits === 16640) {
 if (fastClearOn) {
 drawing = fboTracked ? drawFbo : (drawFbo = this.getParameter(36006), fboTracked = true, drawFbo);
@@ -7810,45 +8253,343 @@ return this.depthRange(0, NEAR);
 return f0.call(this, bits);
 });
 } else {
+wrap("bindFramebuffer", f0 => function(target, fb) {
+if (this === glMain) {
+const f = fb || null;
+if (target === 36160) {
+if (cfg.fastMap && fboTracked && readFboTracked && drawFbo === f && readFbo === f) {
+status.glSaved++;
+return;
+}
+drawFbo = readFbo = f;
+fboTracked = readFboTracked = true;
+} else if (target === 36009) {
+if (cfg.fastMap && fboTracked && drawFbo === f) {
+status.glSaved++;
+return;
+}
+drawFbo = f;
+fboTracked = true;
+} else if (target === 36008) {
+if (cfg.fastMap && readFboTracked && readFbo === f) {
+status.glSaved++;
+return;
+}
+readFbo = f;
+readFboTracked = true;
+}
+}
+return f0.call(this, target, fb);
+});
 wrap("clear", f0 => function(bits) {
 drawn++;
+if (this === glMain && eggTarget && drawFbo === eggTarget && (bits & 256)) {
+if (cfg.noShadows) {
+eggs = 0;
+eggsKnown = false;
+return;
+}
+eggs = 0;
+eggsKnown = true;
+}
 return f0.call(this, bits);
 });
 }
+wrap("activeTexture", f0 => function(unit) {
+const u = unit - 33984;
+if (this === glMain && u >= 0 && u < 32) {
+if (cfg.fastMap && texUnitTracked && texUnit === u) {
+status.glSaved++;
+return;
+}
+texUnit = u;
+texUnitTracked = true;
+} else if (u >= 0 && u < 32) {
+texUnit = u;
+}
+return f0.call(this, unit);
+});
 const bindTex0 = typeof W2.bindTexture === "function" ? W2.bindTexture : null;
-if (inWorker && bindTex0) {
+if (bindTex0) {
 W2.bindTexture = function(target, tex) {
-if (target === 34067) sky = true;
+if (inWorker && target === 34067) sky = true;
+if (this === glMain) {
+const t = tex || null;
+if (target === 3553) {
+if (texUnitTracked) {
+if (cfg.fastMap && bound2D[texUnit] === t) {
+status.glSaved++;
+return;
+}
+bound2D[texUnit] = t;
+}
+} else if (target === 34067 && texUnitTracked) {
+if (cfg.fastMap && boundCube[texUnit] === t) {
+status.glSaved++;
+return;
+}
+boundCube[texUnit] = t;
+}
+}
 return bindTex0.call(this, target, tex);
 };
 }
+wrap("deleteTexture", f0 => function(tex) {
+if (this === glMain && tex) {
+for (let i = 0; i < 32; i++) {
+if (bound2D[i] === tex) bound2D[i] = undefined;
+if (boundCube[i] === tex) boundCube[i] = undefined;
+}
+}
+return f0.call(this, tex);
+});
+wrap("enable", f0 => function(cap) {
+if (cap === 3042) blending = true;
+if (this === glMain) {
+const bit = capBit(cap);
+if (bit) {
+if (cfg.fastMap && (capKnown & bit) && (capBits & bit)) {
+status.glSaved++;
+return;
+}
+capKnown |= bit;
+capBits |= bit;
+}
+}
+return f0.call(this, cap);
+});
+wrap("disable", f0 => function(cap) {
+if (cap === 3042) blending = false;
+if (this === glMain) {
+const bit = capBit(cap);
+if (bit) {
+if (cfg.fastMap && (capKnown & bit) && !(capBits & bit)) {
+status.glSaved++;
+return;
+}
+capKnown |= bit;
+capBits &= ~bit;
+}
+}
+return f0.call(this, cap);
+});
+wrap("blendFunc", f0 => function(src, dst) {
+blendDst = dst;
+if (this === glMain) {
+if (cfg.fastMap && bSrcRGB === src && bDstRGB === dst && bSrcA === src && bDstA === dst) {
+status.glSaved++;
+return;
+}
+bSrcRGB = bSrcA = src;
+bDstRGB = bDstA = dst;
+}
+return f0.call(this, src, dst);
+});
+wrap("blendFuncSeparate", f0 => function(srcRGB, dstRGB, srcA, dstA) {
+blendDst = dstRGB;
+if (this === glMain) {
+if (cfg.fastMap && bSrcRGB === srcRGB && bDstRGB === dstRGB && bSrcA === srcA && bDstA === dstA) {
+status.glSaved++;
+return;
+}
+bSrcRGB = srcRGB;
+bDstRGB = dstRGB;
+bSrcA = srcA;
+bDstA = dstA;
+}
+return f0.call(this, srcRGB, dstRGB, srcA, dstA);
+});
+wrap("depthMask", f0 => function(flag) {
+if (this === glMain) {
+const f = flag ? 1 : 0;
+if (cfg.fastMap && curDepthMask === f) {
+status.glSaved++;
+return;
+}
+curDepthMask = f;
+}
+return f0.call(this, flag);
+});
+wrap("depthFunc", f0 => function(fn) {
+if (this === glMain) {
+if (cfg.fastMap && curDepthFunc === fn) {
+status.glSaved++;
+return;
+}
+curDepthFunc = fn;
+}
+return f0.call(this, fn);
+});
+wrap("cullFace", f0 => function(mode) {
+if (this === glMain) {
+if (cfg.fastMap && curCullFace === mode) {
+status.glSaved++;
+return;
+}
+curCullFace = mode;
+}
+return f0.call(this, mode);
+});
+wrap("viewport", f0 => function(x, y, w, h) {
+if (this === glMain) {
+if (cfg.fastMap && vpX === x && vpY === y && vpW === w && vpH === h) {
+status.glSaved++;
+return;
+}
+vpX = x; vpY = y; vpW = w; vpH = h;
+}
+return f0.call(this, x, y, w, h);
+});
 wrap("getUniformLocation", f0 => function(p, name) {
 const loc = f0.call(this, p, name);
 if (loc && p) {
+const m = getMeta(p);
+const rec = m.uVals[name] || (m.uVals[name] = { meta: m, gen: m.gen, k: 0, a: 0, b: 0, c: 0, d: 0, m: null });
+setUv(loc, rec);
 if (name === "grid") {
-const m = progMeta.get(p);
-if (m) {
 if (m.gridLoc && m.gridLoc !== loc) hasMultiPartLoc = true;
 m.gridLoc = loc;
-} else hasMultiPartLoc = true;
 partLocNames.set(loc, "grid");
 } else if (name === "atlas") {
-const m = progMeta.get(p);
-if (m) {
 if (m.atlasLoc && m.atlasLoc !== loc) hasMultiPartLoc = true;
 m.atlasLoc = loc;
-} else hasMultiPartLoc = true;
 partLocNames.set(loc, "atlas");
-} else if (name === "viewProjection") {
-const m = progMeta.get(p);
-if (m && m.map) {
+} else if (m.map) {
+if (name === "viewProjection") {
 if (m.viewLoc && m.viewLoc !== loc) hasMultiMapLoc = true;
 m.viewLoc = loc;
 mapViews.set(loc, m.map);
+} else if (name === "shadowMat") {
+if (m.lightLoc && m.lightLoc !== loc) hasMultiMapLoc = true;
+m.lightLoc = loc;
+m.map.lightLoc = loc;
+mapLights.set(loc, m.map);
+} else if (name === "shadowsOn") {
+if (m.onLoc && m.onLoc !== loc) hasMultiMapLoc = true;
+m.onLoc = loc;
+m.map.onLoc = loc;
+mapSwitches.set(loc, m.map);
 }
+} else if (m.egg && name === "lightViewProjection") {
+m.eggLightLoc = loc;
+eggViews.add(loc);
 }
 }
 return loc;
+});
+wrap("uniform1i", f0 => (setSwitch0 = f0, function(loc, v) {
+const m = curMeta;
+let outV = v;
+if (loc) {
+if (m && m.part && (loc === m.atlasLoc || (hasMultiPartLoc && partLocNames.get(loc) === "atlas"))) {
+const pp = m.part;
+if (pp.gl === this) pp.unit = v;
+}
+const mp = m && m.map && loc === m.onLoc ? m.map : (hasMultiMapLoc ? mapSwitches.get(loc) : null);
+if (mp) {
+mp.shadows = v;
+if (cfg.noShadows) outV = 0;
+}
+if (this === glMain) {
+const u = getUv(loc);
+if (u && u.meta === m && u.gen === m.gen) {
+if (cfg.fastMap && u.k === 1 && u.a === outV) {
+status.glSaved++;
+return;
+}
+u.k = 1;
+u.a = outV;
+}
+}
+}
+return f0.call(this, loc, outV);
+}));
+wrap("uniform1f", f0 => function(loc, v) {
+if (this === glMain && loc) {
+const u = getUv(loc), m = curMeta;
+if (u && u.meta === m && u.gen === m.gen) {
+if (cfg.fastMap && u.k === 2 && u.a === v) {
+status.glSaved++;
+return;
+}
+u.k = 2;
+u.a = v;
+}
+}
+return f0.call(this, loc, v);
+});
+wrap("uniform2f", f0 => function(loc, x, y) {
+const m = curMeta;
+if (loc) {
+if (m && m.part && (loc === m.gridLoc || (hasMultiPartLoc && partLocNames.get(loc) === "grid"))) {
+const pp = m.part;
+if (pp.gl === this) {
+pp.gx = x;
+pp.gy = y;
+}
+}
+if (this === glMain) {
+const u = getUv(loc);
+if (u && u.meta === m && u.gen === m.gen) {
+if (cfg.fastMap && u.k === 3 && u.a === x && u.b === y) {
+status.glSaved++;
+return;
+}
+u.k = 3;
+u.a = x;
+u.b = y;
+}
+}
+}
+return f0.call(this, loc, x, y);
+});
+wrap("uniform2fv", f0 => function(loc, v, o, l) {
+const m = curMeta;
+if (loc) {
+if (m && m.part && v && v.length >= 2 && (loc === m.gridLoc || (hasMultiPartLoc && partLocNames.get(loc) === "grid"))) {
+const pp = m.part;
+if (pp.gl === this) {
+pp.gx = v[0];
+pp.gy = v[1];
+}
+}
+const u = getUv(loc);
+if (u) u.k = 0;
+}
+return o === undefined && l === undefined ? f0.call(this, loc, v) : l === undefined ? f0.call(this, loc, v, o) : f0.call(this, loc, v, o, l);
+});
+wrap("uniform3f", f0 => function(loc, x, y, z) {
+if (this === glMain && loc) {
+const u = getUv(loc), m = curMeta;
+if (u && u.meta === m && u.gen === m.gen) {
+if (cfg.fastMap && u.k === 4 && u.a === x && u.b === y && u.c === z) {
+status.glSaved++;
+return;
+}
+u.k = 4;
+u.a = x;
+u.b = y;
+u.c = z;
+}
+}
+return f0.call(this, loc, x, y, z);
+});
+wrap("uniform4f", f0 => function(loc, x, y, z, w) {
+if (this === glMain && loc) {
+const u = getUv(loc), m = curMeta;
+if (u && u.meta === m && u.gen === m.gen) {
+if (cfg.fastMap && u.k === 5 && u.a === x && u.b === y && u.c === z && u.d === w) {
+status.glSaved++;
+return;
+}
+u.k = 5;
+u.a = x;
+u.b = y;
+u.c = z;
+u.d = w;
+}
+}
+return f0.call(this, loc, x, y, z, w);
 });
 wrap("drawArrays", f0 => function(mode, first, count) {
 drawn++;
@@ -7899,92 +8640,39 @@ pp.mask = mask;
 } catch {}
 return false;
 }
-function ensureEffectHooks() {
-if (effectHooksOn) return;
-effectHooksOn = true;
-if (glMain) try {
-if (typeof glMain.isEnabled === "function") blending = !!glMain.isEnabled(3042);
-if (typeof glMain.getParameter === "function") {
-blendDst = glMain.getParameter(32968) | 0;
-const au = glMain.getParameter(34016);
-if (au >= 33984 && au < 34016) texUnit = au - 33984;
-}
-} catch {}
-wrap("enable", f0 => function(cap) {
-if (cap === 3042) blending = true;
-return f0.call(this, cap);
-});
-wrap("disable", f0 => function(cap) {
-if (cap === 3042) blending = false;
-return f0.call(this, cap);
-});
-wrap("blendFunc", f0 => function(src, dst) {
-blendDst = dst;
-return f0.call(this, src, dst);
-});
-wrap("blendFuncSeparate", f0 => function(srcRGB, dstRGB, srcA, dstA) {
-blendDst = dstRGB;
-return f0.call(this, srcRGB, dstRGB, srcA, dstA);
-});
-wrap("activeTexture", f0 => function(unit) {
-if (unit >= 33984 && unit < 34016) texUnit = unit - 33984;
-return f0.call(this, unit);
-});
-if (bindTex0) {
-W2.bindTexture = inWorker ? function(target, tex) {
-if (target === 3553) bound2D[texUnit] = tex || null;
-else if (target === 34067) sky = true;
-return bindTex0.call(this, target, tex);
-} : function(target, tex) {
-if (target === 3553) bound2D[texUnit] = tex || null;
-return bindTex0.call(this, target, tex);
-};
-}
-wrap("uniform2f", f0 => function(loc, x, y) {
-const m = curMeta;
-if (m && m.part && loc && (loc === m.gridLoc || (hasMultiPartLoc && partLocNames.get(loc) === "grid"))) {
-const pp = m.part;
-if (pp.gl === this) {
-pp.gx = x;
-pp.gy = y;
-}
-}
-return f0.call(this, loc, x, y);
-});
-wrap("uniform2fv", f0 => function(loc, v, o, l) {
-const m = curMeta;
-if (m && m.part && loc && v && v.length >= 2 && (loc === m.gridLoc || (hasMultiPartLoc && partLocNames.get(loc) === "grid"))) {
-const pp = m.part;
-if (pp.gl === this) {
-pp.gx = v[0];
-pp.gy = v[1];
-}
-}
-return o === undefined && l === undefined ? f0.call(this, loc, v) : l === undefined ? f0.call(this, loc, v, o) : f0.call(this, loc, v, o, l);
-});
-wrap("uniform1i", f0 => function(loc, v) {
-const m = curMeta;
-if (m && m.part && loc && (loc === m.atlasLoc || (hasMultiPartLoc && partLocNames.get(loc) === "atlas"))) {
-const pp = m.part;
-if (pp.gl === this) pp.unit = v;
-}
-return f0.call(this, loc, v);
-});
 wrap("drawElementsInstanced", f0 => function(mode, count, type, offset, instanceCount) {
 drawn++;
 const m = curMeta;
 if (m) {
+if (m.egg && this === glMain) {
+if (fboTracked && drawFbo !== eggTarget) {
+eggTarget = drawFbo;
+eggsKnown = false;
+}
+if (cfg.noShadows) {
+eggs = 0;
+eggsKnown = false;
+return;
+}
+if (eggsKnown && cfg.fastMap) try {
+eggsKnown = noteEggs(this, mode, count, type, offset, instanceCount);
+} catch {
+eggsKnown = false;
+}
+} else if (effectHooksOn) {
 if (m.glow) {
 if (blending) {
 status.bulletDraws++;
 if (cfg.bullets) { status.skippedDraws++; return; }
 }
 } else if (m.part && m.part.gl === this && handlePartDraw(this, m.part)) return;
+}
 }
 return f0.call(this, mode, count, type, offset, instanceCount);
 });
 wrap("drawArraysInstanced", f0 => function(mode, first, count, instanceCount) {
 drawn++;
+if (effectHooksOn) {
 const m = curMeta;
 if (m) {
 if (m.glow) {
@@ -7994,8 +8682,22 @@ if (cfg.bullets) { status.skippedDraws++; return; }
 }
 } else if (m.part && m.part.gl === this && handlePartDraw(this, m.part)) return;
 }
+}
 return f0.call(this, mode, first, count, instanceCount);
 });
+function ensureEffectHooks() {
+if (effectHooksOn) return;
+effectHooksOn = true;
+if (glMain) try {
+if (!(capKnown & 1) && typeof glMain.isEnabled === "function") blending = !!glMain.isEnabled(3042);
+if (bDstRGB < 0 && typeof glMain.getParameter === "function") {
+blendDst = glMain.getParameter(32968) | 0;
+}
+if (!texUnitTracked && typeof glMain.getParameter === "function") {
+const au = glMain.getParameter(34016);
+if (au >= 33984 && au < 34016) { texUnit = au - 33984; texUnitTracked = true; }
+}
+} catch {}
 }
 if (cfg.bullets || cfg.fire || cfg.puffs || hideMask) ensureEffectHooks();
 const MAP_PART = 2000,
@@ -8003,6 +8705,7 @@ maps = new WeakMap(),
 mapBuffers = new WeakMap();
 let mapCounts = new Int32Array(256),
 mapOffsets = new Int32Array(256),
+mapShade = new Uint8Array(256),
 bvhStack = new Int32Array(256),
 bvhMask = new Uint8Array(256);
 const isMapShader = all => /\bin\s+vec3\s+position\s*;/.test(all) && /\buniform\s+mat4\s+shadowMat\s*;/.test(all) &&
@@ -8366,6 +9069,7 @@ map.idx = map.attribs = map.job = null;
 if (mapCounts.length < map.parts) {
 mapCounts = new Int32Array(map.parts);
 mapOffsets = new Int32Array(map.parts);
+mapShade = new Uint8Array(map.parts);
 }
 if (bvhStack.length < map.nodeCount) {
 bvhStack = new Int32Array(map.nodeCount);
@@ -8422,10 +9126,158 @@ if (!map) dropMap(gl, vao, true);
 else if (!step) setMapRec(vao, map);
 return map && !map.job ? map : null;
 }
-function drawMap(gl, draw, map, m, engineVao) {
-const cbox = map.cbox, from = map.from, count = map.count,
+function readEgg(gl, count, type, offset) {
+const loc = gl.getAttribLocation(current, "position"),
+at = gl.getAttribLocation(current, "instanceWorld"),
+get = (l, k) => gl.getVertexAttrib(l, k),
+from = k => get(k, gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING),
+start = k => gl.getVertexAttribOffset(k, gl.VERTEX_ATTRIB_ARRAY_POINTER),
+floats = (k, size, divisor) => get(k, gl.VERTEX_ATTRIB_ARRAY_ENABLED) && get(k, gl.VERTEX_ATTRIB_ARRAY_TYPE) === gl
+.FLOAT && get(k, gl.VERTEX_ATTRIB_ARRAY_SIZE) === size && get(k, gl.VERTEX_ATTRIB_ARRAY_DIVISOR) === divisor;
+if (loc < 0 || at < 0 || type !== 5123 || !floats(loc, 3, 0)) return null;
+const buffer = from(at),
+stride = get(at, gl.VERTEX_ATTRIB_ARRAY_STRIDE),
+step = get(loc, gl.VERTEX_ATTRIB_ARRAY_STRIDE) || 12,
+vb = from(loc);
+if (!buffer || !vb || stride % 4 || stride < 64 || stride > 128 || step % 4) return null;
+for (let c = 0; c < 4; c++)
+if (!floats(at + c, 4, 1) || from(at + c) !== buffer || start(at + c) !== 16 * c || get(at + c, gl
+.VERTEX_ATTRIB_ARRAY_STRIDE) !== stride) return null;
+const idx = new Uint16Array(count);
+gl.getBufferSubData(gl.ELEMENT_ARRAY_BUFFER, offset, idx);
+let last = 0;
+for (let i = 0; i < count; i++) if (idx[i] > last) last = idx[i];
+const f = new Float32Array(last * (step >> 2) + 3),
+was = arrayBufTracked ? curArrayBuf : gl.getParameter(gl.ARRAY_BUFFER_BINDING);
+let lo0 = Infinity, lo1 = Infinity, lo2 = Infinity,
+hi0 = -Infinity, hi1 = -Infinity, hi2 = -Infinity;
+gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+try {
+gl.getBufferSubData(gl.ARRAY_BUFFER, start(loc), f);
+} finally {
+gl.bindBuffer(gl.ARRAY_BUFFER, was);
+}
+const fStep = step >> 2;
+for (let i = 0; i < count; i++) {
+const p = idx[i] * fStep,
+x = f[p], y = f[p + 1], z = f[p + 2];
+if (!(Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z))) return null;
+if (x < lo0) lo0 = x; if (x > hi0) hi0 = x;
+if (y < lo1) lo1 = y; if (y > hi1) hi1 = y;
+if (z < lo2) lo2 = z; if (z > hi2) hi2 = z;
+}
+const ib = vaoTracked && curVao && vaoElemBuf.has(curVao) ? vaoElemBuf.get(curVao) : gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING);
+return {
+count,
+offset,
+buffer,
+stride,
+vb,
+ib,
+cx: (lo0 + hi0) * .5,
+cy: (lo1 + hi1) * .5,
+cz: (lo2 + hi2) * .5,
+hx: (hi0 - lo0) * .5,
+hy: (hi1 - lo1) * .5,
+hz: (hi2 - lo2) * .5
+};
+}
+function noteEggs(gl, mode, count, type, offset, n) {
+const vao = vaoTracked ? curVao : (curVao = gl.getParameter(34229), vaoTracked = true, curVao);
+if (!vao) return false;
+let egg = eggMeshes.get(vao);
+if (egg === undefined) {
+egg = mode === 4 ? readEgg(gl, count, type, offset) : null;
+eggMeshes.set(vao, egg);
+if (egg) {
+eggBuffers.set(egg.vb, vao);
+if (egg.ib) eggBuffers.set(egg.ib, vao);
+}
+}
+if (!egg || mode !== 4 || type !== 5123 || egg.count !== count || egg.offset !== offset || egg.buffer !== eggFrom ||
+n * egg.stride > eggSize || eggs + n > MAX_EGGS) return false;
+const L = eggLight,
+L0 = L[0], L1 = L[1], L2 = L[2],
+L4 = L[4], L5 = L[5], L6 = L[6],
+L8 = L[8], L9 = L[9], L10 = L[10],
+L12 = L[12], L13 = L[13], L14 = L[14],
+aL0 = Math.abs(L0), aL1 = Math.abs(L1), aL2 = Math.abs(L2),
+aL4 = Math.abs(L4), aL5 = Math.abs(L5), aL6 = Math.abs(L6),
+aL8 = Math.abs(L8), aL9 = Math.abs(L9), aL10 = Math.abs(L10),
+cx = egg.cx, cy = egg.cy, cz = egg.cz,
+hx = egg.hx, hy = egg.hy, hz = egg.hz,
+step = egg.stride >> 2;
+for (let i = 0; i < n; i++) {
+const W = i * step,
+w0 = eggRows[W], w1 = eggRows[W + 1], w2 = eggRows[W + 2],
+w4 = eggRows[W + 4], w5 = eggRows[W + 5], w6 = eggRows[W + 6],
+w8 = eggRows[W + 8], w9 = eggRows[W + 9], w10 = eggRows[W + 10],
+x = w0 * cx + w4 * cy + w8 * cz + eggRows[W + 12],
+y = w1 * cx + w5 * cy + w9 * cz + eggRows[W + 13],
+z = w2 * cx + w6 * cy + w10 * cz + eggRows[W + 14],
+sx = Math.abs(w0) * hx + Math.abs(w4) * hy + Math.abs(w8) * hz,
+sy = Math.abs(w1) * hx + Math.abs(w5) * hy + Math.abs(w9) * hz,
+sz = Math.abs(w2) * hx + Math.abs(w6) * hy + Math.abs(w10) * hz,
+mx = L0 * x + L4 * y + L8 * z + L12,
+my = L1 * x + L5 * y + L9 * z + L13,
+mz = L2 * x + L6 * y + L10 * z + L14,
+ex = aL0 * sx + aL4 * sy + aL8 * sz + .004,
+ey = aL1 * sx + aL5 * sy + aL9 * sz + .004,
+ez = aL2 * sx + aL6 * sy + aL10 * sz + .001,
+b = 5 * eggs++;
+const x0 = mx - ex, x1 = mx + ex, y0 = my - ey, y1 = my + ey, z0 = mz - ez;
+if (!(Number.isFinite(x0) && Number.isFinite(x1) && Number.isFinite(y0) && Number.isFinite(y1) && Number.isFinite(z0)))
+return false;
+eggBoxes[b] = x0;
+eggBoxes[b + 1] = x1;
+eggBoxes[b + 2] = y0;
+eggBoxes[b + 3] = y1;
+eggBoxes[b + 4] = z0;
+const reach = Math.hypot(Math.abs(mx) + ex, Math.abs(my) + ey);
+let k = 1;
+while (k < 16 && reach * k * 2 < .5) k <<= 1;
+eggScales[eggs - 1] = k;
+}
+return true;
+}
+function shadowsKnown(rec) {
+const S = rec.light;
+if (!rec.plain || rec.shadows !== 1 || !rec.lit || !rec.onLoc || !rec.lightLoc || !eggsKnown ||
+S[3] || S[7] || S[11] || S[15] !== 1) return false;
+for (let k = 0; k < 16; k++) if (S[k] !== eggLight[k]) return false;
+return true;
+}
+function shaded(S, cx, cy, cz, hx, hy, hz) {
+const s0 = S[0], s1 = S[1], s2 = S[2],
+s4 = S[4], s5 = S[5], s6 = S[6],
+s8 = S[8], s9 = S[9], s10 = S[10],
+x = s0 * cx + s4 * cy + s8 * cz + S[12],
+y = s1 * cx + s5 * cy + s9 * cz + S[13],
+w = (s0 < 0 ? -s0 : s0) * hx + (s4 < 0 ? -s4 : s4) * hy + (s8 < 0 ? -s8 : s8) * hz,
+h = (s1 < 0 ? -s1 : s1) * hx + (s5 < 0 ? -s5 : s5) * hy + (s9 < 0 ? -s9 : s9) * hz;
+if (x - w > 1 || x + w < -1 || y - h > 1 || y + h < -1) return 0;
+const far = s2 * cx + s6 * cy + s10 * cz + S[14] +
+(s2 < 0 ? -s2 : s2) * hx + (s6 < 0 ? -s6 : s6) * hy + (s10 < 0 ? -s10 : s10) * hz;
+if (!(far < .999)) return 1;
+let scale = 0;
+for (let e = 0, b = 0; e < eggs; e++, b += 5)
+if (x - w < eggBoxes[b + 1] && x + w > eggBoxes[b] && y - h < eggBoxes[b + 3] && y + h > eggBoxes[b + 2] &&
+far > eggBoxes[b + 4] && (!scale || eggScales[e] < scale)) scale = eggScales[e];
+return scale;
+}
+function syncShadowsOn(gl, rec, want) {
+if (!rec.onLoc || !setSwitch0) return;
+const u = getUv(rec.onLoc);
+if (u && u.k === 1 && u.a === want) return;
+setSwitch0.call(gl, rec.onLoc, want);
+if (u) { u.k = 1; u.a = want; }
+}
+function drawMap(gl, draw, map, rec, engineVao) {
+const m = rec.view, S = rec.light,
+cbox = map.cbox, from = map.from, count = map.count,
 nodeLeft = map.nodeLeft, nodeRight = map.nodeRight,
 nodeAxis = map.nodeAxis, nodeSplit = map.nodeSplit, nodeLeaf = map.nodeLeaf,
+splitShadow = !cfg.noShadows && shadowsKnown(rec),
 xa = m[0], xb = m[4], xc = m[8], xd = m[12],
 ya = m[1], yb = m[5], yc = m[9], yd = m[13],
 za = m[2], zb = m[6], zc = m[10], zd = m[14],
@@ -8447,12 +9299,13 @@ p3a = wa - ya, p3b = wb - yb, p3c = wc - yc, p3d = wd - yd, p3e = -1e-3 * (1 + M
 ap3a = p3a < 0 ? -p3a : p3a, ap3b = p3b < 0 ? -p3b : p3b, ap3c = p3c < 0 ? -p3c : p3c,
 p4a = wa + za, p4b = wb + zb, p4c = wc + zc, p4d = wd + zd, p4e = -1e-3 * (1 + Math.abs(p4d)),
 ap4a = p4a < 0 ? -p4a : p4a, ap4b = p4b < 0 ? -p4b : p4b, ap4c = p4c < 0 ? -p4c : p4c;
-let n = 0, sum = 0, sp = 1;
+let n = 0, parts = 0, dark = 0, sum = 0, sp = 1;
 bvhStack[0] = 0;
-bvhMask[0] = 31;
+bvhMask[0] = splitShadow ? 63 : 31;
 while (sp > 0) {
 const id = bvhStack[--sp];
 let mask = bvhMask[sp];
+let sh = 0;
 if (mask) {
 const b = id * 6;
 const cx = cbox[b], cy = cbox[b + 1], cz = cbox[b + 2],
@@ -8482,12 +9335,24 @@ const d = p4a * cx + p4b * cy + p4c * cz + p4d, r = ap4a * hx + ap4b * hy + ap4c
 if (d + r < p4e) continue;
 if (d - r >= p4e) mask &= ~16;
 }
+if (mask & 32) {
+sh = shaded(S, cx, cy, cz, hx, hy, hz);
+if (!sh) mask &= ~32;
+}
 }
 const leaf = nodeLeaf[id];
 if (leaf >= 0) {
-const cp = count[leaf];
+const cp = count[leaf], off = from[leaf],
+st = splitShadow ? sh : (cfg.noShadows ? 0 : 1);
+parts++;
+if (st === 1) dark++;
+if (n > 0 && mapShade[n - 1] === st && mapOffsets[n - 1] + (mapCounts[n - 1] << 2) === off) {
+mapCounts[n - 1] += cp;
+} else {
 mapCounts[n] = cp;
-mapOffsets[n++] = from[leaf];
+mapOffsets[n] = off;
+mapShade[n++] = st;
+}
 sum += cp;
 } else {
 const left = nodeLeft[id], right = nodeRight[id];
@@ -8505,9 +9370,32 @@ bvhMask[sp++] = mask;
 }
 status.mapDrawn = sum;
 status.mapTotal = map.total;
+status.mapShadows = cfg.noShadows ? "off" : splitShadow ? dark + " of " + parts + " parts" :
+rec.shadows === 0 ? "off (game)" : "all parts";
 if (!n) return;
+if (cfg.noShadows) syncShadowsOn(gl, rec, 0);
+else if (!splitShadow && rec.shadows >= 0) syncShadowsOn(gl, rec, rec.shadows);
+let on = true, scale = 1;
+const uOn = splitShadow ? getUv(rec.onLoc) : null;
+if (splitShadow && uOn && uOn.k === 1) on = !!uOn.a;
+const shade = to => {
+if (!to !== !on) {
+const v = (on = !!to) ? 1 : 0;
+setSwitch0.call(gl, rec.onLoc, v);
+if (uOn) { uOn.k = 1; uOn.a = v; }
+}
+if (!to || to === scale) return;
+scale = to;
+if (to === 1) {
+setMatrix0.call(gl, rec.lightLoc, false, S);
+} else {
+for (let k = 0; k < 16; k++) mapLight[k] = S[k] * to;
+setMatrix0.call(gl, rec.lightLoc, false, mapLight);
+}
+};
 try {
 bindVao0.call(gl, map.vao);
+if (!splitShadow) {
 if (map.multi) {
 try {
 return map.multi.multiDrawElementsWEBGL(4, mapCounts, 0, 5125, mapOffsets, 0, n);
@@ -8516,13 +9404,38 @@ map.multi = null;
 }
 }
 for (let i = 0; i < n; i++) draw.call(gl, 4, mapCounts[i], 5125, mapOffsets[i]);
+} else {
+for (let i = 0; i < n;) {
+let end = i + 1;
+const st = mapShade[i];
+while (end < n && mapShade[end] === st) end++;
+shade(st);
+if (map.multi) {
+try {
+map.multi.multiDrawElementsWEBGL(4, mapCounts, i, 5125, mapOffsets, i, end - i);
+} catch {
+map.multi = null;
+for (let k = i; k < end; k++) draw.call(gl, 4, mapCounts[k], 5125, mapOffsets[k]);
+}
+} else {
+for (let k = i; k < end; k++) draw.call(gl, 4, mapCounts[k], 5125, mapOffsets[k]);
+}
+i = end;
+}
+}
 } finally {
+if (splitShadow) shade(1);
 bindVao0.call(gl, engineVao);
 }
 }
 wrap("bindVertexArray", f0 => function(vao) {
 if (this === glMain && !inInternalVao) {
-curVao = vao || null;
+const v = vao || null;
+if (cfg.fastMap && vaoTracked && curVao === v) {
+status.glSaved++;
+return;
+}
+curVao = v;
 vaoTracked = true;
 }
 return f0.call(this, vao);
@@ -8552,6 +9465,8 @@ if (curCopyRead === buf) curCopyRead = null;
 if (curCopyWrite === buf) curCopyWrite = null;
 if (defaultElemBuf === buf) defaultElemBuf = null;
 if (curVao && vaoElemBuf.get(curVao) === buf) vaoElemBuf.set(curVao, null);
+if (eggBuffers.has(buf)) { eggMeshes.delete(eggBuffers.get(buf)); eggBuffers.delete(buf); }
+if (buf === eggFrom) eggFrom = null;
 }
 return f0.call(this, buf);
 });
@@ -8562,15 +9477,49 @@ if (m && !m.job && m.loc === idx) m.dirty = true;
 }
 return f0.call(this, idx, size, type, norm, stride, off);
 });
-wrap("uniformMatrix4fv", f0 => function(loc, flip, m, o, l) {
+wrap("uniformMatrix4fv", f0 => (setMatrix0 = f0, function(loc, flip, m, o, l) {
 const cm = curMeta;
-const rec = loc ? (cm && loc === cm.viewLoc ? cm.map : (hasMultiMapLoc ? mapViews.get(loc) : null)) : null;
+if (loc) {
+const rec = cm && loc === cm.viewLoc ? cm.map : (hasMultiMapLoc ? mapViews.get(loc) : null);
 if (rec) {
 rec.known = !flip && !!m && m.length === 16 && !o && (!l || l === 16);
 if (rec.known) rec.view.set(m);
+} else {
+const lit = cm && loc === cm.lightLoc ? cm.map : (hasMultiMapLoc ? mapLights.get(loc) : null);
+if (lit) {
+const fits = !flip && !!m && m.length === 16 && !o && (!l || l === 16);
+lit.lit = fits;
+if (fits) lit.light.set(m);
+} else if ((cm && loc === cm.eggLightLoc) || eggViews.has(loc)) {
+const fits = !flip && !!m && m.length === 16 && !o && (!l || l === 16);
+if (fits) eggLight.set(m);
+else eggLight.fill(NaN);
+}
+}
+if (this === glMain) {
+const u = getUv(loc);
+if (u && u.meta === cm && u.gen === cm.gen) {
+if (!flip && m instanceof Float32Array && m.length === 16 && !o && (!l || l === 16)) {
+let um = u.m;
+if (cfg.fastMap && u.k === 6 && um &&
+um[0] === m[0] && um[1] === m[1] && um[2] === m[2] && um[3] === m[3] &&
+um[4] === m[4] && um[5] === m[5] && um[6] === m[6] && um[7] === m[7] &&
+um[8] === m[8] && um[9] === m[9] && um[10] === m[10] && um[11] === m[11] &&
+um[12] === m[12] && um[13] === m[13] && um[14] === m[14] && um[15] === m[15]) {
+status.glSaved++;
+return;
+}
+if (!um) u.m = um = new Float32Array(16);
+um.set(m);
+u.k = 6;
+} else {
+u.k = 0;
+}
+}
+}
 }
 return o === undefined && l === undefined ? f0.call(this, loc, flip, m) : l === undefined ? f0.call(this, loc, flip, m, o) : f0.call(this, loc, flip, m, o, l);
-});
+}));
 let uploadedVertices = null, uploadedIndices = null, expireUploads = 0;
 function forgetUploads() {
 uploadedVertices = uploadedIndices = null;
@@ -8596,43 +9545,57 @@ if (uploadedVertices && uploadedVertices.buffer === b) uploadedVertices = null;
 if (uploadedIndices && uploadedIndices.buffer === b) uploadedIndices = null;
 const vao = mapBuffers.get(b), map = vao && maps.get(vao);
 if (map) dropMap(gl, vao, !!map.job);
+if (eggBuffers.has(b)) { eggMeshes.delete(eggBuffers.get(b)); eggBuffers.delete(b); }
+if (target === 34962 && b === eggFrom) eggFrom = null;
 return b;
 }
 wrap("bufferData", f0 => function(target, data, usage, srcOff, len) {
 const r = srcOff === undefined ? f0.call(this, target, data, usage) : len === undefined ? f0.call(this, target, data, usage, srcOff) : f0.call(this, target, data, usage, srcOff, len);
-if (this === glMain && (target === 34962 || target === 34963 || target === 36663 || target === 36662)) try {
+if (!inInternalVao && this === glMain && (target === 34962 || target === 34963 || target === 36663 || target === 36662)) try {
 const b = changedMap(this, target);
-if (b && inWorker && cfg.fastMap && srcOff === undefined &&
-usage === 35044 && (target === 34962 || target === 34963) && data instanceof Uint8Array)
+if (b && target === 34962 && curMeta && curMeta.egg && !cfg.noShadows && srcOff === undefined &&
+ArrayBuffer.isView(data) && data.byteLength <= eggBytes.length) {
+eggBytes.set(new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
+eggFrom = b;
+eggSize = data.byteLength;
+} else if (b && inWorker && cfg.fastMap && srcOff === undefined &&
+usage === 35044 && (target === 34962 || target === 34963) && data instanceof Uint8Array) {
 uploadedMap(target, b, data);
-} catch {}
+}
+} catch {
+eggFrom = null;
+}
 return r;
 });
 wrap("bufferSubData", f0 => function(target, off, data, srcOff, len) {
 const r = srcOff === undefined ? f0.call(this, target, off, data) : len === undefined ? f0.call(this, target, off, data, srcOff) : f0.call(this, target, off, data, srcOff, len);
-if (this === glMain && (target === 34962 || target === 34963 || target === 36663 || target === 36662)) try {
+if (!inInternalVao && this === glMain && (target === 34962 || target === 34963 || target === 36663 || target === 36662)) try {
 changedMap(this, target);
 } catch {}
 return r;
 });
 wrap("copyBufferSubData", f0 => function(src, dest, ro, wo, sz) {
 const r = f0.call(this, src, dest, ro, wo, sz);
-if (this === glMain && (dest === 34962 || dest === 34963 || dest === 36662 || dest === 36663)) try {
+if (!inInternalVao && this === glMain && (dest === 34962 || dest === 34963 || dest === 36662 || dest === 36663)) try {
 changedMap(this, dest);
 } catch {}
 return r;
 });
 wrap("deleteVertexArray", f0 => function(vao) {
 try {
-if (vao && maps.get(vao)) dropMap(this, vao);
-if (vao === curVao) curVao = null;
+if (vao) {
+if (maps.get(vao)) dropMap(this, vao);
+eggMeshes.delete(vao);
+vaoElemBuf.delete(vao);
+}
+if (vao === curVao) { curVao = null; vaoTracked = false; }
 } catch {}
 return f0.call(this, vao);
 });
 wrap("drawElements", f0 => function(mode, count, type, offset) {
-if (count > 3e4 && cfg.fastMap && mode === 4 && type === 5125 && offset === 0 && this === glMain && count % 3 === 0) {
-const rec = curMeta && curMeta.map;
-if (rec && rec.known) {
+const rec = this === glMain && curMeta ? curMeta.map : null;
+if (rec) {
+if (count > 3e4 && cfg.fastMap && mode === 4 && type === 5125 && offset === 0 && count % 3 === 0 && rec.known) {
 let map = null;
 if (vaoTracked && curVao) {
 const cached = symMapFallback ? maps.get(curVao) : curVao[MAP_SYM];
@@ -8641,7 +9604,13 @@ if (cached && !cached.job && !cached.dirty && cached.total === count) map = cach
 if (!map) try {
 map = mapOf(this, count);
 } catch {}
-if (map) return drawMap(this, f0, map, rec.view, map.engineVao);
+if (map) return drawMap(this, f0, map, rec, map.engineVao);
+}
+if (cfg.noShadows) {
+syncShadowsOn(this, rec, 0);
+status.mapShadows = "off";
+} else if (rec.shadows >= 0) {
+syncShadowsOn(this, rec, rec.shadows);
 }
 }
 return f0.call(this, mode, count, type, offset);
@@ -8686,27 +9655,7 @@ if (c && type === "webgl2" && (inWorker || this.id === "rustCanvas")) {
 if (cfg.highPerfGpu) status.power = "high-performance";
 if (c !== glMain) {
 glMain = c;
-current = null;
-curMeta = null;
-blending = false;
-blendDst = 0;
-texUnit = 0;
-bound2D.fill(null);
-drawFbo = null;
-fboTracked = false;
-curVao = null;
-vaoTracked = false;
-curArrayBuf = null;
-arrayBufTracked = false;
-curCopyRead = null;
-copyReadTracked = false;
-curCopyWrite = null;
-copyWriteTracked = false;
-defaultElemBuf = null;
-defaultElemTracked = false;
-drawing = covered = null;
-sky = false;
-split = 0;
+resetGlState();
 try {
 const ext = typeof c.getExtension === "function" ? c.getExtension("WEBGL_debug_renderer_info") : null;
 const ren = typeof c.getParameter === "function" ? c.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : c.RENDERER) : "";
@@ -9258,6 +10207,10 @@ set(c) {
 const was = cfg;
 cfg = clean(c);
 hideMask = maskOf(cfg.hide);
+if (was.noShadows !== cfg.noShadows) {
+eggs = 0;
+eggsKnown = false;
+}
 if (cfg.bullets || cfg.fire || cfg.puffs || hideMask) ensureEffectHooks();
 fastClearOn = inWorker && cfg.fastClear && isNvidiaD3D11;
 if (was.share !== cfg.share || ((was.share < 1 || cfg.share < 1) &&
@@ -9353,6 +10306,13 @@ return localStorage.getItem("tp-highPerfGpu") === "true";
 return false;
 }
 }
+function noEggShadows() {
+try {
+return localStorage.getItem("tp-noEggShadows") === "true";
+} catch {
+return false;
+}
+}
 function cfg() {
 const all = !!modSettings.perf.noParticles,
 hide = [];
@@ -9374,6 +10334,7 @@ uncap: !!modSettings.hideFPS.uncap,
 ctl: !!modSettings.hideFPS.uncapCtl,
 target: Number.isFinite(t) && t > 0 ? Math.max(30, Math.min(1e3, Math.round(t))) : 0,
 noAA: noAA(),
+noShadows: noEggShadows(),
 fastMap: fastDrawing(),
 fastClear: fastDrawing(),
 frameSync: modSettings.perf.frameSync === true,
@@ -16798,7 +17759,7 @@ box-shadow:inset 0 1px 0 var(--ssb-sheen),0 2px 6px var(--ssb-shadow-sm) !import
 including registry rows added after the initial mount. */
 #mod-settings-section.ssb-paged:not(.ssb-adv,.mod-searching,[data-page="changed"]) > .mod-grid[data-section="hud"] > :is([data-setting="tp-hideTeamScore"],[data-setting="tp-hideCoopStatus"],[data-setting="tp-hideEggCount"],[data-setting="tp-hideBestStreak"],[data-setting="tp-hideGameStats"],[data-setting="tp-hideChallenges"],[data-setting="tp-hideChickenWinner"],[data-setting="tp-hideScopeLines"],[data-setting="tp-stackFpsPing"],[data-setting="tp-coopIconSize"],[data-setting="tp-hideHudKey"]),
 #mod-settings-section.ssb-paged:not(.ssb-adv,.mod-searching,[data-page="changed"]) > .mod-grid[data-section="chat"] > :is([data-setting="tp-chatCountdown"],[data-setting="tp-chatNoDup"],[data-setting="tp-chatMentionTitle"],[data-setting="tp-chatMentionAtOnly"],[data-setting="tp-chatCrosshair"],[data-setting="tp-chatLinks"],[data-setting="tp-chatFriends"],[data-setting="tp-chatHistoryCap"],[data-setting="ssb-copyChat"]),
-#mod-settings-section.ssb-paged:not(.ssb-adv,.mod-searching,[data-page="changed"]) > .mod-grid[data-section="fps"] > :is([data-setting="tp-frameSync"],[data-setting="tp-earlyGpu"],[data-setting="tp-noAA"],[data-setting="tp-lightAA"],[data-setting="tp-highPerfGpu"],[data-setting="tp-steadyFrames"],[data-setting="tp-bgSaver"],[data-setting="tp-heapMb"],[data-setting="tp-scaler"],[data-setting="tp-worldPct"],[data-setting="tp-sessionTimeFrom"],[data-setting="tp-hideBox"],[data-setting="ssb-fpsCheck"]),
+#mod-settings-section.ssb-paged:not(.ssb-adv,.mod-searching,[data-page="changed"]) > .mod-grid[data-section="fps"] > :is([data-setting="tp-frameSync"],[data-setting="tp-earlyGpu"],[data-setting="tp-noAA"],[data-setting="tp-lightAA"],[data-setting="tp-highPerfGpu"],[data-setting="tp-noEggShadows"],[data-setting="tp-steadyFrames"],[data-setting="tp-bgSaver"],[data-setting="tp-heapMb"],[data-setting="tp-scaler"],[data-setting="tp-worldPct"],[data-setting="tp-sessionTimeFrom"],[data-setting="tp-hideBox"],[data-setting="ssb-fpsCheck"]),
 #mod-settings-section.ssb-paged:not(.ssb-adv,.mod-searching,[data-page="changed"]) > .mod-grid[data-section="menus"] > :is([data-setting="tp-friendAutoAccept"],[data-setting="tp-favOnly"],[data-setting="tp-favFirst"],[data-setting="tp-inventoryCount"],[data-setting="tp-noToasts"],[data-setting="tp-instantChickenWinner"],[data-setting="tp-quickQuit"],[data-setting="tp-quickTeamSwitch"],#ssb-inv-card),
 #mod-settings-section.ssb-paged:not(.ssb-adv,.mod-searching,[data-page="changed"]) > .mod-grid[data-section="stats"] > :is([data-setting="tp-statsHoldToOpen"],[data-setting="tp-statsKillBars"],[data-setting="tp-statsHighlightMe"],[data-setting="tp-statsShowFps"],[data-setting="tp-statsKotcEnd"],[data-setting="tp-statsTimeMode"],[data-setting="tp-statsStyle"],[data-setting="tp-statsHistoryLimit"]),
 #mod-settings-section.ssb-paged:not(.ssb-adv,.mod-searching,[data-page="changed"]) > .mod-grid[data-section="guard"] > :is([data-setting="ssb-guard-duration"]),
@@ -19042,7 +20003,8 @@ if (!engineReady) Object.assign(engineNa, {
 "tp-lightAA": late || "Better HUD couldn't connect to the renderer. Reload the game to try again.",
 "tp-frameSync": late || "Better HUD couldn't connect to the renderer. Reload the game to try again.",
 "tp-earlyGpu": late || "Better HUD couldn't connect to the renderer. Reload the game to try again.",
-"tp-highPerfGpu": late || "Not available since Shell Shockers 1.1: the game's new engine opens its graphics context itself."
+"tp-highPerfGpu": late || "Not available since Shell Shockers 1.1: the game's new engine opens its graphics context itself.",
+"tp-noEggShadows": late || "Better HUD couldn't connect to the renderer. Reload the game to try again."
 });
 if (!(window.__ssbCoop && window.__ssbCoop.status().compatible)) {
 na["tp-statsKotc"] = late || "Not available on this version of Shell Shockers: Better HUD can't follow its King of the Coop rounds, so time on the coop can't be counted.";
@@ -19925,7 +20887,7 @@ type: "success"
 });
 _rebuild();
 });
-let _ssbOwnTp = new Set(("advancedSettings audioOptimized autoFullscreen autoPickBest autoPickHeld autoRes autoShow boxOpacity chatCountdown chatCrosshair chatFriends chatHistoryCap chatJoin chatLinks chatMentionAtOnly chatMentionHighlightMe chatMentionHighlightOthers chatMentionPing chatMentionTitle chatMentionVol chatMentions chatNoDup chatTimes chatWhileDead cleanLeave coopIconSize earlyRespawnGuard earlySpectate effects60FPS enabled explosionColor favFirst favItems favOnly fastClear fastMap frameSync earlyGpu fixChickenWinner fovResizeAll fovStretch friendAutoAccept friendChat friendChatSounds friendChatNotifications friendInvites globalChat gameFixes guiScale hide hideAmmo hideBestStreak hideBox hideChallenges hideChat hideChickenWinner hideEggCount hideFPS hideGameStats hideGrenade hideHP hideReadouts hideTeamScore hideCoopStatus hudEditor hideHudKey hudLayout hideKillFeed hideNametags hidePing hidePlayerList hideScopeLines highPerfGpu hotkey infiniteChat instantChickenWinner inventoryCount language legacySkins legacySounds max min miniEggSize miniEggs mode noAA noBulletProjectiles noBulletSplats noChatCooldown noExplosionFire noParticles noPostProcess noScopeShake noShadows noShellBurst noSplats noToasts noYolk perfPriority personalRecords pinned preconnect presets quickQuit quickTeamSwitch random rejoinAfterLeave rejoinLast rejoinMatch renderScale schema sessionTimeFrom showChangedTab showFavIcon showFovSlider showMatchHistory showMs showServerList showSessionTime showVolumeSlider smartDetail smokeLogo smokeLogoImg spectateFix stackFpsPing statsAutoShow statsDebug statsEnabled statsGlass statsHideNames statsHighlightMe statsGameNo statsHistMetric statsHistRange statsHistView statsHistWarnedAt statsHistory statsHistoryLimit statsHoldToOpen statsHotkey statsKillBars statsKotc statsKotcEnd statsLifetime statsPinned statsRecords statsSession statsStyle statsTimeMode statsShowFps statsShowGuns statsUnlimited tabOutKey ultraPerf uncap uncapControlled uncapFPS uncapMenu uncapTarget steadyFrames lightAA maxRes hudRate bgSaver heapMb scaler worldPct wideHud"
+let _ssbOwnTp = new Set(("advancedSettings audioOptimized autoFullscreen autoPickBest autoPickHeld autoRes autoShow boxOpacity chatCountdown chatCrosshair chatFriends chatHistoryCap chatJoin chatLinks chatMentionAtOnly chatMentionHighlightMe chatMentionHighlightOthers chatMentionPing chatMentionTitle chatMentionVol chatMentions chatNoDup chatTimes chatWhileDead cleanLeave coopIconSize earlyRespawnGuard earlySpectate effects60FPS enabled explosionColor favFirst favItems favOnly fastClear fastMap frameSync earlyGpu fixChickenWinner fovResizeAll fovStretch friendAutoAccept friendChat friendChatSounds friendChatNotifications friendInvites globalChat gameFixes guiScale hide hideAmmo hideBestStreak hideBox hideChallenges hideChat hideChickenWinner hideEggCount hideFPS hideGameStats hideGrenade hideHP hideReadouts hideTeamScore hideCoopStatus hudEditor hideHudKey hudLayout hideKillFeed hideNametags hidePing hidePlayerList hideScopeLines highPerfGpu hotkey infiniteChat instantChickenWinner inventoryCount language legacySkins legacySounds max min miniEggSize miniEggs mode noAA noBulletProjectiles noBulletSplats noChatCooldown noEggShadows noExplosionFire noParticles noPostProcess noScopeShake noShadows noShellBurst noSplats noToasts noYolk perfPriority personalRecords pinned preconnect presets quickQuit quickTeamSwitch random rejoinAfterLeave rejoinLast rejoinMatch renderScale schema sessionTimeFrom showChangedTab showFavIcon showFovSlider showMatchHistory showMs showServerList showSessionTime showVolumeSlider smartDetail smokeLogo smokeLogoImg spectateFix stackFpsPing statsAutoShow statsDebug statsEnabled statsGlass statsHideNames statsHighlightMe statsGameNo statsHistMetric statsHistRange statsHistView statsHistWarnedAt statsHistory statsHistoryLimit statsHoldToOpen statsHotkey statsKillBars statsKotc statsKotcEnd statsLifetime statsPinned statsRecords statsSession statsStyle statsTimeMode statsShowFps statsShowGuns statsUnlimited tabOutKey ultraPerf uncap uncapControlled uncapFPS uncapMenu uncapTarget steadyFrames lightAA maxRes hudRate bgSaver heapMb scaler worldPct wideHud"
 + " statsAdmin adBypass chatBypass chwAuto chwAutoDay chwAutoMax chwAutoWins hideScopeFrame hideScopeFrameMigrated maxFPS maxPing menuFps minFPS minPing noExplosionSmoke randomFPS randomPing"
 ).split(" ")),
 _ssbIsOwnTp = k => k.slice(0, 3) === "tp-" && _ssbOwnTp.has(k.slice(3)),
@@ -23730,8 +24692,8 @@ if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true 
 })();
 (function() {
 (function installVersionChangelog() {
-const displayVersion = window.__ssbUI.formatHudVersion("7.2.1");
-const changelogVersion = "7.2.1";
+const displayVersion = window.__ssbUI.formatHudVersion("7.3.0");
+const changelogVersion = "7.3.0";
 const changelogKey = "ssb-better-ui-changelog-seen";
 function changelogSound(name) {
 try {
@@ -23740,6 +24702,13 @@ window.BAWK?.play?.(name);
 window.__ssbErr("changelog.sound", err);
 }
 }
+const v73Items = [
+{ label: "Aim & Smoothness", text: "Removed extra mod overhead from the mouse-to-engine path, paused closed menu styles during play, and deferred mid-match history saves until you pause, die, or leave so aiming stays steady." },
+{ label: "HUD Performance", text: "Rebuilt the in-match kill feed to append lines directly instead of rewriting the whole feed on every kill, cut per-frame HUD and audio allocations, skipped idle controller polling, and synced visual HUD updates to your screen refresh." },
+{ label: "Faster Map Drawing", text: "Fixed a regression that could drop map splitting back to the game's full-map draw, and merged adjacent visible map sections into fewer draw calls." },
+{ label: "Smart Shadows & Shaders", text: "Skips shadow checks on map sections no player's shadow can reach, optimizes 11 game shaders without changing visuals, and filters out duplicate graphics calls each frame." },
+{ label: "Disable Player Shadows", text: "New live switch in MODS ▸ FPS & Ping (Advanced view, off by default). Turns off player ground shadows and skips the shadow-map pass without reloading, matching the game's Minimum detail shadow switch." },
+];
 const v72Items = [
 { label: "Advanced Settings", text: "Basic shows everyday controls. Turn on Advanced Settings in Menus to see all options. Switching views keeps your settings." },
 { label: "Performance", text: "Open the gears in FPS & Ping. Steady Frames and both optimizers start on." },
@@ -24249,6 +25218,10 @@ archive.get(series).push(item);
 }
 const changelogHistory = [{
 version: window.__ssbUI.formatHudVersion(seriesOf(displayVersion)+".0"),
+intro: "What’s new since v7.2.1",
+items: v73Items
+}, {
+version: "7.2",
 intro: "What’s new since v7.1.17",
 items: v72Items
 }, {
@@ -33335,6 +34308,15 @@ return [
 ["Light Anti-Aliasing", "輕量反鋸齒", "Suavizado ligero", "Suavização leve", "Anticrénelage léger", "Leichte Kantenglättung", "Лёгкое сглаживание", "軽量アンチエイリアス"],
 ["Keeps motion even when your PC can't fill every screen refresh. If frames keep missing refreshes, each one stays up equally long, such as 160 FPS on a 320 Hz screen, and it goes back up when your PC can keep up. While it holds a lower rate, your aim shows a few milliseconds later. Never goes under about 60 FPS, so it does nothing on a 60 Hz screen. Works with Uncap FPS and Target FPS off.", "電腦跟不上螢幕更新時，讓每一幀停留相同時間，例如 320 Hz 螢幕使用 160 FPS。降速時瞄準畫面會慢幾毫秒，跟得上時會自動恢復。不會低於約 60 FPS，因此對 60 Hz 螢幕無效。需關閉解除 FPS 限制與目標 FPS。", "Mantiene el movimiento uniforme si tu PC no llega a cada refresco, por ejemplo a 160 FPS en 320 Hz. Al bajar, añade unos milisegundos de retraso. Requiere FPS sin límite y FPS objetivo desactivados. No actúa a 60 Hz.", "Mantém o movimento uniforme se o PC não acompanha a tela, por exemplo 160 FPS em 320 Hz. Ao reduzir, soma alguns milissegundos de atraso. Exige FPS livre e Meta de FPS desligados. Não atua em 60 Hz.", "Garde un mouvement régulier si le PC ne suit pas l’écran, par exemple 160 FPS à 320 Hz. Ajoute alors quelques millisecondes de délai. Nécessite FPS débridés et FPS cibles désactivés. Sans effet à 60 Hz.", "Hält Bewegungen gleichmäßig, wenn der PC nicht mitkommt, etwa mit 160 FPS bei 320 Hz. Dann einige Millisekunden mehr Verzögerung. FPS-Freigabe und Ziel-FPS müssen aus sein. Bei 60 Hz ohne Wirkung.", "Делает движение ровным, если ПК не успевает за экраном: например, 160 FPS при 320 Гц. Тогда задержка растёт на несколько миллисекунд. Снятие лимита и целевые FPS должны быть выключены. На 60 Гц не действует.", "PC が画面の更新に追いつかないとき、各フレームの表示時間をそろえます（320 Hz なら 160 FPS など）。その間は照準の表示が数ミリ秒遅れます。FPS 制限解除と目標 FPS がオフのときに働き、60 Hz の画面では効果がありません。"],
 ["Smooths edges with 2 samples per pixel instead of the 4 the game uses at Graphics Detail Ultra. Edges look a little rougher, but your graphics card does less work. Adds no delay. Does nothing at lower Graphics Detail levels or while Disable Anti-Aliasing is on. Requires a page reload (F5) to take effect.", "每像素使用 2 個取樣，而非遊戲在圖形細節「極高」時的 4 個。邊緣略粗糙，但可減輕顯示卡負擔，不增加延遲。較低的圖形細節或停用反鋸齒開啟時無效。需按 F5 重新載入。", "Suaviza los bordes con 2 muestras por píxel en vez de las 4 que usa el juego con el detalle gráfico en Máxima. Los bordes se ven algo más ásperos, pero la tarjeta gráfica trabaja menos. No añade retraso. No hace nada con un detalle gráfico menor ni con el suavizado desactivado. Requiere recargar (F5).", "Suaviza as bordas com 2 amostras por pixel em vez das 4 que o jogo usa com o detalhe gráfico em Máximo. As bordas ficam um pouco mais ásperas, mas a placa de vídeo trabalha menos. Não adiciona atraso. Não faz nada com detalhe gráfico menor nem com a suavização desativada. Exige recarregar (F5).", "Lisse les bords avec 2 échantillons par pixel au lieu des 4 du jeu en détail graphique Maximale. Les bords sont un peu moins nets, mais la carte graphique travaille moins. N’ajoute aucun délai. Sans effet avec un détail graphique plus bas ou l’anticrénelage désactivé. Nécessite de recharger (F5).", "Glättet Kanten mit 2 Abtastungen pro Pixel statt der 4, die das Spiel bei Grafikdetails „Sehr hoch“ nutzt. Kanten wirken etwas rauer, aber die Grafikkarte hat weniger zu tun. Keine zusätzliche Verzögerung. Ohne Wirkung bei niedrigeren Grafikdetails oder deaktivierter Kantenglättung. Neu laden (F5) erforderlich.", "Сглаживает края 2 выборками на пиксель вместо 4, которые игра использует при детализации графики «Ультра». Края чуть грубее, но видеокарте легче. Задержки не добавляет. Не действует при более низкой детализации или отключённом сглаживании. Нужна перезагрузка страницы (F5).", "グラフィック詳細度が「最高」のときの 4 サンプルの代わりに、1 ピクセル 2 サンプルで輪郭を滑らかにします。輪郭は少し粗くなりますが、グラフィックボードの負担が減ります。遅延は増えません。詳細度が低いときやアンチエイリアス無効時は効果がありません。反映には再読み込み (F5) が必要です。"],
+["What’s new since v7.2.1", "自 v7.2.1 以來的更新", "Novedades desde v7.2.1", "Novidades desde a v7.2.1", "Nouveautés depuis la v7.2.1", "Neu seit v7.2.1", "Изменения с версии 7.2.1", "v7.2.1 からの変更点"],
+["Aim & Smoothness", "瞄準與流暢度", "Puntería y fluidez", "Mira e fluidez", "Visée et fluidité", "Zielen & Flüssigkeit", "Прицел и плавность", "照準と滑らかさ"],
+["Removed extra mod overhead from the mouse-to-engine path, paused closed menu styles during play, and deferred mid-match history saves until you pause, die, or leave so aiming stays steady.", "移除滑鼠傳遞至遊戲引擎的多餘開銷、對戰期間暫停未開啟的選單樣式，並將戰績紀錄延後至暫停、陣亡或離開時寫入，讓瞄準更穩定。", "Se eliminó sobrecarga extra en la ruta del ratón al motor, se pausan los estilos de menús cerrados al jugar y se pospone el guardado del historial hasta pausar, morir o salir para mantener una puntería estable.", "Removemos sobrecarga extra no caminho do mouse até o motor, pausamos estilos de menus fechados durante a partida e adiamos o salvamento do histórico até pausar, morrer ou sair para manter a mira estável.", "Suppression du surcoût du mod sur le trajet souris-moteur, mise en veille des styles de menus fermés en jeu et report des sauvegardes d’historique jusqu’à la pause, la mort ou le départ pour garder une visée régulière.", "Entfernt zusätzlichen Mod-Aufwand auf dem Maus-zu-Engine-Pfad, pausiert Stile geschlossener Menüs im Spiel und verschiebt Verlaufs-Speicherungen auf Pause, Tod oder Verlassen für ruhigeres Zielen.", "Убрана лишняя нагрузка мода на пути мыши к движку, отключены стили закрытых меню во время боя, а сохранение истории отложено до паузы, смерти или выхода для стабильного прицела.", "マウス入力からエンジンへの余分な処理を除き、プレイ中は閉じたメニューのスタイルを停止し、戦績保存を一時停止・撃破・退出時まで遅らせて照準を安定させました。"],
+["HUD Performance", "HUD 效能", "Rendimiento del HUD", "Desempenho do HUD", "Performances du HUD", "HUD-Leistung", "Производительность HUD", "HUD パフォーマンス"],
+["Rebuilt the in-match kill feed to append lines directly instead of rewriting the whole feed on every kill, cut per-frame HUD and audio allocations, skipped idle controller polling, and synced visual HUD updates to your screen refresh.", "重寫擊殺提示改為直接新增單行而非每次重繪整欄、減少每幀 HUD 與音效配置、未接手把時略過輪詢，並將畫面 HUD 更新與螢幕更新率同步。", "El registro de bajas añade líneas directamente en vez de reescribir todo en cada baja, reduce asignaciones por fotograma del HUD y audio, omite el sondeo de mando sin uso y sincroniza el HUD con el refresco de pantalla.", "O feed de abates agora adiciona linhas diretamente em vez de reescrever tudo a cada abate, reduz alocações por quadro do HUD e áudio, evita checagem ociosa de controle e sincroniza o HUD com a taxa da tela.", "Le fil d’éliminations ajoute désormais les lignes directement au lieu de tout réécrire, réduit les allocations par image du HUD et de l’audio, évite d’interroger les manettes inactives et synchronise le HUD sur le rafraîchissement de l’écran.", "Der Kill-Feed hängt Zeilen direkt an statt sich bei jedem Kill neu aufzubauen, reduziert HUD- und Audio-Allokationen pro Bild, überspringt unnötige Controller-Abfragen und synchronisiert HUD-Updates mit dem Bildschirmtakt.", "Лента убийств теперь добавляет строки напрямую вместо полной перезаписи, снижены выделения памяти HUD и звука на кадр, отключён лишний опрос геймпада, а обновление HUD синхронизировано с частотой экрана.", "キルログを毎回の全書き換えから追記方式に変更し、フレーム毎の HUD・音声割り当てを削減、未使用時のコントローラー監視を省き、HUD の描画更新を画面リフレッシュに同期しました。"],
+["Fixed a regression that could drop map splitting back to the game's full-map draw, and merged adjacent visible map sections into fewer draw calls.", "修正可能導致地圖分區退回完整地圖繪製的問題，並將相鄰的可見地圖區塊合併為更少的繪製呼叫。", "Se corrigió una regresión que podía devolver el mapa al dibujado completo y se combinaron secciones visibles contiguas en menos llamadas de dibujo.", "Corrigimos uma regressão que podia voltar ao desenho completo do mapa e unimos seções visíveis adjacentes em menos chamadas de desenho.", "Correction d’une régression qui pouvait revenir au rendu complet de la carte et fusion des sections visibles voisines en moins d’appels de dessin.", "Behebt einen Fehler, der das Karten-Splitting auf das volle Kartenzeichnen zurückwerfen konnte, und fasst benachbarte sichtbare Abschnitte in weniger Zeichenaufrufen zusammen.", "Исправлена ошибка, из-за которой разбиение карты могло сбрасываться на полную отрисовку, а соседние видимые участки объединены в меньшее число вызовов.", "マップ分割が全体描画に戻ってしまう不具合を修正し、隣接する表示セクションをまとめて描画呼び出しを減らしました。"],
+["Smart Shadows & Shaders", "智慧陰影與著色器", "Sombras y shaders inteligentes", "Sombras e shaders inteligentes", "Ombres et shaders intelligents", "Smarte Schatten & Shader", "Умные тени и шейдеры", "スマートシャドウとシェーダー"],
+["Skips shadow checks on map sections no player's shadow can reach, optimizes 11 game shaders without changing visuals, and filters out duplicate graphics calls each frame.", "略過玩家陰影無法觸及的地圖區塊陰影檢查、在不改變畫面的前提下最佳化 11 個遊戲著色器，並過濾每幀重複的圖形呼叫。", "Omite comprobaciones de sombra en zonas donde ninguna sombra de jugador puede llegar, optimiza 11 shaders del juego sin cambiar la imagen y filtra llamadas gráficas duplicadas cada fotograma.", "Pula verificações de sombra nas áreas que nenhuma sombra de jogador alcança, otimiza 11 shaders do jogo sem mudar o visual e filtra chamadas gráficas duplicadas a cada quadro.", "Ignore les calculs d’ombre sur les zones hors de portée des joueurs, optimise 11 shaders du jeu sans changer l’image et filtre les appels graphiques redondants à chaque image.", "Überspringt Schattenprüfungen in Bereichen ohne erreichbare Spielerschatten, optimiert 11 Spiel-Shader ohne sichtbare Änderung und filtert doppelte Grafikaufrufe pro Bild.", "Пропускает проверку теней на участках карты, куда не падают тени игроков, оптимизирует 11 шейдеров игры без изменения картинки и отсекает лишние вызовы графики каждый кадр.", "プレイヤーの影が届かないマップ区画の影計算を省略し、見た目を保ったまま 11 個のゲームシェーダーを最適化して、毎フレームの重複した描画命令を省きます。"],
+["New live switch in MODS ▸ FPS & Ping (Advanced view, off by default). Turns off player ground shadows and skips the shadow-map pass without reloading, matching the game's Minimum detail shadow switch.", "「模組 ▸ FPS 與延遲」（進階檢視，預設關閉）新增即時開關。無需重新載入即可關閉玩家地面陰影並略過陰影貼圖渲染，效果等同遊戲最低畫質的陰影設定。", "Nuevo interruptor en vivo en MODS ▸ FPS y ping (vista avanzada, desactivado por defecto). Quita las sombras de jugadores y omite el mapa de sombras sin recargar, igual que el detalle mínimo del juego.", "Nova opção ao vivo em MODS ▸ FPS e ping (modo avançado, desligada por padrão). Desativa sombras dos jogadores e pula o mapa de sombras sem recarregar, igual ao detalhe mínimo do jogo.", "Nouvelle option instantanée dans MODS ▸ FPS et ping (vue avancée, désactivée par défaut). Coupe les ombres des joueurs et ignore la passe d’ombres sans recharger, comme le niveau de détail minimal du jeu.", "Neuer Live-Schalter unter MODS ▸ FPS & Ping (Erweitert, standardmäßig aus). Deaktiviert Spielerschatten und überspringt den Schattenpass ohne Neuladen, entsprechend der minimalen Detailstufe des Spiels.", "Новый переключатель в MODS ▸ FPS и пинг (расширенный вид, по умолчанию выкл.). Отключает тени игроков и пропускает карту теней без перезагрузки, как на минимальной детализации игры.", "MODS ▸ FPS と Ping（詳細表示、初期設定はオフ）に即時切替スイッチを追加。再読み込みなしでプレイヤーの地面の影とシャドウマップ描画を省略し、ゲームの最低画質と同じ影オフにします。"],
 ["What’s new since v7.1.17", "自 v7.1.17 以來的更新", "Novedades desde v7.1.17", "Novidades desde a v7.1.17", "Nouveautés depuis la v7.1.17", "Neu seit v7.1.17", "Изменения с версии 7.1.17", "v7.1.17 からの変更点"],
 ["Faster Map Drawing and Faster Screen Clearing are now always on, so their switches are gone. GPU Fence Reuse and Early GPU Check moved under the gear on Uncap FPS, because they only work with it. If the map ever looks wrong, type fast drawing in the settings search and press Enter to turn the first two off.", "加速地圖繪製與加速畫面清除現在一律開啟，因此不再有開關。重用 GPU 同步訊號與提早檢查 GPU 只在解除 FPS 限制時有效，已移到它的齒輪內。若地圖顯示異常，在設定搜尋輸入 fast drawing 並按 Enter，即可關閉前兩項。", "Dibujo rápido del mapa y Limpieza rápida de pantalla ahora están siempre activados, así que ya no tienen interruptor. Reutilizar señal de GPU y Comprobar GPU antes pasan al engranaje de Desbloquear FPS, porque solo funcionan con él. Si el mapa se ve mal, escribe fast drawing en la búsqueda de ajustes y pulsa Enter para apagar los dos primeros.", "Mapa mais rápido e Limpeza rápida da tela agora ficam sempre ligados, então não têm mais botão. Reutilizar sinal da GPU e Checar GPU antes foram para a engrenagem de Liberar FPS, pois só funcionam com ele. Se o mapa ficar estranho, digite fast drawing na busca de ajustes e pressione Enter para desligar os dois primeiros.", "Rendu rapide de la carte et Effacement rapide sont maintenant toujours actifs, donc sans interrupteur. Réutiliser le signal GPU et Test GPU anticipé passent sous l’engrenage de Débloquer les FPS, car ils ne marchent qu’avec lui. Si la carte s’affiche mal, tape fast drawing dans la recherche des réglages puis Entrée pour couper les deux premiers.", "„Karte schneller zeichnen“ und „Schnelleres Löschen“ sind jetzt immer an und haben keinen Schalter mehr. „GPU-Signal erneut nutzen“ und „GPU früher prüfen“ liegen nun unter dem Zahnrad bei „FPS freigeben“, weil sie nur damit wirken. Sieht die Karte falsch aus, gib fast drawing in die Einstellungssuche ein und drücke Enter, um die ersten beiden auszuschalten.", "«Быстрая отрисовка карты» и «Быстрая очистка кадра» теперь всегда включены, поэтому их переключателей больше нет. «Повтор сигнала GPU» и «Ранняя проверка GPU» перенесены под шестерёнку «Снять лимит FPS»: без него они не работают. Если карта выглядит неправильно, введите fast drawing в поиске настроек и нажмите Enter, чтобы выключить первые две.", "「マップ描画を高速化」と「画面消去を高速化」は常にオンになり、スイッチはなくなりました。「GPU フェンスを再利用」と「GPU の早期チェック」は FPS 制限の解除中だけ働くため、その歯車の中に移しました。マップの表示がおかしいときは、設定の検索に fast drawing と入力して Enter を押すと、最初の 2 つをオフにできます。"],
 ["More Uncap FPS options", "更多解除 FPS 限制選項", "Más opciones de Desbloquear FPS", "Mais opções de Liberar FPS", "Plus d’options pour Débloquer les FPS", "Weitere Optionen für „FPS freigeben“", "Другие параметры снятия лимита FPS", "FPS 制限解除のその他の設定"],
@@ -33625,7 +34607,9 @@ return [
 ["Disable Anti-Aliasing", null, "Desactivar suavizado", "Desativar suavização", "Désactiver l’anticrénelage", "Kantenglättung aus", "Отключить сглаживание", "アンチエイリアスを無効化"],
 ["Asks the browser to use your faster discrete graphics card instead of built-in graphics. Helpful on dual-GPU laptops; no effect on single-GPU PCs. Requires a page reload (F5) to take effect.", null, "Solicita la GPU dedicada en equipos con dos GPU. Requiere F5.", "Solicita a GPU dedicada em máquinas com duas GPUs. Requer F5.", "Demande la carte dédiée sur les systèmes à deux GPU. F5 requis.", "Fordert bei zwei GPUs die dedizierte an. F5 erforderlich.", "Запрашивает дискретную карту на системах с двумя GPU. Нажмите F5.", "内蔵 GPU より高速な専用 GPU を使うようブラウザーに要求します。GPU が 1 つの場合は効果がありません。反映には再読み込み（F5）が必要です。"],
 ["High-Performance GPU", null, "GPU de alto rendimiento", "GPU de alto desempenho", "GPU haute performance", "Hochleistungs-GPU", "Мощный видеочип", "高性能 GPU を使用"],
-["Faster Map Drawing", null, "Dibujo rápido del mapa", "Mapa mais rápido", "Rendu rapide de la carte", "Karte schneller zeichnen", "Быстрая отрисовка карты", "マップ描画を高速化"],
+["Turns off player ground shadows and skips the shadow-map render pass, matching the game's Minimum detail shadow switch for lower GPU load and steadier frame times. Applies right away.", "關閉玩家地面陰影並略過陰影貼圖渲染，與遊戲最低畫質的陰影開關相同，降低 GPU 負載並讓幀時間更穩定。立即生效。", "Desactiva las sombras de jugadores y omite el pase de mapa de sombras para reducir carga de GPU y estabilizar fotogramas. Se aplica al instante.", "Desativa as sombras dos jogadores e pula a passagem de mapa de sombras para reduzir a carga da GPU e estabilizar o tempo de quadro. Aplica na hora.", "Désactive les ombres au sol des joueurs et ignore la passe d’ombres pour alléger le GPU et stabiliser le temps d’image. Effet immédiat.", "Schaltet Bodenschatten von Spielern aus und überspringt den Schattenpass für geringere GPU-Last und gleichmäßigere Bildzeiten. Wirkt sofort.", "Отключает тени игроков на земле и пропускает проход карты теней, снижая нагрузку на GPU и выравнивая время кадра. Применяется сразу.", "プレイヤーの地面の影を消し、シャドウマップ描画を省略して GPU 負荷を下げ、フレーム時間を安定させます。ゲームの最低画質と同じ影オフ設定で、すぐ反映されます。"],
+["Disable Player Shadows", "停用玩家陰影", "Desactivar sombras de jugadores", "Desativar sombras dos jogadores", "Désactiver les ombres des joueurs", "Spielerschatten deaktivieren", "Отключить тени игроков", "プレイヤーの影を無効化"],
+["Faster Map Drawing", "加速繪製地圖", "Dibujo rápido del mapa", "Mapa mais rápido", "Rendu rapide de la carte", "Karte schneller zeichnen", "Быстрая отрисовка карты", "マップ描画を高速化"],
 ["Faster Screen Clearing", null, "Limpieza rápida de pantalla", "Limpeza rápida da tela", "Effacement rapide", "Schnelleres Löschen", "Быстрая очистка кадра", "画面消去を高速化"],
 ["GPU Fence Reuse", "重用 GPU 同步訊號", "Reutilizar señal de GPU", "Reutilizar sinal da GPU", "Réutiliser le signal GPU", "GPU-Signal erneut nutzen", "Повтор сигнала GPU", "GPU フェンスを再利用"],
 ["Early GPU Check", "提早檢查 GPU", "Comprobar GPU antes", "Checar GPU antes", "Test GPU anticipé", "GPU früher prüfen", "Ранняя проверка GPU", "GPU の早期チェック"],

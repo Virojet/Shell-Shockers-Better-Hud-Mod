@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-7.2.1-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-7.3.0-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -16,7 +16,7 @@
 [![YouTube](https://img.shields.io/badge/YouTube-Better_HUD-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.com/invite/yWnDAYKA9n)
 
-[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v72) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
+[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v73) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 
 </div>
 
@@ -64,6 +64,16 @@ You don't need to do anything. Tampermonkey picks up new versions by itself, and
 Want it right now? Press **Update** (or the **Check for updates** arrows button) at the bottom of the MODS tab, or install again from the button above. Your settings and crosshairs are kept. After Tampermonkey installs it, **reload the game (F5)** to start using the new version; Better HUD reminds you.
 
 ---
+
+## What's new in v7.3
+
+- **Aim & Smoothness:** Removed extra mod overhead from the mouse-to-engine path, paused closed menu styles during play, and deferred mid-match history saves until you pause, die, or leave so aiming stays steady.
+- **HUD Performance:** Rebuilt the in-match kill feed to append lines directly, cut per-frame HUD and audio allocations, skipped idle controller polling, and synced visual HUD updates to your screen refresh.
+- **Faster Map Drawing:** Fixed a regression that could drop map splitting back to the full-map draw, and merged adjacent visible map sections into fewer draw calls.
+- **Smart Shadows & Shaders:** Skips shadow checks on map sections no player's shadow can reach, optimizes 11 game shaders without changing visuals, and filters out duplicate graphics calls each frame.
+- **Disable Player Shadows:** New live switch in **MODS → FPS & Ping** (Advanced view, off by default). Turns off player ground shadows without reloading, matching the game's Minimum detail shadow switch.
+
+[Full v7.3 changelog](./CHANGELOG.md#73)
 
 ## What's new in v7.2.1
 
@@ -361,7 +371,11 @@ On the community server, you can open links and play YouTube videos. The host do
 
 ## Changelog
 
-#### v7.2.1 — current
+#### v7.3 — current
+
+[Aim smoothness, HUD & WebGL2 performance upgrades](./CHANGELOG.md#73)
+
+#### v7.2.1
 
 [Performance and Friend Chat changes](./CHANGELOG.md#721)
 
