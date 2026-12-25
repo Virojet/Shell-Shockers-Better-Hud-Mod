@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-7.4.0-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-7.5.0-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -16,7 +16,7 @@
 [![YouTube](https://img.shields.io/badge/YouTube-Better_HUD-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.com/invite/yWnDAYKA9n)
 
-[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v74) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
+[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v75) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 
 </div>
 
@@ -64,6 +64,15 @@ You don't need to do anything. Tampermonkey installs new versions by itself, usu
 Want it right now? Click the Tampermonkey icon → **Utilities** → **Check for userscript updates**, then **reload the game (F5)**. The **Update** button at the bottom of the MODS tab shows these steps too.
 
 ---
+
+## What's new in v7.5
+
+- **Uncap FPS is much faster on strong PCs.** An RTX 4070 SUPER at 1440p went from about 730 to about 2,300 FPS in an offline test in Chrome. Firefox gains less. Your screen still shows one picture per refresh, and slower PCs stay at about the same number.
+- **Less delay with Uncap FPS on.** On a strong PC, the picture you see is now drawn right when your screen refreshes. On a 320 Hz screen, your aim shows about 3 ms sooner than before, as soon as with Uncap FPS off.
+- **Lighter player shadows.** They look the same but take less work on NVIDIA cards, with Uncap FPS on or off.
+- **More heat and fan noise:** Uncap FPS works your PC harder than before. If it gets hot or loud, set a **Target FPS** under the gear on Uncap FPS, or turn Uncap FPS off.
+
+[Full v7.5 changelog](./CHANGELOG.md#75)
 
 ## What's new in v7.4
 
@@ -212,7 +221,7 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - **Per Weapon** (off by default): use one of your saved profiles for each weapon, while you hold it
 
 #### Effects & FPS
-- **Uncap FPS** runs frames back to back while playing, as fast as your graphics card allows: the FPS counter can go well above your screen's refresh rate, though the screen still shows one picture per refresh. Its gear opens **Controlled Uncap**, an optional adaptive limiter, and **Target FPS**, a plain FPS limit while playing (with Uncap FPS on or off), Off or any whole 30–1000 rate. All start off; menus keep their normal rendering rate. A target is a limit, not a guarantee your graphics card can reach it
+- **Uncap FPS** runs frames back to back while playing, as fast as your graphics card allows: the FPS counter can go well above your screen's refresh rate, though the screen still shows one picture per refresh. It works your PC hard, so set a **Target FPS** if it gets hot or loud. Its gear opens **Controlled Uncap**, an optional adaptive limiter, and **Target FPS**, a plain FPS limit while playing (with Uncap FPS on or off), Off or any whole 30–1000 rate. All start off; menus keep their normal rendering rate. A target is a limit, not a guarantee your graphics card can reach it
 - **Hide Bullet Splats:** hide the small bullet wall-impact puff while keeping grenade smoke and rocket trails
 - **Stats window:** desktop coop teams side by side, optional **Kill Bars** and **Highlight Your Name**, plus renaming a match by clicking its name/code chip
 - **3D Resolution & Ultrawide Scaler** adjusts the 3D view while keeping menus sharp. Use Auto or choose 50–100% with the gear. **Center Ultrawide HUD** requires this scaler.
@@ -394,7 +403,11 @@ On the community server, you can open links and play YouTube videos. The host do
 
 ## Changelog
 
-#### v7.4 — current
+#### v7.5 — current
+
+[Much faster Uncap FPS on strong PCs, with less delay](./CHANGELOG.md#75)
+
+#### v7.4
 
 [Updates without reinstalling and a smaller install file](./CHANGELOG.md#74)
 

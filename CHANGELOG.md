@@ -1,5 +1,15 @@
 # Better HUD changelog
 
+## 7.5
+
+- **Uncap FPS:** much faster on strong PCs. An RTX 4070 SUPER at 1440p went from about 730 to about 2,300 FPS in Chrome, in an offline test with graphics on Ultra. Firefox gains less: the same card went from about 660 to about 970 FPS there, at 1080p. The old version kept waiting for the graphics card to finish a picture. Now up to four pictures can be on the way, but only if your graphics card and processor are both fast enough. Slower PCs stay at about the same number, and your screen still shows one picture per refresh.
+- **Less delay:** on a strong PC with Uncap FPS on, the picture you see is now drawn right when your screen refreshes. On a 320 Hz screen, your aim shows about 3 ms sooner than before, as soon as with Uncap FPS off.
+- **Shadows:** player shadows look the same but take less work on NVIDIA cards, with Uncap FPS on or off. The game's shadow picture came with smaller copies that nothing uses, and Better HUD now leaves them out.
+- **Heat and fan noise:** Uncap FPS now works your PC harder than before. If it gets hot or loud, set a **Target FPS** under the gear on Uncap FPS, or turn Uncap FPS off. It is off unless you turned it on.
+- **GPU Fence Reuse** is now built into Uncap FPS, so its switch no longer changes anything. **Early GPU Check** only does something on slower graphics cards.
+
+Your settings, crosshairs, match history and chat access are kept.
+
 ## 7.4
 
 - **Update without reinstalling:** Tampermonkey installs new versions by itself, usually within a day. The **Update** button in the MODS tab no longer opens the install page. It shows how to get the new version right away: click the Tampermonkey icon, choose **Utilities**, then **Check for userscript updates**, and press F5. With another script manager, use its own update check.
