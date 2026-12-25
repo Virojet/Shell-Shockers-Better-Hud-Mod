@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-7.5.0-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-7.6.0-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -16,7 +16,7 @@
 [![YouTube](https://img.shields.io/badge/YouTube-Better_HUD-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.com/invite/yWnDAYKA9n)
 
-[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v75) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
+[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v76) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 
 </div>
 
@@ -64,6 +64,16 @@ You don't need to do anything. Tampermonkey installs new versions by itself, usu
 Want it right now? Click the Tampermonkey icon → **Utilities** → **Check for userscript updates**, then **reload the game (F5)**. The **Update** button at the bottom of the MODS tab shows these steps too.
 
 ---
+
+## What's new in v7.6
+
+- **Faster rendering & smoother 1% lows.** On NVIDIA cards, Faster Screen Clearing now reuses the scene depth buffer across 8 frames instead of clearing it every frame, and Faster Map Drawing skips redundant graphics state toggles each frame. In 3-round offline 1440p Ultra tests on an RTX 4070 SUPER, unlimited rendering speed rose **+9.9%** over v7.5.0 (**+54.1%** over the plain game) and 1% lows rose **+8.5%** (at 4K: **+9.6%** FPS, **-16.1%** GPU time) with identical visuals.
+- **Better Inventory (optional, off by default).** New toggle in **MODS → HUD** porting Infinite Smasher's Better Inventory to Shell Shockers 1.2: 15-tier sorting, item themes, outfit randomizer, collection counts, and synchronized animated icons. Preloads before opening Inventory.
+- **Mute Audio in Background (on by default).** New switch in **MODS → Gameplay** that mutes game audio while this browser tab is hidden and restores your volume when you return.
+- **Cleaner Settings sidebar.** Account Guard's three controls moved to the bottom of **MODS → Manage** (still enabled by default).
+- **King of the Coop Stats & Takeover Audio fix.** Coop time, Captures, Takeovers, and takeover sound cues now recover properly when the game loads before the startup script hook.
+
+[Full v7.6 changelog](./CHANGELOG.md#76)
 
 ## What's new in v7.5
 
@@ -403,7 +413,11 @@ On the community server, you can open links and play YouTube videos. The host do
 
 ## Changelog
 
-#### v7.5 — current
+#### v7.6 — current
+
+[Faster rendering (+9.9% unlimited speed, +8.5% 1% lows), Better Inventory for v1.2, background tab audio mute & KotC fixes](./CHANGELOG.md#76)
+
+#### v7.5
 
 [Much faster Uncap FPS on strong PCs, with less delay](./CHANGELOG.md#75)
 

@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Shell Shockers Better UI
-// @version      7.5.0
+// @version      7.6.0
 // @description  Customize the Shell Shockers HUD, crosshair and stats, switch languages, and use optional Friend Chat on a shared Better HUD server.
 // @description:ja     Shell Shockers の HUD、照準、戦績をカスタマイズ。言語を切り替え、共通の Better HUD サーバーでフレンドとチャットできます。
 // @description:zh-TW  Shell Shockers 的 Better HUD 模組，提供 FPS 與延遲顯示、介面與準星編輯、戰績、聊天工具和伺服器選擇。支援繁體中文。
@@ -95,7 +95,7 @@
 // @match        *://*.shellshockers.wiki/*
 // @match        *://*.yolk.monster/*
 // (html-to-image is lazy-loaded from cdnjs, with an SRI hash, on the first stats screenshot or FPS Check picture)
-// @require      https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/code/better-hud-7.5.0.js#sha256=f599d344b1c40e3188491b5b02afc7482abb450c47c35eb97317172022bd9b1c
+// @require      https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/code/better-hud-7.6.0.js#sha256=ad66176f06951694cd31e5a2d09f156ae9b356ba69a4918234e12c44cb870449
 // @grant        none
 // @run-at       document-start
 // @downloadURL  https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js

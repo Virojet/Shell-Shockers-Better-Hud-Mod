@@ -1,5 +1,15 @@
 # Better HUD changelog
 
+## 7.6
+
+- **Faster rendering:** on NVIDIA cards, Faster Screen Clearing now steps through 8 depth bands before clearing the full-resolution MSAA depth buffer (87.5% fewer depth clears), and Faster Map Drawing defers redundant `depthMask`, `BLEND`, and `CULL_FACE` toggles plus caches constant `frontFace`, `clearDepth`, and `clearColor` calls (31 fewer WebGL calls per frame on all GPUs). In 3-round paired offline tests at 1440p Ultra on an RTX 4070 SUPER, unlimited rendering speed rose from 2,119 to 2,329 FPS (+9.9% vs v7.5.0, +54.1% vs no mod) and 1% lows rose from 348 to 377 FPS (+8.5%); at 4K Ultra, speed rose from 1,266 to 1,388 FPS (+9.6%, GPU card time -16.1%). Uncap FPS on reached 2,489 FPS (+1.2% vs v7.5.0, +677.9% vs no mod's 320 FPS cap).
+- **Better Inventory (MODS → HUD, off by default):** Shell Shockers 1.2 port of Infinite Smasher's Better Inventory (credit and footer link included), with 15-tier item sorting (composing cleanly with Favorites First), item themes, outfit randomizer, collection counts, and synchronized animated icons. Preloads catalog classification and observers before opening Inventory.
+- **Mute Audio in Background (MODS → Gameplay, on by default):** mutes BAWK audio and page media while the tab is hidden, then restores your volume and AudioContext when you return without altering your saved volume preference.
+- **Account Guard:** moved its three controls from the left Settings sidebar to the bottom of MODS → Manage (still enabled by default).
+- **King of the Coop Stats & Audio:** extended the Worker fallback so Coop time, Captures, Takeovers, and takeover sound cues still work if the game script finishes loading before the document-start hook.
+
+Your settings, crosshairs, match history and chat access are kept.
+
 ## 7.5
 
 - **Uncap FPS:** much faster on strong PCs. An RTX 4070 SUPER at 1440p went from about 730 to about 2,300 FPS in Chrome, in an offline test with graphics on Ultra. Firefox gains less: the same card went from about 660 to about 970 FPS there, at 1080p. The old version kept waiting for the graphics card to finish a picture. Now up to four pictures can be on the way, but only if your graphics card and processor are both fast enough. Slower PCs stay at about the same number, and your screen still shows one picture per refresh.
