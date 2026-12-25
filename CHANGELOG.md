@@ -1,5 +1,13 @@
 # Better HUD changelog
 
+## 7.6.1
+
+- **Better Inventory randomize button & stamp preview:** aligned the randomize button cleanly with the search bar (matching height, baseline, and corner radius, with the magnifying glass unclipped inside the input), added an inward arrow hover animation contained inside the button, and fixed outfit randomization so the chosen stamp poses with valid coordinates, selects in the Stamp tab, and renders immediately instead of waiting until you return to Home.
+- **Rounded logo:** updated the userscript `@icon` to the circular Better HUD logo.
+- **Other userscripts compatibility:** updated startup `shellshock.js` hook chaining to avoid shadowing `Node.prototype.appendChild`, delegate to earlier third-party `appendChild` hooks, respect third-party `XMLHttpRequest` and `fetch` hooks, recognize game scripts with prepended mod code, and avoid redundant per-tick work on large inventory grids.
+
+Your settings, crosshairs, match history and chat access are kept.
+
 ## 7.6
 
 - **Faster rendering:** on NVIDIA cards, Faster Screen Clearing now steps through 8 depth bands before clearing the full-resolution MSAA depth buffer (87.5% fewer depth clears), and Faster Map Drawing defers redundant `depthMask`, `BLEND`, and `CULL_FACE` toggles plus caches constant `frontFace`, `clearDepth`, and `clearColor` calls (31 fewer WebGL calls per frame on all GPUs). In 3-round paired offline tests at 1440p Ultra on an RTX 4070 SUPER, unlimited rendering speed rose from 2,119 to 2,329 FPS (+9.9% vs v7.5.0, +54.1% vs no mod) and 1% lows rose from 348 to 377 FPS (+8.5%); at 4K Ultra, speed rose from 1,266 to 1,388 FPS (+9.6%, GPU card time -16.1%). Uncap FPS on reached 2,489 FPS (+1.2% vs v7.5.0, +677.9% vs no mod's 320 FPS cap).

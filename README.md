@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-7.6.0-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-7.6.1-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -16,7 +16,7 @@
 [![YouTube](https://img.shields.io/badge/YouTube-Better_HUD-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.com/invite/yWnDAYKA9n)
 
-[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v76) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
+[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v761) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 
 </div>
 
@@ -64,6 +64,14 @@ You don't need to do anything. Tampermonkey installs new versions by itself, usu
 Want it right now? Click the Tampermonkey icon → **Utilities** → **Check for userscript updates**, then **reload the game (F5)**. The **Update** button at the bottom of the MODS tab shows these steps too.
 
 ---
+
+## What's new in v7.6.1
+
+- **Better Inventory randomize button polish & stamp fix.** Aligned the randomize button 1:1 with the search bar across resolutions (with an unclipped magnifying glass and matching corner radius), added an inward arrow hover animation contained inside the button, and fixed randomized stamps so they show on the 3D egg and select immediately without returning to Home.
+- **Rounded Better HUD icon.** Updated the userscript `@icon` logo to a crisp circular badge.
+- **Better compatibility with other userscripts.** Improved startup script-hook chaining so Better HUD coexists cleanly with other userscripts hooking `shellshock.js` via `appendChild`, `XMLHttpRequest`, or `fetch`, and cut redundant per-tick work on large inventories.
+
+[Full v7.6.1 changelog](./CHANGELOG.md#761)
 
 ## What's new in v7.6
 
@@ -413,7 +421,11 @@ On the community server, you can open links and play YouTube videos. The host do
 
 ## Changelog
 
-#### v7.6 — current
+#### v7.6.1 — current
+
+[Randomize button alignment, hover animation & stamp preview fix, circular logo, and better coexistence with other userscripts](./CHANGELOG.md#761)
+
+#### v7.6
 
 [Faster rendering (+9.9% unlimited speed, +8.5% 1% lows), Better Inventory for v1.2, background tab audio mute & KotC fixes](./CHANGELOG.md#76)
 
