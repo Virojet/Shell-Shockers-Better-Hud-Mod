@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-7.6.1-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-7.7.0-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -16,7 +16,7 @@
 [![YouTube](https://img.shields.io/badge/YouTube-Better_HUD-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.com/invite/yWnDAYKA9n)
 
-[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v761) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
+[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v77) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 
 </div>
 
@@ -64,6 +64,14 @@ You don't need to do anything. Tampermonkey installs new versions by itself, usu
 Want it right now? Click the Tampermonkey icon → **Utilities** → **Check for userscript updates**, then **reload the game (F5)**. The **Update** button at the bottom of the MODS tab shows these steps too.
 
 ---
+
+## What's new in v7.7
+
+- **Map rendering.** Better HUD skips more triangles that face away from the camera. It keeps the original drawing path near uncertain edges. Your resolution, shadows and anti-aliasing settings stay the same.
+- **Uncap FPS.** Changes made while the game is starting now reach the renderer. On a fast PC, the game can start the next frame sooner when the graphics card is ready. The effect varies by hardware. Higher frame rates can use more power.
+- **Better HUD website.** With Better Inventory enabled under MODS → HUD, select **Better HUD** next to FAQ/Feedback to visit [virojet.github.io](https://virojet.github.io/). Better Inventory is still available with its original credit to Infinite Smasher.
+
+[Full v7.7 changelog](./CHANGELOG.md#77)
 
 ## What's new in v7.6.1
 
@@ -421,7 +429,11 @@ On the community server, you can open links and play YouTube videos. The host do
 
 ## Changelog
 
-#### v7.6.1 — current
+#### v7.7 — current
+
+[Map rendering, Uncap FPS and a link to the Better HUD website](./CHANGELOG.md#77)
+
+#### v7.6.1
 
 [Randomize button alignment, hover animation & stamp preview fix, circular logo, and better coexistence with other userscripts](./CHANGELOG.md#761)
 

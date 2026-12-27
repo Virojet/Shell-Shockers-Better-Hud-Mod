@@ -1,5 +1,17 @@
 # Better HUD changelog
 
+## 7.7
+
+- **Map rendering.** Better HUD skips more triangles that face away from the camera. It keeps the original drawing path near uncertain edges. Your resolution, shadows and anti-aliasing settings stay the same.
+- **Uncap FPS.** Changes made while the game is starting now reach the renderer. On a fast PC, the game can start the next frame sooner when the graphics card is ready. The effect varies by hardware. Higher frame rates can use more power.
+- **Better HUD website.** With Better Inventory enabled under MODS → HUD, select **Better HUD** next to FAQ/Feedback to visit [virojet.github.io](https://virojet.github.io/). Better Inventory is still available with its original credit to Infinite Smasher.
+
+- The renderer groups compatible map sections in camera order and keeps the normal map available while it prepares a new list.
+- With Uncap FPS on and no frame cap, Better HUD reuses the game’s data when drawing moving objects. Some PCs can still experience occasional stutters.
+- The performance changes work with the existing controls. To try uncapped rendering, open MODS → FPS & Ping and enable Uncap FPS. Your refresh rate still limits how many complete pictures you can see.
+- Settings search and keyboard shortcuts respect typing in other editors. Other Mods shows icons and can open the installed Editor. Better HUD follows the colors of the optional Solstice themes when installed.
+- Your saved settings, favorites and crosshairs carry over.
+
 ## 7.6.1
 
 - **Better Inventory randomize button & stamp preview:** aligned the randomize button cleanly with the search bar (matching height, baseline, and corner radius, with the magnifying glass unclipped inside the input), added an inward arrow hover animation contained inside the button, and fixed outfit randomization so the chosen stamp poses with valid coordinates, selects in the Stamp tab, and renders immediately instead of waiting until you return to Home.
