@@ -355,26 +355,30 @@
     "2026-12-26": {
       "count": 51,
       "uniques": 23
+    },
+    "2026-12-27": {
+      "count": 69,
+      "uniques": 29
     }
   },
   "popular_paths": [
     {
-      "count": 167,
+      "count": 231,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod",
       "title": "Overview",
-      "uniques": 85
+      "uniques": 116
+    },
+    {
+      "count": 28,
+      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/Shell-Shockers-Better-Hud.user.js",
+      "title": "/blob/main/Shell-Shockers-Better-Hud.user.js",
+      "uniques": 12
     },
     {
       "count": 25,
-      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/Shell-Shockers-Better-Hud.user.js",
-      "title": "/blob/main/Shell-Shockers-Better-Hud.user.js",
-      "uniques": 9
-    },
-    {
-      "count": 17,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/Shell-Shockers-Better-Hud.meta.js",
       "title": "/blob/main/Shell-Shockers-Better-Hud.meta.js",
-      "uniques": 8
+      "uniques": 14
     },
     {
       "count": 9,
@@ -383,9 +387,15 @@
       "uniques": 7
     },
     {
-      "count": 5,
+      "count": 7,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/issues",
       "title": "/issues",
+      "uniques": 5
+    },
+    {
+      "count": 7,
+      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/tree/main/code",
+      "title": "/tree/main/code",
       "uniques": 4
     },
     {
@@ -396,44 +406,43 @@
     },
     {
       "count": 5,
-      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/tree/main/code",
-      "title": "/tree/main/code",
-      "uniques": 3
+      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/tree/main",
+      "title": "/tree/main",
+      "uniques": 2
     },
     {
-      "count": 4,
+      "count": 5,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/tree/main/traffic",
       "title": "/tree/main/traffic",
       "uniques": 2
     },
     {
       "count": 4,
-      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/tree/main",
-      "title": "/tree/main",
-      "uniques": 1
-    },
-    {
-      "count": 3,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/tree/main/.github",
       "title": "/tree/main/.github",
-      "uniques": 2
+      "uniques": 3
     }
   ],
   "referrers": [
     {
-      "count": 35,
-      "referrer": "Google",
-      "uniques": 23
+      "count": 50,
+      "referrer": "youtube.com",
+      "uniques": 30
     },
     {
-      "count": 32,
+      "count": 46,
+      "referrer": "Google",
+      "uniques": 32
+    },
+    {
+      "count": 34,
       "referrer": "shellshock.io",
       "uniques": 6
     },
     {
-      "count": 10,
-      "referrer": "youtube.com",
-      "uniques": 7
+      "count": 11,
+      "referrer": "github.com",
+      "uniques": 8
     },
     {
       "count": 8,
@@ -443,11 +452,6 @@
     {
       "count": 7,
       "referrer": "chatgpt.com",
-      "uniques": 4
-    },
-    {
-      "count": 6,
-      "referrer": "github.com",
       "uniques": 4
     },
     {
@@ -467,18 +471,18 @@
     },
     {
       "count": 1,
-      "referrer": "m.youtube.com",
+      "referrer": "greasyfork.org",
       "uniques": 1
     }
   ],
   "totals": {
     "clones": {
-      "count": 2716,
-      "uniques": 1265
+      "count": 2785,
+      "uniques": 1294
     },
     "views": {
-      "count": 930,
-      "uniques": 487
+      "count": 1024,
+      "uniques": 531
     }
   },
   "views": {
@@ -837,6 +841,10 @@
     "2026-12-26": {
       "count": 34,
       "uniques": 16
+    },
+    "2026-12-27": {
+      "count": 94,
+      "uniques": 44
     }
   }
 }
