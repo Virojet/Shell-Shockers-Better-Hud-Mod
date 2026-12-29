@@ -359,44 +359,48 @@
     "2026-12-27": {
       "count": 69,
       "uniques": 29
+    },
+    "2026-12-28": {
+      "count": 49,
+      "uniques": 23
     }
   },
   "popular_paths": [
     {
-      "count": 231,
+      "count": 247,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod",
       "title": "Overview",
-      "uniques": 116
+      "uniques": 120
     },
     {
-      "count": 28,
+      "count": 26,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/Shell-Shockers-Better-Hud.user.js",
       "title": "/blob/main/Shell-Shockers-Better-Hud.user.js",
       "uniques": 12
     },
     {
-      "count": 25,
+      "count": 20,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/Shell-Shockers-Better-Hud.meta.js",
       "title": "/blob/main/Shell-Shockers-Better-Hud.meta.js",
-      "uniques": 14
+      "uniques": 13
     },
     {
-      "count": 9,
+      "count": 11,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/CHANGELOG.md",
       "title": "/blob/main/CHANGELOG.md",
-      "uniques": 7
+      "uniques": 8
+    },
+    {
+      "count": 8,
+      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/tree/main/code",
+      "title": "/tree/main/code",
+      "uniques": 4
     },
     {
       "count": 7,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/issues",
       "title": "/issues",
       "uniques": 5
-    },
-    {
-      "count": 7,
-      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/tree/main/code",
-      "title": "/tree/main/code",
-      "uniques": 4
     },
     {
       "count": 5,
@@ -425,24 +429,24 @@
   ],
   "referrers": [
     {
-      "count": 50,
+      "count": 56,
       "referrer": "youtube.com",
-      "uniques": 30
+      "uniques": 33
     },
     {
-      "count": 46,
+      "count": 45,
       "referrer": "Google",
       "uniques": 32
     },
     {
-      "count": 34,
+      "count": 36,
       "referrer": "shellshock.io",
-      "uniques": 6
+      "uniques": 8
     },
     {
-      "count": 11,
+      "count": 12,
       "referrer": "github.com",
-      "uniques": 8
+      "uniques": 9
     },
     {
       "count": 8,
@@ -477,12 +481,12 @@
   ],
   "totals": {
     "clones": {
-      "count": 2785,
-      "uniques": 1294
+      "count": 2834,
+      "uniques": 1317
     },
     "views": {
-      "count": 1024,
-      "uniques": 531
+      "count": 1059,
+      "uniques": 545
     }
   },
   "views": {
@@ -845,6 +849,10 @@
     "2026-12-27": {
       "count": 94,
       "uniques": 44
+    },
+    "2026-12-28": {
+      "count": 35,
+      "uniques": 14
     }
   }
 }
