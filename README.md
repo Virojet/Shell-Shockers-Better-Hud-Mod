@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-7.7.0-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-7.7.1-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -65,7 +65,13 @@ Want it right now? Click the Tampermonkey icon → **Utilities** → **Check for
 
 ---
 
-## What's new in v7.7
+## What's new in v7.7.1
+
+**Steady Frames** could cut your FPS in half after a slow start. It now ignores startup delays and checks every second whether your PC can return to full speed. Reload the game after updating. Your settings and chosen FPS limits carry over.
+
+[Full v7.7.1 changelog](./CHANGELOG.md#771)
+
+### Also in v7.7
 
 - **Map rendering.** Better HUD skips more triangles that face away from the camera. It keeps the original drawing path near uncertain edges. Your resolution, shadows and anti-aliasing settings stay the same.
 - **Uncap FPS.** Changes made while the game is starting now reach the renderer. On a fast PC, the game can start the next frame sooner when the graphics card is ready. The effect varies by hardware. Higher frame rates can use more power.
@@ -429,7 +435,11 @@ On the community server, you can open links and play YouTube videos. The host do
 
 ## Changelog
 
-#### v7.7 — current
+#### v7.7.1 — current
+
+[Fix for FPS dropping by half at startup](./CHANGELOG.md#771)
+
+#### v7.7
 
 [Map rendering, Uncap FPS and a link to the Better HUD website](./CHANGELOG.md#77)
 

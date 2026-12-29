@@ -1,5 +1,9 @@
 # Better HUD changelog
 
+## 7.7.1
+
+**Steady Frames** could cut your FPS in half after a slow start. It now ignores startup delays and checks every second whether your PC can return to full speed. Reload the game after updating. Your settings and chosen FPS limits carry over.
+
 ## 7.7
 
 - **Map rendering.** Better HUD skips more triangles that face away from the camera. It keeps the original drawing path near uncertain edges. Your resolution, shadows and anti-aliasing settings stay the same.
