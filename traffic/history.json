@@ -367,6 +367,10 @@
     "2026-12-29": {
       "count": 37,
       "uniques": 17
+    },
+    "2026-12-30": {
+      "count": 33,
+      "uniques": 16
     }
   },
   "popular_paths": [
@@ -374,22 +378,22 @@
       "count": 260,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod",
       "title": "Overview",
-      "uniques": 125
+      "uniques": 129
     },
     {
-      "count": 26,
+      "count": 25,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/Shell-Shockers-Better-Hud.user.js",
       "title": "/blob/main/Shell-Shockers-Better-Hud.user.js",
-      "uniques": 12
-    },
-    {
-      "count": 21,
-      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/Shell-Shockers-Better-Hud.meta.js",
-      "title": "/blob/main/Shell-Shockers-Better-Hud.meta.js",
       "uniques": 13
     },
     {
-      "count": 11,
+      "count": 23,
+      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/Shell-Shockers-Better-Hud.meta.js",
+      "title": "/blob/main/Shell-Shockers-Better-Hud.meta.js",
+      "uniques": 14
+    },
+    {
+      "count": 12,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/CHANGELOG.md",
       "title": "/blob/main/CHANGELOG.md",
       "uniques": 8
@@ -433,14 +437,14 @@
   ],
   "referrers": [
     {
-      "count": 62,
+      "count": 65,
       "referrer": "youtube.com",
-      "uniques": 37
+      "uniques": 39
     },
     {
-      "count": 45,
+      "count": 48,
       "referrer": "Google",
-      "uniques": 30
+      "uniques": 31
     },
     {
       "count": 36,
@@ -454,13 +458,13 @@
     },
     {
       "count": 8,
-      "referrer": "search.brave.com",
+      "referrer": "chatgpt.com",
       "uniques": 5
     },
     {
-      "count": 7,
-      "referrer": "chatgpt.com",
-      "uniques": 4
+      "count": 8,
+      "referrer": "search.brave.com",
+      "uniques": 5
     },
     {
       "count": 5,
@@ -474,23 +478,23 @@
     },
     {
       "count": 2,
-      "referrer": "Yahoo",
-      "uniques": 1
+      "referrer": "greasyfork.org",
+      "uniques": 2
     },
     {
-      "count": 1,
-      "referrer": "DuckDuckGo",
+      "count": 2,
+      "referrer": "Yahoo",
       "uniques": 1
     }
   ],
   "totals": {
     "clones": {
-      "count": 2871,
-      "uniques": 1334
+      "count": 2904,
+      "uniques": 1350
     },
     "views": {
-      "count": 1079,
-      "uniques": 554
+      "count": 1098,
+      "uniques": 564
     }
   },
   "views": {
@@ -861,6 +865,10 @@
     "2026-12-29": {
       "count": 20,
       "uniques": 9
+    },
+    "2026-12-30": {
+      "count": 19,
+      "uniques": 10
     }
   }
 }
