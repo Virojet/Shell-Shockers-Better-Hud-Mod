@@ -1,5 +1,16 @@
 # Better HUD changelog
 
+## 8.0.0
+
+After installing v8, reload the game. Close **Update installed** to read **Privacy & notices**. This happens once on each game site after an upgrade. You can return to the notices in **Settings → MODS → Manage**.
+
+- **Settings navigation** — Scroll from HUD through Manage. The selected section follows you. Choose a section to scroll there, or set **Menus → Section Tabs** to Left or Top. The panel matches the game’s Settings window.
+- **Search** — Filter by words, quoted phrases or exclusions. The original icons stay visible. Clearing search restores your position. Keyboard navigation and reduced motion are supported.
+- **Performance** — Choose a hardware profile, set **Limit FPS** independently of Uncap FPS, and try optional Adaptive Resolution with the 3D scaler. Controlled Uncap is retired. Existing frame limits carry over.
+- **HUD and crosshair** — Snap widgets to a grid, undo or redo edits, and share saved profiles. Crosshair previews use the profile’s resting gap and outline. In-game weapon spread is unchanged.
+- **Inventory** — Favorites and Shuffle remain available in the revised inventory. There is no separate inventory order control.
+- **Privacy** — Review external connections, storage and sharing. Opening or dismissing the notice changes no permissions. Friend Chat asks before connecting to a new server. Optional background checks and one-time install reporting in the GitHub edition are separate choices.
+
 ## 7.7.1
 
 **Steady Frames** could cut your FPS in half after a slow start. It now ignores startup delays and checks every second whether your PC can return to full speed. Reload the game after updating. Your settings and chosen FPS limits carry over.

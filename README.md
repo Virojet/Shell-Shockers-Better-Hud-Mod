@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-7.7.1-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-8.0.0-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -16,7 +16,7 @@
 [![YouTube](https://img.shields.io/badge/YouTube-Better_HUD-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.com/invite/yWnDAYKA9n)
 
-[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v77) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
+[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v800) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 
 </div>
 
@@ -59,11 +59,21 @@
 
 ### Updating
 
-You don't need to do anything. Tampermonkey installs new versions by itself, usually within a day, and your settings and crosshairs are kept. Better HUD tells you once when a new version is out. The bottom of the **MODS** tab always shows whether you're **Up to date**.
+If automatic updates are enabled, your userscript manager checks for new versions on its own schedule. Reload the game after updating. Your saved settings and crosshairs carry over. Close **Update installed** to review **Privacy & notices** once. You can open them again under **Settings → MODS → Manage**.
 
 Want it right now? Click the Tampermonkey icon → **Utilities** → **Check for userscript updates**, then **reload the game (F5)**. The **Update** button at the bottom of the MODS tab shows these steps too.
 
 ---
+
+## What's new in v8.0.0
+
+- Scroll through the MODS sections in one list, or choose a section to move there. Tabs start on the left. Choose **Menus → Section Tabs → Top** to put them above the settings.
+- Search with phrases like "Limit FPS" or exclude words with a minus sign. Matching sections keep their icons. Clear the search to return to your spot.
+- Try hardware profiles, **Limit FPS** and optional **Adaptive Resolution** in FPS & Ping.
+- Undo HUD edits, share a saved profile and preview the crosshair at rest.
+- Read about local storage and connections in [Privacy & notices](./PRIVACY.md). Dismissing the notice leaves your choices unchanged.
+
+[Full v8.0.0 changelog](./CHANGELOG.md#800)
 
 ## What's new in v7.7.1
 
@@ -204,7 +214,7 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 |---|---|
 | **Crosshair editor** | Build any crosshair with a live preview, save it as a profile, share it as a code (or bring one in from Valorant or CS2), and switch in one click |
 | **HUD controls** | FPS / ping display, hide any HUD element or all of it with one key, long chat history, @ mentions in chat, volume and FOV sliders, tab-out key |
-| **Effects & FPS** | Uncap FPS, Target FPS, Menu FPS, Steady Frames, 3D resolution, FPS Check, disable anti-aliasing, hide bullets / explosions / splats / particles |
+| **Effects & FPS** | Hardware profiles, Uncap FPS, Limit FPS, Menu FPS, Steady Frames, Adaptive Resolution and FPS Check, disable anti-aliasing, hide bullets / explosions / splats / particles |
 | **Server picker** | Choose your region from the home screen, with live ping |
 | **Stats tracker** | Live scoreboards, session K / D / KDR, optional King of the Coop time, captures and takeovers, an end-of-match overlay, league-style pictures, and a match history you can search, filter, chart and export |
 | **Inventory favorites** | Star inventory items, list them first, keep them in your backup file and count how many you own |
@@ -253,11 +263,11 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - **Per Weapon** (off by default): use one of your saved profiles for each weapon, while you hold it
 
 #### Effects & FPS
-- **Uncap FPS** runs frames back to back while playing, as fast as your graphics card allows: the FPS counter can go well above your screen's refresh rate, though the screen still shows one picture per refresh. It works your PC hard, so set a **Target FPS** if it gets hot or loud. Its gear opens **Controlled Uncap**, an optional adaptive limiter, and **Target FPS**, a plain FPS limit while playing (with Uncap FPS on or off), Off or any whole 30–1000 rate. All start off; menus keep their normal rendering rate. A target is a limit, not a guarantee your graphics card can reach it
+- **Uncap FPS** lets the game render above the display refresh rate. Set **Limit FPS** to reduce power use or leave it off. The limit works independently of Uncap FPS. Open **FPS & Ping** for hardware profiles, frame pacing and the frametime graph.
 - **Hide Bullet Splats:** hide the small bullet wall-impact puff while keeping grenade smoke and rocket trails
 - **Stats window:** desktop coop teams side by side, optional **Kill Bars** and **Highlight Your Name**, plus renaming a match by clicking its name/code chip
 - **3D Resolution & Ultrawide Scaler** adjusts the 3D view while keeping menus sharp. Use Auto or choose 50–100% with the gear. **Center Ultrawide HUD** requires this scaler.
-- **Steady Frames** evens out frame timing on displays running at 120 Hz or more when Uncap FPS and Target FPS are off. **RAM & Background GPU Optimizer** clears temporary caches and caps hidden rendering at 2 FPS.
+- **Steady Frames** evens out frame timing on displays running at 120 Hz or more when Uncap FPS and Limit FPS are off. **RAM & Background GPU Optimizer** clears temporary caches and caps hidden rendering at 2 FPS.
 - **Light Anti-Aliasing** is under the Disable Anti-Aliasing gear. On Ultra, it reduces sampling from four to two when Disable Anti-Aliasing is off. Reload to apply it.
 - **FPS Check**: measures your frame rate, finds common causes of low FPS (the graphics card not in use, a battery saver, the game stuck at half resolution, Graphics Detail lowered by the game) and says how to fix each one. **Copy** puts a picture of the report on your clipboard
 - **Disable Anti-Aliasing**: turns off edge smoothing, which can raise FPS on a weak graphics card (press **F5** after changing it)
@@ -288,10 +298,10 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 - Export / import settings as shareable codes
 - **Backup File**: save settings, crosshairs, favorites and match history to one file and load it in another browser. Loading asks what to bring back (MODS settings, your current crosshair, each profile, favorites, match history and records) and shows the changes before anything is saved
 - **Local Storage**: a card in **MODS ▸ Manage** that shows how much of your browser's storage Better HUD, Match History and your crosshairs use
-- **Remove All Mod Data** clears local HUD settings and match history under **MODS → Manage**. Chat keys, server records, and the install count marker are separate.
+- **Clear Local Settings & History** clears recognized HUD settings and match history for the current site after confirmation. Chat keys, server records and the install count marker are separate.
 - **Favorites First**: the inventory items you've starred come first, ahead of the rest. Off by default (**MODS ▸ Menus**)
 - **Inventory Count**: a card with how many hats, stamps, guns, grenades and melee weapons you own, out of everything the game lists. Off by default (**MODS ▸ Menus**)
-- Searchable settings, with a sidebar of sections (HUD, Chat, FPS & Ping, Menus, Stats, Other Mods, Manage). **Effects** and **Gameplay** appear once **MODS ▸ Menus ▸ Advanced Settings** is on, and **Changed** once **Show Changed Tab** is. Open Settings and just start typing to search; search also finds settings on hidden tabs, forgives typos ("crosshiar"), offers "Did you mean…?", and lists the Crosshair editor's own switches and sliders
+- Scroll through the sections or select one from the left or top bar. Enable **MODS → Menus → Advanced Settings** for **Effects** and **Gameplay**. The optional **Changed** tab is a separate filter. Search can also find hidden advanced options and Crosshair controls.
 - **Advanced Settings**: off by default. Shows the Effects and Gameplay tabs, and explanations under the **MODS ▸ Manage** buttons
 - **Game Fixes**: workarounds for bugs in the game itself, in **MODS ▸ Gameplay**. One switch for all, and a gear that opens **Chick'n Winner Fix**, **Early Respawn Guard**, **Blank Egg Fix** and **Chat While Dead** one by one
 - **Changed** page (optional): only the settings you've changed, each with its own Reset. Enable **MODS ▸ Menus ▸ Show Changed Tab** to show it; off by default
@@ -310,7 +320,7 @@ Want to see it first? The **[Better HUD site](https://virojet.github.io/)** show
 ## Using it
 
 - **Find everything** under the game's **Settings** menu, in the **MODS** and **CROSSHAIR** tabs.
-- **Search** (open Settings and start typing), or pick a section in the sidebar. Each setting's description is under its name.
+- **Search** (open Settings and start typing), or pick a section in the left or top bar. Each setting's description is under its name.
 - **See what changed** by clicking the **Better HUD** version at the bottom of the MODS tab.
 
 ---
@@ -413,29 +423,35 @@ Works on **shellshock.io and 70+ mirror domains**, in any browser that runs Tamp
 
 ## Privacy
 
+[Privacy & notices](./PRIVACY.md) explains local data, optional connections and reporting. The read-only notice opens after you close the update screen. The first installation still opens the Welcome Guide.
+
 Better HUD stores HUD settings, crosshairs, presets, and match history in your browser. Sharing stats sends the selected scoreboard to the conversation you choose. Check the player names before sharing. HUD backups omit chat keys, messages, and moderation notes.
 
 The mod can read game scripts and language resources from the game site. **Legacy Sounds** downloads audio from a pinned GitHub revision when enabled. Stats and FPS report images can use Google Fonts.
 
 Your script manager downloads Better HUD's code from this repository when you install it, and once for each new version. Tampermonkey checks the file against the hash in the install file and refuses it if it was changed. The Greasy Fork edition downloads only its translations this way.
 
-The GitHub edition gets version information from this repository and the [Mod Hub catalog](https://github.com/Virojet/virojet.github.io/blob/main/site/catalog.json). These requests can use jsDelivr as a fallback. Automatic checks cache successful results for 30 minutes and one day respectively. The first stats screenshot or FPS Check picture loads the integrity-checked html-to-image library from cdnjs or jsDelivr.
+With optional background checks enabled, the GitHub edition gets version information from this repository and the [Mod Hub catalog](https://github.com/Virojet/virojet.github.io/blob/main/site/catalog.json). These requests can use jsDelivr as a fallback. Automatic checks cache successful results for 30 minutes and one day respectively. The first stats screenshot or FPS Check picture loads the integrity-checked html-to-image library from cdnjs or jsDelivr.
 
-The GitHub install badge uses a request to [Abacus](https://abacus.jasoncameron.dev). It omits credentials and the referrer and includes no player ID, settings, or stats. After a successful request, the site’s `ssb-install-counted` setting prevents another count. **Remove All Mod Data** preserves that setting. Chat browser keys are stored separately in IndexedDB.
+If you choose one-time install reporting, the GitHub edition sends one request to [Abacus](https://abacus.jasoncameron.dev). It omits credentials and the referrer and includes no player ID, settings, or stats. After a successful request, the site’s `ssb-install-counted` setting prevents another count. **Clear Local Settings & History** preserves that setting. Chat browser keys are stored separately in IndexedDB.
 
 ### Chat and shared content
 
-The default server is community-hosted. The connection uses a secure WebSocket through ngrok. The relay and server can process chat traffic. Messages are not end-to-end encrypted. Keep sensitive information out of chat. The mod does not send your game password or sign-in token.
+Review the server address before choosing Join or Connect. The default server is community-hosted. The connection uses a secure WebSocket through ngrok. The relay and server can process chat traffic. Messages are not end-to-end encrypted. Keep sensitive information out of chat. The mod does not send your game password or sign-in token.
 
 Only connect to a host you trust. After you connect, that server can see your player ID, browser public key, individual friend checks, messages, and shared scoreboards. Connecting shares your Friends display name with Global Chat, or your in-game name if no display name is set. The server keeps observed homepage and Friends display name changes with timestamps across updates, with no automatic expiration. The owner and admins can review these histories, including older names whose source is unknown. The server handles typing and read status in direct messages and remembers your block list. The game friend list stays in your browser. The server stores Better HUD friend requests and accepted contacts. The owner and admins see recent moderation actions including temporary bans. The server can read direct messages. Server operators control access, moderation, and retention.
 
-The browser stores your chat key and last successful connection separately from HUD settings. Returning players can reconnect automatically on the same game site. A browser key identifies a returning browser and does not establish ownership of a Shell Shockers account. The owner and admins can see participant IDs and manage timeouts and bans. Ban reasons stay in the browser of the staff member who entered them.
+The browser stores your chat key and last successful connection separately from HUD settings. Returning players can reconnect automatically on the same game site when the saved account and server match. A browser key identifies a returning browser and does not establish ownership of a Shell Shockers account. The owner and admins can see participant IDs and manage timeouts and bans. Ban reasons stay in the browser of the staff member who entered them.
 
 On the community server, you can open links and play YouTube videos. The host does not fetch link previews. On other servers that support previews, **Load preview** asks the host to fetch the page and possibly an image. **Play video** contacts YouTube through its privacy-enhanced player. Opening an external link sends your browser to that site. A supported Shell Shockers room link opens a join prompt in your game when **Join From Chat** is on. Game invites use Shell Shockers’ own invitation feature.
 
 ## Changelog
 
-#### v7.7.1 — current
+#### v8.0.0 — current
+
+[Continuous settings navigation, performance profiles, HUD editing and privacy notices](./CHANGELOG.md#800)
+
+#### v7.7.1
 
 [Fix for FPS dropping by half at startup](./CHANGELOG.md#771)
 
@@ -776,6 +792,6 @@ Shell Shockers gameplay, montages and mod content.
 
 ## License & disclaimer
 
-[MIT](./LICENSE) © ViroGear.
+[MIT](./LICENSE) © ViroGear. See [third-party notices](./THIRD-PARTY-NOTICES.md).
 
 Better HUD is a third-party cosmetic and quality-of-life mod. Optional chat runs on a separate service. Follow the game’s rules and use third-party scripts at your own discretion.
