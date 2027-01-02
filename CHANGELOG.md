@@ -1,5 +1,10 @@
 # Better HUD changelog
 
+## 8.0.2
+
+- Fixed a layout bug in Better Inventory that squeezed the Shuffle button into a thin line. The square button is slightly shorter than the search field and stays centered beside it, even on narrow screens.
+- The crossed arrows animate briefly on hover and keyboard focus. The animation respects your reduced motion setting.
+
 ## 8.0.1
 
 - Fixed a bug that kept Friend Chat connected in one tab after you switched it off in another. Updated tabs on the same game site and browser profile now close the chat connection, cancel pending retries and sync the checkbox. Suspended tabs check the setting when they resume.

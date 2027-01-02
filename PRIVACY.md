@@ -1,4 +1,4 @@
-# Better HUD v8.0.1 privacy and notices
+# Better HUD v8.0.2 privacy and notices
 
 Better HUD is an independent userscript. Use it only where you have permission. The [Shell Shockers terms](https://bluewizard.com/shellshockers-eula/) restrict mods. See [third-party notices](THIRD-PARTY-NOTICES.md) for open permissions questions.
 
