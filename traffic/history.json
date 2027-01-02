@@ -375,14 +375,18 @@
     "2026-12-31": {
       "count": 25,
       "uniques": 14
+    },
+    "2027-01-01": {
+      "count": 22,
+      "uniques": 8
     }
   },
   "popular_paths": [
     {
-      "count": 271,
+      "count": 273,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod",
       "title": "Overview",
-      "uniques": 134
+      "uniques": 136
     },
     {
       "count": 24,
@@ -397,10 +401,10 @@
       "uniques": 14
     },
     {
-      "count": 12,
+      "count": 13,
       "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/CHANGELOG.md",
       "title": "/blob/main/CHANGELOG.md",
-      "uniques": 8
+      "uniques": 9
     },
     {
       "count": 8,
@@ -434,26 +438,26 @@
     },
     {
       "count": 4,
-      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/tree/main/.github",
-      "title": "/tree/main/.github",
-      "uniques": 3
+      "path": "/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/code/better-hud-7.6.1.js",
+      "title": "/blob/main/code/better-hud-7.6.1.js",
+      "uniques": 2
     }
   ],
   "referrers": [
     {
-      "count": 69,
+      "count": 72,
       "referrer": "youtube.com",
-      "uniques": 42
+      "uniques": 45
     },
     {
-      "count": 53,
+      "count": 50,
       "referrer": "Google",
-      "uniques": 34
+      "uniques": 33
     },
     {
-      "count": 37,
+      "count": 42,
       "referrer": "shellshock.io",
-      "uniques": 9
+      "uniques": 12
     },
     {
       "count": 14,
@@ -461,18 +465,18 @@
       "uniques": 10
     },
     {
-      "count": 8,
-      "referrer": "chatgpt.com",
-      "uniques": 5
-    },
-    {
       "count": 7,
-      "referrer": "search.brave.com",
+      "referrer": "chatgpt.com",
       "uniques": 4
     },
     {
       "count": 5,
       "referrer": "Bing",
+      "uniques": 3
+    },
+    {
+      "count": 5,
+      "referrer": "search.brave.com",
       "uniques": 3
     },
     {
@@ -493,12 +497,12 @@
   ],
   "totals": {
     "clones": {
-      "count": 2929,
-      "uniques": 1364
+      "count": 2951,
+      "uniques": 1372
     },
     "views": {
-      "count": 1120,
-      "uniques": 574
+      "count": 1141,
+      "uniques": 587
     }
   },
   "views": {
@@ -877,6 +881,10 @@
     "2026-12-31": {
       "count": 22,
       "uniques": 10
+    },
+    "2027-01-01": {
+      "count": 21,
+      "uniques": 13
     }
   }
 }
