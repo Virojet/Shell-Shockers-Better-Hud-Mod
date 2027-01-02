@@ -1,4 +1,4 @@
-# Better HUD v8.0.0 third-party notices
+# Better HUD v8.0.1 third-party notices
 
 The [Better HUD license](./LICENSE) is MIT, copyright (c) 2026 ViroGear. The userscript author is Virojet. [Upstream license](https://github.com/Virojet/Shell-Shockers-Better-Hud-Mod/blob/main/LICENSE).
 

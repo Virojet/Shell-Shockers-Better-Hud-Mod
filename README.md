@@ -8,7 +8,7 @@
 
 [![Install Better HUD](https://img.shields.io/badge/Install_Better_HUD-one_click-2ea44f?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js)
 
-[![Version](https://img.shields.io/badge/version-8.0.0-0E7697?style=flat-square)](#changelog)
+[![Version](https://img.shields.io/badge/version-8.0.1-0E7697?style=flat-square)](#changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](./LICENSE)
 [![Auto-updates](https://img.shields.io/badge/updates-automatic-f79520?style=flat-square)](#updating)
 [![Installs](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/traffic/installs/better-hud.json&style=flat-square)](#privacy)
@@ -16,7 +16,7 @@
 [![YouTube](https://img.shields.io/badge/YouTube-Better_HUD-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.com/invite/yWnDAYKA9n)
 
-[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v800) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
+[**Install**](#install) &nbsp;·&nbsp; [**What's new**](#whats-new-in-v801) &nbsp;·&nbsp; [**See it in action**](https://virojet.github.io/) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Help**](#troubleshooting) &nbsp;·&nbsp; [**Changelog**](#changelog) &nbsp;·&nbsp; [**Discord**](https://discord.com/invite/yWnDAYKA9n) &nbsp;·&nbsp; [**YouTube**](https://www.youtube.com/channel/UC0tvOmAiozrBas9b6ZnCUyw)
 
 </div>
 
@@ -64,6 +64,12 @@ If automatic updates are enabled, your userscript manager checks for new version
 Want it right now? Click the Tampermonkey icon → **Utilities** → **Check for userscript updates**, then **reload the game (F5)**. The **Update** button at the bottom of the MODS tab shows these steps too.
 
 ---
+
+## What's new in v8.0.1
+
+**Reload each open game tab once after updating.** Turning off **Settings → MODS → Chat → Enable Friend Chat** now disconnects chat in every updated tab on the same game site and browser profile. Turning it back on restores the bubble. Choose **Connect** to join again.
+
+[Full v8.0.1 changelog](./CHANGELOG.md#801)
 
 ## What's new in v8.0.0
 
@@ -179,7 +185,7 @@ Want it right now? Click the Tampermonkey icon → **Utilities** → **Check for
 
 You can send a message before a game friend first opens Friend Chat. Their browser must confirm the friendship before delivery. The community host holds unconfirmed conversations in memory for up to seven days from the first message. Restarting the host clears pending messages and chat history. Recent history is limited to 100 messages per conversation and may be shorter for large messages.
 
-Closing the panel keeps chat connected. The **Message Notification Sounds** switch starts on and remembers your choice after a reload. Find it alongside **Friend Chat Sounds** and **Enable Friend Chat** under **MODS → Chat → Friend Chat**. Turning off **Enable Friend Chat** hides the bubble, disconnects chat and stops automatic reconnects. On supported servers, ten messages in five seconds start a 30-second sending pause.
+Closing the panel keeps chat connected. The **Message Notification Sounds** switch starts on and remembers your choice after a reload. Find it alongside **Friend Chat Sounds** and **Enable Friend Chat** under **MODS → Chat → Friend Chat**. Turning off **Enable Friend Chat** hides the bubble, disconnects chat and cancels retries across updated tabs that share this site’s storage. To join again, turn the switch on, open the bubble and choose **Connect**. On supported servers, ten messages in five seconds start a 30-second sending pause.
 
 ### What's new in v6.10
 
@@ -447,7 +453,11 @@ On the community server, you can open links and play YouTube videos. The host do
 
 ## Changelog
 
-#### v8.0.0 — current
+#### v8.0.1 — current
+
+[Disconnect Friend Chat across open tabs](./CHANGELOG.md#801)
+
+#### v8.0.0
 
 [Continuous settings navigation, performance profiles, HUD editing and privacy notices](./CHANGELOG.md#800)
 

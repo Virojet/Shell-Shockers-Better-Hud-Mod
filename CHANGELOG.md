@@ -1,5 +1,10 @@
 # Better HUD changelog
 
+## 8.0.1
+
+- Fixed a bug that kept Friend Chat connected in one tab after you switched it off in another. Updated tabs on the same game site and browser profile now close the chat connection, cancel pending retries and sync the checkbox. Suspended tabs check the setting when they resume.
+- Reload each open game tab once after updating. Turning Friend Chat back on restores the bubble. Choose **Connect** to join again.
+
 ## 8.0.0
 
 After installing v8, reload the game. Close **Update installed** to read **Privacy & notices**. This happens once on each game site after an upgrade. You can return to the notices in **Settings → MODS → Manage**.

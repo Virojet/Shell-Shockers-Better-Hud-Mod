@@ -1,4 +1,4 @@
-# Better HUD v8.0.0 privacy and notices
+# Better HUD v8.0.1 privacy and notices
 
 Better HUD is an independent userscript. Use it only where you have permission. The [Shell Shockers terms](https://bluewizard.com/shellshockers-eula/) restrict mods. See [third-party notices](THIRD-PARTY-NOTICES.md) for open permissions questions.
 
@@ -13,7 +13,9 @@ Storage is separate on each game site. Better HUD registers for HTTPS pages on t
 
 ## Friend Chat
 
-The bubble opens a connection review. Join or Connect approves the selected address for that account. Automatic reconnection requires an exact saved match. Turning off Friend Chat disconnects and cancels automatic reconnection for that player. Local device keys, links, nicknames, quiet lists and notes are kept in a separate IndexedDB database. Clearing the settings alone is not a request to erase those records or messages held by a server.
+The bubble opens a connection review. Join or Connect approves the selected address for that account. Automatic reconnection requires an exact saved match. Turning off Friend Chat disconnects updated tabs that share storage on this game site and cancels automatic reconnection for the active player. Reload older tabs once after updating. Other game sites and browser profiles have separate settings. Turning chat back on restores the bubble. Choose **Connect** to join again.
+
+Local device keys, links, nicknames, quiet lists and notes are kept in a separate IndexedDB database. Clearing the settings alone is not a request to erase those records or messages held by a server.
 
 Connecting shares a player ID, a public device key and proof, public name, presence and friend checks with the chosen service. The server can read conversations, invites and shared stats. Staff may see IDs and prior names. Global Chat is public. Review names and scores before sharing. Playing embedded video or requesting a link preview can contact another service. Server policies and retention are controlled by the server operator.
 
